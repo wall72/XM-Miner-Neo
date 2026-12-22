@@ -16,6 +16,9 @@ hs_err_pid*
 .gradle/
 build/
 
+# moai check affected output
+target/
+
 # moai:managed:begin id=moai-local
 .moai/receipts/
 .moai/*

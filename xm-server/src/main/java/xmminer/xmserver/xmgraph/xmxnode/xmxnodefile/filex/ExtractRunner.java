@@ -410,9 +410,9 @@ public class ExtractRunner
           		if (colsInfo.colsInfoList[columnCount].type.equals("DATE"))
             				return checkDate(buffer,sindex,findex);
           		if (colsInfo.colsInfoList[columnCount].type.equals("ENUMERATION")) {
-      	    				TreeSet en = (TreeSet)colsInfo.getFilterInfo().get(colsInfo.colsInfoList[columnCount].name);
+							TreeSet en = (TreeSet)colsInfo.getFilterInfo().get(colsInfo.colsInfoList[columnCount].name);
             				// 기존 enumeration list에 포함되어 있는지 확인한다.
-            				if (en != null) return en.contains(new String(buffer, sindex,findex-sindex));
+							if (en != null) return en.contains(new String(buffer, sindex,findex-sindex));
             				else {
                   				// 새로운 enumeration list에 추가한다.
                   				Object obj = enumList.get(colsInfo.colsInfoList[columnCount].name);
