@@ -98,12 +98,13 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 			}
   }// end of SetCorba
 
-  // 편집을 취소하면 되돌릴 info를 잠시 두는 파일입니다(SPEC-20261222-client-resources-run AC-12).
+  // 편집을 취소하면 되돌릴 info를 잠시 두는 파일입니다. 작업 디렉터리가 아니라 앱 홈의 사용자 폴더에 둡니다
+  // (SPEC-20261222-client-resources-run AC-12).
   static final String TEMP_FILE = "xmxnodefile.tmp";
 
   static String tempFilePath()
   {
-      return TEMP_FILE;
+      return System.getProperty("minerdir") + "/xmminer/user/" + TEMP_FILE;
   }
 
   private void save(String filename)
