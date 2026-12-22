@@ -95,3 +95,27 @@ Swing 클라이언트 `xmminer/xmclient`의 `.java` 119개를 Gradle 모듈 `xm-
 ## Interview
 
 - Q1: JFreeChart 1.5.6은 LGPL입니다. 고치지 않은 jar를 Maven 의존성으로 쓰는 것을 받아들일까? → A: LGPL 수락 (Recommended). 배포본의 라이선스 고지는 C5에서 챙긴다.
+
+## Result
+
+검증 기준: 브랜치 `spec/client-build-jfreechart-20261222`, head `180d0afbbb5822833ac23add43199da28cda70eb`, 기준선 `c094b2a0f2cc06f04014beeef563b7f6eeac29b5`, 2026-12-22 구현 에이전트가 AC를 모두 실행하고 상위 세션이 전체 빌드(`--rerun-tasks`, exit 0, 모든 모듈 실패 `0`개)와 AC-3, Scope, AC-10을 다시 실행했습니다. 커밋: `635b50e` SPEC, `7cfe584` `.gitattributes`, `7f256c3` 래퍼 jar, `f6a60e3` `git mv` 119개(R100), `42c07b8` 빌드 파일, `3ad5d5b` 실패하는 테스트(레드: `enum` 오류 9개에서 컴파일 중단), `db41d90` 컴파일 수정(`enum` 9곳, `org.omg` 16곳, import 7곳), `fc761f9` JFreeChart 교체, `180d0af` `XMGEStatus` 별칭.
+
+- AC-1: met — `project(':xm-server')`·`project(':xm-core')` `2`개, `org.jfree:jfreechart:1.5.6` `1`개
+- AC-2: met — R100 `119`개, `xmminer/xmclient` 아래 남은 `.java` `0`개, `.java` 아닌 파일 `117`개, 바뀐 `package` 줄 `0`개
+- AC-3: met — `xm-client/src`의 `org.omg`·`jclass` `0`개, `NoLegacyChartReferenceTest` 통과(테스트 2개)
+- AC-4: met — `:xm-client:build` exit 0, `XMMiner` 클래스 major 65, `XMMinerLoadTest` 통과(main 클래스 476개를 초기화 없이 로드)
+- AC-5: met — `XMChartFactoryTest` 테스트 21개 통과
+- AC-6: met — 제목·꼬리말·격자·범례 검사 통과, `XMDialogChart.java`의 `new ChartPanel(` `1`개
+- AC-7: met — `skips*` 테스트 4개 실행, 모두 통과
+- AC-8: met — 별칭 줄 `3`개(`XMGraphElement.java:301-303`), `XMGEStatusAliasTest` 통과
+- AC-9: met — `eol=crlf` 속성 `2`개, 작업 트리의 `gradlew.bat`은 CRLF(blob은 LF 그대로, `core.autocrlf=input`)
+- AC-10: met — 래퍼 jar sha256 `621008af…cdaf8`, `distributionSha256Sum` 그대로, `wrapper` 태스크 실행 뒤 `gradlew`·`gradlew.bat`·properties 변경 없음
+- 참고(AC 아님): 전체 빌드에서 xm-core 1개, xm-server 35개, xm-client 26개 테스트가 통과했습니다.
+- 참고(AC 아님): 그린 단계에서 실제 버그를 하나 잡았습니다. `STACKING_BAR`에서 자기 렌더러가 없는 데이터셋 1이 렌더러 0(`StackedXYBarRenderer`)을 빌려 써서 `ClassCastException`이 났고, 각 데이터셋보다 렌더러를 먼저 설정하도록 고쳤습니다.
+- 참고(AC 아님): HILO 계열은 Date X를 쓰는 `DefaultHighLowDataset` 대신 `XMChartFactory` 안에 둔 작은 다중 시리즈 OHLC 데이터셋을 씁니다(X는 다른 유형과 같은 숫자형). `DefaultHighLowDataset`은 시리즈를 하나만 담는데 D-4는 여러 그룹을 허용하기 때문입니다. 렌더러는 D-2를 따릅니다.
+- 참고(AC 아님): 데이터 처리 방식입니다. 시리즈는 데이터 순서를 지키고, X나 Y가 유한한 숫자가 아니면 그 점을 건너뜁니다. 빈 데이터셋은 넣지 않고, 차트가 모두 건너뛰어지면 빈 `XYPlot` 차트 하나를 보여 줍니다. XY 차트를 먼저, PIE 차트를 그다음에 `GridLayout(0,1)`로 쌓습니다.
+- 참고(AC 아님): `XMChartModel`의 JCChart 문자열 getter 4개(`GetDataChart`, `GetAxisAnnotations`, `GetBAxisGrid`, `GetAxisTitle`, 사용처는 `XMDialogChart`뿐)를 타입 있는 getter(`GetXAxisAnnotations`, `GetBXAxisGrid`, `GetBYAxisGrid`, `GetXAxisTitle`, `GetYAxisTitle`)로 바꿨습니다.
+- 참고(AC 아님): 감싸던 try를 벗겨 낸 곳은 본문 줄이 바이트 단위로 같습니다. 지운 `BAD_OPERATION`·`OBJECT_NOT_EXIST` catch는 더 이상 발생할 수 없는 예외였습니다.
+- 참고(AC 아님): `XMGEStatusAliasTest`는 값이 이미 같아서 실제 레드가 없습니다. AC-8의 grep이 실패하는 검사 역할을 합니다.
+- 참고(AC 아님): 앱은 아직 실행되지 않습니다. 이미지가 클래스패스 밖에 있어 `XMMinerFrame`에서 NPE가 나며 C5에서 다룹니다. 차트 다이얼로그는 화면에서 확인하지 않았습니다.
+- 참고(AC 아님): javac가 xm-client에서 경고 51개를 출력했습니다(출력이 잘렸을 수 있음). Non-goals대로 고치지 않았습니다.
