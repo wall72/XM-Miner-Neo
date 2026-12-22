@@ -103,6 +103,7 @@ README를 Gradle 기준으로 다시 씁니다: JDK 21, `./gradlew build`·`test
 - Q2: 코드가 읽지 않는 레거시 파일 5개를 어떻게 할까? → A: git에서 삭제 (Recommended)
 - Q3: 화면 체크리스트 확인을 C5 완료 조건에 넣을까? → A: 넣는다 (Recommended)
 - Q4: 샘플 CSV 12개를 배포본에 넣을까? → A: 넣지 않음 (Recommended)
+- Q5: 승인 뒤 고친 AC-2·AC-4 검사 명령, 범위(`.gitattributes`), AC-12 문구(8항목)를 승인할까? → A: 수정 승인 (Recommended)
 
 ## Result
 
@@ -119,7 +120,7 @@ README를 Gradle 기준으로 다시 씁니다: JDK 21, `./gradlew build`·`test
 - AC-9: met — `make.bat`과 레거시 파일 5개 없음, `make.bat` 삭제 커밋은 `D	make.bat` 한 줄만 담음, `.moai` 밖에 `make.bat` 언급 없음
 - AC-10: met — README에서 `JDK 21` `1`개, `./gradlew build` `1`개, `:xm-client:run` `2`개, `:xm-client:installDist` `2`개, `.xmminer` `5`개, `LGPL` `1`개, `make.bat` `0`개
 - AC-11: met — `build --rerun-tasks` exit 0, 테스트 74개, 실패·오류·건너뜀 `0`개, 골든 diff `0`개, 작업 트리 깨끗함
-- AC-12: pending — 사용자 화면 확인 대기(체크리스트 8항목).
+- AC-12: not met — 2026-12-22 사용자 화면 확인(head `6abc1cc`, `:xm-client:run`): (1) 통과, (2) 통과, (3) 실패 — 파일 X노드에서 파일을 불러올 수 없음(브라우징 안 됨), (4)·(5) 미확인 — (3) 때문에 실행 불가, (6) 실패 — `*.xmf`로 저장되지 않음(`xmminer/user/test` 폴더만 생김), (7) 실패 — About 창이 왼쪽 위에 뜸(가운데 필요), (8) 통과. 추가로 화면의 한글이 모두 깨져 보임: 이 WSL에 한글 폰트가 0개(`fc-list :lang=ko`)이고 코드는 논리 폰트 `SansSerif`·`Dialog`만 씀. 원인 조사와 수정은 C5 안에서 이어 갑니다.
 - 참고(AC 아님): TDD 레드를 기록했습니다. `BundledResourceTest`와 `XMBXNodeFileProjectInfoTest`는 EXPECTED_RED, `XMAppHomeTest`는 컴파일 레드입니다.
 - 참고(AC 아님): LGPL 원문은 업스트림에서부터 줄 끝 공백과 빈 마지막 줄이 있습니다. 파일이 바이트 단위로 같아야 하므로 `.gitattributes`에서 `licenses/*.txt`의 공백 검사를 껐습니다.
 - 참고(AC 아님): 작업 중에 실제 사용자 홈의 `.xmminer`는 만들어지지 않았습니다(작업 전후로 확인).
@@ -128,3 +129,4 @@ README를 Gradle 기준으로 다시 씁니다: JDK 21, `./gradlew build`·`test
 - 참고(AC 아님): `.moai/project.yaml`의 build_command가 아직 `make.bat`입니다. 머지 뒤 리더가 `/moai project`로 갱신합니다.
 - 참고(AC 아님): `HeaderSetPanel`, `HeaderSelectPanel`, `ModifyPanel`, `FileSelectPanel`에 예전 `./xmminer/…` 경로가 주석으로 남아 있습니다(코드 아님).
 - 참고(AC 아님): 감사(head `fa31461`, PASS) 비차단 지적 N1·N2를 `11c34de`(실패하는 테스트)·`0769e32`(수정)에서 고쳤습니다. `environment.properties`를 ISO-8859-1과 `\uXXXX` 이스케이프로 써서, 한글이 든 앱 홈 경로도 레거시 `Properties.load(InputStream)`이 그대로 읽습니다(수정 전 레드: DIR0이 깨져서 읽힘). 생성은 `CREATE_NEW`로 원자적으로 합니다. 전체 빌드는 테스트 75개, 실패 0입니다.
+- 참고(AC 아님): 재감사(`fa31461..6abc1cc`, PASS) 비차단 — N-A POSIX 폴더 이름의 `\`가 `/`로 바뀜(기존 동작), N-B `CREATE_NEW`를 고정하는 테스트 없음, N-C 검증 기준 head가 `69ce3cd`로 남아 있음.
