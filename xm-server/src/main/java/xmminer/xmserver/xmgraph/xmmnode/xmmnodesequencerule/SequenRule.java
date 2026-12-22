@@ -214,7 +214,7 @@ public class SequenRule {
     //파일이 존재하면 내용을 모두 삭제한다.
 
     //RandomAccessFile를 이용해서 덧붙인다.
-    RandomAccessFile rule_data = new RandomAccessFile(projectPath + projectName + "\\" + modelName + "_rules.txt", "rw");
+    RandomAccessFile rule_data = new RandomAccessFile(projectPath + projectName + "/" + modelName + "_rules.txt", "rw");
     long fp ;
 
     String temp = new String();
