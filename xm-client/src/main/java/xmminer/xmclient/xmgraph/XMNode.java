@@ -519,30 +519,30 @@ public class XMNode extends XMGraphElement implements Serializable
         case XMGESTAT_XNODE_FILE:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/file_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/file_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/file_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/file_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/file_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/file_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         case XMGESTAT_XNODE_DB:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/DB_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/DB_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/DB_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/DB_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/DB_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/DB_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
@@ -568,75 +568,75 @@ public class XMNode extends XMGraphElement implements Serializable
         case XMGESTAT_DNODE_SAMPLING:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/samp_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/samp_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/samp_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/samp_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/samp_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/samp_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         case XMGESTAT_DNODE_PARTITIONING:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/part_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/part_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/part_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/part_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/part_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/part_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         case XMGESTAT_DNODE_COLUMNCOMPUTE:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/comp_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/comp_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/comp_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/comp_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/comp_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/comp_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         case XMGESTAT_DNODE_COLUMNSELECT:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/sel_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/sel_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/sel_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/sel_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/sel_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/sel_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         case XMGESTAT_DNODE_DATAQUERY:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/query_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/query_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/query_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/query_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/query_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/query_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
@@ -662,120 +662,120 @@ public class XMNode extends XMGraphElement implements Serializable
         case XMGESTAT_MNODE_REGRESSION:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/reg_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/reg_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/reg_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/reg_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/reg_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/reg_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         case XMGESTAT_MNODE_CORRELATION:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/cor_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/cor_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/cor_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/cor_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/cor_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/cor_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         case XMGESTAT_MNODE_ASSOCIATIONRULE:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/asso_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/asso_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/asso_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/asso_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/asso_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/asso_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         case XMGESTAT_MNODE_SEQUENCERULE:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/seq_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/seq_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/seq_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/seq_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/seq_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/seq_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         case XMGESTAT_MNODE_EPISODERULE:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/epi_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/epi_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/epi_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/epi_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/epi_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/epi_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         case XMGESTAT_MNODE_C45:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/c45_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/c45_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/c45_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/c45_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/c45_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/c45_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         case XMGESTAT_MNODE_NEURALNETWORK:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/nn_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/nn_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/nn_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/nn_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/nn_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/nn_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         case XMGESTAT_MNODE_PREDICTION:
 	  if (GetColor().equals(Color.cyan))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/pre_l.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/pre_l.gif"));
 	  }
 	  else if (GetColor().equals(Color.red))
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/pre_lw.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/pre_lw.gif"));
 	  }
 	  else
 	  {
-	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/pre_lb.gif"));
+	    image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/pre_lb.gif"));
 	  }
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
@@ -798,15 +798,15 @@ public class XMNode extends XMGraphElement implements Serializable
       case XMGESTAT_VNODE:
 	if (GetColor().equals(Color.cyan))
 	{
-	  image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/data_l.gif"));
+	  image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/data_l.gif"));
 	}
 	else if (GetColor().equals(Color.red))
 	{
-	  image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/data_lw.gif"));
+	  image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/data_lw.gif"));
 	}
 	else
 	{
-	  image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("../images/data_lb.gif"));
+	  image = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.xmgraph.XMNode.class.getResource("/xmminer/xmclient/images/data_lb.gif"));
 	}
 	g.drawImage(image, boundary.x, boundary.y, frame);
 	if (GetSelected())

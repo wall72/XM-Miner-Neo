@@ -17,7 +17,7 @@ public class seqInputDialog extends JDialog{
   JPanel jPanel1 = new JPanel();
   JPanel jPanel3 = new JPanel();
   JPanel jPanel5 = new JPanel();
-  ImageIcon imageBanner = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.seqInputDialog.class.getResource("../../../images/seq_banner.jpg"));
+  ImageIcon imageBanner = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.seqInputDialog.class.getResource("/xmminer/xmclient/images/seq_banner.jpg"));
   JLabel jLabel1 = new JLabel(imageBanner);
   JTabbedPane jTabbedPane1 = new JTabbedPane();
   BorderLayout borderLayout2 = new BorderLayout();

@@ -149,7 +149,7 @@ public class XMMNodeNeuralDialog extends JDialog {
   Border border1;
   Border border2;
   BorderLayout borderLayout2 = new BorderLayout();
-  ImageIcon imageBanner = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.assoInputDialog.class.getResource("../../../images/nn_banner.jpg"));
+  ImageIcon imageBanner = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.assoInputDialog.class.getResource("/xmminer/xmclient/images/nn_banner.jpg"));
   JLabel jLabel1 = new JLabel(imageBanner);
   BorderLayout borderLayout3 = new BorderLayout();
   FlowLayout flowLayout2 = new FlowLayout();

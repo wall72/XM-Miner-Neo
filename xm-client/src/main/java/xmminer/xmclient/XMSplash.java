@@ -30,7 +30,7 @@ public class XMSplash extends JWindow
   public Image loadSplashImage(String imgName)
   {
     MediaTracker tracker = new MediaTracker(this);
-    Image result = Toolkit.getDefaultToolkit().getImage(imgName);
+    Image result = Toolkit.getDefaultToolkit().getImage(XMSplash.class.getResource(imgName));
     tracker.addImage(result, 0);
     try
     {

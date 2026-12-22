@@ -40,9 +40,9 @@ public class FileSelectPanel extends JPanel {
   JPanel jPanel5 = new JPanel();
 
  // ImageIcon up = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/gnicup.gif");
-    ImageIcon folderIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/cf.gif");
+    ImageIcon folderIcon = new ImageIcon(FileSelectPanel.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/cf.gif"));
 //  Icon folderIcon = UIManager.getIcon("Tree.closedIcon");
-    ImageIcon openfolderIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/of.gif");
+    ImageIcon openfolderIcon = new ImageIcon(FileSelectPanel.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/of.gif"));
 //  Icon openfolderIcon = UIManager.getIcon("Tree.openIcon");
 //  ImageIcon plusIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/plus.gif");
 //  ImageIcon minusIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/minus.gif");

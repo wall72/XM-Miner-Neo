@@ -54,7 +54,7 @@ public class XMDialogEditMNodeRegression extends JDialog
   JTable panelEditMNodeRegressionBasicCenterTable;
   JPanel jPanel1 = new JPanel();
   FlowLayout flowLayout1 = new FlowLayout();
-  ImageIcon imageBanner = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.XMDialogEditMNodeRegression.class.getResource("../../../images/reg_banner.jpg"));
+  ImageIcon imageBanner = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.XMDialogEditMNodeRegression.class.getResource("/xmminer/xmclient/images/reg_banner.jpg"));
   JLabel jLabel1 = new JLabel(imageBanner);
   BorderLayout borderLayout1 = new BorderLayout();
   BorderLayout borderLayout2 = new BorderLayout();
