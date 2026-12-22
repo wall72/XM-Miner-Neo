@@ -9,11 +9,9 @@ XM-Miner는 기존의 Mining Tool 과는 차별화 된 비즈니스 영역별, �
 + 개발참여: 대우정보시스템, 연세대학교, 충북대학교
 
 ### 1.2 시스템 요구사항
-+	Server: Windows 98/2000/XP, Linux
-+ Client: Windows 98/2000/XP, Linux
-+	Memory: 64M 이상
-+ Java VM: [Java 1.2.2](http://www.oracle.com/technetwork/java/javasebusiness/downloads/java-archive-downloads-javase12-419414.html)
-+ Chart: JCChart
++ JDK 21 (Gradle 툴체인이 Java 21을 씁니다)
++ 화면: Swing 데스크톱 앱이라 그래픽 화면이 있어야 합니다
++ Chart: JFreeChart 1.5.6 (Gradle이 Maven Central에서 받습니다)
 + JDBC drivers: Oracle, MS-SQL
 
 + 폴더구조  
@@ -23,8 +21,31 @@ XM-Miner는 기존의 Mining Tool 과는 차별화 된 비즈니스 영역별, �
 + Release: [XM-Miner v1.5](https://github.com/wall72/XM-Miner/releases/tag/1.5)
 (화장품회사 적용 버전으로 일시적으로 NICE-Miner 라고 이름변경됨)
 
-### 1.3 빌드
-+ make.bat 실행
+### 1.3 빌드와 실행
+저장소 루트에서 Gradle 래퍼로 실행합니다. Windows에서는 `./gradlew` 대신 `gradlew.bat`을 씁니다.
+
+```sh
+./gradlew build                      # 컴파일, 테스트, jar
+./gradlew test                       # 테스트만
+./gradlew :xm-client:run             # 앱 실행
+./gradlew :xm-client:run -PminerDir=/path/to/home   # 다른 앱 홈으로 실행
+./gradlew :xm-client:installDist     # 배포본 만들기
+```
+
+`:xm-client:installDist`는 `xm-client/build/install/xm-client/`에 배포본을 만듭니다. `bin/xm-client`(Windows는 `bin/xm-client.bat`)로 앱을 띄웁니다.
+
+### 1.4 앱 홈(사용자 데이터 폴더)
+앱은 프로젝트, 작업 파일, 설정을 앱 홈에 둡니다. 기본 위치는 사용자 홈 아래 `.xmminer` 폴더(`~/.xmminer`)이고, 처음 실행할 때 없는 폴더와 파일만 만듭니다.
+
++ `~/.xmminer/xmfiles`: 분석할 CSV 파일을 여기에 둡니다. 파일 X노드 대화상자가 이 폴더를 보여 줍니다.
++ `~/.xmminer/xmminer/user`: 프로젝트와 작업 파일
++ `~/.xmminer/xmminer/xmlib/xmlibmeta`: 라이브러리 메타 파일(앱에 든 파일을 복사)
++ `~/.xmminer/environment.properties`: 위 두 폴더(`DIR0`, `DIR1`) 설정
+
+앱 홈을 바꾸려면 시스템 속성 `minerdir`를 넘깁니다. Gradle로 실행할 때는 `-PminerDir=<폴더>`, 배포본으로 실행할 때는 `JAVA_OPTS="-Dminerdir=<폴더>" bin/xm-client`처럼 씁니다. 앱 홈을 만들 수 없으면 경로와 원인을 알리고 종료 코드 1로 끝납니다.
+
+### 1.5 라이선스
+XM-Miner는 MIT 라이선스(`LICENSE`)입니다. 차트에 쓰는 JFreeChart 1.5.6은 LGPL 라이브러리이고 고치지 않은 jar로 함께 배포합니다. 고지는 `NOTICE`, LGPL 원문은 `licenses/jfreechart-licence-LGPL.txt`에 있고, 배포본 루트에도 같은 파일이 들어갑니다.
 
 ## 2. XM-Miner 구성
 
