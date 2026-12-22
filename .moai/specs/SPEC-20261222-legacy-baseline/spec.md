@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261222-legacy-baseline
 title: "레거시 트리 기준선 커밋(기본 DB 자격 증명 리터럴 가림)"
-status: approved
+status: completed
 revision: 2
 created: 2026-12-22
 approval: {by: user, at: 2026-12-22, basis: "승인 (Recommended)", digest: "sha256:83ff770ccf6c63afd39918a6c9644970f4130f17d9410c906cbbf98d0c6083bc"}
