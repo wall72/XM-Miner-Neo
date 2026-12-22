@@ -93,3 +93,24 @@ parent: SPEC-20261222-java21-gradle-migration
 ## Interview
 
 - Q1: 순차 규칙 경로 결함(Linux에서 2단계부터 파일을 못 찾음)을 지금 그대로 고정할까, 고칠까? → A: 순차규칙 결함은 수정해.
+
+## Result
+
+검증 기준: 브랜치 `spec/server-characterization-20261222`, head `f995231079b056c74ff3ddfb4cc572b11802ac5c`, 기준선 `2e7a16f104b4924b554296d465513c0a82142094`, 2026-12-22 구현 에이전트가 AC를 모두 실행하고 상위 세션이 AC-1·AC-3·AC-7을 다시 실행했습니다. 커밋: `dbb8c20` SPEC, `ab10db8` 테스트 JVM 설정과 지원 코드(`xmminer.xmserver.testsupport`의 `Golden`·`TableDump`·`GoldenTest`, `XmTestProject`), `acc328f` 특성화·불변식 테스트(레드: 골든 없음, 순차 규칙 실패), `5ffbe94` 순차 규칙 경로 수정(4줄), `37db6ad` `5ffbe94`에서 생성한 골든 파일 15개, `f995231` C4.5 트리 덤프 줄을 `[ ]`로 감싸 줄 끝 공백 제거(`c45/tree.txt` 재생성, amend가 허용되지 않아 커밋을 하나 더 만듦).
+
+- AC-1: met — `xmmnodesequencerule` 밖의 제품 소스 변경 `0`개. 바뀐 곳은 `SeqPattern.java:116,169,300`과 `SequenRule.java:217`의 `"\\"`→`"/"`뿐
+- AC-2: met — `xmminer`·`xmfiles` 변경 `0`개
+- AC-3: met — `:xm-server:test --rerun` exit 0, 지정한 클래스 14개 모두 tests≠0이고 failures·errors·skipped `0`. 결과 파일 15개, 테스트 35개
+- AC-4: met — 회귀 골든 복사본 끝에 `x`를 붙이면 exit 1("처음 다른 줄 63"), 고치지 않은 복사본은 exit 0
+- AC-5: met — 빈 골든 폴더에서 exit 1, 폴더는 비어 있음(항목 `0`개)
+- AC-6: met — `TZ=UTC`로 FileXNode 테스트 exit 0(`log.csv` 포함 케이스 4개). `1999-12-08 07:48` → `944606880`은 `TZ=Asia/Seoul date`로 확인함
+- AC-7: met — 전체 실행 뒤 `git status` 항목 `0`개
+- AC-8: met — 불변식 테스트 두 번 실행, 둘 다 exit 0
+- AC-9: met — 자체 검사 모드에서 exit 1("arc2 NUMBER_OF_ROWS expected 51 but was 50")
+- AC-10: met — 수정 전 코드에서 레드 exit 1(`prj\sqm_nctrans.txt` 파일이 생김), 수정 뒤 exit 0, 패키지 파일 4개 모두 `"\\"` `0`개. `sequence.csv`(MIN_SUP 2, 고객 5명) 손 계산: 패턴 <Beer,Soju>·<Beer,Wine>·<Beer,Cider>의 지지 고객이 각각 2명이고, 결과 규칙 Beer→Cider·Beer→Soju·Beer→Wine의 지지도 2(0.400), 신뢰도 0.500과 일치함
+- 참고(AC 아님): `XMBXNodeDB`는 테스트하지 않았습니다. 실제 DB와 JDBC 드라이버가 필요하기 때문이고(`CXMDBConn.java:23-28`), C6·C11에서 다룹니다.
+- 참고(AC 아님): 골든을 손으로 확인했습니다. `regresssion.csv`(y=x+1) 회귀 결과 B=[0.9999999999999964, 1.0], 행 수는 데이터 줄 수와 같음(regresssion 10, log 100, cosmetic 20, nn_data_adult 732, c45_data_adult 732), 다이얼로그 V노드의 age 평균 35.4·분산 68.04, 데이터 질의 "x > 5"는 5행 선택, `asso.csv` 연관 규칙은 24개입니다.
+- 참고(AC 아님): 노드가 PROJECT_PATH·PROJECT_PASS에 쓰는 임시 `minerdir` 경로는 덤프에서 `<minerdir>`로 가립니다. 고윳값 파일과 규칙 바이너리 파일은 바이트 순서가 `Hashtable` 순서를 따르므로 sha256 대신 크기로 기록합니다.
+- 참고(AC 아님): 고치지 않은 레거시 결함이 있습니다. C4.5 규칙 생성은 규칙이 100개를 넘으면 NPE를 던집니다(`XMCRules.NewRule`, `XMCRules.java:327-357`: 늘린 배열 칸을 채우지 않고, 이어서 `MakeRuleFile:563`에서 터짐). 그래도 `Run()`은 1을 돌려줍니다. 규칙 테스트는 한도 아래로 두려고 입력 열 2개(workclass, sex)를 쓰고, 트리 생성은 5개를 씁니다.
+- 참고(AC 아님): `AssoRule.java:47`은 여전히 `"\\"`로 경로를 만듭니다. 쓰는 쪽과 읽는 쪽이 같은 문자열을 써서 동작은 하지만 Linux에서는 이름에 `\`가 들어간 파일이 생깁니다. Non-goals대로 후속 작업으로 남깁니다.
+- 참고(AC 아님): 골든은 Java 21 툴체인(`Double.toString` 출력)과 Asia/Seoul 시간대에 묶여 있습니다.
