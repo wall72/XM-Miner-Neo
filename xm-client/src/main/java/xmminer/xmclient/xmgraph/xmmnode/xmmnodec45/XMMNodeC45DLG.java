@@ -1194,14 +1194,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
  private void getAttributesList(Vector attriName,Vector attriType,String MetaFileName)
   {
 
-	try
-	{
 	  NodeC45.m_sXMMNodeC45.Read_setFileStatus(m_sProjectName,MetaFileName);
-	}
-	catch (org.omg.CORBA.BAD_OPERATION e)
-	{
-		e.printStackTrace();
-	}
       String rowNumStr = NodeC45.m_sXMMNodeC45.Read_getProfile("NUMBER_OF_ROWS");
 	    String colNumStr = NodeC45.m_sXMMNodeC45.Read_getProfile("NUMBER_OF_COLUMNS"); //attributes 수
 	    String colList =  NodeC45.m_sXMMNodeC45.Read_getProfile("COLUMN_LIST");
@@ -2034,8 +2027,6 @@ void jButton_ok_mouseClicked(MouseEvent e)
 void MakeMetaFileForLearnData()
 {
   int i=0;
-  try
-	{
 	    NodeC45.m_sXMMNodeC45.Read_setFileStatus(m_sProjectName,m_sSelectedLearnData);
       NodeC45.m_sXMMNodeC45.Write_setFileStatus(m_sProjectName,m_sSelectedLearnOutput);
 
@@ -2070,17 +2061,10 @@ void MakeMetaFileForLearnData()
       NodeC45.m_sXMMNodeC45.Write_close();
       NodeC45.m_sXMMNodeC45.Read_close();
 
-  }
-	catch (org.omg.CORBA.BAD_OPERATION e)
-	{
-		 e.printStackTrace();
-	}
 }
 void MakeMetaFileForTestData()
 {
   int i=0;
-  try
-	{
 
 	    NodeC45.m_sXMMNodeC45.Read_setFileStatus(m_sProjectName,m_sSelectedTestData);
       NodeC45.m_sXMMNodeC45.Write_setFileStatus(m_sProjectName,m_sSelectedTestOutput);
@@ -2114,11 +2098,6 @@ void MakeMetaFileForTestData()
             NodeC45.m_sXMMNodeC45.Write_setProfile(m_sColumnList_in[m_iInputNum+1],m_sColumnPropety);
       NodeC45.m_sXMMNodeC45.Write_close();
       NodeC45.m_sXMMNodeC45.Read_close();
-  }
-	catch (org.omg.CORBA.BAD_OPERATION e)
-	{
-		 e.printStackTrace();
-	}
 
 
 }

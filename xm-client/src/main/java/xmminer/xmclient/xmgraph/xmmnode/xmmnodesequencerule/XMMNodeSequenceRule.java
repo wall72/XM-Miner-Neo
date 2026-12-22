@@ -7,12 +7,10 @@ import java.awt.*;
 import java.awt.event.*;
 import java.lang.*;
 
-import xmminer.*;
 import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmlib.*;
 import xmminer.xmclient.xmgraph.*;
-import xmminer.xmclient.xmgraph.xmmnode.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.*;
 
 public class XMMNodeSequenceRule extends XMMNode implements Serializable{

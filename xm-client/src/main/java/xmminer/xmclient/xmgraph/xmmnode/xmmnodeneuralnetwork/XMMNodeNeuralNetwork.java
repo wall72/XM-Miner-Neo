@@ -9,11 +9,9 @@ import java.awt.*;
 import java.awt.event.*;
 
 ////////***********삽입************//
-import xmminer.*;
 import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
-import xmminer.xmclient.xmgraph.xmmnode.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.*;
 ///////////********삽입***************///
 import xmminer.xmlib.*;

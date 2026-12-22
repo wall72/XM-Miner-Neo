@@ -196,23 +196,14 @@ public class XMMNodeRegression extends XMMNode implements Serializable
   //transient xmminer.xmvbj.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression m_sMNodeRegression = null;
   transient xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression m_sMNodeRegression = null;
 
-  private void SetCORBA() throws org.omg.CORBA.OBJECT_NOT_EXIST
+  private void SetCORBA()
   {
     if (m_sMNodeRegression == null)
     {
       // Get the manager Id
       // Locate an account manager. Give the full POA name and the servant ID.
-      try
-      {
         //m_sMNodeRegression = xmminer.xmvbj.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegressionHelper.bind(XMMiner.m_orb, "/xmminer_poa", "XMMNodeRegression".getBytes());
         m_sMNodeRegression = new xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression();
-      }
-      catch (org.omg.CORBA.OBJECT_NOT_EXIST e)
-      {
-        m_sMNodeRegression = null;
-        System.out.println("CORBA object XMMNodeRegression does not exist.");
-        throw(e);
-      }
     }
   }
 

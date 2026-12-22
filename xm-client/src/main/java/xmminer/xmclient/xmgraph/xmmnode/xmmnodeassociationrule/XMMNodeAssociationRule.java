@@ -6,12 +6,10 @@ import java.util.*;
 import java.awt.*;
 import java.awt.event.*;
 
-import xmminer.*;
 import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmlib.*;
 import xmminer.xmclient.xmgraph.*;
-import xmminer.xmclient.xmgraph.xmmnode.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.*;
 
 public class XMMNodeAssociationRule extends XMMNode implements Serializable{

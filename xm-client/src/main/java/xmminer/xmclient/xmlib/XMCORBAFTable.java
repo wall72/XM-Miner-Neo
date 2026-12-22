@@ -31,23 +31,14 @@ public class XMCORBAFTable
   //transient xmminer.xmvbj.xmlib.XMBCORBAFTable m_sCORBAFTable = null;
   transient xmminer.xmserver.xmlib.XMBCORBAFTable m_sCORBAFTable = null;
 
-  private void SetCORBA() throws org.omg.CORBA.OBJECT_NOT_EXIST
+  private void SetCORBA()
   {
     if (m_sCORBAFTable == null)
     {
       // Get the manager Id
       // Locate an account manager. Give the full POA name and the servant ID.
-      try
-      {
         //m_sCORBAFTable = xmminer.xmvbj.xmlib.XMBCORBAFTableHelper.bind(XMMiner.m_orb, "/xmminer_poa", "XMCORBAFTable".getBytes());
         m_sCORBAFTable = new xmminer.xmserver.xmlib.XMBCORBAFTable();
-      }
-      catch (org.omg.CORBA.OBJECT_NOT_EXIST e)
-      {
-        m_sCORBAFTable = null;
-        System.out.println("CORBA object XMCORBAFTable does not exist.");
-        throw(e);
-      }
     }
   }
 

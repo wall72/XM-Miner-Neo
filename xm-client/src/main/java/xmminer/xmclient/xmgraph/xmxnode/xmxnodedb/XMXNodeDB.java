@@ -6,7 +6,6 @@ import java.io.*;
 import java.awt.*;
 import java.awt.event.*;
 
-import xmminer.*;
 import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;

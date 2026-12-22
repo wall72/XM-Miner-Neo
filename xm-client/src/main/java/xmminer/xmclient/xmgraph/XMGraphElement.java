@@ -282,7 +282,7 @@ public class XMGraphElement implements Serializable
   transient xmminer.xmserver.xmgraph.XMBGraphElement m_sGraphElement = null;
 
   // Need Implement
-  private void SetCORBA() throws org.omg.CORBA.OBJECT_NOT_EXIST
+  private void SetCORBA()
   {
     if (m_sGraphElement == null)
     {

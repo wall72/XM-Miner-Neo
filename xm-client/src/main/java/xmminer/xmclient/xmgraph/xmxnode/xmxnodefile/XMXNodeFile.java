@@ -90,16 +90,12 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   transient xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile m_sXNodeFile = null;
 
   // CORBA
-  private void SetCORBA() throws org.omg.CORBA.OBJECT_NOT_EXIST
+  private void SetCORBA()
   {
-  	 	try {
   	 		if (m_sXNodeFile == null) {
    				//m_sXNodeFile = XMBXNodeFileHelper.bind(XMMiner.m_orb, "/xmminer_poa", "XMXNodeFile".getBytes());
    				m_sXNodeFile = new xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile();
 			}
-  		} catch (org.omg.CORBA.OBJECT_NOT_EXIST e) {
-  				throw e;
-  		}
   }// end of SetCorba
 
   private void save(String filename)
@@ -146,7 +142,6 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   // Edit
   public int Edit(JFrame frame, XMGraph graph)
   {
-  		try {
     		System.out.println("Edit is called....");
     		SetCORBA();
 
@@ -182,15 +177,10 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
                             return XMGESTAT_EDIT_NOCHANGE;
     		}
             return XMGESTAT_EDIT_NOCHANGE;
-    	} catch (org.omg.CORBA.OBJECT_NOT_EXIST e) {
-    		CXMDialog.errorDialog(new JPanel(), "서버객체를 찾을 수 없습니다.\n접근 환경을 확인해주십시오.");
-    		return XMGESTAT_EDIT_NOCHANGE;
-    	}
   }
 
   public int Run(JFrame frame, XMGraph graph)
   {
-  		try {
     			SetCORBA();
     		String str[] = {System.getProperty("minerdir") + "/xmminer/user/"};//"/XM-Miner/xmminer/user"); 수정 2002.09.22
     		m_sXNodeFile.setProjectInfo(new FilePath(str, graph.GetProjectName()));
@@ -224,10 +214,6 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     			m_sXNodeFile.disconnect();
 
     			return(0);
-    	} catch (org.omg.CORBA.OBJECT_NOT_EXIST e) {
-    		CXMDialog.errorDialog(new JPanel(), "서버객체를 찾을 수 없습니다.\n접근 환경을 확인해주십시오.");
-    		return 1;
-    	}
 
   }// end of Run
 

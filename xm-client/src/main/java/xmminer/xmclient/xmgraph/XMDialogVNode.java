@@ -630,23 +630,14 @@ System.out.println("#4");
   //transient xmminer.xmvbj.xmgraph.XMBDialogVNode m_sDialogVNode = null;
   transient xmminer.xmserver.xmgraph.XMBDialogVNode m_sDialogVNode = null;
 
-  private void SetCORBA() throws org.omg.CORBA.OBJECT_NOT_EXIST
+  private void SetCORBA()
   {
     if (m_sDialogVNode == null)
     {
       // Get the manager Id
       // Locate an account manager. Give the full POA name and the servant ID.
-      try
-      {
         //m_sDialogVNode = xmminer.xmvbj.xmgraph.XMBDialogVNodeHelper.bind(XMMiner.m_orb, "/xmminer_poa", "XMDialogVNode".getBytes());
         m_sDialogVNode = new xmminer.xmserver.xmgraph.XMBDialogVNode();
-      }
-      catch (org.omg.CORBA.OBJECT_NOT_EXIST e)
-      {
-        m_sDialogVNode = null;
-        System.out.println("CORBA object XMDialogVNode does not exist.");
-        throw(e);
-      }
     }
   }
 
