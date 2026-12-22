@@ -62,6 +62,7 @@ JDK 1.2.2와 `make.bat`(평범한 `javac`)으로만 빌드되던 XM-Miner(Java �
 9. C8~C11 REST 전환: 표·파일·그래프 / 데이터 노드 / C4.5·신경망 / 회귀·연관·순차 / DB 노드(C7 뒤, C11은 C6 뒤)
 10. C12 `rest-cutover`: 클라이언트가 서버 모듈 없이 HTTP로만 통신(C5, C8~C11 뒤)
 11. C13 `db-password-crypto`: 메타 파일 비밀번호를 AES-GCM으로 암호화(C6 뒤)
+12. 후속(기준선 커밋의 보안 리뷰에서 나옴): `xmminer/xmclient/XMMinerFrame.java`가 프로젝트 그래프를 검증 없이 `ObjectInputStream.readObject`로 읽습니다. 허용 클래스만 받는 `ObjectInputFilter`를 C4 또는 C12의 요구사항으로 넣습니다(예전 파일 호환이 필요 없으므로 형식 교체도 가능).
 
 공통 전제: JDK는 PATH에 없으므로 Gradle 명령은 저장소 루트에서 `JAVA_HOME=$HOME/.sdkman/candidates/java/current ./gradlew --no-daemon …`으로 실행합니다.
 

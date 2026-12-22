@@ -45,7 +45,7 @@ none: 사용자에게 보이는 동작은 바뀌지 않습니다. 개발자는 �
 
 ## Scope
 
-- write: `.moai/tools/cp949-to-utf8.sh`, CP949 `.java` 157개(`xmminer/**`), `.moai/specs/SPEC-20261222-source-utf8/spec.md`
+- write: `.moai/tools/cp949-to-utf8.sh`, CP949 `.java` 157개(`xmminer/**`), `.moai/specs/SPEC-20261222-source-utf8/spec.md`, 상위 SPEC `.moai/specs/SPEC-20261222-java21-gradle-migration/spec.md`의 Plan 한 줄(역직렬화 후속, 첫 문서 커밋)
 - read-only: 나머지 전체
 - forbidden: `make.bat`, `environment.properties`, `xmfiles/**`, 이미지, `.claude/**`
 
