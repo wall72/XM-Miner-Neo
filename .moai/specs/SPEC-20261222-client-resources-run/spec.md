@@ -59,7 +59,7 @@ README를 Gradle 기준으로 다시 씁니다: JDK 21, `./gradlew build`·`test
 
 ## Scope
 
-- write: 이 SPEC, `.gitattributes`(`licenses/*.txt -whitespace` 한 줄: 업스트림과 바이트가 같아야 하는 LGPL 원문을 공백 검사에서 뺌), 상위 SPEC의 Plan 후속 작업 줄, `xm-client/build.gradle.kts`, `xm-server/build.gradle.kts`(`tasks.test`의 libmeta 경로 한 줄), `xm-client/src/main/resources/**`, `xm-core/src/main/resources/**`, `xmminer/**`(이동해 나가는 쪽과 삭제), `xm-client/src/main/java/xmminer/xmclient/{XMMiner,XMSplash,XMAppHome}.java`, `xmgraph/XMNode.java`, `xmgraph/xmmnode/xmmnodec45/{TreeDLG,XMMNodeC45DLG}.java`, `xmgraph/xmmnode/xmmnodeassociationrule/assoInputDialog.java`, `xmgraph/xmmnode/xmmnodesequencerule/seqInputDialog.java`, `xmgraph/xmmnode/xmmnodeneuralnetwork/XMMNodeNeuralDialog.java`, `xmgraph/xmmnode/xmmnoderegression/XMDialogEditMNodeRegression.java`, `xmgraph/xmxnode/xmxnodefile/filexscr/{FileSelectPanel,Dialog_Preview}.java`, `xmgraph/xmxnode/xmxnodefile/filextable/DirectoryTableModel.java`(모두 `xm-client/src/main/java/xmminer/xmclient/` 아래), `xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodefile/XMBXNodeFile.java`, 테스트 `xm-client/src/test/java/xmminer/xmclient/{BundledResourceTest,XMAppHomeTest}.java`, `xm-server/src/test/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodefile/{XMBXNodeFileProjectInfoTest,XmTestProject}.java`(XmTestProject는 주석 한 줄), `make.bat`(삭제), `environment.properties`(삭제), `README.md`, `NOTICE`, `licenses/jfreechart-licence-LGPL.txt`
+- write: 이 SPEC, `.gitattributes`(`licenses/*.txt -whitespace` 한 줄: 업스트림과 바이트가 같아야 하는 LGPL 원문을 공백 검사에서 뺌), 상위 SPEC의 Plan 후속 작업 줄, `xm-client/build.gradle.kts`, `xm-server/build.gradle.kts`(`tasks.test`의 libmeta 경로 한 줄), `xm-client/src/main/resources/**`, `xm-core/src/main/resources/**`, `xmminer/**`(이동해 나가는 쪽과 삭제), `xm-client/src/main/java/xmminer/xmclient/{XMMiner,XMSplash,XMAppHome,XMMinerFrame}.java`(XMMinerFrame은 AC-12 결함 수정만), `xmgraph/xmxnode/xmxnodefile/XMXNodeFile.java`(임시 파일 위치만), `xmgraph/XMNode.java`, `xmgraph/xmmnode/xmmnodec45/{TreeDLG,XMMNodeC45DLG}.java`, `xmgraph/xmmnode/xmmnodeassociationrule/assoInputDialog.java`, `xmgraph/xmmnode/xmmnodesequencerule/seqInputDialog.java`, `xmgraph/xmmnode/xmmnodeneuralnetwork/XMMNodeNeuralDialog.java`, `xmgraph/xmmnode/xmmnoderegression/XMDialogEditMNodeRegression.java`, `xmgraph/xmxnode/xmxnodefile/filexscr/{FileSelectPanel,Dialog_Preview}.java`, `xmgraph/xmxnode/xmxnodefile/filextable/DirectoryTableModel.java`(FileSelectPanel·DirectoryTableModel은 AC-12 결함 수정 줄 포함)(모두 `xm-client/src/main/java/xmminer/xmclient/` 아래), `xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodefile/XMBXNodeFile.java`, 테스트 `xm-client/src/test/java/xmminer/xmclient/{BundledResourceTest,XMAppHomeTest}.java`, `xm-server/src/test/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodefile/{XMBXNodeFileProjectInfoTest,XmTestProject}.java`(XmTestProject는 주석 한 줄), `make.bat`(삭제), `environment.properties`(삭제), `README.md`, `NOTICE`, `licenses/jfreechart-licence-LGPL.txt`
 - read-only: `xmfiles/**`, 골든 파일, 그 밖의 `src/main`
 - forbidden: 루트 `build.gradle.kts`, `settings.gradle.kts`, `gradle/**`, `.moai/project.yaml`, `.claude/**`
 - 테스트와 AC는 사용자의 실제 앱 홈을 건드리지 않고 스크래치 경로만 씁니다.
@@ -75,6 +75,7 @@ README를 Gradle 기준으로 다시 씁니다: JDK 21, `./gradlew build`·`test
 7. 라이선스 고지: `NOTICE`, 업스트림에서 받은 `licenses/jfreechart-licence-LGPL.txt`(원문을 직접 쓰지 않음, sha256을 커밋 메시지에 적음).
 8. `make.bat` 삭제 커밋(그 파일 하나만).
 9. README.
+11. (AC-12 1차 확인 실패 뒤 추가, 사용자 승인 2026-12-23) 화면 결함을 테스트 먼저 고칩니다: 디렉터리 선택 때 `FileSelectPanel.java:511`의 `getLeadSelectionPath()` NPE → `getSelectionPath()`; 내 컴퓨터 창의 `C:` 고정(`:406`,`:408`)과 `DirectoryTableModel.java:24-26`의 null 목록, `:44`의 빈 폴더 예외; 저장 이름에 `.xmf`가 없으면 붙이고 쓰기 실패 때 오류 대화상자(`XMMinerFrame.java:1275-1314`); About 창은 `setLocationRelativeTo`(`XMMinerFrame.java:1557-1563`); `xmxnodefile.tmp`를 작업 디렉터리 대신 앱 홈 아래에(`XMXNodeFile.java:153,169,174`). 바뀐 부분을 다시 감사하고 사용자가 AC-12를 다시 확인합니다. 한글 깨짐(폰트 없음)은 UI 영문화 SPEC(C5b)에서 다룹니다.
 10. AC-1~AC-11을 실행하고 Result를 적은 뒤, 사용자에게 AC-12 체크리스트를 드립니다. 답을 받으면 Result에 기록하고, 화면에서 나온 결함은 상위 SPEC 후속 작업으로 넘깁니다.
 
 ## Risks
@@ -103,6 +104,7 @@ README를 Gradle 기준으로 다시 씁니다: JDK 21, `./gradlew build`·`test
 - Q2: 코드가 읽지 않는 레거시 파일 5개를 어떻게 할까? → A: git에서 삭제 (Recommended)
 - Q3: 화면 체크리스트 확인을 C5 완료 조건에 넣을까? → A: 넣는다 (Recommended)
 - Q4: 샘플 CSV 12개를 배포본에 넣을까? → A: 넣지 않음 (Recommended)
+- Q6: AC-12 결함 수정을 위해 XMMinerFrame·XMXNodeFile과 FileSelectPanel·DirectoryTableModel의 다른 줄을 범위에 넣을까? → A: 범위 추가 승인 (Recommended)
 - Q5: 승인 뒤 고친 AC-2·AC-4 검사 명령, 범위(`.gitattributes`), AC-12 문구(8항목)를 승인할까? → A: 수정 승인 (Recommended)
 
 ## Result
