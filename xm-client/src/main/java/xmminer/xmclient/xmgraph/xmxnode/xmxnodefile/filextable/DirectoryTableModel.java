@@ -14,8 +14,8 @@ public class DirectoryTableModel extends AbstractTableModel
 {
     Object[][] data = null;
     String[] columnNames = { "이름", "크기", "형식", "수정한 날짜" };
-  	 ImageIcon textIcon = new ImageIcon(DirectoryTableModel.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/document.gif"));
-  	 ImageIcon folderIcon = new ImageIcon(DirectoryTableModel.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/cf.gif"));
+    ImageIcon textIcon = new ImageIcon(DirectoryTableModel.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/document.gif"));
+    ImageIcon folderIcon = new ImageIcon(DirectoryTableModel.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/cf.gif"));
 
     // case for client directory
     public DirectoryTableModel(String selectedFilename)
