@@ -50,20 +50,24 @@ public class XMBXNodeFile implements Runnable
     		isDisconnect = false;
 
    			//2002.10.03 C/S 추가
+   			// env 파일은 앱 홈(minerdir) 아래에 있습니다. 읽지 못하면 작업 디렉터리에 프로젝트 폴더를 만들지 않고 돌아갑니다
+   			// (SPEC-20261222-client-resources-run REQ-5, REQ-6).
+   			String envfile = System.getProperty("minerdir") + "/environment.properties";
 			try{
 				dirProperties = new Properties();
-   				dirProperties.load(new FileInputStream("environment.properties"));
+   				dirProperties.load(new FileInputStream(envfile));
 
 				_workfilepath = dirProperties.getProperty("DIR1") + "/"; //prj.path[0]; 2002.09.29 C/S 수정
 				System.out.println("_workfilepath = " + _workfilepath);
     		} catch (IOException e) {
       			System.out.println(e.getMessage());
+      			return;
     		}
 
   			_projectname = prj.filename;
   			keeper = null;
   			thread = null;
-  			dir_init("environment.properties");
+  			dir_init(envfile);
  			System.out.println("setProjectInfo [XMBXNodeFileImpl] is end... projectname is " + _projectname);	
  			_workfilepath += _projectname + "/";
  			File dir = new File(_workfilepath);
