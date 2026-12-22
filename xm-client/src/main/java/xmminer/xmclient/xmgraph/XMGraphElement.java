@@ -308,9 +308,9 @@ public class XMGraphElement implements Serializable
   }
 
   // Run
-  public static final int XMGESTAT_RUN_NORUN		= 1;
-  public static final int XMGESTAT_RUN_SUCCESS		= 0;
-  public static final int XMGESTAT_RUN_ERROR		= -1;
+  public static final int XMGESTAT_RUN_NORUN		= XMGEStatus.RUN_NORUN;
+  public static final int XMGESTAT_RUN_SUCCESS		= XMGEStatus.RUN_SUCCESS;
+  public static final int XMGESTAT_RUN_ERROR		= XMGEStatus.RUN_ERROR;
   transient Thread m_threadRun = null;
   transient Thread m_threadProgress = null;
   transient JDialog m_dialog;
