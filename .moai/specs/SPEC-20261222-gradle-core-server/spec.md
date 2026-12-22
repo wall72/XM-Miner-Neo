@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261222-gradle-core-server
 title: "Gradle 9.9.4 래퍼와 xm-core·xm-server 모듈(Java 21)"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-22
 approval: {by: user, at: 2026-12-22, basis: "4개 모두 승인 (Recommended)", digest: "sha256:cddd310708fd168b26cfc58ef51dc1a29e0f9f7c18a2b97a1a52a33b4e6b927b"}
