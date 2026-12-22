@@ -97,8 +97,9 @@ class C45CharacterizationTest {
         if (tree) {
             int size = node.GetTreeSize();
             d.section("tree view (" + size + ")");
+            // 트리 문자열은 가지 줄이 공백으로 끝나므로, 줄 끝 공백이 골든에 남지 않도록 대괄호로 감쌉니다.
             for (int i = 0; i < size; i++) {
-                d.line(node.GetIndentNum(i) + " " + node.GetTreeString(i));
+                d.line(node.GetIndentNum(i) + " [" + node.GetTreeString(i) + "]");
             }
         }
         d.rows(p.name(), "arc2", false);

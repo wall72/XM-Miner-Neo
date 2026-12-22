@@ -1,74 +1,74 @@
 ## tree view (70)
-0 education = HS-grad :    <=50K  (192.0/31.03)
-0 education = 11th :    <=50K  (42.0/3.78)
-0 education = 9th :    <=50K  (12.0/1.3)
-0 education = Assoc-voc :    <=50K  (24.0/5.96)
-0 education = Assoc-acdm :    <=50K  (23.0/5.95)
-0 education = 10th :    <=50K  (30.0/2.55)
-0 education = 7th-8th :    <=50K  (24.0/1.34)
-0 education = 12th :    <=50K  (11.0/1.3)
-0 education = 5th-6th :    <=50K  (8.0/1.27)
-0 education = 1st-4th :    <=50K  (1.0/0.75)
-0 education = Preschool :    <=50K  (1.0/0.75)
-0 education = Some-college : 
-1 age <= 33.0:   <=50K  (99.0/2.6)
-1 age > 33.0:
-2 workclass = Self-emp-not-inc :    <=50K  (8.0/3.47)
-2 workclass = ? :    <=50K  (9.0/1.28)
-2 workclass = Self-emp-inc :    >50K  (8.0/2.39)
-2 workclass = Local-gov :    <=50K  (5.0/2.27)
-2 workclass = Federal-gov :    <=50K  (0.0)
-2 workclass = Private : 
-3 age <= 34.0:   >50K  (3.0/1.11)
-3 age > 34.0:
-4 age <= 39.0:   <=50K  (19.0/4.81)
-4 age > 39.0:
-5 age > 62.0:   <=50K  (13.0/1.31)
-5 age <= 62.0:
-6 hours-per-week <= 19.0:   >50K  (4.0/3.08)
-6 hours-per-week > 19.0:
-7 hours-per-week <= 30.0:   <=50K  (8.0/4.47)
-7 hours-per-week > 30.0:   >50K  (35.0/16.54)
-2 workclass = State-gov : 
-3 hours-per-week > 60.0:   <=50K  (2.0/1.0)
-3 hours-per-week <= 60.0:
-4 sex = Female :    <=50K  (3.0/2.05)
-4 sex = Male :    >50K  (2.0/1.0)
-0 education = Masters : 
-1 hours-per-week <= 40.0:   <=50K  (21.0/6.99)
-1 hours-per-week > 40.0:   >50K  (26.0/9.18)
-0 education = Bachelors : 
-1 age <= 28.0:   <=50K  (24.0/1.34)
-1 age > 28.0:
-2 workclass = ? :    <=50K  (11.0/2.45)
-2 workclass = State-gov :    >50K  (5.0/3.23)
-2 workclass = Self-emp-inc :    >50K  (5.0/2.27)
-2 workclass = Federal-gov :    <=50K  (3.0/2.05)
-2 workclass = Self-emp-not-inc : 
-3 age <= 40.0:   <=50K  (3.0/1.11)
-3 age > 40.0:
-4 age <= 44.0:   <=50K  (6.0/2.32)
-4 age > 44.0:   >50K  (7.0/3.41)
-2 workclass = Private : 
-3 age <= 30.0:   <=50K  (3.0/2.05)
-3 age > 30.0:
-4 age <= 56.0:   >50K  (35.0/8.23)
-4 age > 56.0:
-5 sex = Female :    <=50K  (3.0/1.11)
-5 sex = Male :    >50K  (3.0/1.11)
-2 workclass = Local-gov : 
-3 age <= 41.0:   <=50K  (7.0/1.25)
-3 age > 41.0:   >50K  (3.0/2.05)
-0 education = Doctorate : 
-1 workclass = Self-emp-not-inc :    >50K  (0.0)
-1 workclass = ? :    >50K  (0.0)
-1 workclass = Private :    <=50K  (3.0/2.05)
-1 workclass = State-gov :    >50K  (3.0/1.11)
-1 workclass = Self-emp-inc :    <=50K  (1.0/0.75)
-1 workclass = Local-gov :    >50K  (0.0)
-1 workclass = Federal-gov :    >50K  (0.0)
-0 education = Prof-school : 
-1 age <= 33.0:   <=50K  (6.0/3.34)
+0 [education = HS-grad :    <=50K  (192.0/31.03)]
+0 [education = 11th :    <=50K  (42.0/3.78)]
+0 [education = 9th :    <=50K  (12.0/1.3)]
+0 [education = Assoc-voc :    <=50K  (24.0/5.96)]
+0 [education = Assoc-acdm :    <=50K  (23.0/5.95)]
+0 [education = 10th :    <=50K  (30.0/2.55)]
+0 [education = 7th-8th :    <=50K  (24.0/1.34)]
+0 [education = 12th :    <=50K  (11.0/1.3)]
+0 [education = 5th-6th :    <=50K  (8.0/1.27)]
+0 [education = 1st-4th :    <=50K  (1.0/0.75)]
+0 [education = Preschool :    <=50K  (1.0/0.75)]
+0 [education = Some-college : ]
+1 [age <= 33.0:   <=50K  (99.0/2.6)]
+1 [age > 33.0:]
+2 [workclass = Self-emp-not-inc :    <=50K  (8.0/3.47)]
+2 [workclass = ? :    <=50K  (9.0/1.28)]
+2 [workclass = Self-emp-inc :    >50K  (8.0/2.39)]
+2 [workclass = Local-gov :    <=50K  (5.0/2.27)]
+2 [workclass = Federal-gov :    <=50K  (0.0)]
+2 [workclass = Private : ]
+3 [age <= 34.0:   >50K  (3.0/1.11)]
+3 [age > 34.0:]
+4 [age <= 39.0:   <=50K  (19.0/4.81)]
+4 [age > 39.0:]
+5 [age > 62.0:   <=50K  (13.0/1.31)]
+5 [age <= 62.0:]
+6 [hours-per-week <= 19.0:   >50K  (4.0/3.08)]
+6 [hours-per-week > 19.0:]
+7 [hours-per-week <= 30.0:   <=50K  (8.0/4.47)]
+7 [hours-per-week > 30.0:   >50K  (35.0/16.54)]
+2 [workclass = State-gov : ]
+3 [hours-per-week > 60.0:   <=50K  (2.0/1.0)]
+3 [hours-per-week <= 60.0:]
+4 [sex = Female :    <=50K  (3.0/2.05)]
+4 [sex = Male :    >50K  (2.0/1.0)]
+0 [education = Masters : ]
+1 [hours-per-week <= 40.0:   <=50K  (21.0/6.99)]
+1 [hours-per-week > 40.0:   >50K  (26.0/9.18)]
+0 [education = Bachelors : ]
+1 [age <= 28.0:   <=50K  (24.0/1.34)]
+1 [age > 28.0:]
+2 [workclass = ? :    <=50K  (11.0/2.45)]
+2 [workclass = State-gov :    >50K  (5.0/3.23)]
+2 [workclass = Self-emp-inc :    >50K  (5.0/2.27)]
+2 [workclass = Federal-gov :    <=50K  (3.0/2.05)]
+2 [workclass = Self-emp-not-inc : ]
+3 [age <= 40.0:   <=50K  (3.0/1.11)]
+3 [age > 40.0:]
+4 [age <= 44.0:   <=50K  (6.0/2.32)]
+4 [age > 44.0:   >50K  (7.0/3.41)]
+2 [workclass = Private : ]
+3 [age <= 30.0:   <=50K  (3.0/2.05)]
+3 [age > 30.0:]
+4 [age <= 56.0:   >50K  (35.0/8.23)]
+4 [age > 56.0:]
+5 [sex = Female :    <=50K  (3.0/1.11)]
+5 [sex = Male :    >50K  (3.0/1.11)]
+2 [workclass = Local-gov : ]
+3 [age <= 41.0:   <=50K  (7.0/1.25)]
+3 [age > 41.0:   >50K  (3.0/2.05)]
+0 [education = Doctorate : ]
+1 [workclass = Self-emp-not-inc :    >50K  (0.0)]
+1 [workclass = ? :    >50K  (0.0)]
+1 [workclass = Private :    <=50K  (3.0/2.05)]
+1 [workclass = State-gov :    >50K  (3.0/1.11)]
+1 [workclass = Self-emp-inc :    <=50K  (1.0/0.75)]
+1 [workclass = Local-gov :    >50K  (0.0)]
+1 [workclass = Federal-gov :    >50K  (0.0)]
+0 [education = Prof-school : ]
+1 [age <= 33.0:   <=50K  (6.0/3.34)]
 ## rows arc2 (732)
 73|Self-emp-not-inc|Some-college|Female|1|<=50K|<=50K
 54|?|Masters|Male|1|<=50K|<=50K
