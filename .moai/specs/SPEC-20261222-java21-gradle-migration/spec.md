@@ -67,6 +67,7 @@ JDK 1.2.2와 `make.bat`(평범한 `javac`)으로만 빌드되던 XM-Miner(Java �
 14. 후속(C3 특성화에서 나옴): C4.5 규칙이 100개를 넘으면 NPE(`XMCRules.java:327-357`), 연관 규칙 `AssoRule.java:47`의 `\` 경로(호출되지 않는 `write_rules_file`, `AssoRule.java:259-264`에서만 쓰는 미사용 코드라 지금은 영향 없음), DB X노드 미검증(C6·C11에서 목 또는 실제 DB로 확인).
 15. 후속(C4에서 나옴): 역직렬화 허용 목록은 C12에서(노드가 transient 없는 Swing 필드 `m_dialog` 등을 직렬화함; 다른 역직렬화 지점 6곳: 클라이언트 XMXNodeFile.java:114, HeaderSetPanel.java:770, ModifyPanel.java:526,535, 서버 XMBXNodeFile.java:345, CXMColumnInfoManager.java:33), C5에서 확인할 것(`..`를 쓰는 getResource가 jar에서 동작하는지, cwd 상대 이미지 경로, 없는 파일 `angel1.gif`, `minerdir` 경로, JFreeChart LGPL 고지), 열기 실패 때 `m_graph.m_file` NPE(XMMinerFrame.java:1257-1267).
 16. 후속(C4 감사에서 나옴): `XMChartFactory`의 STACKING_BAR는 한 계열 안에서 X가 같은 점을 마지막 값으로 덮어씁니다(표시만 다름). 한 차트의 Y 계열 이름이 겹치면 `XYSeriesCollection.addSeries`가 예외를 던져 차트 없이 대화상자가 뜰 수 있습니다(실제 데이터에서는 미확인). 실제 `XMChartDataModel`·`XMFChartDataModel`을 거치는 경계 테스트가 없습니다. C5에서 앱을 실행해 차트를 볼 때 함께 확인합니다.
+17. 후속(C5에서 나옴): `XMMinerLoadTest.java:15` 낡은 주석, 상대 `-PminerDir`가 xm-client 폴더 기준으로 풀림, `.moai/project.yaml`의 build_command(`make.bat`)를 `/moai project`로 갱신.
 
 공통 전제: JDK는 PATH에 없으므로 Gradle 명령은 저장소 루트에서 `JAVA_HOME=$HOME/.sdkman/candidates/java/current ./gradlew --no-daemon …`으로 실행합니다.
 

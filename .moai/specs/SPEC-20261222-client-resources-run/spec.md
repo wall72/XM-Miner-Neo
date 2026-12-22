@@ -55,7 +55,7 @@ README를 Gradle 기준으로 다시 씁니다: JDK 21, `./gradlew build`·`test
 - AC-9 (REQ-10): `make.bat`과 레거시 파일 5개가 없고, `make.bat` 삭제 커밋은 그 파일 하나만 지운다 · verify: `git ls-files make.bat environment.properties '*Thumbs.db' '*descript.ion' '*test.kwx' 'xmminer/user/*' | wc -l` → `0`, `git show --name-status --format= <make.bat 삭제커밋>` → `D	make.bat` 한 줄, `git grep -n 'make\.bat' HEAD -- . ':!.moai'; test $? -eq 1`
 - AC-10 (REQ-11): README가 Gradle 기준이다 · verify: `README.md`에서 `JDK 21`, `./gradlew build`, `:xm-client:run`, `:xm-client:installDist`, `.xmminer`, `LGPL` 각각 `grep -cF` → `1` 이상, `grep -c 'make.bat' README.md` → `0`
 - AC-11 (REQ-12): 전체 빌드가 통과하고 골든이 그대로다 · verify: `./gradlew --no-daemon build --rerun-tasks` → exit 0, `git diff --name-only <base>..HEAD -- xm-server/src/test/resources/golden | wc -l` → `0`, 직후 `git status --porcelain --untracked-files=all -- . ':(exclude).claude' ':(exclude).moai/manifests/claude-settings.json' | wc -l` → `0`
-- AC-12 (REQ-2, REQ-3, REQ-7): 사용자가 화면 체크리스트를 확인한다 · verify: 사용자가 `./gradlew :xm-client:run -PminerDir=<S>/check`로 앱을 띄워 다음 7항목의 통과 여부를 알려 주고, 그 답을 Result에 기록한다 — (1) 스플래시와 메뉴·툴바 아이콘, (2) 파일 X노드를 추가하면 노드 아이콘, (3) 파일 X노드 대화상자의 폴더·문서 아이콘, `xmfiles`에 둔 CSV 목록, 미리보기 아이콘, (4) 회귀·연관·순차·C4.5·신경망 대화상자의 배너와 C4.5 트리 아이콘, (5) 차트 9종(STACKING_BAR의 같은 X, 계열 이름 중복 포함), (6) 프로젝트 저장 뒤 다시 열기, (7) Help > About 이미지, (8) `-PminerDir`를 일반 파일 경로로 주고 실행하면 경로가 든 오류 대화상자가 뜨고, 닫으면 앱이 끝남
+- AC-12 (REQ-2, REQ-3, REQ-7): 사용자가 화면 체크리스트를 확인한다 · verify: 사용자가 `./gradlew :xm-client:run -PminerDir=<S>/check`로 앱을 띄워 다음 8항목의 통과 여부를 알려 주고, 그 답을 Result에 기록한다 — (1) 스플래시와 메뉴·툴바 아이콘, (2) 파일 X노드를 추가하면 노드 아이콘, (3) 파일 X노드 대화상자의 폴더·문서 아이콘, `xmfiles`에 둔 CSV 목록, 미리보기 아이콘, (4) 회귀·연관·순차·C4.5·신경망 대화상자의 배너와 C4.5 트리 아이콘, (5) 차트 9종(STACKING_BAR의 같은 X, 계열 이름 중복 포함), (6) 프로젝트 저장 뒤 다시 열기, (7) Help > About 이미지, (8) `-PminerDir`를 일반 파일 경로로 주고 실행하면 경로가 든 오류 대화상자가 뜨고, 닫으면 앱이 끝남
 
 ## Scope
 
@@ -103,3 +103,27 @@ README를 Gradle 기준으로 다시 씁니다: JDK 21, `./gradlew build`·`test
 - Q2: 코드가 읽지 않는 레거시 파일 5개를 어떻게 할까? → A: git에서 삭제 (Recommended)
 - Q3: 화면 체크리스트 확인을 C5 완료 조건에 넣을까? → A: 넣는다 (Recommended)
 - Q4: 샘플 CSV 12개를 배포본에 넣을까? → A: 넣지 않음 (Recommended)
+
+## Result
+
+검증 기준: 브랜치 `spec/client-resources-run-20261222`, head `69ce3cd860adfc9899c0bc2fa8cc054e41881739`, 기준선 `2b33be5b33fe543d64029cb43897ab570a90c960`, 2026-12-22 구현 에이전트가 `2b034e0`에서 AC-1~AC-11을 실행하고, 상위 세션이 `69ce3cd`에서 AC-4(화면 없는 형태), `moai check affected main..HEAD`(diff_check 0, ok), `moai trailer-check`(커밋 13개)를 다시 실행했습니다. 커밋: `f0b54f5` SPEC, `3c3fb86` AC-2 verify가 주석 줄을 세지 않게 보정, `82e1c4c` 실패하는 테스트, `22eba2e` 레거시 파일 5개 삭제, `81ed23e` `git mv` 116개(R100)와 xm-server libmeta 경로 한 줄(`<이동커밋>`), `21b72eb` 이미지 경로 62줄·스플래시·`XMAppHome`·`XMMiner.main`, `0360c80` `XMBXNodeFile`의 env 위치와 `XmTestProject` 주석, `fd21260` 고친 줄의 들여쓰기만 정리, `f36e501` application 플러그인·`run`·`installDist`, `5b01e94` `NOTICE`와 LGPL 원문(sha256 `a190dc9c8043755d90f8b0a75fa66b9e42d4af4c980bf5ddc633f0124db3cee7`), `235b808` `make.bat` 삭제, `2b034e0` README, `69ce3cd` `.gitattributes`의 `licenses/*.txt -whitespace`와 AC-4 verify를 화면 없이 실행하도록 보정.
+
+- AC-1: met — R100 `116`개, `git ls-files xmminer` `0`개
+- AC-2: met — `BundledResourceTest` 테스트 4개 통과(수정 전 레드: `..`·`./` 이름), 주석이 아닌 줄의 grep `0`개, jar의 이미지 항목 `114`개
+- AC-3: met — `XMAppHomeTest` 테스트 6개 통과
+- AC-4: met — `fails*` 테스트 2개 실행, 모두 통과. `minerdir`를 일반 파일로 준 설치본을 화면 없이 실행하면 exit `1`이고 stderr에 그 경로가 나오며 파일 내용은 그대로입니다. 화면이 있으면 오류 대화상자가 클릭을 기다립니다(AC-12의 (8)에서 확인).
+- AC-5: met — `XMBXNodeFileProjectInfoTest` 테스트 2개 통과(수정 전 레드: 작업 디렉터리에 프로젝트 폴더가 생김), `git status -- xm-server` `0`줄
+- AC-6: met — `timeout 90`으로 `run` → `124`, Exception 줄 `0`개, `environment.properties` 생성, 남은 프로세스 `0`개
+- AC-7: met — `installDist` exit 0, 경로 9개 중 없는 것 `0`개, 설치본 `timeout 15` → `124`, Exception `0`개, 남은 프로세스 `0`개, DIR0·DIR1은 절대 경로
+- AC-8: met — 업스트림 `licence-LGPL.txt`와 `cmp` exit 0, `NOTICE`의 세 문자열 각각 `1`·`2`·`1`개. 저장소 `LICENSE`는 MIT입니다.
+- AC-9: met — `make.bat`과 레거시 파일 5개 없음, `make.bat` 삭제 커밋은 `D	make.bat` 한 줄만 담음, `.moai` 밖에 `make.bat` 언급 없음
+- AC-10: met — README에서 `JDK 21` `1`개, `./gradlew build` `1`개, `:xm-client:run` `2`개, `:xm-client:installDist` `2`개, `.xmminer` `5`개, `LGPL` `1`개, `make.bat` `0`개
+- AC-11: met — `build --rerun-tasks` exit 0, 테스트 74개, 실패·오류·건너뜀 `0`개, 골든 diff `0`개, 작업 트리 깨끗함
+- AC-12: pending — 사용자 화면 확인 대기(체크리스트 8항목).
+- 참고(AC 아님): TDD 레드를 기록했습니다. `BundledResourceTest`와 `XMBXNodeFileProjectInfoTest`는 EXPECTED_RED, `XMAppHomeTest`는 컴파일 레드입니다.
+- 참고(AC 아님): LGPL 원문은 업스트림에서부터 줄 끝 공백과 빈 마지막 줄이 있습니다. 파일이 바이트 단위로 같아야 하므로 `.gitattributes`에서 `licenses/*.txt`의 공백 검사를 껐습니다.
+- 참고(AC 아님): 작업 중에 실제 사용자 홈의 `.xmminer`는 만들어지지 않았습니다(작업 전후로 확인).
+- 참고(AC 아님): `XMMinerLoadTest.java:15` 주석("XMMinerFrame cannot be built because image resources are missing (C5)")은 이제 맞지 않습니다.
+- 참고(AC 아님): 상대 경로 `-PminerDir`는 xm-client 폴더(JavaExec의 workingDir) 기준으로 풀립니다. README와 AC는 절대 경로를 씁니다.
+- 참고(AC 아님): `.moai/project.yaml`의 build_command가 아직 `make.bat`입니다. 머지 뒤 리더가 `/moai project`로 갱신합니다.
+- 참고(AC 아님): `HeaderSetPanel`, `HeaderSelectPanel`, `ModifyPanel`, `FileSelectPanel`에 예전 `./xmminer/…` 경로가 주석으로 남아 있습니다(코드 아님).
