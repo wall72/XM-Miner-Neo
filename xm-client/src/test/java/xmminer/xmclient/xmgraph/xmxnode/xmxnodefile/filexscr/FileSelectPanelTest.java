@@ -3,6 +3,7 @@ package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filexscr;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Point;
 import java.nio.file.Files;
@@ -113,6 +114,18 @@ class FileSelectPanelTest {
         FileSelectPanel p = panel(tmp.resolve("h"));
 
         assertEquals(userHome.toString(), p.selectedClientDirTreeNode);
-        assertEquals(2, p.jTable_cdir.getRowCount());
+        java.util.List<String> shown = new java.util.ArrayList<>();
+        for (int i = 0; i < p.jTable_cdir.getRowCount(); i++) {
+            shown.add(((JLabel) p.jTable_cdir.getValueAt(i, 0)).getText());
+        }
+        java.util.Collections.sort(shown);
+        // JDK가 user.home 아래에 .java(환경설정 저장소)를 만들 수 있으므로 기댓값은 폴더의 실제 목록입니다.
+        java.util.List<String> listed = new java.util.ArrayList<>();
+        try (java.util.stream.Stream<Path> s = Files.list(userHome)) {
+            s.forEach(f -> listed.add(f.getFileName().toString()));
+        }
+        java.util.Collections.sort(listed);
+        assertEquals(listed, shown);
+        assertTrue(shown.containsAll(java.util.List.of("local.csv", "sub")), shown.toString());
     }
 }
