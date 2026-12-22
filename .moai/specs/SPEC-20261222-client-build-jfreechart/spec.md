@@ -107,7 +107,7 @@ Swing 클라이언트 `xmminer/xmclient`의 `.java` 119개를 Gradle 모듈 `xm-
 - AC-5: met — `XMChartFactoryTest` 테스트 21개 통과
 - AC-6: met — 제목·꼬리말·격자·범례 검사 통과, `XMDialogChart.java`의 `new ChartPanel(` `1`개
 - AC-7: met — `skips*` 테스트 4개 실행, 모두 통과
-- AC-8: met — 별칭 줄 `3`개(`XMGraphElement.java:301-303`), `XMGEStatusAliasTest` 통과
+- AC-8: met — 별칭 줄 `3`개(`XMGraphElement.java:311-313`), `XMGEStatusAliasTest` 통과
 - AC-9: met — `eol=crlf` 속성 `2`개, 작업 트리의 `gradlew.bat`은 CRLF(blob은 LF 그대로, `core.autocrlf=input`)
 - AC-10: met — 래퍼 jar sha256 `621008af…cdaf8`, `distributionSha256Sum` 그대로, `wrapper` 태스크 실행 뒤 `gradlew`·`gradlew.bat`·properties 변경 없음
 - 참고(AC 아님): 전체 빌드에서 xm-core 1개, xm-server 35개, xm-client 26개 테스트가 통과했습니다.

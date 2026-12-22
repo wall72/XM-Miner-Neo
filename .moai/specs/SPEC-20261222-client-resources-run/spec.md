@@ -1,0 +1,105 @@
+---
+id: SPEC-20261222-client-resources-run
+title: "클라이언트 리소스 클래스패스 이동, 앱 홈, run·installDist, make.bat 삭제, README·라이선스 고지"
+status: approved
+revision: 1
+created: 2026-12-22
+approval: {by: user, at: 2026-12-22, basis: "승인 (Recommended)", digest: "sha256:73fb746541a6050a2a2ed4bad733107169dfd53c48178c7a4b8ad1a5aec4bf29"}
+parent: SPEC-20261222-java21-gradle-migration
+---
+
+# 클라이언트 리소스 클래스패스 이동, 앱 홈, run·installDist, make.bat 삭제, README·라이선스 고지
+
+## Intent
+
+Swing 데스크톱 앱이 Gradle에서 실제로 뜨고 동작하게 합니다. 지금은 이미지가 클래스패스 밖에 있어서 `XMMinerFrame.java:24`의 `new ImageIcon(null)`에서 NPE가 납니다. 번들 리소스(이미지 98개, 파일 대화상자 아이콘 16개, 라이브러리 메타 2개)를 `src/main/resources`로 옮기고, jar에서 동작하지 않는 `..`·작업 디렉터리 상대 경로를 클래스패스 이름으로 바꿉니다. 사용자 데이터는 앱 홈(기본 `~/.xmminer`, `-Dminerdir`로 변경)에 둡니다. `run`·`installDist`를 추가하고, `make.bat`을 지우고, README와 JFreeChart LGPL 고지를 씁니다. 마지막으로 사용자가 화면 체크리스트로 앱을 직접 확인합니다.
+
+## Docs
+
+README를 Gradle 기준으로 다시 씁니다: JDK 21, `./gradlew build`·`test`·`:xm-client:run`·`:xm-client:installDist`, 앱 홈 위치(`~/.xmminer`)와 바꾸는 방법, CSV를 둘 곳(`~/.xmminer/xmfiles`), 라이선스 고지 위치. MS-SQL 관련 줄은 C6에서 고칩니다. `.moai/project.yaml`의 빌드 명령(`make.bat`)은 머지 뒤 `/moai project`로 갱신합니다.
+
+## Non-goals
+
+- 역직렬화 허용 목록과 열기 실패 때 `m_graph.m_file` NPE(XMMinerFrame.java:1257-1267): 열기·저장 경로를 다시 짜는 C12에서 다룹니다.
+- 없는 아이콘 `angel1.gif`(MessageBox 3곳): 지금도 빈 아이콘이고 예외가 없으므로 그대로 둡니다.
+- 샘플 CSV 배포: 넣지 않습니다(사용자 답).
+- UI 개편, 경고 정리, MS-SQL 제거(C6)
+
+## Requirements
+
+- REQ-1: 저장소는 `xmminer/xmclient/images`와 `filexscr`의 번들 리소스를 같은 패키지 경로로 `xm-client/src/main/resources` 아래에, `xmlibmeta` 2개를 `xm-core/src/main/resources/xmminer/xmlib/xmlibmeta`에 내용 변경 없이 담아야 한다(shall).
+- REQ-2: `xm-client` 코드는 번들 이미지를 `..`나 작업 디렉터리 상대 경로 없이 클래스패스 절대 이름으로 읽어야 한다(shall).
+- REQ-3: When 앱이 시작되면, `XMMiner.main`은 프레임을 만들기 전에 `minerdir`(시스템 속성, 없으면 사용자 홈 아래 `.xmminer` 폴더)를 정하고 그 아래 `xmminer/user`, `xmminer/xmlib/xmlibmeta`(번들 사본), `xmfiles`, `environment.properties` 중 없는 것만 만들어야 한다(shall).
+- REQ-4 (REQ-3): IF 앱 홈을 만들거나 쓰지 못하면, THEN 앱은 경로와 원인을 알리고 프레임을 만들지 않은 채 0이 아닌 코드로 끝나야 한다(shall).
+- REQ-5: When 파일 X노드가 프로젝트 정보를 받으면, `XMBXNodeFile.setProjectInfo`는 `environment.properties`를 `minerdir` 아래에서 읽어야 한다(shall).
+- REQ-6 (REQ-5): IF 그 파일이 없거나 읽히지 않으면, THEN `setProjectInfo`는 작업 디렉터리 아래에 프로젝트 폴더를 만들지 않아야 한다(shall).
+- REQ-7: `xm-client` 빌드는 main 클래스가 `xmminer.xmclient.XMMiner`인 `run`과 `installDist`를 제공하고, `run`은 `-PminerDir`를 `minerdir` 시스템 속성으로 넘겨야 한다(shall).
+- REQ-8: When 작업자가 `./gradlew :xm-client:installDist`를 실행하면, 배포본은 `bin/` 시작 스크립트 2개, `lib/`의 모듈 jar 3개와 `jfreechart-1.5.6.jar`, `LICENSE`, `NOTICE`, `licenses/jfreechart-licence-LGPL.txt`를 담아야 한다(shall) · failure: none — 태스크가 실패하면 Gradle이 0이 아닌 코드로 끝나는 것이 기본 동작이다.
+- REQ-9: `NOTICE`는 JFreeChart 1.5.6이 고치지 않은 LGPL 라이브러리라는 것, POM의 라이선스 이름과 URL, 소스 위치, jar 교체 방법을 적고, `licenses/`의 LGPL 원문은 업스트림 v1.5.6 `licence-LGPL.txt`와 바이트가 같아야 한다(shall).
+- REQ-10: 저장소는 `make.bat`과 코드가 읽지 않는 레거시 파일 5개(`Thumbs.db`, `descript.ion`, `test.kwx`, `xmminer/user/this is a project dir.txt`, 루트 `environment.properties`)를 담지 않아야 한다(shall).
+- REQ-11: `README.md`는 JDK 21, `./gradlew build`·`test`·`:xm-client:run`·`:xm-client:installDist`, 앱 홈(사용자 홈 아래 `.xmminer` 폴더), LGPL 고지 위치를 적고 `make.bat`을 언급하지 않아야 한다(shall).
+- REQ-12: 기존 테스트와 골든 파일은 바뀌지 않고 통과해야 하며, `xm-server` 테스트는 xmlibmeta를 새 위치에서 읽어야 한다(shall).
+
+## Acceptance
+
+모든 명령은 저장소 루트에서 `JAVA_HOME=$HOME/.sdkman/candidates/java/current`를 붙여 실행합니다. `<base>`는 `2b33be5b33fe543d64029cb43897ab570a90c960`, `<이동커밋>`은 `git mv`만 담은 커밋, `<S>`는 저장소 밖 스크래치 폴더입니다. 화면이 필요한 AC(AC-6, AC-7의 실행, AC-12)는 `DISPLAY`가 있어야 합니다.
+
+- AC-1 (REQ-1): 116개가 R100으로 옮겨졌고 `xmminer/`가 비었다 · verify: `git diff -M --name-status --diff-filter=R <base>..<이동커밋> | grep -c '^R100'` → `116`, `git ls-files xmminer | wc -l` → `0`
+- AC-2 (REQ-2): 이미지 이름 규칙을 지키고 모두 클래스패스에서 찾아진다 · verify: `./gradlew --no-daemon :xm-client:test --tests '*BundledResourceTest'` → exit 0(수정 전 레드 기록), `/usr/bin/grep -rlaE 'getResource\("\.\./|ImageIcon\("\./' xm-client/src/main/java | wc -l` → `0`, installDist 뒤 `unzip -l xm-client/build/install/xm-client/lib/xm-client.jar | grep -cE 'xmminer/xmclient/(images|xmgraph/xmxnode/xmxnodefile/filexscr)/[^/]+\.(gif|jpg)$'` → `114`
+- AC-3 (REQ-3): 앱 홈 레이아웃이 만들어지고 기존 파일을 덮어쓰지 않는다 · verify: `./gradlew --no-daemon :xm-client:test --tests '*XMAppHomeTest'` → exit 0(메타 사본이 번들과 바이트가 같고, env의 DIR0·DIR1이 절대 경로이며, 고쳐 둔 env가 두 번째 준비 뒤에도 그대로인지 확인)
+- AC-4 (REQ-4): 앱 홈을 만들 수 없으면 실패한다 · verify: `--tests '*XMAppHomeTest.fails*'` → exit 0이고 실행된 테스트 1개 이상, 그리고 `<S>/afile`을 일반 파일로 만든 뒤 `env -C <S> JAVA_OPTS=-Dminerdir=<S>/afile <repo>/xm-client/build/install/xm-client/bin/xm-client; echo $?` → `1`
+- AC-5 (REQ-5, REQ-6): env 파일을 `minerdir`에서 읽고 작업 디렉터리를 더럽히지 않는다 · verify: `./gradlew --no-daemon :xm-server:test --rerun --tests '*XMBXNodeFileProjectInfoTest'` → exit 0(수정 전 레드 기록), 직후 `git status --porcelain --untracked-files=all -- xm-server | wc -l` → `0`
+- AC-6 (REQ-7): `run`으로 앱이 예외 없이 뜬다 · verify: `timeout 90 ./gradlew --no-daemon -q :xm-client:run -PminerDir=<S>/h1 > <S>/run.log 2>&1; echo $?` → `124`, `grep -c Exception <S>/run.log` → `0`, `test -f <S>/h1/environment.properties`, 끝난 뒤 `pgrep -f xmminer.xmclient.XMMiner | wc -l` → `0`
+- AC-7 (REQ-8): 배포본 레이아웃이 맞고 설치본이 뜬다 · verify: `./gradlew --no-daemon :xm-client:installDist` 뒤 `bin/xm-client bin/xm-client.bat lib/xm-client.jar lib/xm-server.jar lib/xm-core.jar lib/jfreechart-1.5.6.jar LICENSE NOTICE licenses/jfreechart-licence-LGPL.txt` 중 `xm-client/build/install/xm-client/` 아래에 없는 것 → `0`개, `env -C <S> JAVA_OPTS=-Dminerdir=<S>/h2 timeout 15 <repo>/xm-client/build/install/xm-client/bin/xm-client > <S>/inst.log 2>&1; echo $?` → `124`, `grep -c Exception <S>/inst.log` → `0`
+- AC-8 (REQ-9): 고지 내용과 원문이 업스트림과 같다 · verify: `curl -sSfo <S>/lgpl.txt https://raw.githubusercontent.com/jfree/jfreechart/v1.5.6/licence-LGPL.txt && cmp <S>/lgpl.txt licenses/jfreechart-licence-LGPL.txt` → exit 0, `grep -cF` 로 `NOTICE`에서 `GNU Lesser General Public Licence`, `jfreechart-1.5.6.jar`, `https://github.com/jfree/jfreechart` 각각 → `1` 이상
+- AC-9 (REQ-10): `make.bat`과 레거시 파일 5개가 없고, `make.bat` 삭제 커밋은 그 파일 하나만 지운다 · verify: `git ls-files make.bat environment.properties '*Thumbs.db' '*descript.ion' '*test.kwx' 'xmminer/user/*' | wc -l` → `0`, `git show --name-status --format= <make.bat 삭제커밋>` → `D	make.bat` 한 줄, `git grep -n 'make\.bat' HEAD -- . ':!.moai'; test $? -eq 1`
+- AC-10 (REQ-11): README가 Gradle 기준이다 · verify: `README.md`에서 `JDK 21`, `./gradlew build`, `:xm-client:run`, `:xm-client:installDist`, `.xmminer`, `LGPL` 각각 `grep -cF` → `1` 이상, `grep -c 'make.bat' README.md` → `0`
+- AC-11 (REQ-12): 전체 빌드가 통과하고 골든이 그대로다 · verify: `./gradlew --no-daemon build --rerun-tasks` → exit 0, `git diff --name-only <base>..HEAD -- xm-server/src/test/resources/golden | wc -l` → `0`, 직후 `git status --porcelain --untracked-files=all -- . ':(exclude).claude' ':(exclude).moai/manifests/claude-settings.json' | wc -l` → `0`
+- AC-12 (REQ-2, REQ-3, REQ-7): 사용자가 화면 체크리스트를 확인한다 · verify: 사용자가 `./gradlew :xm-client:run -PminerDir=<S>/check`로 앱을 띄워 다음 7항목의 통과 여부를 알려 주고, 그 답을 Result에 기록한다 — (1) 스플래시와 메뉴·툴바 아이콘, (2) 파일 X노드를 추가하면 노드 아이콘, (3) 파일 X노드 대화상자의 폴더·문서 아이콘, `xmfiles`에 둔 CSV 목록, 미리보기 아이콘, (4) 회귀·연관·순차·C4.5·신경망 대화상자의 배너와 C4.5 트리 아이콘, (5) 차트 9종(STACKING_BAR의 같은 X, 계열 이름 중복 포함), (6) 프로젝트 저장 뒤 다시 열기, (7) Help > About 이미지
+
+## Scope
+
+- write: 이 SPEC, 상위 SPEC의 Plan 후속 작업 줄, `xm-client/build.gradle.kts`, `xm-server/build.gradle.kts`(`tasks.test`의 libmeta 경로 한 줄), `xm-client/src/main/resources/**`, `xm-core/src/main/resources/**`, `xmminer/**`(이동해 나가는 쪽과 삭제), `xm-client/src/main/java/xmminer/xmclient/{XMMiner,XMSplash,XMAppHome}.java`, `xmgraph/XMNode.java`, `xmgraph/xmmnode/xmmnodec45/{TreeDLG,XMMNodeC45DLG}.java`, `xmgraph/xmmnode/xmmnodeassociationrule/assoInputDialog.java`, `xmgraph/xmmnode/xmmnodesequencerule/seqInputDialog.java`, `xmgraph/xmmnode/xmmnodeneuralnetwork/XMMNodeNeuralDialog.java`, `xmgraph/xmmnode/xmmnoderegression/XMDialogEditMNodeRegression.java`, `xmgraph/xmxnode/xmxnodefile/filexscr/{FileSelectPanel,Dialog_Preview}.java`, `xmgraph/xmxnode/xmxnodefile/filextable/DirectoryTableModel.java`(모두 `xm-client/src/main/java/xmminer/xmclient/` 아래), `xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodefile/XMBXNodeFile.java`, 테스트 `xm-client/src/test/java/xmminer/xmclient/{BundledResourceTest,XMAppHomeTest}.java`, `xm-server/src/test/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodefile/{XMBXNodeFileProjectInfoTest,XmTestProject}.java`(XmTestProject는 주석 한 줄), `make.bat`(삭제), `environment.properties`(삭제), `README.md`, `NOTICE`, `licenses/jfreechart-licence-LGPL.txt`
+- read-only: `xmfiles/**`, 골든 파일, 그 밖의 `src/main`
+- forbidden: 루트 `build.gradle.kts`, `settings.gradle.kts`, `gradle/**`, `.moai/project.yaml`, `.claude/**`
+- 테스트와 AC는 사용자의 실제 앱 홈을 건드리지 않고 스크래치 경로만 씁니다.
+
+## Plan
+
+1. 이 SPEC과 앞 SPEC의 줄 번호 보정을 첫 문서 커밋으로 넣습니다.
+2. 실패하는 테스트: `BundledResourceTest`(소스의 `.gif/.jpg/.png` 리터럴을 모아 `..`·`./` 금지, 클래스로더에서 찾아지는지 확인, `angel1.gif`만 허용 목록, 주석은 제외), `XMAppHomeTest`(컴파일 레드), `XMBXNodeFileProjectInfoTest`(`minerdir=@TempDir`, env를 지우면 작업 디렉터리에 폴더가 생기지 않음; 레드 단계에서 생긴 폴더는 finally에서 상대 경로로 지움). `xm-client` 테스트 JVM에 `xm.client.src.dir` 속성을 추가합니다.
+3. 레거시 파일 5개를 `git rm`으로 지웁니다.
+4. `git mv`만 담은 이동 커밋(116개, R100)과 `xm-server/build.gradle.kts`의 libmeta 경로 한 줄. 이 한 줄이 없으면 이 커밋에서 서버 테스트가 깨지므로 같은 커밋에 넣고 메시지에 적습니다.
+5. 코드 경로 수정: `..` 상대 `getResource` 56줄과 작업 디렉터리 상대 `ImageIcon` 6줄을 클래스패스 절대 이름으로, 스플래시(`XMMiner.java:31`, `XMSplash.java:33`)를 `getResource`로. 새 `XMAppHome`(경로 결정, 없는 것만 만들기와 복사, 실패 시 경로가 든 예외)과 `XMMiner.main` 첫머리 호출(실패하면 stderr와, 화면이 있으면 대화상자로 알린 뒤 `System.exit(1)`). `XMBXNodeFile.java:55,66`을 `minerdir` 아래로, 읽기 실패 때 작업 디렉터리에 폴더를 만들지 않고 돌아가게. `XmTestProject.java:19` 주석.
+6. 빌드·실행 설정: application 플러그인, `mainClass`, `run`의 `-PminerDir`, 배포본에 `LICENSE`·`NOTICE`·`licenses/`.
+7. 라이선스 고지: `NOTICE`, 업스트림에서 받은 `licenses/jfreechart-licence-LGPL.txt`(원문을 직접 쓰지 않음, sha256을 커밋 메시지에 적음).
+8. `make.bat` 삭제 커밋(그 파일 하나만).
+9. README.
+10. AC-1~AC-11을 실행하고 Result를 적은 뒤, 사용자에게 AC-12 체크리스트를 드립니다. 답을 받으면 Result에 기록하고, 화면에서 나온 결함은 상위 SPEC 후속 작업으로 넘깁니다.
+
+## Risks
+
+- 화면 AC는 WSLg가 있어야 돌아갑니다. 감사 환경에 화면이 없으면 미실행으로 기록합니다.
+- `timeout`으로 앱을 끊을 때 JVM이 남을 수 있습니다. `pgrep`으로 확인하고, 남으면 그 PID만 종료합니다.
+- `..` 경로 문제는 디렉터리 클래스패스(`run`)에서는 보이지 않으므로, 이름 규칙 테스트와 jar 검사가 필요합니다.
+- LGPL 원문을 받으려면 네트워크가 필요합니다. 법적 해석은 하지 않고 업스트림 문장과 파일을 그대로 옮깁니다.
+- 사용자가 앱을 처음 실행하면 실제 홈에 `~/.xmminer`가 생깁니다.
+
+## Decisions
+
+| Id | Decision | Basis | Undo |
+| --- | --- | --- | --- |
+| D-1 | 사용자 데이터의 기본 위치는 `~/.xmminer`이고 `-Dminerdir`로 바꿀 수 있다 | 사용자 답(Interview Q1) | 기본값을 바꾼다 |
+| D-2 | 코드가 읽지 않는 레거시 파일 5개는 git에서 지운다 | 사용자 답(Interview Q2) | 이력에서 되살린다 |
+| D-3 | 사용자의 화면 체크리스트 확인(AC-12)을 완료 조건에 넣는다 | 사용자 답(Interview Q3) | AC-12를 미확인으로 남긴다 |
+| D-4 | 샘플 CSV는 배포본에 넣지 않는다 | 사용자 답(Interview Q4) | 배포본에 넣고 첫 실행 때 복사한다 |
+| D-5 | 번들 리소스는 `src/main/resources`에 같은 패키지 경로로 두고 클래스패스 절대 이름으로 읽는다 | 리더 결정: `..`가 든 이름은 jar에서 null이 됨(프로브로 확인) | 디렉터리 클래스패스를 쓴다 |
+| D-6 | 기본 앱 홈은 시작 스크립트가 아니라 Java 코드(`XMAppHome`)에서 정한다 | 리더 결정: sh와 bat에서 사용자 홈을 같은 식으로 가리킬 수 없다 | `applicationDefaultJvmArgs`로 옮긴다 |
+| D-7 | `angel1.gif`는 그대로 두고, `m_graph.m_file` NPE는 C12로 미룬다 | 리더 결정: 앞의 것은 지금도 예외가 없고, 뒤의 것은 열기 경로를 다시 짜는 단계에서 고친다 | C5에서 고친다 |
+
+## Interview
+
+- Q1: 사용자 데이터(프로젝트, 작업 파일, 설정)를 기본으로 어디에 둘까? → A: ~/.xmminer (Recommended)
+- Q2: 코드가 읽지 않는 레거시 파일 5개를 어떻게 할까? → A: git에서 삭제 (Recommended)
+- Q3: 화면 체크리스트 확인을 C5 완료 조건에 넣을까? → A: 넣는다 (Recommended)
+- Q4: 샘플 CSV 12개를 배포본에 넣을까? → A: 넣지 않음 (Recommended)
