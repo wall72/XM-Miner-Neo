@@ -1,0 +1,102 @@
+---
+id: SPEC-20261222-java21-gradle-migration
+title: "레거시 XM-Miner를 Gradle 9.9.4 + Java 21로 이관"
+status: approved
+revision: 1
+created: 2026-12-22
+approval: {by: user, at: 2026-12-22, basis: "4개 모두 승인 (Recommended)", digest: "sha256:2cb7facb201602f7f8e94d99fd2939914bf45abd88c2eae38676da3ab39b16bd"}
+---
+
+# 레거시 XM-Miner를 Gradle 9.9.4 + Java 21로 이관
+
+## Intent
+
+JDK 1.2.2와 `make.bat`(평범한 `javac`)으로만 빌드되던 XM-Miner(Java 파일 283개, 약 7만 6천 줄, 테스트 없음)를 Gradle Kotlin DSL과 Java 21 빌드로 옮깁니다. 이 SPEC은 하위 SPEC들을 묶는 상위 SPEC이에요. 마이그레이션 후에도 Swing 데스크톱 앱은 그대로 유지합니다. 실제로는 쓰이지 않는 CORBA(VisiBroker) 계층은 Spring Boot REST API로, JCChart는 JFreeChart로 바꾸고, DB는 Oracle 19c만 지원하도록 정리합니다. 사용자는 이 프로젝트를 혼자 개발하는 개발자이고, 결과물은 같은 PC에서 Swing 클라이언트와 Spring Boot 서버를 함께 띄워 쓰는 데스크톱 앱입니다.
+
+## Docs
+
+빌드·실행 방법이 `make.bat`에서 `./gradlew` 명령으로 바뀝니다. README의 빌드 절은 C5(client-resources-run)에서 Gradle 기준으로 다시 씁니다. 이 상위 SPEC 자체가 바꾸는 사용자 문서는 없습니다.
+
+## Non-goals
+
+- 박싱 생성자 경고 251건, `finalize()`(ModifyPanel.java:544), raw type 같은 경고 정리
+- JPMS 모듈화, 패키지·클래스 이름 정리("CORBA"가 들어간 이름 포함)
+- UI 개편, 알고리즘 수정
+- 예전 버전이 저장한 프로젝트 파일(Java 직렬화) 호환
+- JCChart와 똑같은 화면 재현(원본 jar가 없어 비교할 수 없음)
+- 서버 원격 배포, 인증, TLS(서버는 같은 PC의 127.0.0.1에서만 띄움)
+- MS-SQL 지원(제거 대상)
+
+## Requirements
+
+- REQ-1: 각 하위 SPEC은 기존 동작을 바꾸는 커밋보다 그 동작을 고정하는 테스트 커밋을 먼저 쌓아야 한다(shall).
+- REQ-2: 각 하위 SPEC은 `spec/<slug>-<yyyymmdd>` 브랜치 하나에서 작업하고 한 번에 머지해야 한다(shall).
+- REQ-3: 커밋 메시지와 SPEC·보고서 문서는 한국어로 써야 한다(shall).
+- REQ-4: 저장소에 추적되는 파일은 DB 로그인 ID나 비밀번호 값을 담지 않아야 한다(shall).
+
+## Acceptance
+
+- AC-1 (REQ-1): 하위 SPEC마다 테스트 커밋이 동작 변경 커밋보다 앞에 있다. 사람이 순서를 확인하고 각 하위 SPEC의 감사에서 점검한다 · verify: `git log --reverse --format='%h %s' main`
+- AC-2 (REQ-2): 하위 SPEC 브랜치의 모든 커밋에 `Moai-Spec` 트레일러가 있다 · verify: `moai trailer-check main..HEAD`
+- AC-3 (REQ-3): 하위 SPEC 커밋 메시지 제목이 한글을 포함한다 · verify: `git log --format=%s main | LC_ALL=C.UTF-8 grep -cvP '[\x{AC00}-\x{D7A3}]'`
+- AC-4 (REQ-4): 기본 자격 증명 리터럴이 추적 파일에 없다 · verify: `git grep -n -a -E 'XnodeDBMetaDataSave\("(Mlog|Mps|Olog|Ops)", "[^"]+"' HEAD; test $? -eq 1`
+
+## Scope
+
+- write: `.moai/specs/SPEC-20261222-java21-gradle-migration/spec.md`
+- read-only: `xmminer/**`, `xmfiles/**`, `make.bat`, `environment.properties`
+- forbidden: `.claude/**`
+
+## Plan
+
+하위 SPEC 순서와 선행 관계입니다. 한 번에 하나씩 진행하고, 각 단계에서 알게 된 사실을 반영해 다음 하위 SPEC을 확정합니다.
+
+1. C0 `legacy-baseline`: 기본 자격 증명 6곳을 가리고 레거시 트리를 기준선으로 커밋(선행 없음)
+2. C1 `source-utf8`: CP949 `.java` 157개를 UTF-8로 변환(C0 뒤)
+3. C2 `gradle-core-server`: Gradle 9.9.4 래퍼, `xm-core`·`xm-server` 모듈, 순환 의존과 CORBA 잔재 제거(C1 뒤)
+4. C3 `server-characterization`: `xmfiles/*.csv`로 알고리즘 결과를 골든 파일·불변식으로 고정(C2 뒤)
+5. C4 `client-build-jfreechart`: `xm-client` 모듈, JCChart → JFreeChart 1.5.6(C2 뒤)
+6. C5 `client-resources-run`: 이미지·메타 리소스 클래스패스 이동, `run`/`installDist`, `make.bat` 삭제, README(C4 뒤)
+7. C6 `oracle19c-only`: `ojdbc17`, MS-SQL 제거, 자격 증명 로그 출력 제거(C3, C4 뒤)
+8. C7 `rest-foundation`: `xm-api` 모듈, Spring Boot 4.2 서버 골격, 세션 레지스트리, `HttpClient` 기반(C3, C4 뒤)
+9. C8~C11 REST 전환: 표·파일·그래프 / 데이터 노드 / C4.5·신경망 / 회귀·연관·순차 / DB 노드(C7 뒤, C11은 C6 뒤)
+10. C12 `rest-cutover`: 클라이언트가 서버 모듈 없이 HTTP로만 통신(C5, C8~C11 뒤)
+11. C13 `db-password-crypto`: 메타 파일 비밀번호를 AES-GCM으로 암호화(C6 뒤)
+
+공통 전제: JDK는 PATH에 없으므로 Gradle 명령은 저장소 루트에서 `JAVA_HOME=$HOME/.sdkman/candidates/java/current ./gradlew --no-daemon …`으로 실행합니다.
+
+## Risks
+
+- 테스트가 하나도 없는 7만 6천 줄 코드라서, 특성화 테스트(C3)가 놓친 동작은 바뀌어도 알아채지 못할 수 있어요.
+- Gradle 9.9.4, Spring Boot 4.2.x, ojdbc17, JFreeChart를 받으려면 네트워크가 필요합니다.
+- 실제 Oracle 19c가 없습니다. 19c 지원은 드라이버 교체와 SQL 점검까지만 하고, 실제 DB에서는 확인하지 못한 것으로 남습니다.
+- CORBA가 실제로 쓰이지 않아서, REST 전환은 같은 프로세스 안의 호출을 HTTP 호출로 새로 나누는 작업입니다. 레거시 객체는 스레드 안전성이 없습니다.
+
+## Interview
+
+- Q1: 대상 빌드와 런타임은? → A: Gradle + Java 21
+- Q2: VisiBroker는? → A: Spring Boot REST API로 바꾼다
+- Q3: Oracle은? → A: 19c 지원으로 수정
+- Q4: UI는? → A: Swing 데스크톱 앱 유지
+- Q5: 차트 라이브러리는? → A: JCChart를 JFreeChart로 바꾼다
+- Q6: 기준선 커밋과 하드코딩된 비밀번호는? → A: 비밀번호만 가리고 커밋한다
+- Q7: MS-SQL(jTDS) 지원은? → A: 제거한다
+- Q8: 소스 인코딩은? → A: UTF-8로 변환한다
+- Q9: DBLogin_Dialog.java 96·105행의 기본 로그인·비밀번호도 가릴까? → A: 둘 다 가린다
+- Q10: 예전 프로젝트 파일(직렬화) 호환이 필요한가? → A: 필요 없다
+- Q11: 서버 실행 위치는? → A: 같은 PC
+- Q12: 메타 파일의 평문 비밀번호는? → A: 간단한 암호화 모듈을 만들어서 처리한다
+- Q13: make.bat은? → A: 삭제한다
+- Q14: 실제 Oracle 19c로 확인할 수 있나? → A: 실제 DB 없음
+
+## Decisions
+
+| Id | Decision | Basis | Undo |
+| --- | --- | --- | --- |
+| D-1 | 하위 SPEC 15개로 나누고 위 Plan 순서로 하나씩 진행한다 | 리더 결정: 12개 이하 요구사항 규칙, 단계별 감사 | Plan을 고쳐 순서를 바꾼다 |
+| D-2 | 모듈은 `xm-core`(xmlib) ← `xm-server` ← `xm-client`, REST 계약은 `xm-api`에 둔다 | 리더 결정: import 분석상 순환은 상수 3개와 인터페이스 1개만 옮기면 풀린다 | 모듈 경로를 바꾸는 하위 SPEC을 새로 쓴다 |
+| D-3 | REST 스타터는 `spring-boot-starter-webmvc`(Spring Boot 4.2.x)를 쓴다 | 리더 결정: Boot 4에서 `spring-boot-starter-web`은 webmvc로 대체되었다(공식 문서) | 카탈로그의 스타터 한 줄을 바꾼다 |
+| D-4 | 서버는 기본으로 `127.0.0.1`에만 바인딩하고 인증·TLS는 넣지 않는다 | 사용자 답 Q11 | `server.address`를 바꾸고 인증 SPEC을 추가한다 |
+| D-5 | 메타 비밀번호는 JDK AES-GCM으로 암호화하고, 키는 `~/.xmminer/secret.key`(소유자 전용 권한)에 처음 실행할 때 만든다. 이 방식이 막는 것은 프로젝트 파일만 유출되는 경우이고, 같은 PC의 키 파일까지 가져가면 막지 못한다 | 사용자 답 Q12, 리더 설계 | C13 SPEC에서 키 위치나 방식을 바꾼다 |
+| D-6 | Oracle 드라이버는 `com.oracle.database.jdbc:ojdbc17:23.26.4.0.0`을 쓴다. 19c 지원은 실제 DB 없이 확인하지 못한 것으로 기록한다 | 사용자 답 Q14, 조사 결과(JDK 21 호환은 확인, 19c 서버 지원 문서는 403으로 읽지 못함) | 카탈로그에서 ojdbc11로 바꾼다 |
+| D-7 | 무작위성이 있는 노드(신경망, 샘플링, 분할)는 골든 대신 불변식으로 테스트한다 | 리더 결정 | 시드 주입 SPEC을 추가한다 |
