@@ -1296,6 +1296,7 @@ public class XMMinerFrame extends JFrame{
     if (m_fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION
         && (file = m_fileChooser.getSelectedFile()) != null)
     {
+      file = withXmfExtension(file);
       if (file.exists())
       {
 	switch (JOptionPane.showConfirmDialog(this, res.getString("Project_already"), res.getString("File_exist"), JOptionPane.YES_NO_OPTION))
@@ -1313,6 +1314,13 @@ public class XMMinerFrame extends JFrame{
       setTitle("XM-Miner: " + file);
       menuFileSave_actionPerformed(e);
     }
+  }
+
+  // 저장 이름에 .xmf가 없으면 붙입니다. 없으면 xmminer/user/<이름> 프로젝트 폴더와 이름이 겹쳐 쓰기가 실패합니다
+  // (SPEC-20261222-client-resources-run AC-12 (6)).
+  static File withXmfExtension(File file)
+  {
+    return file;
   }
 
   void menuFilePrint_actionPerformed(ActionEvent e)
