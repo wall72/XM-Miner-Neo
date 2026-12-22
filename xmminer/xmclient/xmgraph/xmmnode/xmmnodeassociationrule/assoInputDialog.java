@@ -67,30 +67,30 @@ public class assoInputDialog extends JDialog {
   JScrollPane jScrollPane1 = new JScrollPane();
   JTable jTable1 = new JTable();   //table data input
 
-  String modelName;     //¸ğµ¨¸í
+  String modelName;     //ëª¨ë¸ëª…
   String projectName;   //project file name
   String metaFile;      //meta file name
   String projectpath;
 
   boolean bSaved = false;
 
-  int num_instances;  //DBÀÇ row¼ö  //getAttributesList()¿¡¼­ ÀÓ½Ã·Î ÃÊ±âÈ­
-  int num_attributes; //DBÀÇ Attributes¼ö //getAttributesList()¿¡¼­ ÃÊ±âÈ­
-  int transNumber;    //transaction ¼ö    //paramSetting()¿¡¼­ num_instances·Î ÃÊ±âÈ­
+  int num_instances;  //DBì˜ rowìˆ˜  //getAttributesList()ì—ì„œ ì„ì‹œë¡œ ì´ˆê¸°í™”
+  int num_attributes; //DBì˜ Attributesìˆ˜ //getAttributesList()ì—ì„œ ì´ˆê¸°í™”
+  int transNumber;    //transaction ìˆ˜    //paramSetting()ì—ì„œ num_instancesë¡œ ì´ˆê¸°í™”
 
-  int imsi_transNumber = -1;  //dbType =2 ÀÏ¶§ÀÇ Æ®·£Àè¼Ç ¼ö¸¦ ±â¾ïÇÑ´Ù.
+  int imsi_transNumber = -1;  //dbType =2 ì¼ë•Œì˜ íŠ¸ëœì­ì…˜ ìˆ˜ë¥¼ ê¸°ì–µí•œë‹¤.
 
   float min_sup = 0f;
   float min_conf = 0f;
-  int min_sup_type;   //min_conf_type(0:"°³", 1:"%")
+  int min_sup_type;   //min_conf_type(0:"ê°œ", 1:"%")
   int dbType = 1;
 
   assoTableModel assoModel;  // = new assoTableModel();  //table model
 
-  String selAttributes = new String();   //table¿¡¼­ ¼±ÅÃµÈ Attributes(column nameÀ» ^·Î ±¸ºĞ)
-  int num_selAttributes = 0;  //table¿¡¼­ ¼±ÅÃµÈ Attributes ¼ö
+  String selAttributes = new String();   //tableì—ì„œ ì„ íƒëœ Attributes(column nameì„ ^ë¡œ êµ¬ë¶„)
+  int num_selAttributes = 0;  //tableì—ì„œ ì„ íƒëœ Attributes ìˆ˜
 
-  String transIDFld, targetFld;  //dbType =2ÀÏ °æ¿ìÀÇ ÇÊµåµé..
+  String transIDFld, targetFld;  //dbType =2ì¼ ê²½ìš°ì˜ í•„ë“œë“¤..
 
   XMMNodeAssociationRule m_xmmassociation;
 
@@ -116,7 +116,7 @@ public class assoInputDialog extends JDialog {
     metaFile = m_xmmassociation.MetaFileName;
     modelName = m_xmmassociation.model;
 
-    transNumber = m_xmmassociation.transNumber;    //transaction ¼ö
+    transNumber = m_xmmassociation.transNumber;    //transaction ìˆ˜
 
     min_sup = m_xmmassociation.min_sup;
     min_conf = m_xmmassociation.min_conf;
@@ -124,11 +124,11 @@ public class assoInputDialog extends JDialog {
     dbType = m_xmmassociation.dbType;
 
 	if( dbType == 1){
-	  selAttributes = m_xmmassociation.selAttributes;   //table¿¡¼­ ¼±ÅÃµÈ Attributes(column nameÀ» ^·Î ±¸ºĞ)
+	  selAttributes = m_xmmassociation.selAttributes;   //tableì—ì„œ ì„ íƒëœ Attributes(column nameì„ ^ë¡œ êµ¬ë¶„)
 	}else{
       imsi_transNumber = m_xmmassociation.transNumber;
 	  transIDFld = m_xmmassociation.transIDFld;
-	  targetFld = m_xmmassociation.targetFld;  //dbType =2ÀÏ °æ¿ìÀÇ ÇÊµåµé..
+	  targetFld = m_xmmassociation.targetFld;  //dbType =2ì¼ ê²½ìš°ì˜ í•„ë“œë“¤..
 	}
 
     try{
@@ -157,11 +157,11 @@ public class assoInputDialog extends JDialog {
   }
 
   void jbInit() throws Exception {
-    titledBorder1 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"µ¥ÀÌÅ¸º£ÀÌ½º Å¸ÀÔ ¼±ÅÃ");
-    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"µ¥ÀÌÅ¸º£ÀÌ½º Á¤º¸");
-    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ÇÊµå ¼±ÅÃ");
-    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"º¯¼ö");
-    titledBorder5 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"Æ®·£Àè¼Ç Á¤º¸");
+    titledBorder1 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ë°ì´íƒ€ë² ì´ìŠ¤ íƒ€ì… ì„ íƒ");
+    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ë°ì´íƒ€ë² ì´ìŠ¤ ì •ë³´");
+    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"í•„ë“œ ì„ íƒ");
+    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ë³€ìˆ˜");
+    titledBorder5 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"íŠ¸ëœì­ì…˜ ì •ë³´");
     border1 = BorderFactory.createBevelBorder(BevelBorder.RAISED,Color.white,Color.white,new Color(142, 142, 142),new Color(99, 99, 99));
     panel1.setLayout(borderLayout1);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 18));
@@ -172,7 +172,7 @@ public class assoInputDialog extends JDialog {
     jPanel6.setLayout(borderLayout3);
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel2.setPreferredSize(new Dimension(70, 30));
-    jLabel2.setText("¸ğµ¨¸í");
+    jLabel2.setText("ëª¨ë¸ëª…");
     jTextField1.setPreferredSize(new Dimension(120, 22));
     jTextField1.setText("model01");
     jTextField1.addActionListener(new java.awt.event.ActionListener(){
@@ -186,7 +186,7 @@ public class assoInputDialog extends JDialog {
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton1.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton1.setPreferredSize(new Dimension(90, 29));
-    jButton1.setText("È®ÀÎ");
+    jButton1.setText("í™•ì¸");
     jButton1.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e) {
         jButton1_actionPerformed(e);
@@ -195,7 +195,7 @@ public class assoInputDialog extends JDialog {
     jButton2.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton2.setBorder(border1);
     jButton2.setPreferredSize(new Dimension(90, 29));
-    jButton2.setText("Ãë¼Ò");
+    jButton2.setText("ì·¨ì†Œ");
     jButton2.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton2_actionPerformed(e);
@@ -210,9 +210,9 @@ public class assoInputDialog extends JDialog {
       }
     });
     jComboBox1.setPreferredSize(new Dimension(70, 27));
-    String items[] ={"°³","%"};
+    String items[] ={"ê°œ","%"};
     for (int i = 0; i < 2; i++) jComboBox1.addItem(items[i]);
-    jComboBox1.setSelectedItem("°³");
+    jComboBox1.setSelectedItem("ê°œ");
     jComboBox1.setEditable(false);
 
     jLabel5.setText("Minimum Confidence                    ");
@@ -239,11 +239,11 @@ public class assoInputDialog extends JDialog {
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel6.setPreferredSize(new Dimension(81, 18));
     jLabel6.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel6.setText("ÀÎ½ºÅÏ½º ¼ö :");
+    jLabel6.setText("ì¸ìŠ¤í„´ìŠ¤ ìˆ˜ :");
     jLabel7.setPreferredSize(new Dimension(70, 18));
     jLabel8.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel8.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel8.setText("¾îÆ®¸®ºäÆ® ¼ö :");
+    jLabel8.setText("ì–´íŠ¸ë¦¬ë·°íŠ¸ ìˆ˜ :");
     jLabel9.setPreferredSize(new Dimension(70, 18));
     jRadioButton1.setPreferredSize(new Dimension(200, 26));
     jRadioButton1.setSelected(true);
@@ -252,7 +252,7 @@ public class assoInputDialog extends JDialog {
     jTextField4.setEnabled(false);  //transIDFld
     jTextField5.setEnabled(false);  //targetFld
 
-    jRadioButton1.setText("ÇàÀ» ±âÁØÀ¸·Î ÀÌ·ç¾îÁø Æ®·£Àè¼Ç");
+    jRadioButton1.setText("í–‰ì„ ê¸°ì¤€ìœ¼ë¡œ ì´ë£¨ì–´ì§„ íŠ¸ëœì­ì…˜");
     jRadioButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton1.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
@@ -260,7 +260,7 @@ public class assoInputDialog extends JDialog {
       }
     });
     jRadioButton2.setPreferredSize(new Dimension(200, 26));
-    jRadioButton2.setText("¿­À» ±âÁØÀ¸·Î ÀÌ·ç¾îÁø Æ®·£Àè¼Ç");
+    jRadioButton2.setText("ì—´ì„ ê¸°ì¤€ìœ¼ë¡œ ì´ë£¨ì–´ì§„ íŠ¸ëœì­ì…˜");
     jRadioButton2.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton2.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
@@ -324,12 +324,12 @@ public class assoInputDialog extends JDialog {
     jLabel11.setFont(new java.awt.Font("Dialog", 0, 12));
 	jLabel11.setPreferredSize(new Dimension(81, 18));
     jLabel11.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel11.setText("Æ®·£Àè¼Ç ¼ö :");
+    jLabel11.setText("íŠ¸ëœì­ì…˜ ìˆ˜ :");
     jLabel12.setPreferredSize(new Dimension(70, 18));
     jPanel17.setBorder(titledBorder5);
     jPanel17.setPreferredSize(new Dimension(480, 90));
     jLabel13.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel13.setText("Æ®·¢Àè¼Ç ¼ö :");
+	jLabel13.setText("íŠ¸ë™ì­ì…˜ ìˆ˜ :");
     jLabel14.setPreferredSize(new Dimension(70, 18));
     jTabbedPane1.setFont(new java.awt.Font("Dialog", 0, 12));
 	jPanel1.setLayout(flowLayout4);
@@ -346,7 +346,7 @@ public class assoInputDialog extends JDialog {
 	getContentPane().add(panel1);
 	panel1.add(jPanel3, BorderLayout.CENTER);
     jPanel3.add(jTabbedPane1, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel6, "ÀÔ·Âº¯¼ö ¼¼ÆÃ");
+    jTabbedPane1.add(jPanel6, "ì…ë ¥ë³€ìˆ˜ ì„¸íŒ…");
     jPanel6.add(jPanel8, BorderLayout.NORTH);
     jPanel8.add(jLabel2, null);
     jPanel8.add(jTextField1, null);
@@ -361,7 +361,7 @@ public class assoInputDialog extends JDialog {
     jPanel10.add(jLabel5, null);
     jPanel10.add(jTextField3, null);
     jPanel10.add(jComboBox2, null);
-    jTabbedPane1.add(jPanel7, "ÄÃ·³ ¼±ÅÃ");
+    jTabbedPane1.add(jPanel7, "ì»¬ëŸ¼ ì„ íƒ");
     jPanel7.add(jPanel11, null);
     jPanel11.add(jRadioButton1, null);
     jPanel11.add(jRadioButton2, null);
@@ -416,20 +416,20 @@ public class assoInputDialog extends JDialog {
   }
 
   private void tableSetting(){
-    //ÇÑ¹ø¿¡ ÇÏ³ªÀÇ row¸¸ ¼±ÅÃµÇµµ·Ï ÇÑ´Ù.(default´Â ¸ÖÆ¼ row ¼±ÅÃ °¡´É)
+    //í•œë²ˆì— í•˜ë‚˜ì˜ rowë§Œ ì„ íƒë˜ë„ë¡ í•œë‹¤.(defaultëŠ” ë©€í‹° row ì„ íƒ ê°€ëŠ¥)
     jTable1.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     jTable1.setEditingColumn(1);
 
-    Vector attriName = new Vector();  //attribute nameÀ» ÀúÀåÇÒ Vector
-    Vector attriType = new Vector();  //attribute typeÀ» ÀúÀåÇÒ Vector
+    Vector attriName = new Vector();  //attribute nameì„ ì €ì¥í•  Vector
+    Vector attriType = new Vector();  //attribute typeì„ ì €ì¥í•  Vector
     getAttributesList(attriName, attriType);
 
     assoModel = new assoTableModel();
-    assoModel.setData(attriName, attriType);  //tableModelÀÇ data°ªÀ» setting
+    assoModel.setData(attriName, attriType);  //tableModelì˜ dataê°’ì„ setting
     jTable1.tableChanged(new TableModelEvent(assoModel));
     jTable1.setModel(assoModel);
 
-    //column width Á¶ÀıÇÏ±â
+    //column width ì¡°ì ˆí•˜ê¸°
     TableColumn column = null;
     for (int i = 0; i < 4; i++) {
       column = jTable1.getColumnModel().getColumn(i); //return : TableColumnModel, TableColumn
@@ -447,9 +447,9 @@ public class assoInputDialog extends JDialog {
 
 
   private void getAttributesList(Vector attriName, Vector attriType){
-    //metaÆÄÀÏÀ» ÀĞ¾î num_attributesÀ» ÃÊ±âÈ­ÇÑ´Ù.
+    //metaíŒŒì¼ì„ ì½ì–´ num_attributesì„ ì´ˆê¸°í™”í•œë‹¤.
     String rowNumStr = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "NUMBER_OF_ROWS");
-    String colNumStr = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "NUMBER_OF_COLUMNS"); //attributes ¼ö
+    String colNumStr = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "NUMBER_OF_COLUMNS"); //attributes ìˆ˜
     String colList =  m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "COLUMN_LIST");
     String colIndex = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "COLUMN_INDEX");
     String newColList = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "NEW_COLUMN_LIST");
@@ -459,51 +459,51 @@ public class assoInputDialog extends JDialog {
       newColIndex = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "NEW_COLUMN_INDEX");
     }
 
-    //DBÀÇ instances ¼ö¸¦ setÇÑ´Ù.
+    //DBì˜ instances ìˆ˜ë¥¼ setí•œë‹¤.
     if(!rowNumStr.equals("null")){
       num_instances = Integer.parseInt(rowNumStr);
       if(transNumber == -1) transNumber = num_instances;
     }else{
-      num_instances = -1; //ÀÓ½Ã ¼¼ÆÃ
+      num_instances = -1; //ì„ì‹œ ì„¸íŒ…
     }
 
-    //tableÀÇ row¼ö¸¦ settingÇÑ´Ù.(tableÀÇ column ¼ö´Â 4°³·Î ÀÏÁ¤)
+    //tableì˜ rowìˆ˜ë¥¼ settingí•œë‹¤.(tableì˜ column ìˆ˜ëŠ” 4ê°œë¡œ ì¼ì •)
 
-    //colList¿Í colIndex¸¦ °¡Áö°í attribute nameÀ» ±¸ÇÑ´Ù.
+    //colListì™€ colIndexë¥¼ ê°€ì§€ê³  attribute nameì„ êµ¬í•œë‹¤.
     StringTokenizer tokend_colList = new StringTokenizer(colList, "^");
     while(tokend_colList.hasMoreElements()){
-      attriName.add( (String)tokend_colList.nextElement() ); //column list¸¦ temp º¤ÅÍ¿¡ ³Ö´Â´Ù.
+      attriName.add( (String)tokend_colList.nextElement() ); //column listë¥¼ temp ë²¡í„°ì— ë„£ëŠ”ë‹¤.
     }
     StringTokenizer tokend_colIndex = new StringTokenizer(colIndex, "^");
     int num_rows = tokend_colIndex.countTokens();
 
     if(!newColList.equals("null")){
 	  StringTokenizer tokend_newColList = new StringTokenizer(newColList, "^");
-	  while(tokend_newColList.hasMoreElements()) attriName.add((String)tokend_newColList.nextElement()); //column list¸¦ temp º¤ÅÍ¿¡ ³Ö´Â´Ù.
+	  while(tokend_newColList.hasMoreElements()) attriName.add((String)tokend_newColList.nextElement()); //column listë¥¼ temp ë²¡í„°ì— ë„£ëŠ”ë‹¤.
 	  StringTokenizer tokend_newColIndex = new StringTokenizer(newColIndex, "^");
       num_rows += tokend_newColIndex.countTokens();
     }
 
-    //DBÀÇ Attributes ¼ö¸¦ setÇÑ´Ù.
-    num_attributes = num_rows;    //tableÀÇ row¼ö(= DBÀÇ Attributes¼ö)
+    //DBì˜ Attributes ìˆ˜ë¥¼ setí•œë‹¤.
+    num_attributes = num_rows;    //tableì˜ rowìˆ˜(= DBì˜ Attributesìˆ˜)
 
-    //columnÀÇ typeÀ» ±¸ÇØ attriType Vector¿¡ ÀúÀåÇÑ´Ù.
+    //columnì˜ typeì„ êµ¬í•´ attriType Vectorì— ì €ì¥í•œë‹¤.
     String colName, colType, colProperty;
     int size = attriName.size();
     for(int i = 0; i < size; i++){
       colName = (String)attriName.elementAt(i);
-      colProperty = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile,colName); //ÇØ´ç column ¼Ó¼ºÀ» ÀĞ´Â´Ù.
+      colProperty = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile,colName); //í•´ë‹¹ column ì†ì„±ì„ ì½ëŠ”ë‹¤.
       StringTokenizer tokend_colProperty = new StringTokenizer(colProperty, "^");
-      colType = (String)tokend_colProperty.nextElement(); //column ¼Ó¼º¿¡¼­ column typeÀ» ¾ò´Â´Ù.
+      colType = (String)tokend_colProperty.nextElement(); //column ì†ì„±ì—ì„œ column typeì„ ì–»ëŠ”ë‹¤.
       attriType.add(colType);
     }
   }
 
-  private void setParameter(){   //ÆÄÀÏ¿¡¼­ ÀĞ¾î ÆÄ¶ó¹ÌÅÍ °ªÀ» ¼¼ÆÃÇÑ´Ù~~
+  private void setParameter(){   //íŒŒì¼ì—ì„œ ì½ì–´ íŒŒë¼ë¯¸í„° ê°’ì„ ì„¸íŒ…í•œë‹¤~~
     jTextField1.setText(modelName);
-    jComboBox1.setSelectedIndex(min_sup_type);  //0: °³, 1: %
+    jComboBox1.setSelectedIndex(min_sup_type);  //0: ê°œ, 1: %
 
-    if( min_sup_type == 0){  //"°³"
+    if( min_sup_type == 0){  //"ê°œ"
       jTextField2.setText(int2Str((int)min_sup));  //min_sup
     }else{  //"%"
       Float ff = new Float(min_sup);
@@ -515,29 +515,29 @@ public class assoInputDialog extends JDialog {
 
     if(transNumber != -1){
       String num = int2Str(transNumber);
-      jLabel14.setText(num);  //Ã¹¹øÂ° ÅÇÀÇ transaction ¼ö
-      jLabel7.setText(num);   //µÎ¹øÂ° ÅÇÀÇ instance ¼ö
-      jLabel12.setText(num);  //µÎ¹øÂ° ÅÇÀÇ transaction ¼ö
+      jLabel14.setText(num);  //ì²«ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
+      jLabel7.setText(num);   //ë‘ë²ˆì§¸ íƒ­ì˜ instance ìˆ˜
+      jLabel12.setText(num);  //ë‘ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
     }else{
-      jLabel14.setText("");  //Ã¹¹øÂ° ÅÇÀÇ transaction ¼ö
-      jLabel7.setText("");   //µÎ¹øÂ° ÅÇÀÇ instance ¼ö
-      jLabel12.setText("");  //µÎ¹øÂ° ÅÇÀÇ transaction ¼ö
+      jLabel14.setText("");  //ì²«ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
+      jLabel7.setText("");   //ë‘ë²ˆì§¸ íƒ­ì˜ instance ìˆ˜
+      jLabel12.setText("");  //ë‘ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
     }
-    jLabel9.setText(int2Str(num_attributes));    //µÎ¹øÂ° ÅÇÀÇ Attributes ¼ö
+    jLabel9.setText(int2Str(num_attributes));    //ë‘ë²ˆì§¸ íƒ­ì˜ Attributes ìˆ˜
 
     if( dbType == 1){
       jRadioButton1.setSelected(true);
       jRadioButton2.setSelected(false);
 
       if(bSaved == true){
-        Vector attri = new Vector();  //selected attributes¸¦ ÀúÀå..
+        Vector attri = new Vector();  //selected attributesë¥¼ ì €ì¥..
 
-        //¼±ÅÃµÈ attributes¿¡ ÇØ´çÇÏ´Â checkBox¸¦ Ã¼Å©ÇØÁØ´Ù.
+        //ì„ íƒëœ attributesì— í•´ë‹¹í•˜ëŠ” checkBoxë¥¼ ì²´í¬í•´ì¤€ë‹¤.
         StringTokenizer tokend_selAttributes = new StringTokenizer(selAttributes, "^");
         while(tokend_selAttributes.hasMoreElements()) attri.add(tokend_selAttributes.nextElement());
 
         for(int i = 0; i < num_attributes; i++){
-          String temp = (String)assoModel.getValueAt(i, 2);	//ÇÊµå¸í
+          String temp = (String)assoModel.getValueAt(i, 2);	//í•„ë“œëª…
 
           if(attri.contains(temp)){
             assoModel.setValueAt(new Boolean(true), i, 1);  //checkbox column
@@ -571,10 +571,10 @@ public class assoInputDialog extends JDialog {
     if(temp.length() > 0) min_sup = Float.parseFloat(temp);
     int SelectedIndex = jComboBox1.getSelectedIndex();
 
-    if( SelectedIndex == 0){  //°³
-      //¹üÀ§°¡ ¸ÂÁö ¾Ê´Ù¸é MessageBox¸¦ Ãâ·ÂÇÑ´Ù.
+    if( SelectedIndex == 0){  //ê°œ
+      //ë²”ìœ„ê°€ ë§ì§€ ì•Šë‹¤ë©´ MessageBoxë¥¼ ì¶œë ¥í•œë‹¤.
       if( min_sup <= 0f){
-        MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,"ÀÔ·Â ¹üÀ§ ¿¡·¯","0ÀÌ»óÀÇ Á¤¼ö¸¦ ÀÔ·ÂÇÏ¼¼¿ä");
+        MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,"ì…ë ¥ ë²”ìœ„ ì—ëŸ¬","0ì´ìƒì˜ ì •ìˆ˜ë¥¼ ì…ë ¥í•˜ì„¸ìš”");
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         Dimension frameSize = err_box.getSize();
         if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -584,9 +584,9 @@ public class assoInputDialog extends JDialog {
         return;
       }
     }else{ //%
-      //¹üÀ§°¡ ¸ÂÁö ¾Ê´Ù¸é MessageBox¸¦ Ãâ·ÂÇÑ´Ù.
+      //ë²”ìœ„ê°€ ë§ì§€ ì•Šë‹¤ë©´ MessageBoxë¥¼ ì¶œë ¥í•œë‹¤.
       if( min_sup <= 0f || min_sup > 100f ){
-        MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,"ÀÔ·Â ¹üÀ§ ¿¡·¯","0¿¡¼­ 100»çÀÌÀÇ ¼ö¸¦ ÀÔ·ÂÇÏ¼¼¿ä");
+        MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,"ì…ë ¥ ë²”ìœ„ ì—ëŸ¬","0ì—ì„œ 100ì‚¬ì´ì˜ ìˆ˜ë¥¼ ì…ë ¥í•˜ì„¸ìš”");
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         Dimension frameSize = err_box.getSize();
         if(frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -602,9 +602,9 @@ public class assoInputDialog extends JDialog {
     String temp = jTextField3.getText();
     if(temp.length() > 0) min_conf = Float.parseFloat(temp);
 
-    //¹üÀ§°¡ ¸ÂÁö ¾Ê´Ù¸é MessageBox¸¦ Ãâ·ÂÇÑ´Ù.
+    //ë²”ìœ„ê°€ ë§ì§€ ì•Šë‹¤ë©´ MessageBoxë¥¼ ì¶œë ¥í•œë‹¤.
     if( min_conf <= 0f || min_conf > 100f ){
-      MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,"ÀÔ·Â ¹üÀ§ ¿¡·¯","0¿¡¼­ 100»çÀÌÀÇ ¼ö¸¦ ÀÔ·ÂÇÏ¼¼¿ä");
+      MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,"ì…ë ¥ ë²”ìœ„ ì—ëŸ¬","0ì—ì„œ 100ì‚¬ì´ì˜ ìˆ˜ë¥¼ ì…ë ¥í•˜ì„¸ìš”");
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension frameSize = err_box.getSize();
       if(frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -620,7 +620,7 @@ public class assoInputDialog extends JDialog {
     jRadioButton2.setSelected(false);
     dbType = 1;
 
-    //Button°ú TextFieldÀ» enable½ÃÅ°°Å³ª disable½ÃÅ°±â
+    //Buttonê³¼ TextFieldì„ enableì‹œí‚¤ê±°ë‚˜ disableì‹œí‚¤ê¸°
     jButton3.setEnabled(true);  //"All" button
     jButton4.setEnabled(true);  //"None" button
     jButton5.setEnabled(true);  //"Invert" button
@@ -629,16 +629,16 @@ public class assoInputDialog extends JDialog {
     jTextField4.setEnabled(false);  //transIDFld
     jTextField5.setEnabled(false);  //targetFld
 
-    //Æ®·£Àè¼Ç ¼ö ¹Ù²ãÁÖ±â
-    imsi_transNumber = transNumber;  //dbType =2 ÀÏ¶§ÀÇ Æ®·£Àè¼Ç¼ö¸¦ ±â¾ïÇÑ´Ù.
+    //íŠ¸ëœì­ì…˜ ìˆ˜ ë°”ê¿”ì£¼ê¸°
+    imsi_transNumber = transNumber;  //dbType =2 ì¼ë•Œì˜ íŠ¸ëœì­ì…˜ìˆ˜ë¥¼ ê¸°ì–µí•œë‹¤.
     transNumber = num_instances;
 
     if(transNumber == -1){
-      jLabel14.setText("");    //Ã¹¹øÂ° ÅÇÀÇ transaction ¼ö
-      jLabel12.setText("");    //µÎ¹øÂ° ÅÇÀÇ transaction ¼ö
+      jLabel14.setText("");    //ì²«ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
+      jLabel12.setText("");    //ë‘ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
     }else{
-      jLabel14.setText(int2Str(transNumber));    //Ã¹¹øÂ° ÅÇÀÇ transaction ¼ö
-      jLabel12.setText(int2Str(transNumber));    //µÎ¹øÂ° ÅÇÀÇ transaction ¼ö
+      jLabel14.setText(int2Str(transNumber));    //ì²«ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
+      jLabel12.setText(int2Str(transNumber));    //ë‘ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
     }
   }
 
@@ -647,7 +647,7 @@ public class assoInputDialog extends JDialog {
     jRadioButton1.setSelected(false);
     dbType = 2;
 
-    //Button°ú TextFieldÀ» enable½ÃÅ°°Å³ª disable½ÃÅ°±â
+    //Buttonê³¼ TextFieldì„ enableì‹œí‚¤ê±°ë‚˜ disableì‹œí‚¤ê¸°
     jButton3.setEnabled(false);   //"All" button
     jButton4.setEnabled(false);   //"None" button
     jButton5.setEnabled(false);   //"Invert" button
@@ -662,14 +662,14 @@ public class assoInputDialog extends JDialog {
 
     transNumber = imsi_transNumber;
 
-    //Æ®·£Àè¼Ç ¼ö ¹Ù²ãÁÖ±â
+    //íŠ¸ëœì­ì…˜ ìˆ˜ ë°”ê¿”ì£¼ê¸°
     if(transNumber == -1){
-      jLabel14.setText("");    //Ã¹¹øÂ° ÅÇÀÇ transaction ¼ö
-      jLabel12.setText("");    //µÎ¹øÂ° ÅÇÀÇ transaction ¼ö
+      jLabel14.setText("");    //ì²«ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
+      jLabel12.setText("");    //ë‘ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
     }else{
       //transNumber = imsi_transNumber;
-      jLabel14.setText(int2Str(transNumber));    //Ã¹¹øÂ° ÅÇÀÇ transaction ¼ö
-      jLabel12.setText(int2Str(transNumber));    //µÎ¹øÂ° ÅÇÀÇ transaction ¼ö
+      jLabel14.setText(int2Str(transNumber));    //ì²«ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
+      jLabel12.setText(int2Str(transNumber));    //ë‘ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
     }
   }
 
@@ -678,7 +678,7 @@ public class assoInputDialog extends JDialog {
   }
 
   void jButton6_actionPerformed(ActionEvent e){ //transIDFld
-    //transIDFld¿¡ table¿¡¼­ ¼±ÅÃµÈ attribute nameÀ» ³Ö´Â´Ù.
+    //transIDFldì— tableì—ì„œ ì„ íƒëœ attribute nameì„ ë„£ëŠ”ë‹¤.
     int selectColumn = jTable1.getSelectedRow();
     String columnName = (String)assoModel.getValueAt(selectColumn, 2);
     transIDFld = columnName;
@@ -686,7 +686,7 @@ public class assoInputDialog extends JDialog {
   }
 
   void jButton7_actionPerformed(ActionEvent e){  //targetFld
-    //targetFld¿¡ table¿¡¼­ ¼±ÅÃµÈ attribute nameÀ» ³Ö´Â´Ù.
+    //targetFldì— tableì—ì„œ ì„ íƒëœ attribute nameì„ ë„£ëŠ”ë‹¤.
     int selectColumn = jTable1.getSelectedRow();
     String columnName = (String)assoModel.getValueAt(selectColumn, 2);
     targetFld = columnName;
@@ -708,10 +708,10 @@ public class assoInputDialog extends JDialog {
 
   //"OK" Button
   void jButton1_actionPerformed(ActionEvent e){  //"OK" Button
-    //¼±ÅÃµÈ columnÀÇ nameÀ» String[] selAttributes¿¡ ³Ö´Â´Ù.
+    //ì„ íƒëœ columnì˜ nameì„ String[] selAttributesì— ë„£ëŠ”ë‹¤.
     modelName = jTextField1.getText();
     String sup_temp = jTextField2.getText();  //min_sup
-    min_sup_type = jComboBox1.getSelectedIndex(); //0 :°³, 1: %
+    min_sup_type = jComboBox1.getSelectedIndex(); //0 :ê°œ, 1: %
     if( sup_temp.length() > 0 ){
       min_sup = Float.parseFloat(sup_temp);
       if(min_sup_type == 1) min_sup = min_sup/100f; //%
@@ -737,9 +737,9 @@ public class assoInputDialog extends JDialog {
         selAttributes = selAttributes.substring(0, selAttributes.length()-1 );
       }
 
-      //ºñ¾îÀÖ´Â ÇÊµå°¡ ÀÖÀ¸¸é ¿¡·¯¸Ş½ÃÁö Ãâ·Â
+      //ë¹„ì–´ìˆëŠ” í•„ë“œê°€ ìˆìœ¼ë©´ ì—ëŸ¬ë©”ì‹œì§€ ì¶œë ¥
       if((modelName.length() == 0) || (sup_temp.length() == 0) || (conf_temp.length() == 0) || (selAttributes.length() == 0)){
-        MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,"ÀÔ·Â ¿¡·¯","  ºñ¾îÀÖ´Â ÇÊµå°¡ ÀÖ½À´Ï´Ù. °ªÀ» ÀÔ·ÂÇÏ¼¼¿ä");
+        MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,"ì…ë ¥ ì—ëŸ¬","  ë¹„ì–´ìˆëŠ” í•„ë“œê°€ ìˆìŠµë‹ˆë‹¤. ê°’ì„ ì…ë ¥í•˜ì„¸ìš”");
         java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         java.awt.Dimension frameSize = err_box.getSize();
         if(frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -752,9 +752,9 @@ public class assoInputDialog extends JDialog {
       transIDFld = jTextField4.getText();
       targetFld = jTextField5.getText();
 
-      //ºñ¾îÀÖ´Â ÇÊµå°¡ ÀÖÀ¸¸é ¿¡·¯¸Ş½ÃÁö Ãâ·Â
+      //ë¹„ì–´ìˆëŠ” í•„ë“œê°€ ìˆìœ¼ë©´ ì—ëŸ¬ë©”ì‹œì§€ ì¶œë ¥
       if((modelName.length() == 0) || (sup_temp.length() == 0) || (conf_temp.length() == 0) || (transIDFld.length() == 0) || (targetFld.length() == 0)){
-        MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,"ÀÔ·Â ¿¡·¯","  ºñ¾îÀÖ´Â ÇÊµå°¡ ÀÖ½À´Ï´Ù. °ªÀ» ÀÔ·ÂÇÏ½Ã¿À ");
+        MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,"ì…ë ¥ ì—ëŸ¬","  ë¹„ì–´ìˆëŠ” í•„ë“œê°€ ìˆìŠµë‹ˆë‹¤. ê°’ì„ ì…ë ¥í•˜ì‹œì˜¤ ");
         java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         java.awt.Dimension frameSize = err_box.getSize();
         if(frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -788,7 +788,7 @@ public class assoInputDialog extends JDialog {
     m_xmmassociation.m_sMNodeAssociation.setSchema(m_xmmassociation.ProjectName,modelName+"_asso_rule");
     m_xmmassociation.setParameterName(parameterFile,true,modelName);
 
-    //XMMNodeAssociationRule Å¬·¡½ºÀÇ ¸â¹öº¯¼ö¿¡ °ªÀ» ÀúÀåÇÑ´Ù.
+    //XMMNodeAssociationRule í´ë˜ìŠ¤ì˜ ë©¤ë²„ë³€ìˆ˜ì— ê°’ì„ ì €ì¥í•œë‹¤.
     m_xmmassociation.bSaved = true;
 
     m_xmmassociation.ProjectName = projectName;
@@ -796,9 +796,9 @@ public class assoInputDialog extends JDialog {
     m_xmmassociation.model = modelName;
 
     m_xmmassociation.transNumber = transNumber;
-    min_sup = Float.parseFloat(sup_temp); //ÀÔ·Â¹ŞÀº ±×´ë·Î ÀúÀåÇÏ±âÀ§ÇØ..
+    min_sup = Float.parseFloat(sup_temp); //ì…ë ¥ë°›ì€ ê·¸ëŒ€ë¡œ ì €ì¥í•˜ê¸°ìœ„í•´..
     m_xmmassociation.min_sup = min_sup;
-    min_conf = Float.parseFloat(conf_temp); //ÀÔ·Â¹ŞÀº ±×´ë·Î ÀúÀåÇÏ±âÀ§ÇØ..
+    min_conf = Float.parseFloat(conf_temp); //ì…ë ¥ë°›ì€ ê·¸ëŒ€ë¡œ ì €ì¥í•˜ê¸°ìœ„í•´..
     m_xmmassociation.min_conf = min_conf;
     m_xmmassociation.min_sup_type = min_sup_type;
     m_xmmassociation.dbType = dbType;

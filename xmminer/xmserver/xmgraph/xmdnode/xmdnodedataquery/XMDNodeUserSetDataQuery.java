@@ -10,8 +10,8 @@ public class XMDNodeUserSetDataQuery
   private String item = "";
 
   private int s_rows=0;
-  private int m_rows = 0; //meta file ¿­¼ö
-  private int dm = -1;			// ÆÄÀÏ ±¸ºĞÀÚ
+  private int m_rows = 0; //meta file ì—´ìˆ˜
+  private int dm = -1;			// íŒŒì¼ êµ¬ë¶„ì
   private int comp_col_cnt = 0;
   private int obj_size = 0;
   private int array_size = 0;

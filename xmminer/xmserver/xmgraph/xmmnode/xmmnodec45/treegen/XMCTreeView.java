@@ -1,9 +1,9 @@
 //Title:        C45_Classifier
 //Version:      
 //Copyright:    Copyright (c) 2000
-//Author:       ÃÖ´ë¿ì
-//Company:      ÀüºÏ´ëÇĞ±³ »ê¾÷°øÇĞ°ú Áö´ÉÁ¤º¸½Ã½ºÅÛ
-//Description:  TreeÀÇ Á¤º¸¸¦ ÀúÀå ÇÏ°í, ÆÄÀÏ¿¡ Ãâ·ÂÇÏ´Â ºÎºĞ
+//Author:       ìµœëŒ€ìš°
+//Company:      ì „ë¶ëŒ€í•™êµ ì‚°ì—…ê³µí•™ê³¼ ì§€ëŠ¥ì •ë³´ì‹œìŠ¤í…œ
+//Description:  Treeì˜ ì •ë³´ë¥¼ ì €ì¥ í•˜ê³ , íŒŒì¼ì— ì¶œë ¥í•˜ëŠ” ë¶€ë¶„
 package xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen;
 import java.util.*;
 import java.io.*;
@@ -37,7 +37,7 @@ public class XMCTreeView
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// »ı¼ºÀÚ
+// ìƒì„±ì
 //
 // public XMCTree(XMCData CData, XMCTree CTree)
 //
@@ -61,7 +61,7 @@ public class XMCTreeView
    }
 ////////////////////////////////////////////////////////////////////////////////
 //
-// »ı¼ºµÈ °ªÀ» ÀĞ¾î ÁÖ´Â ÇÔ¼ö
+// ìƒì„±ëœ ê°’ì„ ì½ì–´ ì£¼ëŠ” í•¨ìˆ˜
 //
 //
 //
@@ -92,7 +92,7 @@ public String GetTreeString(int index)
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// Æ®¸®¸¦ ÆÄÀÏ¿¡ ÇÁ¸°Æ® ÇÏ´Â ºÎºĞ
+// íŠ¸ë¦¬ë¥¼ íŒŒì¼ì— í”„ë¦°íŠ¸ í•˜ëŠ” ë¶€ë¶„
 // private void ViewTree(XMCTree T,String PrintFileName,boolean flag)  throws IOException
 // private void Show(XMCTree T,int Sh)  throws IOException
 // private void ShowBranch(int Sh,XMCTree T,int v) throws IOException

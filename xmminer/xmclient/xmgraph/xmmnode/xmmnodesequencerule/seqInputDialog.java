@@ -64,16 +64,16 @@ public class seqInputDialog extends JDialog{
   JScrollPane jScrollPane1 = new JScrollPane();
   JTable jTable1 = new JTable();   //table data input
 
-  String modelName;     //¸ğµ¨¸í
+  String modelName;     //ëª¨ë¸ëª…
   String projectName;
   String metaFile;
   String projectpath;
 
-  int num_instances;  //DBÀÇ row¼ö
-  int num_attributes; //DBÀÇ Attributes¼ö
-  int transNumber;    //transaction ¼ö
-  int num_rows;       //tableÀÇ row¼ö(= DBÀÇ Attributes¼ö)
-  int num_columns;    //column¼ö(3°³)
+  int num_instances;  //DBì˜ rowìˆ˜
+  int num_attributes; //DBì˜ Attributesìˆ˜
+  int transNumber;    //transaction ìˆ˜
+  int num_rows;       //tableì˜ rowìˆ˜(= DBì˜ Attributesìˆ˜)
+  int num_columns;    //columnìˆ˜(3ê°œ)
 
   float min_sup = 0f;
   float min_conf = 0f;
@@ -102,12 +102,12 @@ public class seqInputDialog extends JDialog{
     num_columns = 3;
     m_xmmsequence = xmmnode;
 
-    //XMMNodeAssociationRule Å¬·¡½ºÀÇ ¸â¹öº¯¼ö °ªÀ» ºÒ·¯¿Â´Ù.
+    //XMMNodeAssociationRule í´ë˜ìŠ¤ì˜ ë©¤ë²„ë³€ìˆ˜ ê°’ì„ ë¶ˆëŸ¬ì˜¨ë‹¤.
     projectName = m_xmmsequence.ProjectName;
 	metaFile = m_xmmsequence.MetaFileName;
     modelName = m_xmmsequence.model;
 
-    transNumber = m_xmmsequence.transNumber;    //transaction ¼ö
+    transNumber = m_xmmsequence.transNumber;    //transaction ìˆ˜
 
     min_sup = m_xmmsequence.min_sup;
     min_conf = m_xmmsequence.min_conf;
@@ -148,11 +148,11 @@ public class seqInputDialog extends JDialog{
   }
 
   void jbInit() throws Exception{
-    titledBorder1 = new TitledBorder("µ¥ÀÌÅÍº£ÀÌ½º ¼±ÅÃ");
-    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"µ¥ÀÌÅ¸º£ÀÌ½º Á¤º¸");
-    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ÇÊµå ¼±ÅÃ");
-    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"º¯¼ö");
-    titledBorder5 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"Æ®·£Àè¼Ç Á¤º¸");
+    titledBorder1 = new TitledBorder("ë°ì´í„°ë² ì´ìŠ¤ ì„ íƒ");
+    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ë°ì´íƒ€ë² ì´ìŠ¤ ì •ë³´");
+    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"í•„ë“œ ì„ íƒ");
+    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ë³€ìˆ˜");
+    titledBorder5 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"íŠ¸ëœì­ì…˜ ì •ë³´");
     panel1.setLayout(borderLayout1);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 18));
     jLabel1.setBorder(BorderFactory.createEtchedBorder());
@@ -160,7 +160,7 @@ public class seqInputDialog extends JDialog{
     jPanel3.setLayout(borderLayout2);
     jPanel6.setLayout(borderLayout3);
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel2.setText("¸ğµ¨ ¸í");
+    jLabel2.setText("ëª¨ë¸ ëª…");
     jTextField1.setPreferredSize(new Dimension(120, 22));
     jTextField1.setText("model01");
     jTextField1.addActionListener(new java.awt.event.ActionListener() {
@@ -174,7 +174,7 @@ public class seqInputDialog extends JDialog{
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton1.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton1.setPreferredSize(new Dimension(90, 29));
-    jButton1.setText("È®ÀÎ");
+    jButton1.setText("í™•ì¸");
     jButton1.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton1_actionPerformed(e);
@@ -183,7 +183,7 @@ public class seqInputDialog extends JDialog{
     jButton2.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton2.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton2.setPreferredSize(new Dimension(90, 29));
-    jButton2.setText("Ãë¼Ò");
+    jButton2.setText("ì·¨ì†Œ");
     jButton2.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton2_actionPerformed(e);
@@ -200,9 +200,9 @@ public class seqInputDialog extends JDialog{
     });
     jComboBox1.setFont(new java.awt.Font("Dialog", 0, 12));
     jComboBox1.setPreferredSize(new Dimension(70, 27));
-    String items[] ={"°³", "%"};
+    String items[] ={"ê°œ", "%"};
     for (int i = 0; i < 2; i++) jComboBox1.addItem(items[i]);
-    jComboBox1.setSelectedItem("°³");
+    jComboBox1.setSelectedItem("ê°œ");
     jComboBox1.setEditable(false);
 
     jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -227,12 +227,12 @@ public class seqInputDialog extends JDialog{
     jPanel13.setLayout(flowLayout2);
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel6.setPreferredSize(new Dimension(80, 18));
-    jLabel6.setText("ÀÎ½ºÅÏ½º ¼ö :");
+    jLabel6.setText("ì¸ìŠ¤í„´ìŠ¤ ìˆ˜ :");
     jLabel7.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel7.setPreferredSize(new Dimension(70, 18));
     jLabel8.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel8.setPreferredSize(new Dimension(60, 18));
-    jLabel8.setText("ÄÃ·³ ¼ö :");
+    jLabel8.setText("ì»¬ëŸ¼ ìˆ˜ :");
     jLabel9.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel9.setPreferredSize(new Dimension(70, 18));
 
@@ -261,7 +261,7 @@ public class seqInputDialog extends JDialog{
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setPreferredSize(new Dimension(110, 18));
     jLabel3.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel3.setText("°í°´ ID");
+    jLabel3.setText("ê³ ê° ID");
     jButton8.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton8.setPreferredSize(new Dimension(33, 22));
     jButton8.setMargin(new Insets(2, 10, 2, 10));
@@ -275,25 +275,25 @@ public class seqInputDialog extends JDialog{
     jLabel10.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel10.setPreferredSize(new Dimension(110, 18));
     jLabel10.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel10.setText("Á¦Ç° ÇÊµå");
+    jLabel10.setText("ì œí’ˆ í•„ë“œ");
     jTextField5.setPreferredSize(new Dimension(110, 22));
     jLabel11.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel11.setPreferredSize(new Dimension(110, 18));
     jLabel11.setToolTipText("");
     jLabel11.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel11.setText("½Ã°£ ÇÊµå");
+    jLabel11.setText("ì‹œê°„ í•„ë“œ");
     jTextField6.setPreferredSize(new Dimension(110, 22));
     jScrollPane1.setPreferredSize(new Dimension(240, 150));
 
     jLabel12.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel12.setPreferredSize(new Dimension(80, 18));
-    jLabel12.setText("Æ®·£Àè¼Ç ¼ö :");
+    jLabel12.setText("íŠ¸ëœì­ì…˜ ìˆ˜ :");
     jLabel13.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel13.setPreferredSize(new Dimension(70, 18));
     jPanel11.setBorder(titledBorder5);
     jPanel11.setPreferredSize(new Dimension(520, 60));
     jLabel14.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel14.setText("Æ®·£Àè¼Ç ¼ö : ");
+    jLabel14.setText("íŠ¸ëœì­ì…˜ ìˆ˜ : ");
     jLabel15.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel15.setPreferredSize(new Dimension(70, 18));
     jTabbedPane1.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -308,7 +308,7 @@ public class seqInputDialog extends JDialog{
     getContentPane().add(panel1);
     panel1.add(jPanel3, BorderLayout.CENTER);
     jPanel3.add(jTabbedPane1, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel6, "ÀÔ·Âº¯¼ö ¼¼ÆÃ");
+    jTabbedPane1.add(jPanel6, "ì…ë ¥ë³€ìˆ˜ ì„¸íŒ…");
     jPanel6.add(jPanel8, BorderLayout.NORTH);
     jPanel8.add(jLabel2, null);
     jPanel8.add(jTextField1, null);
@@ -323,7 +323,7 @@ public class seqInputDialog extends JDialog{
     jPanel10.add(jLabel5, null);
     jPanel10.add(jTextField3, null);
     jPanel10.add(jComboBox2, null);
-    jTabbedPane1.add(jPanel7, "ÄÃ·³ ¼±ÅÃ");
+    jTabbedPane1.add(jPanel7, "ì»¬ëŸ¼ ì„ íƒ");
     jPanel7.add(jPanel12, BorderLayout.NORTH);
     jPanel12.add(jLabel6, null);
     jPanel12.add(jLabel7, null);
@@ -375,20 +375,20 @@ public class seqInputDialog extends JDialog{
   }
 
   private void tableSetting(){
-    //ÇÑ¹ø¿¡ ÇÏ³ªÀÇ row¸¸ ¼±ÅÃµÇµµ·Ï ÇÑ´Ù.(default´Â ¸ÖÆ¼ row ¼±ÅÃ °¡´É)
+    //í•œë²ˆì— í•˜ë‚˜ì˜ rowë§Œ ì„ íƒë˜ë„ë¡ í•œë‹¤.(defaultëŠ” ë©€í‹° row ì„ íƒ ê°€ëŠ¥)
     jTable1.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-    Vector attriName = new Vector();  //attribute nameÀ» ÀúÀåÇÒ Vector
-    Vector attriType = new Vector();  //attribute typeÀ» ÀúÀåÇÒ Vector
+    Vector attriName = new Vector();  //attribute nameì„ ì €ì¥í•  Vector
+    Vector attriType = new Vector();  //attribute typeì„ ì €ì¥í•  Vector
     getAttributesList(attriName, attriType);
 
-    seqModel.setData(attriName, attriType);  //tableModelÀÇ data°ªÀ» setting
+    seqModel.setData(attriName, attriType);  //tableModelì˜ dataê°’ì„ setting
     jTable1.tableChanged(new TableModelEvent(seqModel) );
     jTable1.setModel(seqModel);
 
-    //2¹øÂ° Ä®·³(checkbox)Àº edit °¡´ÉÇÏ°Ô(frolle)
+    //2ë²ˆì§¸ ì¹¼ëŸ¼(checkbox)ì€ edit ê°€ëŠ¥í•˜ê²Œ(frolle)
 
-    //column width Á¶ÀıÇÏ±â
+    //column width ì¡°ì ˆí•˜ê¸°
     TableColumn column = null;
     for (int i = 0; i < 3; i++){
       column = jTable1.getColumnModel().getColumn(i); //return : TableColumnModel, TableColumn
@@ -404,11 +404,11 @@ public class seqInputDialog extends JDialog{
 
   private void getAttributesList(Vector attriName, Vector attriType){
 
-    //project¿¡¼­ dataFile¸íÀ» °¡Á®¿Â´Ù.
+    //projectì—ì„œ dataFileëª…ì„ ê°€ì ¸ì˜¨ë‹¤.
 
-    //metaÆÄÀÏÀ» ÀĞ¾î num_rows¿Í num_columnsÀ» ÃÊ±âÈ­ÇÑ´Ù. (frolle)
+    //metaíŒŒì¼ì„ ì½ì–´ num_rowsì™€ num_columnsì„ ì´ˆê¸°í™”í•œë‹¤. (frolle)
     String rowNumStr = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NUMBER_OF_ROWS");
-    String colNumStr = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NUMBER_OF_COLUMNS"); //attributes ¼ö
+    String colNumStr = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NUMBER_OF_COLUMNS"); //attributes ìˆ˜
     String colList =  m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "COLUMN_LIST");
     String newColList = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NEW_COLUMN_LIST");
     String colIndex = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "COLUMN_INDEX");
@@ -416,47 +416,47 @@ public class seqInputDialog extends JDialog{
 
     if(!newColList.equals("null")) newColIndex = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NEW_COLUMN_INDEX");
 
-    //DBÀÇ instances ¼ö¸¦ setÇÑ´Ù.
+    //DBì˜ instances ìˆ˜ë¥¼ setí•œë‹¤.
     if(!rowNumStr.equals("null")) num_instances = Integer.parseInt(rowNumStr);
-    else num_instances = -1; //ÀÓ½Ã ¼¼ÆÃ
+    else num_instances = -1; //ì„ì‹œ ì„¸íŒ…
 
-    //colList¿Í colIndex¸¦ °¡Áö°í attribute nameÀ» ±¸ÇÑ´Ù.
+    //colListì™€ colIndexë¥¼ ê°€ì§€ê³  attribute nameì„ êµ¬í•œë‹¤.
     StringTokenizer tokend_colList = new StringTokenizer(colList, "^");
     while(tokend_colList.hasMoreElements()){
-      attriName.add( (String)tokend_colList.nextElement() ); //column list¸¦ temp º¤ÅÍ¿¡ ³Ö´Â´Ù.
+      attriName.add( (String)tokend_colList.nextElement() ); //column listë¥¼ temp ë²¡í„°ì— ë„£ëŠ”ë‹¤.
     }
     StringTokenizer tokend_colIndex = new StringTokenizer(colIndex, "^");
     int num_rows = tokend_colIndex.countTokens();
 
-    //newColList¿Í newColIndex¸¦ °¡Áö°í ³ª¸ÓÁö attribute nameÀ» ±¸ÇÑ´Ù.
+    //newColListì™€ newColIndexë¥¼ ê°€ì§€ê³  ë‚˜ë¨¸ì§€ attribute nameì„ êµ¬í•œë‹¤.
     if(!newColList.equals("null")){
 	  StringTokenizer tokend_newColList = new StringTokenizer(newColList, "^");
-	  while(tokend_newColList.hasMoreElements()) attriName.add( (String)tokend_newColList.nextElement() ); //column list¸¦ temp º¤ÅÍ¿¡ ³Ö´Â´Ù.
+	  while(tokend_newColList.hasMoreElements()) attriName.add( (String)tokend_newColList.nextElement() ); //column listë¥¼ temp ë²¡í„°ì— ë„£ëŠ”ë‹¤.
 	  StringTokenizer tokend_newColIndex = new StringTokenizer(newColIndex, "^");
       num_rows += tokend_newColIndex.countTokens();
 	}
 
-	//DBÀÇ Attributes ¼ö¸¦ setÇÑ´Ù.
-    num_attributes = num_rows;    //tableÀÇ row¼ö(= DBÀÇ Attributes¼ö)
+	//DBì˜ Attributes ìˆ˜ë¥¼ setí•œë‹¤.
+    num_attributes = num_rows;    //tableì˜ rowìˆ˜(= DBì˜ Attributesìˆ˜)
 
-    //columnÀÇ typeÀ» ±¸ÇØ attriType Vector¿¡ ÀúÀåÇÑ´Ù.
+    //columnì˜ typeì„ êµ¬í•´ attriType Vectorì— ì €ì¥í•œë‹¤.
     String colName, colType, colProperty;
     int size = attriName.size();
     for(int i = 0; i < size; i++){
       colName = (String)attriName.elementAt(i);
-      colProperty =  m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, colName);  //ÇØ´ç column ¼Ó¼ºÀ» ÀĞ´Â´Ù.
+      colProperty =  m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, colName);  //í•´ë‹¹ column ì†ì„±ì„ ì½ëŠ”ë‹¤.
       StringTokenizer tokend_colProperty = new StringTokenizer(colProperty, "^");
-      colType = (String)tokend_colProperty.nextElement(); //column ¼Ó¼º¿¡¼­ column typeÀ» ¾ò´Â´Ù.
+      colType = (String)tokend_colProperty.nextElement(); //column ì†ì„±ì—ì„œ column typeì„ ì–»ëŠ”ë‹¤.
       attriType.add(colType);
     }
   }
 
-  private void setParameter(){   //ÆÄÀÏ¿¡¼­ ÀĞ¾î ÆÄ¶ó¹ÌÅÍ °ªÀ» ¼¼ÆÃÇÑ´Ù~~
+  private void setParameter(){   //íŒŒì¼ì—ì„œ ì½ì–´ íŒŒë¼ë¯¸í„° ê°’ì„ ì„¸íŒ…í•œë‹¤~~
     //setting
     jTextField1.setText(modelName);
-    jComboBox1.setSelectedIndex(min_sup_type);  //0: °³, 1: %
+    jComboBox1.setSelectedIndex(min_sup_type);  //0: ê°œ, 1: %
 
-    if( min_sup_type == 0){  //"°³"
+    if( min_sup_type == 0){  //"ê°œ"
       jTextField2.setText(int2Str((int)min_sup));  //min_sup
     }else{  //"%"
       Float ff = new Float(min_sup);
@@ -468,21 +468,21 @@ public class seqInputDialog extends JDialog{
 
     if(num_instances != -1){
       String num = int2Str(num_instances);
-      jLabel7.setText(num);   //µÎ¹øÂ° ÅÇÀÇ instance ¼ö
+      jLabel7.setText(num);   //ë‘ë²ˆì§¸ íƒ­ì˜ instance ìˆ˜
     }else{
-      jLabel7.setText("");   //µÎ¹øÂ° ÅÇÀÇ instance ¼ö
+      jLabel7.setText("");   //ë‘ë²ˆì§¸ íƒ­ì˜ instance ìˆ˜
     }
 
     if(transNumber != -1){
       String num = int2Str(transNumber);
-      jLabel15.setText(num);  //Ã¹¹øÂ° ÅÇÀÇ transaction ¼ö
-      jLabel13.setText(num);  //µÎ¹øÂ° ÅÇÀÇ transaction ¼ö
+      jLabel15.setText(num);  //ì²«ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
+      jLabel13.setText(num);  //ë‘ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
     }else{
-      jLabel15.setText("");  //Ã¹¹øÂ° ÅÇÀÇ transaction ¼ö
-      jLabel13.setText("");  //µÎ¹øÂ° ÅÇÀÇ transaction ¼ö
+      jLabel15.setText("");  //ì²«ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
+      jLabel13.setText("");  //ë‘ë²ˆì§¸ íƒ­ì˜ transaction ìˆ˜
     }
 
-    jLabel9.setText(int2Str(num_attributes));    //µÎ¹øÂ° ÅÇÀÇ Attributes ¼ö
+    jLabel9.setText(int2Str(num_attributes));    //ë‘ë²ˆì§¸ íƒ­ì˜ Attributes ìˆ˜
 
     jTextField4.setText(transIDFld);
     jTextField5.setText(targetFld);
@@ -498,10 +498,10 @@ public class seqInputDialog extends JDialog{
     if(temp.length() > 0) min_sup = Float.parseFloat(temp);
     int SelectedIndex = jComboBox1.getSelectedIndex();
 
-    if(SelectedIndex == 0){  //°³
-      //¹üÀ§°¡ ¸ÂÁö ¾Ê´Ù¸é MessageBox¸¦ Ãâ·ÂÇÑ´Ù.
+    if(SelectedIndex == 0){  //ê°œ
+      //ë²”ìœ„ê°€ ë§ì§€ ì•Šë‹¤ë©´ MessageBoxë¥¼ ì¶œë ¥í•œë‹¤.
       if( min_sup <= 0f){
-        MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,"ÀÔ·Â ¹üÀ§ ¿¡·¯","0ÀÌ»óÀÇ Á¤¼ö¸¦ ÀÔ·ÂÇÏ¼¼¿ä");
+        MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,"ì…ë ¥ ë²”ìœ„ ì—ëŸ¬","0ì´ìƒì˜ ì •ìˆ˜ë¥¼ ì…ë ¥í•˜ì„¸ìš”");
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         Dimension frameSize = err_box.getSize();
         if(frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -511,9 +511,9 @@ public class seqInputDialog extends JDialog{
         return;
       }
     }else{
-      //¹üÀ§°¡ ¸ÂÁö ¾Ê´Ù¸é MessageBox¸¦ Ãâ·ÂÇÑ´Ù.
+      //ë²”ìœ„ê°€ ë§ì§€ ì•Šë‹¤ë©´ MessageBoxë¥¼ ì¶œë ¥í•œë‹¤.
       if( min_sup <= 0f || min_sup > 100f ){
-        MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,"ÀÔ·Â ¹üÀ§ ¿¡·¯","0¿¡¼­ 100»çÀÌÀÇ ¼ö¸¦ ÀÔ·ÂÇÏ¼¼¿ä");
+        MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,"ì…ë ¥ ë²”ìœ„ ì—ëŸ¬","0ì—ì„œ 100ì‚¬ì´ì˜ ìˆ˜ë¥¼ ì…ë ¥í•˜ì„¸ìš”");
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         Dimension frameSize = err_box.getSize();
         if(frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -529,9 +529,9 @@ public class seqInputDialog extends JDialog{
     String temp = jTextField3.getText();
     if(temp.length() > 0) min_conf = Float.parseFloat(temp);
 
-    //¹üÀ§°¡ ¸ÂÁö ¾Ê´Ù¸é MessageBox¸¦ Ãâ·ÂÇÑ´Ù.
+    //ë²”ìœ„ê°€ ë§ì§€ ì•Šë‹¤ë©´ MessageBoxë¥¼ ì¶œë ¥í•œë‹¤.
     if(min_conf <= 0f || min_conf > 100f){
-      MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,"ÀÔ·Â ¹üÀ§ ¿¡·¯","0¿¡¼­ 100»çÀÌÀÇ ¼ö¸¦ ÀÔ·ÂÇÏ¼¼¿ä");
+      MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,"ì…ë ¥ ë²”ìœ„ ì—ëŸ¬","0ì—ì„œ 100ì‚¬ì´ì˜ ìˆ˜ë¥¼ ì…ë ¥í•˜ì„¸ìš”");
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension frameSize = err_box.getSize();
       if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -547,7 +547,7 @@ public class seqInputDialog extends JDialog{
   }
 
   void jButton6_actionPerformed(ActionEvent e){ //transIDFld
-    //transIDFld¿¡ table¿¡¼­ ¼±ÅÃµÈ attribute nameÀ» ³Ö´Â´Ù.
+    //transIDFldì— tableì—ì„œ ì„ íƒëœ attribute nameì„ ë„£ëŠ”ë‹¤.
     int selectColumn = jTable1.getSelectedRow();
     String columnName = (String)seqModel.getValueAt(selectColumn, 1);
     transIDFld = columnName;
@@ -555,7 +555,7 @@ public class seqInputDialog extends JDialog{
   }
 
   void jButton7_actionPerformed(ActionEvent e) {  //targetFld
-    //targetFld¿¡ table¿¡¼­ ¼±ÅÃµÈ attribute nameÀ» ³Ö´Â´Ù.
+    //targetFldì— tableì—ì„œ ì„ íƒëœ attribute nameì„ ë„£ëŠ”ë‹¤.
     int selectColumn = jTable1.getSelectedRow();
     String columnName = (String)seqModel.getValueAt(selectColumn, 1);
     targetFld = columnName;
@@ -563,7 +563,7 @@ public class seqInputDialog extends JDialog{
   }
 
   void jButton8_actionPerformed(ActionEvent e) {  //timeFld
-    //timeFld¿¡ table¿¡¼­ ¼±ÅÃµÈ attribute nameÀ» ³Ö´Â´Ù.
+    //timeFldì— tableì—ì„œ ì„ íƒëœ attribute nameì„ ë„£ëŠ”ë‹¤.
     int selectColumn = jTable1.getSelectedRow();
     String columnName = (String)seqModel.getValueAt(selectColumn, 1);
     String columnType = (String)seqModel.getValueAt(selectColumn, 2);
@@ -576,7 +576,7 @@ public class seqInputDialog extends JDialog{
   void jButton1_actionPerformed(ActionEvent e){  //"OK" Button
     modelName = jTextField1.getText();
     String sup_temp = jTextField2.getText();  //min_sup
-    min_sup_type = jComboBox1.getSelectedIndex(); //0 :°³, 1: %
+    min_sup_type = jComboBox1.getSelectedIndex(); //0 :ê°œ, 1: %
     if( sup_temp.length() > 0 ){
       min_sup = Float.parseFloat(sup_temp);
       if(min_sup_type == 1) min_sup = min_sup/100f;
@@ -592,9 +592,9 @@ public class seqInputDialog extends JDialog{
     targetFld = jTextField5.getText();
     timeFld = jTextField6.getText();
 
-    //ºñ¾îÀÖ´Â ÇÊµå°¡ ÀÖÀ¸¸é ¿¡·¯¸Ş½ÃÁö Ãâ·Â
+    //ë¹„ì–´ìˆëŠ” í•„ë“œê°€ ìˆìœ¼ë©´ ì—ëŸ¬ë©”ì‹œì§€ ì¶œë ¥
     if((modelName.length() == 0) || (sup_temp.length() == 0) || (conf_temp.length() == 0) || (transIDFld.length() == 0) || (targetFld.length() == 0) || (timeFld.length() == 0)){
-      MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,"ÀÔ·Â ¿¡·¯","  ºñ¾îÀÖ´Â ÇÊµå°¡ ÀÖ½À´Ï´Ù. °ªÀ» ÀÔ·ÂÇÏ¼¼¿ä");
+      MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,"ì…ë ¥ ì—ëŸ¬","  ë¹„ì–´ìˆëŠ” í•„ë“œê°€ ìˆìŠµë‹ˆë‹¤. ê°’ì„ ì…ë ¥í•˜ì„¸ìš”");
       java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       java.awt.Dimension frameSize = err_box.getSize();
       if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -621,15 +621,15 @@ public class seqInputDialog extends JDialog{
     m_xmmsequence.setParameterName(parameterFile,true,modelName);
 
 
-    //XMMNodeSequenceRule Å¬·¡½ºÀÇ ¸â¹öº¯¼ö¿¡ °ªÀ» ÀúÀåÇÑ´Ù.
+    //XMMNodeSequenceRule í´ë˜ìŠ¤ì˜ ë©¤ë²„ë³€ìˆ˜ì— ê°’ì„ ì €ì¥í•œë‹¤.
     m_xmmsequence.ProjectName = projectName;
     m_xmmsequence.MetaFileName = metaFile;
     m_xmmsequence.model = modelName;
 
     m_xmmsequence.transNumber = transNumber;
-    min_sup = Float.parseFloat(sup_temp); //ÀÔ·Â¹ŞÀº ±×´ë·Î ÀúÀåÇÏ±âÀ§ÇØ..
+    min_sup = Float.parseFloat(sup_temp); //ì…ë ¥ë°›ì€ ê·¸ëŒ€ë¡œ ì €ì¥í•˜ê¸°ìœ„í•´..
     m_xmmsequence.min_sup = min_sup;
-    min_conf = Float.parseFloat(conf_temp); //ÀÔ·Â¹ŞÀº ±×´ë·Î ÀúÀåÇÏ±âÀ§ÇØ..
+    min_conf = Float.parseFloat(conf_temp); //ì…ë ¥ë°›ì€ ê·¸ëŒ€ë¡œ ì €ì¥í•˜ê¸°ìœ„í•´..
     m_xmmsequence.min_conf = min_conf;
     m_xmmsequence.min_sup_type = min_sup_type;
 

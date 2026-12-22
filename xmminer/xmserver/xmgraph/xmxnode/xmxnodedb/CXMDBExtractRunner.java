@@ -6,7 +6,7 @@ public class CXMDBExtractRunner {
 
   int rowUnit = 5;
 
-  /* Input DataÀÇ ±¸ºĞÀÚÀÇ ±æÀÌ°¡ 1ÀÎ °æ¿ì */
+  /* Input Dataì˜ êµ¬ë¶„ìì˜ ê¸¸ì´ê°€ 1ì¸ ê²½ìš° */
   public long extract(String datafilename, String newdatafilename, int numOfCols, byte[] inColumnDelimiter, String path){
   	int lineUnit = 500;
    	long rowStartPosition = 0;
@@ -17,7 +17,7 @@ public class CXMDBExtractRunner {
    	int rowIndexBufferIndex = 0;
    	int sindex, slength;  // index for inBuffer ( point column start, column length )
    	int numberOfColumns =numOfCols;
-   	int columnLocList[][] = new int[numberOfColumns][2];  //0:½ÃÀÛÀ§Ä¡ 1:length
+   	int columnLocList[][] = new int[numberOfColumns][2];  //0:ì‹œì‘ìœ„ì¹˜ 1:length
    	int columnCount = 0;
    	long lineCount = 0;
    	boolean checkResult = true;
@@ -36,9 +36,9 @@ public class CXMDBExtractRunner {
  	  FileOutputStream foutCidx = new FileOutputStream(path+"index/"+newdatafilename+".cidx");
 	  FileOutputStream foutRidx = new FileOutputStream(path+"index/"+newdatafilename+".ridx");
 
-      while((line = fin.readLine()) != null) { //ÇÑÁÙÀ» ÀĞ¾îµéÀÎ´Ù.
+      while((line = fin.readLine()) != null) { //í•œì¤„ì„ ì½ì–´ë“¤ì¸ë‹¤.
 
-        // inBuffer¿¡ ÇÑÁÙÀ» Áı¾î³Ö´Â´Ù.
+        // inBufferì— í•œì¤„ì„ ì§‘ì–´ë„£ëŠ”ë‹¤.
         inBuffer = line.getBytes();
         int inLength = inBuffer.length;
         line = null;
@@ -46,7 +46,7 @@ public class CXMDBExtractRunner {
 
         for(int i=0; i<inLength; i++) {
 
-          if((inBuffer[i] == inColumnDelimiter[0]) && equals(inBuffer,i,inColumnDelimiter)) { //±¸ºĞÀÚ Æ÷Âø
+          if((inBuffer[i] == inColumnDelimiter[0]) && equals(inBuffer,i,inColumnDelimiter)) { //êµ¬ë¶„ì í¬ì°©
 			columnLocList[columnCount][0] = sindex;
  		    columnLocList[columnCount][1] = slength;
             columnCount++;

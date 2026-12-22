@@ -46,14 +46,14 @@ public class ModifyDialog extends JDialog {
 	button_ok.setBorder(BorderFactory.createRaisedBevelBorder());
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("»Æ¿Œ");
+    button_ok.setText("ÌôïÏù∏");
     button_ok.addActionListener(new ModifyDialog_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
 	button_cancel.setBorder(BorderFactory.createRaisedBevelBorder());
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("√Îº“");
+    button_cancel.setText("Ï∑®ÏÜå");
     button_cancel.addActionListener(new ModifyDialog_button_cancel_actionAdapter(this));
     this.addWindowListener(new ModifyDialog_this_windowAdapter(this));
     panel1.setLayout(gridBagLayout1);

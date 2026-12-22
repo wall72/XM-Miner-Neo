@@ -7,14 +7,14 @@ import java.util.Vector;
 public class CXMORASQL extends CXMSQLManager{
 
   //*--------------------------[getTableSQL]---------------------------------*//
-  //ÀüÃ¼ Å×ÀÌºí ¸®½ºÆ®¸¦ °¡Áö°í ¿À´Â SQL¹® »ı¼º
+  //ì „ì²´ í…Œì´ë¸” ë¦¬ìŠ¤íŠ¸ë¥¼ ê°€ì§€ê³  ì˜¤ëŠ” SQLë¬¸ ìƒì„±
   public String getTableSQL(){
     query = "select * from tab";
     return query;
   }
 
   //*--------------------------[getFKTable]---------------------------------*//
-  //Forign Key·Î ¿¬°áµÇ¾î ÀÖ´Â Å×ÀÌºí ¸®½ºÆ®¸¦ °¡Áö°í ¿À´Â SQL ¹®
+  //Forign Keyë¡œ ì—°ê²°ë˜ì–´ ìˆëŠ” í…Œì´ë¸” ë¦¬ìŠ¤íŠ¸ë¥¼ ê°€ì§€ê³  ì˜¤ëŠ” SQL ë¬¸
   public String  getFKTable(String tab_name) {
     query = "SELECT B.TABLE_NAME||'.'||B.COLUMN_NAME||'='||A.TABLE_NAME||'.'||A.COLUMN_NAME "+
     "FROM USER_CONS_COLUMNS A, USER_CONS_COLUMNS B, USER_CONSTRAINTS C "+
@@ -26,7 +26,7 @@ public class CXMORASQL extends CXMSQLManager{
   }
 
   //*--------------------------[getName]---------------------------------*//
-  //Forign Key·Î ¿¬°áµÇ¾î ÀÖ´Â ÄÃ·³ ¸®½ºÆ®¸¦ °¡Áö°í ¿À´Â SQL ¹®
+  //Forign Keyë¡œ ì—°ê²°ë˜ì–´ ìˆëŠ” ì»¬ëŸ¼ ë¦¬ìŠ¤íŠ¸ë¥¼ ê°€ì§€ê³  ì˜¤ëŠ” SQL ë¬¸
   public Vector getFKColumn(String tableName, String conName) {
     query =  "SELECT COLUMN_NAME  FROM USER_CONS_COLUMNS  " +
     "WHERE TABLE_NAME = '" + tableName + "' " +

@@ -75,17 +75,17 @@ public class XMDialogDNodeFilterValueQuery extends JDialog
     jPanel5.setLayout(gridLayout1);
     gridLayout1.setColumns(4);
     jButton3.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton3.setText("Ã³À½");
+    jButton3.setText("ì²˜ìŒ");
     jButton4.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton4.setText("¸¶Áö¸·");
+    jButton4.setText("ë§ˆì§€ë§‰");
     jButton5.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton5.setText("´ÙÀ½");
+    jButton5.setText("ë‹¤ìŒ");
     jButton6.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton6.setText("ÀÌÀü");
+    jButton6.setText("ì´ì „");
     jPanel5.setPreferredSize(new Dimension(284, 22));
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton1.setPreferredSize(new Dimension(75, 33));
-    jButton1.setText("È®ÀÎ");
+    jButton1.setText("í™•ì¸");
     jButton1.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -134,9 +134,9 @@ public class XMDialogDNodeFilterValueQuery extends JDialog
     dispose();
   }
 
-  private void setColumnWidth() //tableÀÇ column width¸¦ ¼³Á¤ÇÑ´Ù.
+  private void setColumnWidth() //tableì˜ column widthë¥¼ ì„¤ì •í•œë‹¤.
   {
-      TableColumn c = null; //TableColumn ¼±¾ğ
+      TableColumn c = null; //TableColumn ì„ ì–¸
       for (int i=0; i<3; i++)
       {
           c = jTable1.getColumnModel().getColumn(i);
@@ -155,9 +155,9 @@ public class XMDialogDNodeFilterValueQuery extends JDialog
       }
   }
 
-  private void setStartColumnWidth() //tableÀÇ column width¸¦ ¼³Á¤ÇÑ´Ù.
+  private void setStartColumnWidth() //tableì˜ column widthë¥¼ ì„¤ì •í•œë‹¤.
   {
-      TableColumn c = null; //TableColumn ¼±¾ğ
+      TableColumn c = null; //TableColumn ì„ ì–¸
       for (int i=0; i<3; i++)
       {
           c = jTable1.getColumnModel().getColumn(i);

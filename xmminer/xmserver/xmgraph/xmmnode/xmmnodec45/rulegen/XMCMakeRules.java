@@ -2,8 +2,8 @@
 //Title:        Your Product Name
 //Version:
 //Copyright:    Copyright (c) 1999
-//Author:       ÃÖ´ë¿ì
-//Company:      ÀüºÏ´ëÇĞ±³ »ê¾÷°øÇĞ°ú Áö´ÉÁ¤º¸½Ã½ºÅÛ
+//Author:       ìµœëŒ€ìš°
+//Company:      ì „ë¶ëŒ€í•™êµ ì‚°ì—…ê³µí•™ê³¼ ì§€ëŠ¥ì •ë³´ì‹œìŠ¤í…œ
 //Description:  Your description
 package xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.rulegen;
 import  xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen.*;
@@ -28,7 +28,7 @@ int	   MaxDisjuncts,
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// »ı¼ºÀÚ
+// ìƒì„±ì
 // public XMCMakeRules()
 // public XMCMakeRules(String ProjectName, String Modelname)
 // 

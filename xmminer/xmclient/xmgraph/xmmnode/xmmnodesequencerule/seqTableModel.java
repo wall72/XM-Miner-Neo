@@ -7,14 +7,14 @@ import java.util.Vector;
 class seqTableModel extends AbstractTableModel{
   Object[][] i_data;  //(frolle)
 
-  String[] cn = {"¹øÈ£", "ÄÃ·³ ¸í", "Å¸ÀÔ"};
-  int num_attributes = 0;   //DBÀÇ Attributes ¼ö(=talbeÀÇ row ¼ö)
+  String[] cn = {"ë²ˆí˜¸", "ì»¬ëŸ¼ ëª…", "íƒ€ì…"};
+  int num_attributes = 0;   //DBì˜ Attributes ìˆ˜(=talbeì˜ row ìˆ˜)
 
   public int getColumnCount() { //3
     return cn.length;
   }
 
-  public int getRowCount() {  //DBÀÇ Attributes ¼ö(=talbeÀÇ row ¼ö)
+  public int getRowCount() {  //DBì˜ Attributes ìˆ˜(=talbeì˜ row ìˆ˜)
     return num_attributes;
   }
 
@@ -48,19 +48,19 @@ class seqTableModel extends AbstractTableModel{
     i_data = value;
   }
 
-  //assoInputDialogÀÇ »ı¼ºÀÚ¿¡¼­ ºÒ·ÁÁö´Â ÇÔ¼ö
+  //assoInputDialogì˜ ìƒì„±ìì—ì„œ ë¶ˆë ¤ì§€ëŠ” í•¨ìˆ˜
   public void setData(Vector attriName, Vector attriType){
-    num_attributes = attriName.size(); //tableÀÇ row ¼ö
+    num_attributes = attriName.size(); //tableì˜ row ìˆ˜
     i_data = new Object[num_attributes][3];
 
     for(int i = 0; i < num_attributes;i ++){
-      //No. ³Ö±â
+      //No. ë„£ê¸°
       i_data[i][0] = new Integer( i + 1 );
 
-      //attribute name cell ³Ö±â
+      //attribute name cell ë„£ê¸°
       i_data[i][1] = (String)attriName.elementAt(i);
 
-      //attribute type cell ³Ö±â
+      //attribute type cell ë„£ê¸°
       i_data[i][2] = (String)attriType.elementAt(i);
     }
   }

@@ -19,7 +19,7 @@ public class CXMSamplingRunMetaDataReader
 // ------------------------------------------------------------------------------//
 
   private String path;
-  private String root_path = System.getProperty("minerdir") + "/xmminer/user";//"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+  private String root_path = System.getProperty("minerdir") + "/xmminer/user";//"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
   private String meta_path = "/meta/";
   
   private int total_rows;
@@ -69,7 +69,7 @@ public class CXMSamplingRunMetaDataReader
           return (0);
      } catch (Exception ie)
         {
-            System.out.println(node+"ÀÇ ½ÇÇàÀ» À§ÇÑ ¸ŞÅ¸ Á¤º¸°¡ Á¸ÀçÇÏÁö ¾Ê½À´Ï´Ù");
+            System.out.println(node+"ì˜ ì‹¤í–‰ì„ ìœ„í•œ ë©”íƒ€ ì •ë³´ê°€ ì¡´ì¬í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤");
             return(1);
         }
      

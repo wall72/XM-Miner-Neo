@@ -2,8 +2,8 @@
 //Title:        Your Product Name
 //Version:
 //Copyright:    Copyright (c) 1999
-//Author:       ÃÖ´ë¿ì
-//Company:      ÀüºÏ´ëÇĞ±³ »ê¾÷°øÇĞ°ú Áö´ÉÁ¤º¸½Ã½ºÅÛ
+//Author:       ìµœëŒ€ìš°
+//Company:      ì „ë¶ëŒ€í•™êµ ì‚°ì—…ê³µí•™ê³¼ ì§€ëŠ¥ì •ë³´ì‹œìŠ¤í…œ
 //Description:  Your description
 package xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.rulegen;
 import  xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen.*;
@@ -26,7 +26,7 @@ private int old_RuleSpace=0;
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// »ı¼ºÀÚ
+// ìƒì„±ì
 // public XMCSiftRules()
 // public XMCSiftRules(String ProjectName, String Modelname)
 // 
@@ -568,7 +568,7 @@ public void MakeRuleFile(String m_sProjectName, String m_sRuleFilename)
   }
   catch (IOException ce)
   {
-      System.out.println("ÆÄÀÏ ¿¡·¯ ÀÔ´Ï´Ù. ·êÀ» ÆÄÀÏ¿¡ ¾µ¼ö ¾ø½À´Ï´Ù.");      
+      System.out.println("íŒŒì¼ ì—ëŸ¬ ì…ë‹ˆë‹¤. ë£°ì„ íŒŒì¼ì— ì“¸ìˆ˜ ì—†ìŠµë‹ˆë‹¤.");      
   }
 }
 public void MakeMetaFile(String _ProjectName, String m_sRuleFilename) throws IOException
@@ -600,18 +600,18 @@ public void write_rules(CXMTableSaver ruleData, int m_irule_num) throws IOExcept
     String consequent = new String();
     String m_sError = new String();
 
-    int[] colIndex = new int[3];  //5°³ÀÇ column
+    int[] colIndex = new int[3];  //5ê°œì˜ column
     byte[] row, column;
     int d;
 
 
 
-    //cxmtable·Î rule ÀúÀå
+    //cxmtableë¡œ rule ì €ì¥
     premise = MakePrimse(m_irule_num);
     consequent = GetClassValName(Rule[m_irule_num].Rhs);
     temp = premise + "=>" + consequent + "; ";
     
-	//support¿Í confidence¸¦ 0.000Çü½ÄÀ¸·Î Ãâ·ÂÇÏ±â À§ÇØ...
+	//supportì™€ confidenceë¥¼ 0.000í˜•ì‹ìœ¼ë¡œ ì¶œë ¥í•˜ê¸° ìœ„í•´...
 	DecimalFormat fourDigits = new DecimalFormat("0.000");
     double error=100 * (Rule[m_irule_num].Error);       
     m_sError = fourDigits.format(error).toString();   //supprt(%)
@@ -625,7 +625,7 @@ public void write_rules(CXMTableSaver ruleData, int m_irule_num) throws IOExcept
     column = m_sError.getBytes();     //Error
     row = addColAtRow(column, row, colIndex, 2);
     System.out.println( "temp = " + temp);
-	ruleData.createRowData(row, colIndex);  //ÇÏ³ªÀÇ ruleÀ» ÀúÀåÇÑ´Ù.
+	ruleData.createRowData(row, colIndex);  //í•˜ë‚˜ì˜ ruleì„ ì €ì¥í•œë‹¤.
     
 }
 
@@ -636,12 +636,12 @@ public void write_default_rule(CXMTableSaver ruleData) throws IOException
     String consequent = new String(GetClassValName(DefaultClass));
     String m_sError = new String();
 
-    int[] colIndex = new int[3];  //5°³ÀÇ column
+    int[] colIndex = new int[3];  //5ê°œì˜ column
     byte[] row, column;
             
     temp = premise + "=>" + consequent + "; ";
     
-	//support¿Í confidence¸¦ 0.000Çü½ÄÀ¸·Î Ãâ·ÂÇÏ±â À§ÇØ...
+	//supportì™€ confidenceë¥¼ 0.000í˜•ì‹ìœ¼ë¡œ ì¶œë ¥í•˜ê¸° ìœ„í•´...
 	DecimalFormat fourDigits = new DecimalFormat("0.000");
     double error=0.000;       
     m_sError = fourDigits.format(error).toString();   //supprt(%)
@@ -655,7 +655,7 @@ public void write_default_rule(CXMTableSaver ruleData) throws IOException
     column = m_sError.getBytes();     //Error
     row = addColAtRow(column, row, colIndex, 2);
     System.out.println( "temp = " + temp);
-	ruleData.createRowData(row, colIndex);  //ÇÏ³ªÀÇ ruleÀ» ÀúÀåÇÑ´Ù.
+	ruleData.createRowData(row, colIndex);  //í•˜ë‚˜ì˜ ruleì„ ì €ì¥í•œë‹¤.
     
 }
 

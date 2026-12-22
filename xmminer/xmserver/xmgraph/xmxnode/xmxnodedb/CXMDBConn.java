@@ -15,15 +15,15 @@ public class CXMDBConn {
   public CXMDBConn() {}
 
   //*--------------------------[dbConnect]---------------------------------
-  //DB¿¡ Á¢¼ÓÇÏ´Â Method
-  //¸®ÅÏ°ªÀ¸·Î ¼º°øÇÏ¸é true, ½ÇÆĞÇÏ¸é false¸¦ ¸®ÅÏ ÇÑ´Ù.
+  //DBì— ì ‘ì†í•˜ëŠ” Method
+  //ë¦¬í„´ê°’ìœ¼ë¡œ ì„±ê³µí•˜ë©´ true, ì‹¤íŒ¨í•˜ë©´ falseë¥¼ ë¦¬í„´ í•œë‹¤.
   public boolean dbConnect(String driver, String url, String loginID, String password) throws JavaException{
     try{
       _Driver = driver;
       Class.forName (driver);
       java.util.Properties props = new java.util.Properties();
-	  props.put("user", loginID);      // ÇÊ¿äÇÏ¸é ¼³Á¤ÇÑ´Ù.
-	  props.put("password", password);  // ÇÊ¿äÇÏ¸é ¼³Á¤ÇÑ´Ù.
+	  props.put("user", loginID);      // í•„ìš”í•˜ë©´ ì„¤ì •í•œë‹¤.
+	  props.put("password", password);  // í•„ìš”í•˜ë©´ ì„¤ì •í•œë‹¤.
 	  System.out.println(_Driver + ", " + url + ", " + loginID + ", " + password);
 	  _con = DriverManager.getConnection(url, props);
       _DBName = "use "+_con.getCatalog();
@@ -40,7 +40,7 @@ public class CXMDBConn {
   }
 
   //*--------------------------[DBMSDriverName]---------------------------------*//
-  //Á¢¼ÓÇÑ DBMS¿¡ µû¶ó SQL Å¬·¡½º¸¦ »ı¼º½ÃÅ²´Ù.
+  //ì ‘ì†í•œ DBMSì— ë”°ë¼ SQL í´ë˜ìŠ¤ë¥¼ ìƒì„±ì‹œí‚¨ë‹¤.
   void DBMSDriverName(String driver){
     if(driver.compareTo("oracle.jdbc.driver.OracleDriver") == 0){
       _SQLM = new CXMORASQL();
@@ -51,8 +51,8 @@ public class CXMDBConn {
   }
 
   //*--------------------------[dbDisConnect]---------------------------------*//
-  //DB¿ÍÀÇ Á¢¼ÓÀ» ²÷´Â Method
-  //¸®ÅÏ°ªÀ¸·Î ¼º°øÇÏ¸é true, ½ÇÆĞÇÏ¸é false¸¦ ¸®ÅÏ ÇÑ´Ù.
+  //DBì™€ì˜ ì ‘ì†ì„ ëŠëŠ” Method
+  //ë¦¬í„´ê°’ìœ¼ë¡œ ì„±ê³µí•˜ë©´ true, ì‹¤íŒ¨í•˜ë©´ falseë¥¼ ë¦¬í„´ í•œë‹¤.
   public boolean dbDisConnect() throws JavaException{
     try {
 	  if (_con != null) _con.close();

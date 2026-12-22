@@ -248,7 +248,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   }
 
 
-  //int m_iMethodStatus;       //ÇĞ½À »óÅÂ¸¦ ³ªÅ¸³»±âÀ§ÇÑ º¯
+  //int m_iMethodStatus;       //í•™ìŠµ ìƒíƒœë¥¼ ë‚˜íƒ€ë‚´ê¸°ìœ„í•œ ë³€
   
   
   // Edit
@@ -309,8 +309,8 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   // Need Implement
   public JDialog CreateDialog(JFrame frame)
   {
-    System.out.println("Prograss Dialog»ı¼º");
-    return(new XMDialogGraphElement(frame, this, "C45 ÁøÇà»óÈ²", true));//new XMDialogGraphElement(frame, this, "Graph Element", true)//);
+    System.out.println("Prograss Dialogìƒì„±");
+    return(new XMDialogGraphElement(frame, this, "C45 ì§„í–‰ìƒí™©", true));//new XMDialogGraphElement(frame, this, "Graph Element", true)//);
   }
 
   // Need Implement
@@ -329,12 +329,12 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 	  }
        catch (InterruptedException e)
 	   {
-	     System.out.println("ÇÁ·Î±×·¡½º ¹Ù Áß ¿¡·¯ ¹ß»ı");
+	     System.out.println("í”„ë¡œê·¸ë˜ìŠ¤ ë°” ì¤‘ ì—ëŸ¬ ë°œìƒ");
 	   }
       progressBar.setMinimum(m_pbMin);
       progressBar.setMaximum(m_pbMax);
       progressBar.setValue(x);
-	  System.out.println("Prograss Dialog»ı¼º");
+	  System.out.println("Prograss Dialogìƒì„±");
       while (IsRunning())
       {
 	    x = m_sXMMNodeC45.GetPBValue();
@@ -356,7 +356,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 	   }//try
 	   catch (InterruptedException e)
 	   {
-	     System.out.println("ÇÁ·Î±×·¡½º ¹Ù Áß ¿¡·¯ ¹ß»ı");
+	     System.out.println("í”„ë¡œê·¸ë˜ìŠ¤ ë°” ì¤‘ ì—ëŸ¬ ë°œìƒ");
 	   }
 	   prevx = x;
     }
@@ -524,7 +524,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 
 	  String list= "Premise^Consequent^Error";
 
-	  //¼±ÅÃµÈ attributes¸¦ "^"·Î ÆÄ½ÌÇÑ´Ù.
+	  //ì„ íƒëœ attributesë¥¼ "^"ë¡œ íŒŒì‹±í•œë‹¤.
         StringTokenizer tokened_attributes = new StringTokenizer(list, "^");
         int num_attributes = tokened_attributes.countTokens();
         String[] Attributes = new String[num_attributes];
@@ -608,7 +608,7 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
 	  System.out.println("list="+list);
 	  //String list= "Premise^Consequent^Error";
 
-	  //¼±ÅÃµÈ attributes¸¦ "^"·Î ÆÄ½ÌÇÑ´Ù.
+	  //ì„ íƒëœ attributesë¥¼ "^"ë¡œ íŒŒì‹±í•œë‹¤.
         StringTokenizer tokened_attributes = new StringTokenizer(list, "^");
         int num_attributes = tokened_attributes.countTokens();
         String[] Attributes = new String[num_attributes];

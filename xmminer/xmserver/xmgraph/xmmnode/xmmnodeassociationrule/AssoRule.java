@@ -23,18 +23,18 @@ public class AssoRule{
 
   static Hashtable largeHash;
 
-  Hashtable premises;     //ruleÀÇ ÀüÁ¦ ºÎºĞ°ú confidence¸¦ ÀúÀåÇÏ´Â º¯¼ö
+  Hashtable premises;     //ruleì˜ ì „ì œ ë¶€ë¶„ê³¼ confidenceë¥¼ ì €ì¥í•˜ëŠ” ë³€ìˆ˜
 
   public AssoRule(String litemset, int num, int sup){
     Lkset = litemset;
-    k = num;              //LksetÀÌ ¸î°³ÀÇ itemµé·Î ÀÌ·ç¾îÁ® ÀÖ³ª..
-    Lkset_sup = sup;      //support¸¦ ÀúÀå
+    k = num;              //Lksetì´ ëª‡ê°œì˜ itemë“¤ë¡œ ì´ë£¨ì–´ì ¸ ìˆë‚˜..
+    Lkset_sup = sup;      //supportë¥¼ ì €ì¥
 
     premises = new Hashtable();
   }
 
   public static void setParam(Hashtable litemHash, float confidence, String model, int transNumber, String project, String data, String path){
-    largeHash = litemHash; //¸ğµç litemsetÀÇ support¸¦ °¡Áö°í ÀÖ´Ù.
+    largeHash = litemHash; //ëª¨ë“  litemsetì˜ supportë¥¼ ê°€ì§€ê³  ìˆë‹¤.
     
 	projectName = project;
     projectPath = path;
@@ -48,8 +48,8 @@ public class AssoRule{
   }
 
   public static Hashtable read_Litemset(String fname) throws IOException{
-    //Litemset ÆÄÀÏ¿¡¼­ LksetÀ» ÇÏ³ª¾¿ ÀĞ¾î Ã³¸®ÇÑ´Ù.
-    //ÆÄÀÏÀÌ Á¸ÀçÇÏ´ÂÁö Ã¼Å©ÇÑ´Ù.  ¶Ç´Â ³»¿ëÀÌ ÀÖ´ÂÁö..
+    //Litemset íŒŒì¼ì—ì„œ Lksetì„ í•˜ë‚˜ì”© ì½ì–´ ì²˜ë¦¬í•œë‹¤.
+    //íŒŒì¼ì´ ì¡´ì¬í•˜ëŠ”ì§€ ì²´í¬í•œë‹¤.  ë˜ëŠ” ë‚´ìš©ì´ ìˆëŠ”ì§€..
     FileInputStream litemset_file = new FileInputStream(fname);
     BufferedReader litemset_data = new BufferedReader(new InputStreamReader(litemset_file));
  
@@ -58,7 +58,7 @@ public class AssoRule{
     int sup;
     Hashtable litem_table = new Hashtable();
 
-    //lineº°·Î ÀĞ¾î Hashtable¿¡ ÀúÀåÇÑ´Ù.
+    //lineë³„ë¡œ ì½ì–´ Hashtableì— ì €ì¥í•œë‹¤.
     while((line = litemset_data.readLine()) != null){
       StringTokenizer tokenized_line = new StringTokenizer(line, ";");
       //int num_itemset = tokenized_line.countTokens();
@@ -74,7 +74,7 @@ public class AssoRule{
   }
 
   private Litemset getH1() throws IOException {
-    //consequents°¡ 1 itemÀÎ premises_tmp¸¦ ±¸ÇØ ruleÀÇ consequent¸¦ ÀúÀåÇÑ´Ù.
+    //consequentsê°€ 1 itemì¸ premises_tmpë¥¼ êµ¬í•´ ruleì˜ consequentë¥¼ ì €ì¥í•œë‹¤.
     Vector subsets = Litemset.subset(Lkset);
     Litemset consequents = new Litemset(1);
 
@@ -82,7 +82,7 @@ public class AssoRule{
     for(int i=0; i < s; i++){
       String premise = (String)subsets.elementAt(i);
       if(check_rule(premise, k-1)== true){
-        //premiseÀÇ consequent¸¦ ±¸ÇØ consequents¿¡ ÀúÀåÇÑ´Ù.
+        //premiseì˜ consequentë¥¼ êµ¬í•´ consequentsì— ì €ì¥í•œë‹¤.
         String consequent = substract_itemset(premise);
         consequents.table.put(consequent, new Integer(0));
       }
@@ -91,15 +91,15 @@ public class AssoRule{
     return consequents;
   }
 
-  public void gen_rule(String litemset, int num_items,CXMTableSaver ruleData) throws IOException { //simple¿ë
-    //LksetÀ» °¡Áö°í »ı¼º °¡´ÉÇÑ rulesÀÇ premisesµéÀ» ±¸ÇÑ´Ù.
+  public void gen_rule(String litemset, int num_items,CXMTableSaver ruleData) throws IOException { //simpleìš©
+    //Lksetì„ ê°€ì§€ê³  ìƒì„± ê°€ëŠ¥í•œ rulesì˜ premisesë“¤ì„ êµ¬í•œë‹¤.
     Vector subsets = Litemset.subset(litemset);
     int s = subsets.size();
 
     int m = num_items;  //k
     for(int i = 0; i < s; i++){
       String premise = (String)subsets.elementAt(i);
-      if(check_rule(premise, m-1) == true){    //ruleÀÌ min_conf¸¦ ¸¸Á·ÇÏ¸é,
+      if(check_rule(premise, m-1) == true){    //ruleì´ min_confë¥¼ ë§Œì¡±í•˜ë©´,
         if( m-1 > 1){
           gen_rule(premise, m-1,ruleData);
         }
@@ -108,15 +108,15 @@ public class AssoRule{
 
     if(premises.size() > 0 ){
       write_rules(ruleData);
-      premises.clear();     //premises HashtableÀ» ºñ¿î´Ù.
+      premises.clear();     //premises Hashtableì„ ë¹„ìš´ë‹¤.
     }
   }
 
-  public void gen_rule2(String litemset, int num_items, CXMTableSaver ruleData) throws IOException { //faster¿ë
-    //LksetÀ» °¡Áö°í »ı¼º °¡´ÉÇÑ rulesÀÇ premisesµéÀ» ±¸ÇÑ´Ù.
+  public void gen_rule2(String litemset, int num_items, CXMTableSaver ruleData) throws IOException { //fasterìš©
+    //Lksetì„ ê°€ì§€ê³  ìƒì„± ê°€ëŠ¥í•œ rulesì˜ premisesë“¤ì„ êµ¬í•œë‹¤.
     Litemset litemH1 = getH1();
 
-    apGenRules(litemH1, 1);    //apriori_gen()À» ÇÏ±âÀ§ÇØ LitemsetÇüÀ¸·Î ¼±¾ğ
+    apGenRules(litemH1, 1);    //apriori_gen()ì„ í•˜ê¸°ìœ„í•´ Litemsetí˜•ìœ¼ë¡œ ì„ ì–¸
 
     write_rules(ruleData);
   }
@@ -131,7 +131,7 @@ public class AssoRule{
       while(consequents.hasMoreElements()){
         String consequent = (String)consequents.nextElement();
 
-        //check_rule()¿¡¼­ ¼º¸³µÇ´Â ruleÀÇ premise´Â premises¿¡ ÀúÀåÇÑ´Ù.
+        //check_rule()ì—ì„œ ì„±ë¦½ë˜ëŠ” ruleì˜ premiseëŠ” premisesì— ì €ì¥í•œë‹¤.
         if(check_rule(substract_itemset(consequent), k-m) == false){
           litemHmm.table.remove(consequent);
         }
@@ -141,17 +141,17 @@ public class AssoRule{
   }
 
   private boolean check_rule(String premise, int num_items) throws IOException{
-    //prmises·Î »ı¼ºµÉ ¼ö ÀÖ´Â ruleÀÌ min_conf°¡ µÇ´ÂÁö È®ÀÎÇÑ´Ù.
-    //¼º¸³µÇ´Â ruleÀº confidence¿Í ÇÔ²² premises¿¡ ÀúÀåÇÑ´Ù.
+    //prmisesë¡œ ìƒì„±ë  ìˆ˜ ìˆëŠ” ruleì´ min_confê°€ ë˜ëŠ”ì§€ í™•ì¸í•œë‹¤.
+    //ì„±ë¦½ë˜ëŠ” ruleì€ confidenceì™€ í•¨ê»˜ premisesì— ì €ì¥í•œë‹¤.
     boolean check = false;
 
-    //premiseÀÇ support¸¦ ÀĞ¾î¿Â´Ù.
+    //premiseì˜ supportë¥¼ ì½ì–´ì˜¨ë‹¤.
     Integer supInt = (Integer)largeHash.get(premise);
     int sup = supInt.intValue();
 
-    float conf = Lkset_sup/(float)sup ; // /  (premisesÀÇ support)
+    float conf = Lkset_sup/(float)sup ; // /  (premisesì˜ support)
     if(conf >= min_conf){
-	  //Hashtable¿¡ confidence¿Í ÇÔ²² ÀúÀåÇÑ´Ù.    float -> Float
+	  //Hashtableì— confidenceì™€ í•¨ê»˜ ì €ì¥í•œë‹¤.    float -> Float
       premises.put(premise, new Float(conf));
       check = true;
     }
@@ -161,7 +161,7 @@ public class AssoRule{
   }
 
   private String substract_itemset(String itemset){
-    //Lkset¿¡¼­ ÀÎÀÚ·Î ³Ñ¾î¿Â itemsetÀ» »« ³ª¸ÓÁö itemsetÀ» ¸®ÅÏÇÑ´Ù.
+    //Lksetì—ì„œ ì¸ìë¡œ ë„˜ì–´ì˜¨ itemsetì„ ëº€ ë‚˜ë¨¸ì§€ itemsetì„ ë¦¬í„´í•œë‹¤.
     //Lkset-itemset;
     String remain = new String();
     String item = new String();
@@ -177,7 +177,7 @@ public class AssoRule{
     while(tokenized_Lkset.hasMoreTokens()){
 	    item = tokenized_Lkset.nextToken();
 
-      //itemsetÀÇ ¸ğµç ¾ÆÀÌÅÛ¿¡ ´ëÇÏ¿© itemÀÌ Á¸ÀçÇÏÁö¾ÊÀ¸¸é remain¿¡ itemÀ» ´õÇÑ´Ù.
+      //itemsetì˜ ëª¨ë“  ì•„ì´í…œì— ëŒ€í•˜ì—¬ itemì´ ì¡´ì¬í•˜ì§€ì•Šìœ¼ë©´ remainì— itemì„ ë”í•œë‹¤.
       if( imsi.contains(item) == false){
         remain += item + ",";
       }
@@ -192,30 +192,30 @@ public class AssoRule{
   }
 
   private void write_rules(CXMTableSaver ruleData) throws IOException{
-    //"premise;consequent;sup,conf" Çü½ÄÀ¸·Î ruleÀ» ÆÄÀÏ¿¡ ÀúÀåÇÑ´Ù.
-    //ÆÄÀÏÀÌ Á¸ÀçÇÏ¸é ³»¿ëÀ» ¸ğµÎ »èÁ¦ÇÑ´Ù.
+    //"premise;consequent;sup,conf" í˜•ì‹ìœ¼ë¡œ ruleì„ íŒŒì¼ì— ì €ì¥í•œë‹¤.
+    //íŒŒì¼ì´ ì¡´ì¬í•˜ë©´ ë‚´ìš©ì„ ëª¨ë‘ ì‚­ì œí•œë‹¤.
 
-    //temp¸¦ StringBuffer·Î ¹Ù²ãº¸ÀÚ....!
-    //sup¸¦ intÇüÀ¸·Î º¯È¯¾Ê°í ¹Ù·Î ÆÄÀÏ¿¡ ¾´´Ù.(append function)
+    //tempë¥¼ StringBufferë¡œ ë°”ê¿”ë³´ì....!
+    //supë¥¼ intí˜•ìœ¼ë¡œ ë³€í™˜ì•Šê³  ë°”ë¡œ íŒŒì¼ì— ì“´ë‹¤.(append function)
     String premise = new String();
     String consequent = new String();
     Integer sup;
 
-    int[] colIndex = new int[5];  //5°³ÀÇ column
+    int[] colIndex = new int[5];  //5ê°œì˜ column
     byte[] row, column;
 
     String str_sup1, str_sup2, str_conf;
-    //Lkset_sup¸¦ string Å¸ÀÔÀ¸·Î º¯È¯
+    //Lkset_supë¥¼ string íƒ€ì…ìœ¼ë¡œ ë³€í™˜
     Integer ii = new Integer(Lkset_sup);
     str_sup1 = ii.toString();
 
-    //cxmtable·Î rule ÀúÀå
+    //cxmtableë¡œ rule ì €ì¥
     Enumeration itemsets = premises.keys();
     while(itemsets.hasMoreElements()){
       premise = ((String)itemsets.nextElement());
       consequent = substract_itemset(premise);
 
-      //support¿Í confidence¸¦ 0.000Çü½ÄÀ¸·Î Ãâ·ÂÇÏ±â À§ÇØ...
+      //supportì™€ confidenceë¥¼ 0.000í˜•ì‹ìœ¼ë¡œ ì¶œë ¥í•˜ê¸° ìœ„í•´...
       DecimalFormat fourDigits = new DecimalFormat("0.000");
       float f = (float)Lkset_sup/num_trans;
       str_sup2 = fourDigits.format(f).toString();   //supprt(%)
@@ -227,21 +227,21 @@ public class AssoRule{
       colIndex[0] = row.length;
       column = consequent.getBytes();   //consequent
       row = addColAtRow(column, row, colIndex, 1);
-      column = str_sup1.getBytes();     //support(°³¼ö)
+      column = str_sup1.getBytes();     //support(ê°œìˆ˜)
       row = addColAtRow(column, row, colIndex, 2);
       column = str_sup2.getBytes();     //support(%)
       row = addColAtRow(column, row, colIndex, 3);
       column = str_conf.getBytes();    //confidence(%)
       row = addColAtRow(column, row, colIndex, 4);
 
-	  ruleData.createRowData(row, colIndex);  //ÇÏ³ªÀÇ ruleÀ» ÀúÀåÇÑ´Ù.
+	  ruleData.createRowData(row, colIndex);  //í•˜ë‚˜ì˜ ruleì„ ì €ì¥í•œë‹¤.
       //XMBMNodeAssociationRuleImpl.num_rows++;
       XMBMNodeAssociationRule.num_rows++;
     }//end while
   }
  
   public static byte[] addColAtRow(byte col[], byte row[], int[] colIndex, int j){
-    //ÇöÀç row¿¡´Ù colÀ» µ¡ºÙÀÌ°í, colIndex[j]¿¡ colÀÇ length¸¦ Ãß°¡ÇÏ´Â ·çÆ¾ÀÌ´Ù.
+    //í˜„ì¬ rowì—ë‹¤ colì„ ë§ë¶™ì´ê³ , colIndex[j]ì— colì˜ lengthë¥¼ ì¶”ê°€í•˜ëŠ” ë£¨í‹´ì´ë‹¤.
     int colLength = col.length;
     int rowLength = row.length;
     int newCapacity = colLength + rowLength;
@@ -257,29 +257,29 @@ public class AssoRule{
   }
  
   private void write_rules_file() throws IOException{
-    //"premise;consequent;sup,conf" Çü½ÄÀ¸·Î ruleÀ» ÆÄÀÏ¿¡ ÀúÀåÇÑ´Ù.
-    //ÆÄÀÏÀÌ Á¸ÀçÇÏ¸é ³»¿ëÀ» ¸ğµÎ »èÁ¦ÇÑ´Ù.
+    //"premise;consequent;sup,conf" í˜•ì‹ìœ¼ë¡œ ruleì„ íŒŒì¼ì— ì €ì¥í•œë‹¤.
+    //íŒŒì¼ì´ ì¡´ì¬í•˜ë©´ ë‚´ìš©ì„ ëª¨ë‘ ì‚­ì œí•œë‹¤.
 
-    //RandomAccessFile¸¦ ÀÌ¿ëÇØ¼­ µ¡ºÙÀÎ´Ù.
+    //RandomAccessFileë¥¼ ì´ìš©í•´ì„œ ë§ë¶™ì¸ë‹¤.
     RandomAccessFile rule_data = new RandomAccessFile(ruleFile, "rw");
     long fp ;
 
 
-    //temp¸¦ StringBuffer·Î ¹Ù²ãº¸ÀÚ....!
-    //sup¸¦ intÇüÀ¸·Î º¯È¯¾Ê°í ¹Ù·Î ÆÄÀÏ¿¡ ¾´´Ù.(append function)
+    //tempë¥¼ StringBufferë¡œ ë°”ê¿”ë³´ì....!
+    //supë¥¼ intí˜•ìœ¼ë¡œ ë³€í™˜ì•Šê³  ë°”ë¡œ íŒŒì¼ì— ì“´ë‹¤.(append function)
     String temp = new String();
     String premise = new String();
     String consequent = new String();
     Integer sup;
 
     String rule_line = new String();
-    int bExistRule  = 0;         //ruleÀÌ ÀÌ¹Ì ÀúÀåµÇ¾î ÀÖ³ª..
+    int bExistRule  = 0;         //ruleì´ ì´ë¯¸ ì €ì¥ë˜ì–´ ìˆë‚˜..
 
-    int[] colIndex = new int[5];  //5°³ÀÇ column
+    int[] colIndex = new int[5];  //5ê°œì˜ column
     byte[] row, column;
 
     String str_sup1, str_sup2, str_conf;
-    //Lkset_sup¸¦ string Å¸ÀÔÀ¸·Î º¯È¯
+    //Lkset_supë¥¼ string íƒ€ì…ìœ¼ë¡œ ë³€í™˜
     Integer ii = new Integer(Lkset_sup);
     str_sup1 = ii.toString();
 
@@ -291,7 +291,7 @@ public class AssoRule{
       consequent = substract_itemset(premise);
       temp = premise + "=>" + consequent + "; ";
 
-      //support¿Í confidence¸¦ 0.000Çü½ÄÀ¸·Î Ãâ·ÂÇÏ±â À§ÇØ...
+      //supportì™€ confidenceë¥¼ 0.000í˜•ì‹ìœ¼ë¡œ ì¶œë ¥í•˜ê¸° ìœ„í•´...
       DecimalFormat fourDigits = new DecimalFormat("0.000");
       float f = (float)Lkset_sup/num_trans;
       str_sup2 = fourDigits.format(f).toString();   //supprt(%)

@@ -12,7 +12,7 @@ public class CXMDialog //extends JPanel
 	{
     ImageIcon icon = null;//new ImageIcon("orange.gif");
 		return (String)JOptionPane.showInputDialog(frame,
-					"¿øÇÏ´Â µ¥ÀÌÅÍÀÇ À§Ä¡¸¦ ¼±ÅÃÇÏ¼¼¿ä.",
+					"ì›í•˜ëŠ” ë°ì´í„°ì˜ ìœ„ì¹˜ë¥¼ ì„ íƒí•˜ì„¸ìš”.",
 					"File Extraction",
 					JOptionPane.PLAIN_MESSAGE,
 					icon,
@@ -31,7 +31,7 @@ public class CXMDialog //extends JPanel
 	{
     ImageIcon icon = null;//new ImageIcon("orange.gif");
 		return (String)JOptionPane.showInputDialog(frame,
-					"¿øÇÏ´Â µ¥ÀÌÅÍÀÇ Å¸ÀÔÀ» ¼±ÅÃÇÏ¼¼¿ä.",
+					"ì›í•˜ëŠ” ë°ì´í„°ì˜ íƒ€ì…ì„ ì„ íƒí•˜ì„¸ìš”.",
 					"File Extraction",
 					JOptionPane.PLAIN_MESSAGE,
 					icon,
@@ -42,7 +42,7 @@ public class CXMDialog //extends JPanel
 	public static void notReadyMessage(JPanel panel)
 	{
 		JOptionPane.showMessageDialog(panel,
-					"¾ÆÁ÷ È­ÀÏÀÌ ÁØºñ µÇÁö ¾Ê¾Ò½À´Ï´Ù.",
+					"ì•„ì§ í™”ì¼ì´ ì¤€ë¹„ ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.",
 					"File Extraction",
 					JOptionPane.INFORMATION_MESSAGE);
 	}
@@ -50,8 +50,8 @@ public class CXMDialog //extends JPanel
 	public static void msgDialog(JPanel panel, String msg)
 	{
 		JOptionPane.showMessageDialog(panel,
-//					"È­ÀÏ ¿¡·¯ÀÔ´Ï´Ù.",
-					"Àü¼ÛµÇ¾ú½À´Ï´Ù.",
+//					"í™”ì¼ ì—ëŸ¬ì…ë‹ˆë‹¤.",
+					"ì „ì†¡ë˜ì—ˆìŠµë‹ˆë‹¤.",
 					"File Extraction",
 					JOptionPane.INFORMATION_MESSAGE);
 	}
@@ -59,7 +59,7 @@ public class CXMDialog //extends JPanel
 	public static void errorDialog(JPanel panel, String msg)
 	{
 		JOptionPane.showMessageDialog(panel,
-					"È­ÀÏ ¿¡·¯ÀÔ´Ï´Ù.",
+					"í™”ì¼ ì—ëŸ¬ì…ë‹ˆë‹¤.",
 					"File Extraction",
 					JOptionPane.ERROR_MESSAGE);
 	}
@@ -67,7 +67,7 @@ public class CXMDialog //extends JPanel
 	public static void errorDialog(JFrame frame, String msg)
 	{
 		JOptionPane.showMessageDialog(frame,
-					"È­ÀÏ ¿¡·¯ÀÔ´Ï´Ù.",
+					"í™”ì¼ ì—ëŸ¬ì…ë‹ˆë‹¤.",
 					"File Extraction",
 					JOptionPane.ERROR_MESSAGE);
 	}
@@ -77,7 +77,7 @@ public class CXMDialog //extends JPanel
     Object[] options = {"Yes", "No"};
     return JOptionPane.showOptionDialog(frame,
           "New datafile name : " + datafile + "\n" + "New headerfile name : " + headerfile + "\n"
-          +"À§ÀÇ ÀÌ¸§À¸·Î »õ·Î¿î µ¥ÀÌÅÍ¿Í Çì´õ¸¦ »ı¼ºÇÏ½Ã°Ú½À´Ï±î?",
+          +"ìœ„ì˜ ì´ë¦„ìœ¼ë¡œ ìƒˆë¡œìš´ ë°ì´í„°ì™€ í—¤ë”ë¥¼ ìƒì„±í•˜ì‹œê² ìŠµë‹ˆê¹Œ?",
           "File Extraction",
           JOptionPane.YES_NO_OPTION,
           JOptionPane.QUESTION_MESSAGE,
@@ -104,7 +104,7 @@ public class CXMDialog //extends JPanel
     Object[] options = {"Yes", "No"};
     return JOptionPane.showOptionDialog(panel,
           "New datafile name : " + datafile + "\n" 
-          +"À§ÀÇ ÀÌ¸§À¸·Î »õ·Î¿î µ¥ÀÌÅÍ¿Í Çì´õ¸¦ »ı¼ºÇÏ½Ã°Ú½À´Ï±î?",
+          +"ìœ„ì˜ ì´ë¦„ìœ¼ë¡œ ìƒˆë¡œìš´ ë°ì´í„°ì™€ í—¤ë”ë¥¼ ìƒì„±í•˜ì‹œê² ìŠµë‹ˆê¹Œ?",
           "File Extraction",
           JOptionPane.YES_NO_OPTION,
           JOptionPane.QUESTION_MESSAGE,

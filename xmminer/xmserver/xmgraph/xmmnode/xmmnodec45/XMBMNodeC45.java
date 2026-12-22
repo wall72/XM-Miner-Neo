@@ -25,7 +25,7 @@ public class XMBMNodeC45{
 
   /////////////////////////////////////////////////////////////////////
   //
-  // progressBar°ü·Ã ÇÔ¼ö¹× º¯¼ö
+  // progressBarê´€ë ¨ í•¨ìˆ˜ë° ë³€ìˆ˜
   //
   // variable  : int m_pbMin,m_pbMax,m_pbValue
   // function  : GetPBMin,SetPBMin,GetPBMax,SetPBMax,GetPBValue
@@ -83,7 +83,7 @@ public class XMBMNodeC45{
 
   /////////////////////////////////////////////////////////////////////
   //
-  // run °ü·Ã ÇÔ¼ö¹× º¯¼ö
+  // run ê´€ë ¨ í•¨ìˆ˜ë° ë³€ìˆ˜
   //
   // variable  : boolean m_bStop,m_bAlive
   // function  : PerformRunning,Run,KeepRunning,StopRunning,IsRunning
@@ -148,13 +148,13 @@ public class XMBMNodeC45{
     return(m_bAlive);
   }
 
-  //MethodÀÇ Status¸¦ return
+  //Methodì˜ Statusë¥¼ return
   public int Getm_iMethodStatus (java.lang.String ProjectName,java.lang.String filename){
     m_iMethodStatus=0;
     CXMMetaDataReader cmds = new CXMMetaDataReader();
     cmds.setFileStatus(ProjectName,filename+"_par");
 
-    //Ä®·³ÀÇ ¼ö¸¦ ÀúÀå
+    //ì¹¼ëŸ¼ì˜ ìˆ˜ë¥¼ ì €ì¥
     m_iMethodStatus= (Integer.parseInt(new String(cmds.getProfile("METHODSTATUS"))));
     cmds.close();
     return m_iMethodStatus;
@@ -162,7 +162,7 @@ public class XMBMNodeC45{
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// Æ®¸®³ª ·êÀ» »ı¼ºÇÏ°Å³ª Å×½ºÆ® ÇÏ´Â ÇÔ¼ö
+// íŠ¸ë¦¬ë‚˜ ë£°ì„ ìƒì„±í•˜ê±°ë‚˜ í…ŒìŠ¤íŠ¸ í•˜ëŠ” í•¨ìˆ˜
 // public int Tree_Learn_Test(String m_sProjectName,String ms_modelname)
 // public int Tree_Learn(String m_sProjectName,String ms_modelname)
 // public int Tree_Test(String m_sProjectName,String ms_modelname)
@@ -457,7 +457,7 @@ public class XMBMNodeC45{
 
   ////////////////////////////////////////////////////////////////////////////////
   //
-  // MetaFileÀ» »ı¼ºÇÏ´Â ÇÔ¼ö
+  // MetaFileì„ ìƒì„±í•˜ëŠ” í•¨ìˆ˜
   //
   // Write_setFileStatus(String MetaFileName)
   ////////////////////////////////////////////////////////////////////////////////
@@ -483,7 +483,7 @@ public class XMBMNodeC45{
 
   ////////////////////////////////////////////////////////////////////////////////
   //
-  // MetaFileÀ» ÀĞ¾î¿À´Â ÇÔ¼ö
+  // MetaFileì„ ì½ì–´ì˜¤ëŠ” í•¨ìˆ˜
   //
   // Read_setFileStatus(String MetaFileName)
   ////////////////////////////////////////////////////////////////////////////////
@@ -551,7 +551,7 @@ public class XMBMNodeC45{
 
   ////////////////////////////////////////////////////////////////////////////////
   //
-  // Tree Visualization °ü·Ã ÇÔ¼ö
+  // Tree Visualization ê´€ë ¨ í•¨ìˆ˜
   //
   // public int Tree_Test(String m_sProjectName,String ms_modelname)
   ////////////////////////////////////////////////////////////////////////////////
@@ -564,7 +564,7 @@ public class XMBMNodeC45{
       m_cXMTree.MakeDataTable();
       m_cXMTree.SettingValue();
       XMCTree Raw = new XMCTree((XMCData) m_cXMTree);
-	  System.out.println("Æ®¸®¸¦ Ãâ·ÂÇÕ´Ï´Ù.");
+	  System.out.println("íŠ¸ë¦¬ë¥¼ ì¶œë ¥í•©ë‹ˆë‹¤.");
 	  System.out.println(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
 
       Raw.GetTree(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
@@ -578,7 +578,7 @@ public class XMBMNodeC45{
 
   ////////////////////////////////////////////////////////////////////////////////
   //
-  // Tree Visualization °ü·Ã °ªÀ» client·Î º¸³»±â À§ÇÑ ÇÔ¼ö
+  // Tree Visualization ê´€ë ¨ ê°’ì„ clientë¡œ ë³´ë‚´ê¸° ìœ„í•œ í•¨ìˆ˜
   //
   // public int GetTreeSize()
   // public int GetIndentNum(int index)

@@ -1,9 +1,9 @@
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////
 //																				//
-//		Title : XM-Miner ¼­¹ö »ùÇÃ¸µ ¸ğµâ										//
-//	 	2001³â 3¿ù 26ÀÏ ¼öÁ¤ ½ÃÀÛ (by ¼±ÁöÇå)									//
-//		Last update : 2001³â 3¿ù 26ÀÏ ¼±ÁöÇå									//
-//			- ÃşÈ­ ÃßÃâÀ» À§ÇÑ µ¥ÀÌÅÍ¼ÂÀÇ ÄÃ·³ Á¤º¸ ÀĞ¾î¿À±â ±¸ÇöÁß				//
+//		Title : XM-Miner ì„œë²„ ìƒ˜í”Œë§ ëª¨ë“ˆ										//
+//	 	2001ë…„ 3ì›” 26ì¼ ìˆ˜ì • ì‹œì‘ (by ì„ ì§€í—Œ)									//
+//		Last update : 2001ë…„ 3ì›” 26ì¼ ì„ ì§€í—Œ									//
+//			- ì¸µí™” ì¶”ì¶œì„ ìœ„í•œ ë°ì´í„°ì…‹ì˜ ì»¬ëŸ¼ ì •ë³´ ì½ì–´ì˜¤ê¸° êµ¬í˜„ì¤‘				//
 //																				//
 //////////////////////////////////////////////////////////////////////////////////
 
@@ -24,7 +24,7 @@ public class CXMSamplingMetaDataManager
   private String p_arc;
   private String n_arc;  
   private String path;
-  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
   private String meta_path = "/meta/";   
   private int total_rows;
   private int new_row_num; 
@@ -64,7 +64,7 @@ public class CXMSamplingMetaDataManager
           total_rows = Integer.parseInt(cdr.getProfile("NUMBER_OF_ROWS"));
 
 		  //Modified by Sun Jee Hun --------------------------------------------------//
-		  // ÃşÈ­ÃßÃâ½Ã ÇÊ¿äÇÑ ÄÃ·³¿¡ °üÇÑ Á¤º¸(ÄÃ·³ÀÌ¸§, °¹¼ö µîµî)¸¦ °¡Á®¿À±â À§ÇÑ°Í.
+		  // ì¸µí™”ì¶”ì¶œì‹œ í•„ìš”í•œ ì»¬ëŸ¼ì— ê´€í•œ ì •ë³´(ì»¬ëŸ¼ì´ë¦„, ê°¯ìˆ˜ ë“±ë“±)ë¥¼ ê°€ì ¸ì˜¤ê¸° ìœ„í•œê²ƒ.
 		  column_list = cdr.getProfiles("COLUMN_LIST");
 		  // -------------------------------------------------------------------------//
 
@@ -74,7 +74,7 @@ public class CXMSamplingMetaDataManager
           return(0); 
       } catch (Exception ie)
          {
-             System.out.println(node+"ÀÇ ÀÌÀü VNODE ¸ŞÅ¸ Á¤º¸°¡ Á¸ÀçÇÏÁö ¾Ê½À´Ï´Ù");
+             System.out.println(node+"ì˜ ì´ì „ VNODE ë©”íƒ€ ì •ë³´ê°€ ì¡´ì¬í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤");
              return(1);
          }
   }

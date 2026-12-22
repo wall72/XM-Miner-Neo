@@ -110,7 +110,7 @@ public class FileSelectPanel extends JPanel {
   }
   private void jbInit() throws Exception
   {
-    ctreeModel = new ClientDirectoryTreeModel(new DefaultMutableTreeNode("³» ÄÄÇ»ÅÍ"));
+    ctreeModel = new ClientDirectoryTreeModel(new DefaultMutableTreeNode("ë‚´ ì»´í“¨í„°"));
     jTree_cdir = new JTree((TreeModel)ctreeModel);
     jTree_cdir.addTreeWillExpandListener(new DirWillExpandListener());
     jTree_cdir.setShowsRootHandles(true);
@@ -165,9 +165,9 @@ public class FileSelectPanel extends JPanel {
     jPanel3.setPreferredSize(new Dimension(400, 30));
     jPanel3.setLayout(gridBagLayout3);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel1.setText("¼±ÅÃµÈ ÆÄÀÏ À§Ä¡");
+	jLabel1.setText("ì„ íƒëœ íŒŒì¼ ìœ„ì¹˜");
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel2.setText("¼±ÅÃµÈ ÆÄÀÏ ÀÌ¸§");
+	jLabel2.setText("ì„ íƒëœ íŒŒì¼ ì´ë¦„");
     jTextField_name.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_name.setMinimumSize(new Dimension(120, 22));
     jTextField_name.setPreferredSize(new Dimension(120, 22));
@@ -177,7 +177,7 @@ public class FileSelectPanel extends JPanel {
     jButton_preview.setMaximumSize(new Dimension(90, 22));
     jButton_preview.setMinimumSize(new Dimension(90, 22));
     jButton_preview.setPreferredSize(new Dimension(90, 22));
-    jButton_preview.setText("¹Ì¸®º¸±â");
+    jButton_preview.setText("ë¯¸ë¦¬ë³´ê¸°");
     // jButton_preview.setIcon(previewIcon);
     jButton_preview.addActionListener(new java.awt.event.ActionListener() {
 
@@ -204,16 +204,16 @@ public class FileSelectPanel extends JPanel {
     jComboBox_loc.setPreferredSize(new Dimension(100, 22));
     jPanel4.setLayout(gridBagLayout4);
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel3.setText("¸ğµç Æú´õ");
+	jLabel3.setText("ëª¨ë“  í´ë”");
     jPanel5.setLayout(gridBagLayout5);
     jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel4.setText("³»¿ë");
+	jLabel4.setText("ë‚´ìš©");
     jPanel2.setLayout(gridBagLayout6);
     jPanel6.setLayout(gridBagLayout7);
     jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel5.setText("¸ğµç Æú´õ");
+	jLabel5.setText("ëª¨ë“  í´ë”");
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel6.setText("³»¿ë");
+	jLabel6.setText("ë‚´ìš©");
     jPanel7.setLayout(gridBagLayout8);
     jTree_sdir.addMouseListener(new java.awt.event.MouseAdapter() {
 
@@ -278,7 +278,7 @@ public class FileSelectPanel extends JPanel {
     this.setBorder(BorderFactory.createEtchedBorder());
 	jTabbedPane1.setFont(new java.awt.Font("Dialog", 0, 12));
 	this.add(jTabbedPane1, new GridBagConstraints(0, 0, 1, 1, 1.0, 1.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(5, 5, 5, 5), 0, 0));
-    jTabbedPane1.add(jPanel1, " ¸¶ÀÌ´× ¼­¹ö ");
+    jTabbedPane1.add(jPanel1, " ë§ˆì´ë‹ ì„œë²„ ");
     jPanel1.add(jSplitPane1, new GridBagConstraints(0, 0, 1, 1, 1.0, 1.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(10, 10, 10, 10), 0, 0));
     jSplitPane1.add(jPanel4, JSplitPane.TOP);
     jPanel4.add(jLabel3, new GridBagConstraints(0, 0, 1, 1, 0.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.NONE, new Insets(0, 5, 0, 0), 0, 0));
@@ -288,7 +288,7 @@ public class FileSelectPanel extends JPanel {
     jPanel5.add(jLabel4, new GridBagConstraints(0, 0, 1, 1, 1.0, 0.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(0, 5, 0, 0), 0, 0));
     jPanel5.add(jScrollPane2, new GridBagConstraints(0, 1, 1, 1, 1.0, 1.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(0, 0, 0, 0), 0, 0));
     jScrollPane2.getViewport().add(jTable_sdir, null);
-    jTabbedPane1.add(jPanel2, " ³» ÄÄÇ»ÅÍ ");
+    jTabbedPane1.add(jPanel2, " ë‚´ ì»´í“¨í„° ");
     jPanel2.add(jSplitPane2, new GridBagConstraints(0, 0, 1, 1, 1.0, 1.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(10, 10, 10, 10), 0, 0));
     jSplitPane2.add(jPanel6, JSplitPane.LEFT);
     jPanel6.add(jLabel5, new GridBagConstraints(0, 0, 1, 1, 0.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.NONE, new Insets(0, 5, 0, 0), 0, 0));
@@ -309,8 +309,8 @@ public class FileSelectPanel extends JPanel {
 
     /** added by YOUNG
        initialize comboBox */
-    this.jComboBox_loc.addItem("¸¶ÀÌ´× ¼­¹ö");
-    this.jComboBox_loc.addItem("³» ÄÄÇ»ÅÍ");
+    this.jComboBox_loc.addItem("ë§ˆì´ë‹ ì„œë²„");
+    this.jComboBox_loc.addItem("ë‚´ ì»´í“¨í„°");
     this.jComboBox_loc.setSelectedIndex(0);
 
     /** added by YOUNG
@@ -345,7 +345,7 @@ public class FileSelectPanel extends JPanel {
       for (i=0; i<path.length; i++) {
               int count = cnode.getChildCount();
               int index = 0;
-              // ÇöÀç ³ëµåÀÇ ÀÚ½Ä³ëµåÁß °ªÀÌ ¸Â´Â °ÍÀ» Ã£¾Æ¼­ ´ÙÀ½ ³ëµå·Î ¼±ÅÃ
+              // í˜„ì¬ ë…¸ë“œì˜ ìì‹ë…¸ë“œì¤‘ ê°’ì´ ë§ëŠ” ê²ƒì„ ì°¾ì•„ì„œ ë‹¤ìŒ ë…¸ë“œë¡œ ì„ íƒ
               do {
                   nnode = (DefaultMutableTreeNode)cnode.getChildAt(index);
                   if (nnode.toString().equals(path[i])) {
@@ -356,10 +356,10 @@ public class FileSelectPanel extends JPanel {
                       index++;
                   }
               } while (index < count);
-              // ¾øÀ¸¸é ½ÇÆĞ
+              // ì—†ìœ¼ë©´ ì‹¤íŒ¨
               if (index >= count) return null;
       }// end of for
-      // Ã£¾ÒÀ¸¸é ÆĞ¾²¸¦ ¸®ÅÏ
+      // ì°¾ì•˜ìœ¼ë©´ íŒ¨ì“°ë¥¼ ë¦¬í„´
       return new TreePath(nodeList);
   }// end of makeMatchedTreePath
 
@@ -445,10 +445,10 @@ public class FileSelectPanel extends JPanel {
               String[] t = {"DIR1", this.agent.prjname};
               fillContents(new FilePath(t, label.getText()));
           }
-          CXMDialog.msgDialog(this.jPanel1, "ÆÄÀÏ ¾÷·Îµå°¡ ³¡³µ½À´Ï´Ù. ¼­¹ö¿¡¼­ ÆÄÀÏÀ» ¼±ÅÃÇØ ÁÖ½Ê½Ã¿À.");
+          CXMDialog.msgDialog(this.jPanel1, "íŒŒì¼ ì—…ë¡œë“œê°€ ëë‚¬ìŠµë‹ˆë‹¤. ì„œë²„ì—ì„œ íŒŒì¼ì„ ì„ íƒí•´ ì£¼ì‹­ì‹œì˜¤.");
           this.jTabbedPane1.setSelectedIndex(0);
       } else {
-          CXMDialog.errorDialog(this.jPanel1, "ÆÄÀÏ ¾÷·Îµå´Â Å¬¶óÀÌ¾ğÆ®¿¡ ÀÖ´Â ÆÄÀÏ¿¡ ´ëÇØ¼­¸¸ °¡´ÉÇÕ´Ï´Ù.");
+          CXMDialog.errorDialog(this.jPanel1, "íŒŒì¼ ì—…ë¡œë“œëŠ” í´ë¼ì´ì–¸íŠ¸ì— ìˆëŠ” íŒŒì¼ì— ëŒ€í•´ì„œë§Œ ê°€ëŠ¥í•©ë‹ˆë‹¤.");
       }
   }// end of jButton_upload_actionPerformed
 

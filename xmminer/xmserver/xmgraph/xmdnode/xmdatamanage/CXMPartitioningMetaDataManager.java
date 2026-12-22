@@ -19,7 +19,7 @@ public class CXMPartitioningMetaDataManager
   private String path; 
   private String[] training_number_array;
   private String[] validation_number_array;
-  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
   private String meta_path = "/meta/";   
   private int total_rows;
   private int training_number;
@@ -67,7 +67,7 @@ public class CXMPartitioningMetaDataManager
            return(0); 
       } catch (Exception ie)
         {
-            System.out.println(node+"ÀÇ ÀÌÀü VNODE ¸ŞÅ¸ Á¤º¸°¡ Á¸ÀçÇÏÁö ¾Ê½À´Ï´Ù");
+            System.out.println(node+"ì˜ ì´ì „ VNODE ë©”íƒ€ ì •ë³´ê°€ ì¡´ì¬í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤");
             return(1);
         }
   }

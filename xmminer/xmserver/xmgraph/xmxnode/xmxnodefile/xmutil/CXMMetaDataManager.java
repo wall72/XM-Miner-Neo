@@ -9,9 +9,9 @@ import java.util.Enumeration;
 public class CXMMetaDataManager{
 /************************* CLASS START*************************/
 
-        String                 _Path;                          //ÀúÀåÇÏ°Å³ª ÀÔ·ÂÇÒ È­ÀÏ¸íÀ» Æ÷ÇèÇÑ path¸¦ ÀúÀåÇÑ´Ù.
-        String                 _Comma = ",";             //ÆÄÀÏ¿¡ »ç¿ëÇÒ ±¸ºĞÀÚ
-        int                      _Index ;                      //±¸ºĞÀÚ·Î Ç¥½ÅµÈ value¿¡¼­ÀÇ Index¸¦ ¸»ÇÑ´Ù.
+        String                 _Path;                          //ì €ì¥í•˜ê±°ë‚˜ ì…ë ¥í•  í™”ì¼ëª…ì„ í¬í—˜í•œ pathë¥¼ ì €ì¥í•œë‹¤.
+        String                 _Comma = ",";             //íŒŒì¼ì— ì‚¬ìš©í•  êµ¬ë¶„ì
+        int                      _Index ;                      //êµ¬ë¶„ìë¡œ í‘œì‹ ëœ valueì—ì„œì˜ Indexë¥¼ ë§í•œë‹¤.
         static Vector     _Vec ;      
         String[]              _Values;                   
 
@@ -27,12 +27,12 @@ public class CXMMetaDataManager{
 
 
 /******************************************************************
-* È¯°æÆÄÀÏ¿¡ °ªÀ» ³Ö´Â ¸Ş½îµå·Î input·Î´Â key°ª°ú value¸¦ ³Ö¾î ÁØ´Ù. 
-* ¼º°øÇÏ¸é "success"¸¦ output·Î º¸³»ÁØ´Ù. 
+* í™˜ê²½íŒŒì¼ì— ê°’ì„ ë„£ëŠ” ë©”ì˜ë“œë¡œ inputë¡œëŠ” keyê°’ê³¼ valueë¥¼ ë„£ì–´ ì¤€ë‹¤. 
+* ì„±ê³µí•˜ë©´ "success"ë¥¼ outputë¡œ ë³´ë‚´ì¤€ë‹¤. 
 ******************************************************************/
         public void setProfile(String key, String value) //throws IOException
         {
-                String dataKey = "["+key+"]"+value+"^";  //¶óÀÎ ½ºÅ¸ÀÏÀ» [key]valueÇü½ÄÀ¸·Î ÇÔ
+                String dataKey = "["+key+"]"+value+"^";  //ë¼ì¸ ìŠ¤íƒ€ì¼ì„ [key]valueí˜•ì‹ìœ¼ë¡œ í•¨
                 String text =  isIniFileWrite(key, dataKey, 0);
 
                 String check= fileWriterCreate(text);
@@ -49,14 +49,14 @@ public class CXMMetaDataManager{
                         else value = value  + values[arrRow] + _Comma;
                 }
 
-                String dataKey = "["+key+"]"+value+"^";  //¶óÀÎ ½ºÅ¸ÀÏÀ» [key]valueÇü½ÄÀ¸·Î ÇÔ
+                String dataKey = "["+key+"]"+value+"^";  //ë¼ì¸ ìŠ¤íƒ€ì¼ì„ [key]valueí˜•ì‹ìœ¼ë¡œ í•¨
                 String text =  isIniFileWrite(key, dataKey, 0);
                 String check= fileWriterCreate(text);
         }
 
 /******************************************************************
-* È¯°æÆÄÀÏ¿¡ ÀÖ´Â key°ªÀ» ³Ñ°ÜÁØ´Ù. inputÀ¸·Î´Â key°ªÀ» ³Ñ°ÜÁØ´Ù.
-* ¼º°øÇÏ¸é key°ª¿¡ ¸Â´Â value°ªÀ» ½ÇÆĞÇÏ¸é 
+* í™˜ê²½íŒŒì¼ì— ìˆëŠ” keyê°’ì„ ë„˜ê²¨ì¤€ë‹¤. inputìœ¼ë¡œëŠ” keyê°’ì„ ë„˜ê²¨ì¤€ë‹¤.
+* ì„±ê³µí•˜ë©´ keyê°’ì— ë§ëŠ” valueê°’ì„ ì‹¤íŒ¨í•˜ë©´ 
 ******************************************************************/
         public String getProfile(String key) //throws IOException//, MatchKeyNotFoundException
         {
@@ -84,10 +84,10 @@ public class CXMMetaDataManager{
         }
         
 /******************************************************************
-* È¯°æÆÄÀÏÀ» ÇÑ ¶óÀÎ¾¿ ÀĞ¾î¼­ Ã¼Å©ÇÑ´Ù.
-* 1. setProfileStringÀÏ¶§´Â ÀüÃ¼¸¦ Ã¼Å©ÇÏ°í Áßº¹µÈ  °ªÀÌ µé¾î¿À¸é append½ÃÅ²´Ù.
-* 2. getProfilestringÀÏ¶§´Â key°ª°ú ÀÏÄ¡´Â ÇÏ´Â °ÍÀÌ ÀÖ´Â Áö À¯¹«¸¦Ã¼Å©ÇÏ°í ÀÖÀ¸¸é outputÀ¸·Î 
-*   ±×¿¡ ÇØ´çÇÏ´Â value°ªÀ» ¸®ÅÏÇÑ´Ù. 
+* í™˜ê²½íŒŒì¼ì„ í•œ ë¼ì¸ì”© ì½ì–´ì„œ ì²´í¬í•œë‹¤.
+* 1. setProfileStringì¼ë•ŒëŠ” ì „ì²´ë¥¼ ì²´í¬í•˜ê³  ì¤‘ë³µëœ  ê°’ì´ ë“¤ì–´ì˜¤ë©´ appendì‹œí‚¨ë‹¤.
+* 2. getProfilestringì¼ë•ŒëŠ” keyê°’ê³¼ ì¼ì¹˜ëŠ” í•˜ëŠ” ê²ƒì´ ìˆëŠ” ì§€ ìœ ë¬´ë¥¼ì²´í¬í•˜ê³  ìˆìœ¼ë©´ outputìœ¼ë¡œ 
+*   ê·¸ì— í•´ë‹¹í•˜ëŠ” valueê°’ì„ ë¦¬í„´í•œë‹¤. 
 ******************************************************************/
         private String isIniFileWrite(String key, String dataLine, int chk) //throws IOException//, MatchKeyNotFoundException
         {
@@ -137,7 +137,7 @@ public class CXMMetaDataManager{
         }
 
 /******************************************************************
-*key°ªÀÌ °°Àº °ÍÀÌ ÀÖ´Â °æ¿ì  value°ªÀ» º¯È¯ÇÑ´Ù. 
+*keyê°’ì´ ê°™ì€ ê²ƒì´ ìˆëŠ” ê²½ìš°  valueê°’ì„ ë³€í™˜í•œë‹¤. 
 ******************************************************************/
       private String  checkEqualString(String arg, String arg1) 
        {

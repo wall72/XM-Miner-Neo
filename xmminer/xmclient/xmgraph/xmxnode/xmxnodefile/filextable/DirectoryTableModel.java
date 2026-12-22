@@ -13,7 +13,7 @@ import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
 public class DirectoryTableModel extends AbstractTableModel
 {
     Object[][] data = null;
-    String[] columnNames = { "ÀÌ¸§", "Å©±â", "Çü½Ä", "¼öÁ¤ÇÑ ³¯Â¥" };
+    String[] columnNames = { "ì´ë¦„", "í¬ê¸°", "í˜•ì‹", "ìˆ˜ì •í•œ ë‚ ì§œ" };
   	 ImageIcon textIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/document.gif"); 
   	 ImageIcon folderIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/cf.gif"); 
 
@@ -28,7 +28,7 @@ public class DirectoryTableModel extends AbstractTableModel
             data[i][3] = new JLabel(makeDate(flist[i].lastModified(), calendar));
             if (flist[i].isDirectory()) {
             		data[i][0] = new JLabel(flist[i].getName(), folderIcon, JLabel.LEFT);
-            		data[i][2] = new JLabel("ÆÄÀÏ Æú´õ");
+            		data[i][2] = new JLabel("íŒŒì¼ í´ë”");
             		data[i][1] = new JLabel(" ", JLabel.RIGHT);
             } else {
             		data[i][0] = new JLabel(flist[i].getName(), textIcon, JLabel.LEFT);
@@ -50,7 +50,7 @@ public class DirectoryTableModel extends AbstractTableModel
             if (dirList[index].nodeType.equals("folder")) {
             		data[i][0] = new JLabel(dirList[index].nodeName, folderIcon, JLabel.LEFT);
             		data[i][1] = new JLabel(dirList[index].nodeSize, JLabel.RIGHT);
-            		data[i][2] = new JLabel("ÆÄÀÏ Æú´õ");
+            		data[i][2] = new JLabel("íŒŒì¼ í´ë”");
             		data[i][3] = new JLabel(dirList[index].nodeDate);
             } else {
             		data[i][0] = new JLabel(dirList[index].nodeName, textIcon, JLabel.LEFT);
@@ -85,8 +85,8 @@ public class DirectoryTableModel extends AbstractTableModel
 				if (d < 10) whenMake.append('0');
 				whenMake.append(d);
 				m = calendar.get(Calendar.AM_PM);
-				if (m == 0) 	whenMake.append(" ¿ÀÀü ");
-				else 	whenMake.append(" ¿ÀÈÄ ");
+				if (m == 0) 	whenMake.append(" ì˜¤ì „ ");
+				else 	whenMake.append(" ì˜¤í›„ ");
 				m = calendar.get(Calendar.HOUR);
 				whenMake.append(new Integer(m).toString());
 				m = calendar.get(Calendar.MINUTE);

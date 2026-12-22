@@ -17,7 +17,7 @@ public class CXMColumnComputeMetaDataManager
   private String p_arc;
   private String n_arc;  
   private String path;
-  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
   private String meta_path = "/meta/";   
   
   private String compute_text;   
@@ -97,7 +97,7 @@ public class CXMColumnComputeMetaDataManager
           return(0);
       } catch (Exception ie)
          {
-             System.out.println(node+"ÀÇ ÀÌÀü VNODE ¸ŞÅ¸ Á¤º¸°¡ Á¸ÀçÇÏÁö ¾Ê½À´Ï´Ù");
+             System.out.println(node+"ì˜ ì´ì „ VNODE ë©”íƒ€ ì •ë³´ê°€ ì¡´ì¬í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤");
              return(1);
          }
   }
@@ -114,7 +114,7 @@ public class CXMColumnComputeMetaDataManager
           return(0); 
       } catch (Exception ie)
          {
-             System.out.println(node+"ÀÇ ´ÙÀ½ VNODE ¸ŞÅ¸ Á¤º¸ »ı¼º½Ã ¹®Á¦°¡ ¹ß»ıÇß½À´Ï´Ù.");
+             System.out.println(node+"ì˜ ë‹¤ìŒ VNODE ë©”íƒ€ ì •ë³´ ìƒì„±ì‹œ ë¬¸ì œê°€ ë°œìƒí–ˆìŠµë‹ˆë‹¤.");
              return(1);
          }       
   } 

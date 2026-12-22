@@ -7,7 +7,7 @@ import xmminer.xmlib.xmcompute.*;
 public class CXMUniqueValueFileSaver
 {
 
-  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
   private String data_path = "/data/";
   private String set_data_path;
   private String project;

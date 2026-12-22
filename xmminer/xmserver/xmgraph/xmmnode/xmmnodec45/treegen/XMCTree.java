@@ -2,9 +2,9 @@
 //Title:        C45_Classifier
 //Version:      
 //Copyright:    Copyright (c) 2000
-//Author:       ÃÖ´ë¿ì
-//Company:      ÀüºÏ´ëÇĞ±³ »ê¾÷°øÇĞ°ú Áö´ÉÁ¤º¸½Ã½ºÅÛ
-//Description:  TreeÀÇ Á¤º¸¸¦ ÀúÀå ÇÏ°í, ÆÄÀÏ¿¡ Ãâ·ÂÇÏ´Â ºÎºĞ
+//Author:       ìµœëŒ€ìš°
+//Company:      ì „ë¶ëŒ€í•™êµ ì‚°ì—…ê³µí•™ê³¼ ì§€ëŠ¥ì •ë³´ì‹œìŠ¤í…œ
+//Description:  Treeì˜ ì •ë³´ë¥¼ ì €ì¥ í•˜ê³ , íŒŒì¼ì— ì¶œë ¥í•˜ëŠ” ë¶€ë¶„
 package xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen;
 import java.util.*;
 import java.io.*;
@@ -62,7 +62,7 @@ public class XMCTree
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// »ı¼ºÀÚ
+// ìƒì„±ì
 // public XMCTree()
 // public XMCTree(XMCData CData)
 // public XMCTree(double ClassFreq[], int NodeClass,double Cases, double Errors,int MaxClass,XMCData CData)
@@ -122,7 +122,7 @@ public void SetCData(XMCData ArgCData)
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// Æ®¸®¸¦ ÆÄÀÏ¿¡ ÇÁ¸°Æ® ÇÏ´Â ºÎºĞ
+// íŠ¸ë¦¬ë¥¼ íŒŒì¼ì— í”„ë¦°íŠ¸ í•˜ëŠ” ë¶€ë¶„
 // public void PrintTree(XMCTree T,String PrintFileName,boolean flag)  throws IOException
 // public void Show(XMCTree T,int Sh)  throws IOException
 // public int MaxLine(XMCTree St)
@@ -186,7 +186,7 @@ public void Show(XMCTree T,int Sh)  throws IOException
 	        for(v=1 ; v<=MaxV ; ++v)
 	        {
                          Temp_vector_Tree = (XMCTree)T.Branch.elementAt(v-1);
-		         //System.out.println("else Nodetype of super  : "+T.NodeType+" ÇÏÀ§  NodeType"+v+":" +Temp_vector_Tree.NodeType+"  MaxV"+MaxV);
+		         //System.out.println("else Nodetype of super  : "+T.NodeType+" í•˜ìœ„  NodeType"+v+":" +Temp_vector_Tree.NodeType+"  MaxV"+MaxV);
 		          if ( Temp_vector_Tree.NodeType==0 )
 		          {
 		           //  System.out.println("NodeType=0" );	 
@@ -199,7 +199,7 @@ public void Show(XMCTree T,int Sh)  throws IOException
           for(v=1 ; v<=MaxV ; ++v)
 	        {
                  Temp_vector_Tree =(XMCTree) T.Branch.elementAt(v-1);
-                 //System.out.println("for Nodetype of super"+T.NodeType+" ÇÏÀ§  NodeType"+v+":" +Temp_vector_Tree.NodeType+"  MaxV"+MaxV);
+                 //System.out.println("for Nodetype of super"+T.NodeType+" í•˜ìœ„  NodeType"+v+":" +Temp_vector_Tree.NodeType+"  MaxV"+MaxV);
 		 if ( Temp_vector_Tree.NodeType>0 )
 		 {
                       ShowBranch(Sh, T, v);
@@ -372,7 +372,7 @@ public void ShowBranch(int Sh,XMCTree T,int v) throws IOException
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// Æ®¸®¸¦ ÆÄÀÏ¿¡ ÀúÀå ÇÏ´Â ºÎºĞ
+// íŠ¸ë¦¬ë¥¼ íŒŒì¼ì— ì €ì¥ í•˜ëŠ” ë¶€ë¶„
 // public void SaveTree(XMCTree T,String SaveTreeFileName)throws FileNotFoundException ,IOException
 // public void OutTree(XMCTree T) throws IOException
 ////////////////////////////////////////////////////////////////////////////////

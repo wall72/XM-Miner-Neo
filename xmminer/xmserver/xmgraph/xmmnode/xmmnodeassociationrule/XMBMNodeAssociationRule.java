@@ -29,17 +29,17 @@ public class XMBMNodeAssociationRule {
   int min_sup;        //min_sup
   int min_sup_type;   //min_sup_type
   float min_conf;     //min_conf
-  int transNumber;    //transaction ¼ö
+  int transNumber;    //transaction ìˆ˜
 
   int dbType ;   //(frolle)
 
-  String[] selAttributes; //dbType =1¿¡ ÇÊ¿äÇÑ º¯¼ö
-  String transIDFld;  //Type 2¿¡¼­ ±âÁØÀÌ µÇ´Â ÇÊµå¸í(transaction ID)
-  String targetFld;   //Type 2¿¡¼­ item ÇÊµå¸í
+  String[] selAttributes; //dbType =1ì— í•„ìš”í•œ ë³€ìˆ˜
+  String transIDFld;  //Type 2ì—ì„œ ê¸°ì¤€ì´ ë˜ëŠ” í•„ë“œëª…(transaction ID)
+  String targetFld;   //Type 2ì—ì„œ item í•„ë“œëª…
 
-  String[] columnList;  //dbType =2¿¡ ÇÊ¿äÇÑ º¯¼ö
+  String[] columnList;  //dbType =2ì— í•„ìš”í•œ ë³€ìˆ˜
 
-  public static int num_rows;  ///  arc xxx  ¿¡ rule¿¡ ÀúÀåµÉ rowÀÇ ¼ö
+  public static int num_rows;  ///  arc xxx  ì— ruleì— ì €ì¥ë  rowì˜ ìˆ˜
 
   //public XMBMNodeAssociationRuleImpl () {
   public XMBMNodeAssociationRule () {
@@ -66,7 +66,7 @@ public class XMBMNodeAssociationRule {
 	min_sup_type = str2Int(temp);
 
     float min_sup_float = 0f;
-    if(min_sup_type == 0){  //"°³"
+    if(min_sup_type == 0){  //"ê°œ"
 	  temp = pdata.getProfile("MIN_SUP");
 	  min_sup = str2Int(temp);
     }else{  //"%"
@@ -88,9 +88,9 @@ public class XMBMNodeAssociationRule {
 
 	if( dbType == 1){
 	  temp = pdata.getProfile("SELECTED_ATTRIBUTES");
-	  String attributes = temp.toString();  //»ç¿ëÀÚ°¡ ¼±ÅÃµÈ ÇÊµåµé
+	  String attributes = temp.toString();  //ì‚¬ìš©ìê°€ ì„ íƒëœ í•„ë“œë“¤
 
-      //¼±ÅÃµÈ attributes¸¦ "^"·Î ÆÄ½ÌÇÑ´Ù.
+      //ì„ íƒëœ attributesë¥¼ "^"ë¡œ íŒŒì‹±í•œë‹¤.
       StringTokenizer tokened_attributes = new StringTokenizer(attributes, "^");
       int num_attributes = tokened_attributes.countTokens();
       selAttributes = new String[num_attributes];
@@ -101,9 +101,9 @@ public class XMBMNodeAssociationRule {
       }
 
       String strRow = mdata.getProfile("NUMBER_OF_ROWS");
-      transNumber= str2Int(strRow); //transaction ¼ö
-      //transactionÀ» ±¸ÇØ cxmtable·Î ÀúÀåÇÑ´Ù.
-      //getTransactions();  //dbType = 2ÀÇ getTransactionNumber()¿Í ºñ½Á..
+      transNumber= str2Int(strRow); //transaction ìˆ˜
+      //transactionì„ êµ¬í•´ cxmtableë¡œ ì €ì¥í•œë‹¤.
+      //getTransactions();  //dbType = 2ì˜ getTransactionNumber()ì™€ ë¹„ìŠ·..
 
     }else{  //dbType == 2
 	  temp = pdata.getProfile("TRANSID_FLD");
@@ -111,8 +111,8 @@ public class XMBMNodeAssociationRule {
 	  temp = pdata.getProfile("TARGET_FLD");
 	  targetFld = temp.toString();
 
-      columnList = mdata.getProfiles("COLUMN_LIST");  //¸ğµç ÇÊµåµé
-	  transNumber= getTransactionNumber(projectName, dataFile, transIDFld);  //transaction ¼ö
+      columnList = mdata.getProfiles("COLUMN_LIST");  //ëª¨ë“  í•„ë“œë“¤
+	  transNumber= getTransactionNumber(projectName, dataFile, transIDFld);  //transaction ìˆ˜
 	}
     mdata.close();
 
@@ -136,7 +136,7 @@ public class XMBMNodeAssociationRule {
   }
 
   public static byte[] addColAtRow(byte col[], byte row[], int[] colIndex, int j){
-    //ÇöÀç row¿¡´Ù colÀ» µ¡ºÙÀÌ°í, colIndex[j]¿¡ colÀÇ length¸¦ Ãß°¡ÇÏ´Â ·çÆ¾ÀÌ´Ù.
+    //í˜„ì¬ rowì—ë‹¤ colì„ ë§ë¶™ì´ê³ , colIndex[j]ì— colì˜ lengthë¥¼ ì¶”ê°€í•˜ëŠ” ë£¨í‹´ì´ë‹¤.
 
     int colLength = col.length;
     int rowLength = row.length;
@@ -226,7 +226,7 @@ public class XMBMNodeAssociationRule {
   }
 
   public Hashtable addHashtable(Hashtable child, Hashtable parent){
-    //childÀÇ itemÀ» parent¿¡ Ãß°¡ÇÑ´Ù.
+    //childì˜ itemì„ parentì— ì¶”ê°€í•œë‹¤.
 
     String itemset = new String();
     Integer support;
@@ -244,7 +244,7 @@ public class XMBMNodeAssociationRule {
   }
 
   public int getNumItems(String litemset){
-    //litemsetÀÌ ¸î°³ÀÇ itemÀ¸·Î ÀÌ·ç¾îÁ³´ÂÁö °³¼ö¸¦ ¸®ÅÏÇÑ´Ù.
+    //litemsetì´ ëª‡ê°œì˜ itemìœ¼ë¡œ ì´ë£¨ì–´ì¡ŒëŠ”ì§€ ê°œìˆ˜ë¥¼ ë¦¬í„´í•œë‹¤.
 
     StringTokenizer tokend_litem = new StringTokenizer(litemset, ",");
     int num = tokend_litem.countTokens();
@@ -258,8 +258,8 @@ public class XMBMNodeAssociationRule {
     try{
       //Discovering Large Itemsets --------------------------------------------------
 
-      int num_litems = 0;         //±¸ÇØÁø large itemsetÀÇ °³¼ö
-      int num_trans = transNumber;          //ÃÑ transactionÀÇ ¼ö
+      int num_litems = 0;         //êµ¬í•´ì§„ large itemsetì˜ ê°œìˆ˜
+      int num_trans = transNumber;          //ì´ transactionì˜ ìˆ˜
       int sup = min_sup;
       float conf = min_conf;   //String to float
 
@@ -273,15 +273,15 @@ public class XMBMNodeAssociationRule {
       if(dbType == 1){
 		do{
           Litemset litemset = new Litemset(k, sup, model, num_trans, projectName, dataFile, projectPath);   //num_items, min_sup
-          litemset.setParam1(selAttributes);  //k°¡ Áõ°¡ÇÒ¶§¸¶´Ù LitemsetÀÌ ´Ù½Ã ¸¸µé¾îÁö¹Ç·Î..
+          litemset.setParam1(selAttributes);  //kê°€ ì¦ê°€í• ë•Œë§ˆë‹¤ Litemsetì´ ë‹¤ì‹œ ë§Œë“¤ì–´ì§€ë¯€ë¡œ..
 
           if(k == 1){
             litemset.itemsDataSaver();
             m_pbValue = 7;
-            litemset.read_allItem();    //Candidate 1-ItemsetÀ» ±¸ÇÑ´Ù.
+            litemset.read_allItem();    //Candidate 1-Itemsetì„ êµ¬í•œë‹¤.
             m_pbValue = 14;
           }else{
-            litemset_tmp.apriori_gen(litemset);  //Candidate itemsetÀ» »ı¼ºÇÑ´Ù.
+            litemset_tmp.apriori_gen(litemset);  //Candidate itemsetì„ ìƒì„±í•œë‹¤.
           }//end else
 
           num_litems = litemset.gen_litemset();
@@ -294,22 +294,22 @@ public class XMBMNodeAssociationRule {
 		    if(k <= 11){
 			  m_pbValue += 6;
 			}
-		  }else{   // KeepRunning ÀÌ false
+		  }else{   // KeepRunning ì´ false
  		    return;
 		  }
         }while(num_litems != 0);   //litemset_tmp.table.isEmpty() == false
       }else{  //dbType == 2
         do{
           Litemset litemset = new Litemset(k, sup, model, num_trans, projectName, dataFile, projectPath);   //num_items, min_sup
-          litemset.setParam2(transIDFld, targetFld, columnList);  //k°¡ Áõ°¡ÇÒ¶§¸¶´Ù LitemsetÀÌ ´Ù½Ã ¸¸µé¾îÁö¹Ç·Î..
+          litemset.setParam2(transIDFld, targetFld, columnList);  //kê°€ ì¦ê°€í• ë•Œë§ˆë‹¤ Litemsetì´ ë‹¤ì‹œ ë§Œë“¤ì–´ì§€ë¯€ë¡œ..
 
           if(k == 1){
             litemset.itemsDataSaver2();
             m_pbValue = 42;
-            litemset.read_allItem();    //Candidate 1-ItemsetÀ» ±¸ÇÑ´Ù.
+            litemset.read_allItem();    //Candidate 1-Itemsetì„ êµ¬í•œë‹¤.
             m_pbValue = 44;
           }else{
-            litemset_tmp.apriori_gen(litemset);  //Candidate itemsetÀ» »ı¼ºÇÑ´Ù.
+            litemset_tmp.apriori_gen(litemset);  //Candidate itemsetì„ ìƒì„±í•œë‹¤.
           }//end else
 
           num_litems = litemset.gen_litemset2();
@@ -322,7 +322,7 @@ public class XMBMNodeAssociationRule {
 			if(k <= 10){
 			  m_pbValue += 3;
 			}
-		  }else{   // KeepRunning ÀÌ false
+		  }else{   // KeepRunning ì´ false
 		    return;
 		  }
 
@@ -352,7 +352,7 @@ public class XMBMNodeAssociationRule {
         sup = litem_sup.intValue();
 
         int i = getNumItems(litem);
-        if(i >= 2){ //litemÀÌ 2°³ ÀÌ»óÀÇ item·Î ÀÌ·ç¾îÁø °æ¿ì¸¸
+        if(i >= 2){ //litemì´ 2ê°œ ì´ìƒì˜ itemë¡œ ì´ë£¨ì–´ì§„ ê²½ìš°ë§Œ
           AssoRule Lkset_rules = new AssoRule(litem, i, sup);
           Lkset_rules.gen_rule2(litem, i, ruleData);
         }
@@ -466,7 +466,7 @@ public class XMBMNodeAssociationRule {
     int m = 1;
     m_pbValue = 1;
     CXMGetUniqueColumnValue transData = new CXMGetUniqueColumnValue();
-    //transIDFld¿¡ ´ëÇÑ À¯ÀÏÇÑ °ªµéÀ» Vector¿¡ ÀúÀåÇÑ´Ù.
+    //transIDFldì— ëŒ€í•œ ìœ ì¼í•œ ê°’ë“¤ì„ Vectorì— ì €ì¥í•œë‹¤.
     transData.setFileStatus(_ProjectName, Arcfile, transIDfld);
     colValues = transData.getUniqueValueSet();
     transData.close();
@@ -474,10 +474,10 @@ public class XMBMNodeAssociationRule {
     m_pbValue = 10;
 
     Vector transaction;
-    int size; //ÇÏ³ªÀÇ transactionÀ» ÀÌ·ç°í ÀÖ´Â itemµéÀÇ ¼ö
+    int size; //í•˜ë‚˜ì˜ transactionì„ ì´ë£¨ê³  ìˆëŠ” itemë“¤ì˜ ìˆ˜
     String transLine;
 
-    int[] colIndex = new int[1];  //1°³ÀÇ column
+    int[] colIndex = new int[1];  //1ê°œì˜ column
     byte[] row, column;
 
     CXMGetAssociationTransaction transData2 = new CXMGetAssociationTransaction();  //transaction data file
@@ -498,7 +498,7 @@ public class XMBMNodeAssociationRule {
         transLine = transLine.substring(0, transLine.length()-1); //ex)apples,carrots,tomatoes
         row = transLine.getBytes();   //transaction
         colIndex[0] = row.length;
-        transData3.createRowData(row, colIndex);  //ÇÏ³ªÀÇ transactionÀ» ÀúÀåÇÑ´Ù.
+        transData3.createRowData(row, colIndex);  //í•˜ë‚˜ì˜ transactionì„ ì €ì¥í•œë‹¤.
 
         if(n_trans == 100*m){
           if(n_trans <= 2900){
@@ -517,7 +517,7 @@ public class XMBMNodeAssociationRule {
 
     CXMMetaDataSaver metaData = new CXMMetaDataSaver();
     metaData.setFileStatus(_ProjectName, modelName + "_asso_trans");
-    metaData.setProfile("NUMBER_OF_ROWS", Integer.toString(n_trans)); //transaction ¼ö
+    metaData.setProfile("NUMBER_OF_ROWS", Integer.toString(n_trans)); //transaction ìˆ˜
     metaData.setProfile("NUMBER_OF_COLUMNS", Integer.toString(1));
     metaData.setProfile("COLUMN_LIST", "trans");
     metaData.setProfile("COLUMN_INDEX", "1");

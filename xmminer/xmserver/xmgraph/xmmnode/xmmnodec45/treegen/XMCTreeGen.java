@@ -2,8 +2,8 @@
 //Title:        C45_Classifier
 //Version:
 //Copyright:    Copyright (c) 1999
-//Author:       ÃÖ´ë¿ì
-//Company:      ÀüºÏ´ëÇĞ±³ »ê¾÷°øÇĞ°ú Áö´ÉÁ¤º¸½Ã½ºÅÛ
+//Author:       ìµœëŒ€ìš°
+//Company:      ì „ë¶ëŒ€í•™êµ ì‚°ì—…ê³µí•™ê³¼ ì§€ëŠ¥ì •ë³´ì‹œìŠ¤í…œ
 //Description:  Your description
 package xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen;
 import java.util.*;
@@ -15,17 +15,17 @@ import xmminer.xmlib.xmcompute.*;
 public class XMCTreeGen extends XMCData
 {
 
-    public final static int    IGNORE1=1;       //Æ¯Á¤ÇÑ Ä®·³À» »ç¿ëÇÏÁö ¾ÊÀ» °æ¿ì
-    public final static int    DISCRETE=2;      //Ä®·³ÀÇ Data TypeÀÌ ¼ıÀÚÀÎÁö ¹®ÀÚÀÎÁö ±¸º°
-    public final static int    CONTINUOUS=3;    //Ä®·³ÀÇ Data TypeÀÌ ¼ıÀÚÀÎÁö ¹®ÀÚÀÎÁö ±¸º°
-    public final static double Unknown= -999;   //data°ªÀ» ¸ğ¸¦ °æ¿ì -999·Î ÇÒ´ç
-    public final static int    LEARN=101;       //data°¡ treeÀ» »ı¼ºÇÏ±â À§ÇÑ dataÀÎ °æ¿ì
-    public final static int    TEST=102;        //data°¡ treeÀ» Å×½ºÆ®ÇÏ±â À§ÇÑ dataÀÎ °æ¿ì
-    public final static int    EXCUTION=103;    //½ÇÇàÀ» À§ÇÑ dataÀÎ °æ¿ì
+    public final static int    IGNORE1=1;       //íŠ¹ì •í•œ ì¹¼ëŸ¼ì„ ì‚¬ìš©í•˜ì§€ ì•Šì„ ê²½ìš°
+    public final static int    DISCRETE=2;      //ì¹¼ëŸ¼ì˜ Data Typeì´ ìˆ«ìì¸ì§€ ë¬¸ìì¸ì§€ êµ¬ë³„
+    public final static int    CONTINUOUS=3;    //ì¹¼ëŸ¼ì˜ Data Typeì´ ìˆ«ìì¸ì§€ ë¬¸ìì¸ì§€ êµ¬ë³„
+    public final static double Unknown= -999;   //dataê°’ì„ ëª¨ë¥¼ ê²½ìš° -999ë¡œ í• ë‹¹
+    public final static int    LEARN=101;       //dataê°€ treeì„ ìƒì„±í•˜ê¸° ìœ„í•œ dataì¸ ê²½ìš°
+    public final static int    TEST=102;        //dataê°€ treeì„ í…ŒìŠ¤íŠ¸í•˜ê¸° ìœ„í•œ dataì¸ ê²½ìš°
+    public final static int    EXCUTION=103;    //ì‹¤í–‰ì„ ìœ„í•œ dataì¸ ê²½ìš°
 
-    public final static int    TREE_BEFORE=1000; //Tree¸¦ »ı¼ºÇÏ±â Àü
-    public final static int    TREE_LEARN=1001;  //Tree°¡ »ı¼ºµÇ°í, ÆÄÀÏ¿¡ ÀúÀåµÈ »óÅÂ
-    public final static int    TREE_LEARN_WITH_PRUNE=1002;  ////Tree°¡ »ı¼ºµÇ°í, pruningµÇ¾î ÆÄÀÏ¿¡ ÀúÀåµÈ »óÅÂ
+    public final static int    TREE_BEFORE=1000; //Treeë¥¼ ìƒì„±í•˜ê¸° ì „
+    public final static int    TREE_LEARN=1001;  //Treeê°€ ìƒì„±ë˜ê³ , íŒŒì¼ì— ì €ì¥ëœ ìƒíƒœ
+    public final static int    TREE_LEARN_WITH_PRUNE=1002;  ////Treeê°€ ìƒì„±ë˜ê³ , pruningë˜ì–´ íŒŒì¼ì— ì €ì¥ëœ ìƒíƒœ
     public final static int    RULE_BEFORE=2000;
     public final static int    RULE_LEARN_MODE=2001;
     public final static int    RULE_LEARN_WITH_PRUNE=2002;
@@ -40,7 +40,7 @@ public class XMCTreeGen extends XMCData
     public final static int  	Width	=	80;
     public final static String	Tab	 =	"|";
 
-    //TreeInput parameterµé
+    //TreeInput parameterë“¤
     public int		   VERBOSITY=6,TRIALS=1,	TRACE4;
     public boolean		GAINRATIO=false,
 		                  SUBSET=true,
@@ -112,7 +112,7 @@ public class XMCTreeGen extends XMCData
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// »ı¼ºÀÚ
+// ìƒì„±ì
 // public XMCTreeGen()
 // public XMCTreeGen(String DataFileName, String MetaFileName, String TestDataFileName,String PrintFileName,String SaveFileName)
 ////////////////////////////////////////////////////////////////////////////////
@@ -218,7 +218,7 @@ public void SetSplitInfo(int m_iRowNumber,double m_dSplitInfo)
 //
 // public int GetIntegerValue(int m_iRow, int m_Column)
 //
-// DataÀÇ ¼ö¸¦ ¼¼´Â ÇÔ¼ö
+// Dataì˜ ìˆ˜ë¥¼ ì„¸ëŠ” í•¨ìˆ˜
 //
 //
 ////////////////////////////////////////////////////////////////////////////////
@@ -227,7 +227,7 @@ public  int GetIntegerValue(int m_iRow, int m_iColumn)
     int m_iTableRow=0, m_iReturn=0;
     if(!m_bTestFlag)
     {
-       //m_iTableRow=m_cRWTableManager.getInteger(m_iRow+1,1);//Data TableÀÇ row¸¦ Ã£À½
+       //m_iTableRow=m_cRWTableManager.getInteger(m_iRow+1,1);//Data Tableì˜ rowë¥¼ ì°¾ìŒ
        //m_iReturn = m_cC45DataTableManager.getInteger(m_iTableRow,m_iColumn+1);
 	   m_iReturn = m_cC45DataTableManager.getInteger(m_aIndex[m_iRow],m_iColumn+1);
     }
@@ -242,7 +242,7 @@ public  int GetIntegerValue(int m_iRow, int m_iColumn)
 //
 // public int GetClassValue(int m_iRow)
 //
-// DataÀÇ ¼ö¸¦ ¼¼´Â ÇÔ¼ö
+// Dataì˜ ìˆ˜ë¥¼ ì„¸ëŠ” í•¨ìˆ˜
 //
 //
 ////////////////////////////////////////////////////////////////////////////////
@@ -251,7 +251,7 @@ public  int GetClassValue(int m_iRow)
     int m_iTableRow=0, m_iReturn=0;
     if(!m_bTestFlag)
     {
-        //m_iTableRow=m_cRWTableManager.getInteger(m_iRow+1,1);//Data TableÀÇ row¸¦ Ã£À½
+        //m_iTableRow=m_cRWTableManager.getInteger(m_iRow+1,1);//Data Tableì˜ rowë¥¼ ì°¾ìŒ
         //m_iReturn = m_cC45DataTableManager.getInteger(m_iTableRow,m_iClassColumn);
 		m_iReturn = m_cC45DataTableManager.getInteger(m_aIndex[m_iRow],m_iClassColumn);
     }
@@ -266,7 +266,7 @@ public  int GetClassValue(int m_iRow)
 //
 // public  void SetEstimateValue(int m_iRow,int m_iEstimateValue)
 //
-// DataÀÇ ¼ö¸¦ ¼¼´Â ÇÔ¼ö
+// Dataì˜ ìˆ˜ë¥¼ ì„¸ëŠ” í•¨ìˆ˜
 //
 //
 ////////////////////////////////////////////////////////////////////////////////
@@ -276,7 +276,7 @@ public  void SetEstimateValue(int m_iRow,int m_iEstimateValue)
 
     if(!m_bTestFlag)
     {
-       //m_iTableRow=m_cRWTableManager.getInteger(m_iRow+1,1);//Data TableÀÇ row¸¦ Ã£À½
+       //m_iTableRow=m_cRWTableManager.getInteger(m_iRow+1,1);//Data Tableì˜ rowë¥¼ ì°¾ìŒ
        //m_cC45DataTableManager.setInteger(m_iTableRow,m_iClassColumn+1,m_iEstimateValue);
 	   m_cC45DataTableManager.setInteger(m_aIndex[m_iRow],m_iClassColumn+1,m_iEstimateValue);
     }
@@ -290,7 +290,7 @@ public  void SetEstimateValue(int m_iRow,int m_iEstimateValue)
 //
 // public int GetDoubleValue(int m_iRow, int m_Column)
 //
-// DataÀÇ ¼ö¸¦ ¼¼´Â ÇÔ¼ö
+// Dataì˜ ìˆ˜ë¥¼ ì„¸ëŠ” í•¨ìˆ˜
 //
 //
 ////////////////////////////////////////////////////////////////////////////////
@@ -300,7 +300,7 @@ public  double GetDoubleValue(int m_iRow, int m_iColumn)
     double m_dReturn=0;
     if(!m_bTestFlag)
     {
-       //m_iTableRow=m_cRWTableManager.getInteger(m_iRow+1,1);//Data TableÀÇ row¸¦ Ã£À½
+       //m_iTableRow=m_cRWTableManager.getInteger(m_iRow+1,1);//Data Tableì˜ rowë¥¼ ì°¾ìŒ
        //m_dReturn = m_cC45DataTableManager.getDouble(m_iTableRow,m_iColumn+1);
 	   m_dReturn = m_cC45DataTableManager.getDouble(m_aIndex[m_iRow],m_iColumn+1);
     }
@@ -318,7 +318,7 @@ public  double GetDoubleValue(int m_iRow, int m_iColumn)
 //
 // public void  InitialiseTreeData()
 //
-// ¸Ş¸ğ¸® ÇÒ´ç
+// ë©”ëª¨ë¦¬ í• ë‹¹
 //
 //
 ////////////////////////////////////////////////////////////////////////////////
@@ -364,8 +364,8 @@ public void  InitialiseTreeData()
 
 
     //Subset4 = (Set **) calloc(MaxAtt+1, sizeof(Set *));
-    // Weight¸¦ ÀúÀåÇÏ´Â ºÎºĞ
-    // ÆÄÀÏ Ã³¸® ÇÊ¿ä
+    // Weightë¥¼ ì €ì¥í•˜ëŠ” ë¶€ë¶„
+    // íŒŒì¼ ì²˜ë¦¬ í•„ìš”
     //SplitGain = new double[(int)MaxItem+1];
     //SplitInfo = new double[(int)MaxItem+1];
     //Weight = new double[(int)MaxItem+1];
@@ -393,7 +393,7 @@ public void  InitialiseTreeData()
 //
 // public void  InitialiseWeights()
 // 
-// SplitGain,SplitInfo,Weight¿¡ °ªÀ» ÇÒ´ç
+// SplitGain,SplitInfo,Weightì— ê°’ì„ í• ë‹¹
 // 
 // 
 ////////////////////////////////////////////////////////////////////////////////
@@ -403,7 +403,7 @@ public void  InitialiseWeights()
     double m_dWeight=1.0;
     double m_dSplitGain=0.0;
     double m_dSplitInfo=0.0;
-    int[] m_iColIndex = new int[4];  //5°³ÀÇ column
+    int[] m_iColIndex = new int[4];  //5ê°œì˜ column
     m_iColIndex[0]=4;
     m_iColIndex[1]=8;
     m_iColIndex[2]=8;
@@ -434,7 +434,7 @@ public void  InitialiseWeights()
 //
 // public XMCTree FormTree (int Fp, int Lp)  throws IOException
 // 
-// Tree¸¦ »ı¼ºÇÏ´Â ÇÔ¼ö
+// Treeë¥¼ ìƒì„±í•˜ëŠ” í•¨ìˆ˜
 // 
 //
 ////////////////////////////////////////////////////////////////////////////////
@@ -677,7 +677,7 @@ public XMCTree FormTree (int Fp, int Lp)  throws IOException
 //
 // public double CountItems (int Fp, int Lp)
 //
-// DataÀÇ ¼ö¸¦ ¼¼´Â ÇÔ¼ö
+// Dataì˜ ìˆ˜ë¥¼ ì„¸ëŠ” í•¨ìˆ˜
 // 
 // 
 ////////////////////////////////////////////////////////////////////////////////
@@ -917,7 +917,7 @@ public void  EvalSubset(int Att, int Fp,int Lp,double  Items) throws IOException
 //
 // public void ComputeFrequencies(int Att,int  Fp,int Lp,double Items)
 // 
-// °¢ Å¬·¡½º º°·Î frequency¸¦ ±¸ÇÏ´Â ÇÔ¼ö
+// ê° í´ë˜ìŠ¤ ë³„ë¡œ frequencyë¥¼ êµ¬í•˜ëŠ” í•¨ìˆ˜
 // 
 // 
 ////////////////////////////////////////////////////////////////////////////////
@@ -968,7 +968,7 @@ public  void  ComputeFrequencies(int Att,int  Fp,int Lp,double Items)
 //
 // public double DiscrKnownBaseInfo(double KnownItems, int MaxVal)
 // 
-// °¢ Å¬·¡½º º°·Î frequency¸¦ ±¸ÇÏ´Â ÇÔ¼ö
+// ê° í´ë˜ìŠ¤ ë³„ë¡œ frequencyë¥¼ êµ¬í•˜ëŠ” í•¨ìˆ˜
 //
 // 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1000,7 +1000,7 @@ public double DiscrKnownBaseInfo(double KnownItems, int MaxVal)
 //
 // public double ComputeGain(double BaseInfo,double UnknFrac,int MaxVal,int TotalItems)
 // 
-// AttÀÇ GainÀ» ±¸ÇÔ
+// Attì˜ Gainì„ êµ¬í•¨
 //
 // 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1051,7 +1051,7 @@ public double ComputeGain(double BaseInfo,double UnknFrac,int MaxVal,int TotalIt
 //
 // public public double TotalInfo(double V[], int MinVal,int MaxVal)
 // 
-// AttÀÇ GainÀ» ±¸ÇÔ
+// Attì˜ Gainì„ êµ¬í•¨
 // 
 // 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1080,7 +1080,7 @@ public double TotalInfo(double V[], int MinVal,int MaxVal)
 //
 // public double  Worth(double ThisInfo,double ThisGain,double MinGain)
 // 
-// AttÀÇ GainÀ» ±¸ÇÔ
+// Attì˜ Gainì„ êµ¬í•¨
 // 
 // 
 ////////////////////////////////////////////////////////////////////////////////

@@ -52,14 +52,14 @@ public class Dialog_FileSelect extends JDialog
     button_ok.setBorder(BorderFactory.createRaisedBevelBorder());
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("È®ÀÎ");
+    button_ok.setText("í™•ì¸");
     button_ok.addActionListener(new Dialog_FileSelect_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
     button_cancel.setBorder(BorderFactory.createRaisedBevelBorder());
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("Ãë¼Ò");
+    button_cancel.setText("ì·¨ì†Œ");
     button_cancel.addActionListener(new Dialog_FileSelect_button_cancel_actionAdapter(this));
     this.addWindowListener(new Dialog_FileSelect_this_windowAdapter(this));
     panel1.setLayout(gridBagLayout1);
@@ -87,10 +87,10 @@ public class Dialog_FileSelect extends JDialog
               frame.inputValues.add(panel2.selectedServerFile);
               dispose();
           } else {
-              CXMDialog.errorDialog(panel2, "´ë»ó ÆÄÀÏÀ» ¼±ÅÃÇØ ÁÖ½Ê½Ã¿À.");
+              CXMDialog.errorDialog(panel2, "ëŒ€ìƒ íŒŒì¼ì„ ì„ íƒí•´ ì£¼ì‹­ì‹œì˜¤.");
           }
       } else {
-          CXMDialog.errorDialog(panel2, "¸¶ÀÌ´× ¼­¹ö¿¡¼­ ÆÄÀÏÀ» ¼±ÅÃÇØ ÁÖ½Ê½Ã¿À.");
+          CXMDialog.errorDialog(panel2, "ë§ˆì´ë‹ ì„œë²„ì—ì„œ íŒŒì¼ì„ ì„ íƒí•´ ì£¼ì‹­ì‹œì˜¤.");
       }
   }
 

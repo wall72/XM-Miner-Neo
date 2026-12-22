@@ -40,12 +40,12 @@ none: 사용자에게 보이는 동작은 바뀌지 않습니다. 개발자는 �
 - AC-2 (REQ-2): 기준선을 CP949로 디코딩한 결과와 변환 결과가 바이트 단위로 같다 · verify: `for f in $(git show --name-only --format= <변환커밋>); do git show <기준선커밋>:"$f" | iconv -f CP949 -t UTF-8 | cmp -s - "$f" || echo "$f"; done | wc -l` → `0`
 - AC-3 (REQ-3): 변환 커밋에 `.java`가 아닌 파일이 없다 · verify: `git show --name-only --format= <변환커밋> | grep -cv '\.java$'` → `0`
 - AC-4 (REQ-4, REQ-5): CP949로 디코딩되지 않는 픽스처에서 스크립트가 0이 아닌 코드로 끝나고 파일을 바꾸지 않는다 · verify: `.moai/tools/cp949-to-utf8.sh --self-test`(디코딩이 실패하는 바이트열을 구현 단계에서 `iconv`로 확인해 고정)
-- AC-5 (REQ-6): xmlib가 UTF-8로 에러 없이 컴파일된다 · verify: `$HOME/.sdkman/candidates/java/current/bin/javac --release 21 -encoding UTF-8 -nowarn -proc:none -d "$SCRATCH/c" $(git ls-files 'xmminer/xmlib/*.java') 2>&1 | grep -c 'error:'` → `0`
+- AC-5 (REQ-6): xmlib가 UTF-8로 에러 없이 컴파일된다 · verify: `$HOME/.sdkman/candidates/java/current/bin/javac --release 21 -encoding UTF-8 -nowarn -proc:none -sourcepath . -d "$SCRATCH/c" $(git ls-files 'xmminer/xmlib/*.java') 2>&1 | grep -c 'error:'` → `0`(`XMRegression.java`가 `xmlib` 밖의 `XMProgress`를 참조하므로 `-sourcepath`가 필요함)
 - AC-6 (REQ-7): 스크립트 커밋이 변환 커밋의 조상이다 · verify: `git merge-base --is-ancestor <스크립트커밋> <변환커밋>`
 
 ## Scope
 
-- write: `.moai/tools/cp949-to-utf8.sh`, CP949 `.java` 157개(`xmminer/**`), `.moai/specs/SPEC-20261222-source-utf8/spec.md`
+- write: `.moai/tools/cp949-to-utf8.sh`, CP949 `.java` 157개(`xmminer/**`), `.moai/specs/SPEC-20261222-source-utf8/spec.md`, 상위 SPEC `.moai/specs/SPEC-20261222-java21-gradle-migration/spec.md`의 Plan 한 줄(역직렬화 후속, 첫 문서 커밋)
 - read-only: 나머지 전체
 - forbidden: `make.bat`, `environment.properties`, `xmfiles/**`, 이미지, `.claude/**`
 
@@ -71,3 +71,16 @@ none: 사용자에게 보이는 동작은 바뀌지 않습니다. 개발자는 �
 ## Interview
 
 - Q1: 소스 인코딩은? → A: UTF-8로 변환한다
+
+## Result
+
+검증 기준: 브랜치 `spec/source-utf8-20261222`, 스크립트 커밋 `65b40d47d59ec1c21db797b12363708b442e1ba1`, 변환 커밋 `9e1b91d2c12a2f50e5abea8ce0f92cab1134ad7c`, 기준선 `88c55cedd181fe72a6360660196bbd3c70daa5bd`, 2026-12-22 구현 에이전트가 실행하고 상위 세션이 다시 실행했습니다.
+
+- AC-1: met — UTF-8로 유효하지 않은 `.java` 개수 `0`, 변환 커밋이 바꾼 `.java` `157`개
+- AC-2: met — CP949로 디코딩한 기준선과 다른 파일 `0`개(157개 비교)
+- AC-3: met — 변환 커밋에 있는 `.java`가 아닌 경로 `0`개
+- AC-4: met — `cp949-to-utf8.sh --self-test` exit 0(고정한 픽스처: `iconv`가 거부하는 `\xff\xff\n`, 정상 픽스처인 CP949 "한글"은 해당 UTF-8 바이트로 변환됨)
+- AC-5: met — 고친 verify 명령(`-sourcepath .` 추가, `XMRegression.java`가 xmlib 밖의 `XMProgress`를 참조함)으로 javac 에러 `0`, 클래스 69개. 원래 명령은 기준선 트리와 변환한 트리 모두에서 에러 2개를 냈으므로, 실패 원인은 변환이 아니라 명령이었습니다.
+- AC-6: met — `git merge-base --is-ancestor 65b40d4 9e1b91d` exit 0
+- 참고(AC 아님): `git diff --check HEAD~1 HEAD`가 공백 문제 61건을 보고하지만, 레거시 텍스트에서 온 것이고(디코딩하면 내용이 바이트 단위로 같음) 그대로 둡니다.
+- 참고(AC 아님): 스크립트는 모드와 inode를 유지하려고 `cat`으로 파일을 제자리에서 다시 쓰므로, 쓰다가 중단되면 파일이 잘릴 수 있습니다. 대상 파일은 모두 기준선 커밋에서 복구할 수 있습니다.

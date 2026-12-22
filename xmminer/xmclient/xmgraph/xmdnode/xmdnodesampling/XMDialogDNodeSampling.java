@@ -1,13 +1,13 @@
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////
 //																			//
-//		Title : XM-Miner Å¬¶óÀÌ¾ğÆ® »ùÇÃ¸µ GUI ¸ğµâ							//
-//	 	2001³â 3¿ù 16ÀÏ ¼öÁ¤ ½ÃÀÛ (by ¼±ÁöÇå)								//
-//		2001³â 3¿ù 16ÀÏ ÇöÀç ·£´ı »ùÇÃ¸µ°ú Å¬·¯½ºÅÍ »ùÇÃ¸µ ±¸ÇöµÇ¾îÀÖÀ½		//
-//		Last update : 2001³â 4¿ù 18ÀÏ ¼±ÁöÇå								//
-//			- Ã¼°èÀû Ç¥º»ÃßÃâ ¿Ï·á (3¿ù 21ÀÏ)								//
-//			- °´Ã¼¿¡ Ãß°¡ÇÒ Á¤º¸(»ùÇÃ¸µ ¹æ¹ı, ÃßÃâÇà °¹¼ö etc)¿¡ °üÇÑ ¼öÁ¤	//
-//			- ÃşÈ­ »ùÇÃ¸µ GUI ¿Ï¼º											//
-//			- ÃşÈ­ »ùÇÃ¸µ¿¡¼­ µ¥ÀÌÅÍ ÄÃ·³ Á¤º¸ ÀĞ¾î¿À±â ¿Ï¼º(3¿ù 26ÀÏ)		//
+//		Title : XM-Miner í´ë¼ì´ì–¸íŠ¸ ìƒ˜í”Œë§ GUI ëª¨ë“ˆ							//
+//	 	2001ë…„ 3ì›” 16ì¼ ìˆ˜ì • ì‹œì‘ (by ì„ ì§€í—Œ)								//
+//		2001ë…„ 3ì›” 16ì¼ í˜„ì¬ ëœë¤ ìƒ˜í”Œë§ê³¼ í´ëŸ¬ìŠ¤í„° ìƒ˜í”Œë§ êµ¬í˜„ë˜ì–´ìˆìŒ		//
+//		Last update : 2001ë…„ 4ì›” 18ì¼ ì„ ì§€í—Œ								//
+//			- ì²´ê³„ì  í‘œë³¸ì¶”ì¶œ ì™„ë£Œ (3ì›” 21ì¼)								//
+//			- ê°ì²´ì— ì¶”ê°€í•  ì •ë³´(ìƒ˜í”Œë§ ë°©ë²•, ì¶”ì¶œí–‰ ê°¯ìˆ˜ etc)ì— ê´€í•œ ìˆ˜ì •	//
+//			- ì¸µí™” ìƒ˜í”Œë§ GUI ì™„ì„±											//
+//			- ì¸µí™” ìƒ˜í”Œë§ì—ì„œ ë°ì´í„° ì»¬ëŸ¼ ì •ë³´ ì½ì–´ì˜¤ê¸° ì™„ì„±(3ì›” 26ì¼)		//
 //																			//
 //////////////////////////////////////////////////////////////////////////////
 
@@ -28,14 +28,14 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 public class XMDialogDNodeSampling extends JDialog
 {
   //*** developer declared class&variable
-  XMBDNodeSampling sds;	// ¼­¹ö ¸ğµâ
-  XMDNodeSampling cds;	// Å¬¶óÀÌ¾ğÆ® ¸ğµâ
+  XMBDNodeSampling sds;	// ì„œë²„ ëª¨ë“ˆ
+  XMDNodeSampling cds;	// í´ë¼ì´ì–¸íŠ¸ ëª¨ë“ˆ
 
 // Modified by Sun jee Hun ////////////////////////////////////////////////////////
   public String[] column_list;
   public String[] column_type;
   public String project_name;
-  private boolean Modified = false;	// Ãë¼Ò¹öÆ°À» ´©¸¥°ÍÀÎÁö È®ÀÎÀ» ´©¸¥°ÍÀÎÁö ¿ÜºÎ¿¡¼­ ¾Ë±â À§ÇØ
+  private boolean Modified = false;	// ì·¨ì†Œë²„íŠ¼ì„ ëˆ„ë¥¸ê²ƒì¸ì§€ í™•ì¸ì„ ëˆ„ë¥¸ê²ƒì¸ì§€ ì™¸ë¶€ì—ì„œ ì•Œê¸° ìœ„í•´
 ///////////////////////////////////////////////////////////////////////////////////
 
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
@@ -58,8 +58,8 @@ public class XMDialogDNodeSampling extends JDialog
 
   //***
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
-  JPanel jpnlSystematicSampling = new JPanel();	//Ã¼°èÀû Ç¥º» ÃßÃâ ÅÇ
-//  JPanel jpnlStratifiedSampling = new JPanel();	//ÃşÈ­ ÃßÃâ ÅÇ
+  JPanel jpnlSystematicSampling = new JPanel();	//ì²´ê³„ì  í‘œë³¸ ì¶”ì¶œ íƒ­
+//  JPanel jpnlStratifiedSampling = new JPanel();	//ì¸µí™” ì¶”ì¶œ íƒ­
 ///////////////////////////////////////////////////////////////////////////////////
 
   JPanel panel1 = new JPanel();
@@ -172,7 +172,7 @@ public class XMDialogDNodeSampling extends JDialog
 //  FlowLayout flowLayout18 = new FlowLayout();
 
 
-// »ı¼ºÀÚ
+// ìƒì„±ì
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
   public XMDialogDNodeSampling(JFrame frame,
 							   String title, boolean modal,
@@ -213,14 +213,14 @@ public class XMDialogDNodeSampling extends JDialog
     button_ok.setBorder(border1);
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("È®ÀÎ");
+    button_ok.setText("í™•ì¸");
     button_ok.addActionListener(new XMDialogDNodeSampling_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
     button_cancel.setBorder(border1);
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("Ãë¼Ò");
+    button_cancel.setText("ì·¨ì†Œ");
     button_cancel.addActionListener(new XMDialogDNodeSampling_button_cancel_actionAdapter(this));
     this.addWindowListener(new XMDialogDNodeSampling_this_windowAdapter(this));
     panel1.setLayout(borderLayout6);
@@ -244,7 +244,7 @@ public class XMDialogDNodeSampling extends JDialog
     jPanel11.setLayout(borderLayout10);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel1.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel1.setText("ÃßÃâ Çà °¹¼ö");
+    jLabel1.setText("ì¶”ì¶œ í–‰ ê°¯ìˆ˜");
     jTextField1.setHorizontalAlignment(SwingConstants.RIGHT);
     jTextField1.addKeyListener(new XMDialogDNodeSampling_jTextField1_keyAdapter(this));
 
@@ -258,7 +258,7 @@ public class XMDialogDNodeSampling extends JDialog
 
 	jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel2.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel2.setText("ÃßÃâ ºñÀ²(%)");
+    jLabel2.setText("ì¶”ì¶œ ë¹„ìœ¨(%)");
     jTextField2.setHorizontalAlignment(SwingConstants.RIGHT);
 
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
@@ -278,7 +278,7 @@ public class XMDialogDNodeSampling extends JDialog
     jPanel21.setLayout(borderLayout3);
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel3.setText("µ¥ÀÌÅÍ ÃßÃâ ÆÄÀÏ ÀüÃ¼ Çà¼ö");
+    jLabel3.setText("ë°ì´í„° ì¶”ì¶œ íŒŒì¼ ì „ì²´ í–‰ìˆ˜");
     jTextField3.setPreferredSize(new Dimension(150, 22));
 	jTextField3.setEditable(false);
     jTextField3.setHorizontalAlignment(SwingConstants.RIGHT);
@@ -293,12 +293,12 @@ public class XMDialogDNodeSampling extends JDialog
     jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel4.setPreferredSize(new Dimension(80, 18));
     jLabel4.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel4.setText("ÃßÃâ Çà °¹¼ö");
+    jLabel4.setText("ì¶”ì¶œ í–‰ ê°¯ìˆ˜");
     jPanel30.setLayout(flowLayout9);
     jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel5.setPreferredSize(new Dimension(80, 18));
     jLabel5.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel5.setText("ÃßÃâ ºñÀ²(%) ");
+    jLabel5.setText("ì¶”ì¶œ ë¹„ìœ¨(%) ");
 
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
 	/*
@@ -322,7 +322,7 @@ public class XMDialogDNodeSampling extends JDialog
     jTextField2.setEditable(false);
     jtxtfSysSampling_K.setPreferredSize(new Dimension (100, 22));
     jtxtfSysSampling.setPreferredSize(new Dimension (100, 22));
-    jtxtfSysSampling.setHorizontalAlignment(SwingConstants.RIGHT);//ÅØ½ºÆ®¹Ú½º ¿À¸¥ÂÊ Á¤·Ä
+    jtxtfSysSampling.setHorizontalAlignment(SwingConstants.RIGHT);//í…ìŠ¤íŠ¸ë°•ìŠ¤ ì˜¤ë¥¸ìª½ ì •ë ¬
     jtxtfSysSampling.addKeyListener(new XMDialogDNodeSampling_jtxtfSysSampling_keyAdapter(this));
 ///////////////////////////////////////////////////////////////////////////////////
 
@@ -350,7 +350,7 @@ public class XMDialogDNodeSampling extends JDialog
     flowLayout2.setVgap(25);
     flowLayout3.setVgap(30);
     jCheckBox2.setFont(new java.awt.Font("Dialog", 0, 12));
-    jCheckBox2.setText("  º¹¿ø ÃßÃâ");
+    jCheckBox2.setText("  ë³µì› ì¶”ì¶œ");
     gridLayout17.setColumns(2);
     jPanel34.setLayout(gridLayout17);
     jPanel34.setPreferredSize(new Dimension(400, 30));
@@ -362,25 +362,25 @@ public class XMDialogDNodeSampling extends JDialog
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel6.setPreferredSize(new Dimension(80, 18));
     jLabel6.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel6.setText("±ºÁı °¹¼ö ");
+    jLabel6.setText("êµ°ì§‘ ê°¯ìˆ˜ ");
     jPanel35.setPreferredSize(new Dimension(92, 20));
 	flowLayout6.setVgap(15);
 	flowLayout8.setVgap(15);
 	flowLayout11.setVgap(20);
 	this.setResizable(false);
 	jCheckBox1.setFont(new java.awt.Font("Dialog", 0, 12));
-	jCheckBox1.setText("  º¹¿ø ÃßÃâ");
+	jCheckBox1.setText("  ë³µì› ì¶”ì¶œ");
 	jCheckBox1.setHorizontalAlignment(SwingConstants.CENTER);
 	jpnlSystematicSampling.setLayout(borderLayout5);
     jpnlSysSampling_1.setLayout(borderLayout11);
     jPanel4.setBorder(BorderFactory.createEtchedBorder());
     jPanel4.setPreferredSize(new Dimension(400, 80));
     jPanel4.setLayout(flowLayout12);
-    jLabel7.setText("ÃßÃâ Çà °¹¼ö");
+    jLabel7.setText("ì¶”ì¶œ í–‰ ê°¯ìˆ˜");
     jPanel6.setBorder(BorderFactory.createEtchedBorder());
     jPanel6.setPreferredSize(new Dimension(400, 80));
     jPanel6.setLayout(flowLayout10);
-    jLabel8.setText("K (ÀüÃ¼ µ¥ÀÌÅÍ ¼ö / ÃßÃâ Çà °¹¼ö)");
+    jLabel8.setText("K (ì „ì²´ ë°ì´í„° ìˆ˜ / ì¶”ì¶œ í–‰ ê°¯ìˆ˜)");
     jtxtfSysSampling_K.setEditable(false);
     jtxtfSysSampling_K.setHorizontalAlignment(SwingConstants.RIGHT);
     flowLayout12.setVgap(25);
@@ -408,22 +408,22 @@ public class XMDialogDNodeSampling extends JDialog
 //    jPanel12.setMinimumSize(new Dimension(77, 45));
 //    jPanel12.setPreferredSize(new Dimension(400, 49));
 //    jPanel12.setLayout(flowLayout15);
-//    jLabel9.setText("ÃşÈ­µÈ ±ºÁı¼ö");
+//    jLabel9.setText("ì¸µí™”ëœ êµ°ì§‘ìˆ˜");
 //    jtxtfStratifiedClusterNumber.setMinimumSize(new Dimension(100, 22));
 //    jtxtfStratifiedClusterNumber.setPreferredSize(new Dimension(100, 22));
 //    jtxtfStratifiedClusterNumber.setHorizontalAlignment(SwingConstants.RIGHT);
-//    jLabel10.setText("ÃßÃâ Çà °¹¼ö  ");
+//    jLabel10.setText("ì¶”ì¶œ í–‰ ê°¯ìˆ˜  ");
 //    jtxtfStratifiedSamplingNumber.setMinimumSize(new Dimension(100, 22));
 //    jtxtfStratifiedSamplingNumber.setPreferredSize(new Dimension(100, 22));
 //    jtxtfStratifiedSamplingNumber.setHorizontalAlignment(SwingConstants.RIGHT);
 //    jtxtfStratifiedSamplingNumber.addKeyListener(new XMDialogDNodeSampling_jtxtfStratifiedSamplingNumber_keyAdapter(this));
-//    jLabel11.setText("ÃßÃâ ºñÀ²(%)  ");
+//    jLabel11.setText("ì¶”ì¶œ ë¹„ìœ¨(%)  ");
 //    jtxtfStratifiedSamplingRate.setPreferredSize(new Dimension(100, 22));
 //    jtxtfStratifiedSamplingRate.setEditable(false);
 //    jtxtfStratifiedSamplingRate.setHorizontalAlignment(SwingConstants.RIGHT);
 //    gridLayout1.setColumns(2);
 //    jCheckBox3.setFont(new java.awt.Font("Dialog", 0, 12));
-//    jCheckBox3.setText("  º¹¿ø ÃßÃâ");
+//    jCheckBox3.setText("  ë³µì› ì¶”ì¶œ");
 //    jCheckBox3.setToolTipText("");
 //    jPanel9.setMinimumSize(new Dimension(92, 20));
 //    jPanel9.setPreferredSize(new Dimension(92, 20));
@@ -442,7 +442,7 @@ public class XMDialogDNodeSampling extends JDialog
 //    jPanel16.setPreferredSize(new Dimension(400, 30));
 //	  flowLayout16.setVgap(12);
 //	  flowLayout1.setVgap(7);
-//    jLabel12.setText("±âÁØ °¡´É¿­");
+//    jLabel12.setText("ê¸°ì¤€ ê°€ëŠ¥ì—´");
 //    jLabel12.setFont(new java.awt.Font("Dialog", 0, 12));
 //    flowLayout4.setVgap(10);
 
@@ -458,7 +458,7 @@ public class XMDialogDNodeSampling extends JDialog
 //    jbtnFiltering.setMaximumSize(new Dimension(71, 25));
 //    jbtnFiltering.setMinimumSize(new Dimension(71, 25));
 //    jbtnFiltering.setPreferredSize(new Dimension(71, 25));
-//    jbtnFiltering.setText("ÇÊÅÍ¸µ");
+//    jbtnFiltering.setText("í•„í„°ë§");
 //    jbtnFiltering.addActionListener(new XMDialogDNodeSampling_jbtnFiltering_actionAdapter(this));
 
 //    jPanel18.setMinimumSize(new Dimension(95, 28));
@@ -468,7 +468,7 @@ public class XMDialogDNodeSampling extends JDialog
 //    flowLayout5.setVgap(3);
 	panel1.add(panel2, BorderLayout.CENTER);
     panel2.add(jTabbedPane1, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel2, "   ¹«ÀÛÀ§ ÃßÃâ   ");
+    jTabbedPane1.add(jPanel2, "   ë¬´ì‘ìœ„ ì¶”ì¶œ   ");
     jPanel2.add(jPanel7, BorderLayout.CENTER);
     jPanel7.add(jPanel10, BorderLayout.NORTH);
     jPanel10.add(jLabel1, null);
@@ -478,7 +478,7 @@ public class XMDialogDNodeSampling extends JDialog
     jPanel13.add(jTextField2, null);
     jPanel7.add(jPanel11, BorderLayout.SOUTH);
 	jPanel11.add(jCheckBox1, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel5, "      ±ºÁı ÃßÃâ      ");
+    jTabbedPane1.add(jPanel5, "      êµ°ì§‘ ì¶”ì¶œ      ");
     jPanel5.add(jPanel3, BorderLayout.CENTER);
     jPanel3.add(jPanel23, BorderLayout.NORTH);
     jPanel23.add(jPanel28, null);
@@ -504,7 +504,7 @@ public class XMDialogDNodeSampling extends JDialog
     jPanel1.add(button_cancel, null);
 
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
-    jTabbedPane1.add(jpnlSystematicSampling, " Ã¼°èÀû Ç¥º»ÃßÃâ ");
+    jTabbedPane1.add(jpnlSystematicSampling, " ì²´ê³„ì  í‘œë³¸ì¶”ì¶œ ");
     jpnlSystematicSampling.add(jpnlSysSampling_1, BorderLayout.CENTER);
     jpnlSysSampling_1.add(jPanel4, BorderLayout.NORTH);
     jPanel4.add(jLabel7, null);
@@ -514,7 +514,7 @@ public class XMDialogDNodeSampling extends JDialog
     jPanel6.add(jtxtfSysSampling_K, null);
     jpnlSysSampling_1.add(jPanel8, BorderLayout.SOUTH);
 
-//    jTabbedPane1.add(jpnlStratifiedSampling, "      ÃşÈ­ ÃßÃâ      ");
+//    jTabbedPane1.add(jpnlStratifiedSampling, "      ì¸µí™” ì¶”ì¶œ      ");
 //    jpnlStratifiedSampling.add(jpnlStratifiedSampling_1, BorderLayout.CENTER);
 //    jpnlStratifiedSampling_1.add(jpnlStratifiedSampling_sub1, BorderLayout.NORTH);
 //    jpnlStratifiedSampling_sub1.add(jLabel12, null);
@@ -560,7 +560,7 @@ public class XMDialogDNodeSampling extends JDialog
   }
 
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
-  public boolean getisModified()	// È®ÀÎ¹öÆ°À» ´©¸£¸é true, Ãë¼ÒÀÌ¸é falseÀÌ´Ù.
+  public boolean getisModified()	// í™•ì¸ë²„íŠ¼ì„ ëˆ„ë¥´ë©´ true, ì·¨ì†Œì´ë©´ falseì´ë‹¤.
   {
 	  return Modified;
   }
@@ -573,53 +573,53 @@ public class XMDialogDNodeSampling extends JDialog
      }
   }
 
-  // ÀÔ·Â ¿¡·¯ ¹ß»ı½Ã ³ªÅ¸³ª´Â °æ°í ¹Ú½º
+  // ì…ë ¥ ì—ëŸ¬ ë°œìƒì‹œ ë‚˜íƒ€ë‚˜ëŠ” ê²½ê³  ë°•ìŠ¤
   private void showWarningInputError(String msg)
   {
-	  optionPane.showMessageDialog(m_frame, msg, "ÀÔ·Â¿¡·¯", optionPane.WARNING_MESSAGE);
+	  optionPane.showMessageDialog(m_frame, msg, "ì…ë ¥ì—ëŸ¬", optionPane.WARNING_MESSAGE);
   }
 
   private void showWarningDialog()
   {
-     optionPane.showMessageDialog(m_frame,"¸ŞÅ¸ Á¤º¸°¡ Á¸ÀçÇÏÁö ¾Ê½À´Ï´Ù.","¸ŞÅ¸ Á¤º¸ Ã³¸® È®ÀÎ", optionPane.WARNING_MESSAGE);
+     optionPane.showMessageDialog(m_frame,"ë©”íƒ€ ì •ë³´ê°€ ì¡´ì¬í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.","ë©”íƒ€ ì •ë³´ ì²˜ë¦¬ í™•ì¸", optionPane.WARNING_MESSAGE);
   }
 
-  // OK ¹öÆ°
+  // OK ë²„íŠ¼
   void button_ok_actionPerformed(ActionEvent e)
   {
-      //int sampling_percent = Integer.parseInt(jTextField4.getText()); //sampling percentage Ã³¸® º¯¼ö ¼±¾ğ
+      //int sampling_percent = Integer.parseInt(jTextField4.getText()); //sampling percentage ì²˜ë¦¬ ë³€ìˆ˜ ì„ ì–¸
     try
     {
 	  int cbox_idx = 0;
-      int total_data_number = 0;  // ÀüÃ¼ µ¥ÀÌÅÍ ¼ö
-      int K = 0;  // (ÀüÃ¼ µ¥ÀÌ¼­ ¼ö / »ùÇÃ ¼ö)
+      int total_data_number = 0;  // ì „ì²´ ë°ì´í„° ìˆ˜
+      int K = 0;  // (ì „ì²´ ë°ì´ì„œ ìˆ˜ / ìƒ˜í”Œ ìˆ˜)
       int sampling_number = 0;
 	  int cluster_number = 1;
 	  int standard_column = 0;
 
 	  total_data_number = Integer.parseInt(jTextField3.getText());
 
-      if (selected_index==0)  // ·£´ı »ùÇÃ¸µ (¹«ÀÛÀ§ ÃßÃâ)
+      if (selected_index==0)  // ëœë¤ ìƒ˜í”Œë§ (ë¬´ì‘ìœ„ ì¶”ì¶œ)
       {
 		if (jCheckBox1.isSelected())
 		{
-			cbox_idx = 1; // º¹¿øÃßÃâ
+			cbox_idx = 1; // ë³µì›ì¶”ì¶œ
 		}
 		else
 		{
-			cbox_idx = 0; // ºñº¹¿øÃßÃâ
+			cbox_idx = 0; // ë¹„ë³µì›ì¶”ì¶œ
 		}
-        sampling_number = Integer.parseInt(jTextField1.getText()); //sampling °¹¼ö Ã³¸® º¯¼ö ¼±¾ğ
+        sampling_number = Integer.parseInt(jTextField1.getText()); //sampling ê°¯ìˆ˜ ì²˜ë¦¬ ë³€ìˆ˜ ì„ ì–¸
       }
-      else if (selected_index == 1)  // Å¬·¯½ºÅÍ »ùÇÃ¸µ (±ºÁı ÃßÃâ)
+      else if (selected_index == 1)  // í´ëŸ¬ìŠ¤í„° ìƒ˜í”Œë§ (êµ°ì§‘ ì¶”ì¶œ)
       {
  	      if (jCheckBox2.isSelected())
 		  {
-			cbox_idx = 1; //º¹¿ø ÃßÃâ
+			cbox_idx = 1; //ë³µì› ì¶”ì¶œ
 		  }
 		  else
 		  {
-			cbox_idx = 0; //ºñº¹¿ø ÃßÃâ
+			cbox_idx = 0; //ë¹„ë³µì› ì¶”ì¶œ
 		  }
 
 		sampling_number = Integer.parseInt(jTextField4.getText());
@@ -627,44 +627,44 @@ public class XMDialogDNodeSampling extends JDialog
         sds.setClusteringNumber(cluster_number);
       }
 
-      else if (selected_index == 2) // Ã¼°èÀû Ç¥º»ÃßÃâ
+      else if (selected_index == 2) // ì²´ê³„ì  í‘œë³¸ì¶”ì¶œ
       {
         if (Integer.parseInt(jtxtfSysSampling.getText()) > 0)
 		{
 			sampling_number = Integer.parseInt(jtxtfSysSampling.getText());
 			K = total_data_number / sampling_number;
-			cbox_idx = 1;	// Ã¼°èÀû Ç¥º» ÃßÃâÀº ¾ğÁ¦³ª ºñº¹¿ø ÃßÃâÀÌ´Ù.
-		}					// ±×·¯³ª ¼­¹ö¿¡¼­ °è»êÇÒ¶§ m_pbMax °ªÀ» »ùÇÃ¸µ°¹¼ö ±×´ë·Î ¹Ş±âÀ§ÇØ
-							// cbox_idx º¯¼ö¸¦ 1·Î ¼³Á¤ÇÑ´Ù.
+			cbox_idx = 1;	// ì²´ê³„ì  í‘œë³¸ ì¶”ì¶œì€ ì–¸ì œë‚˜ ë¹„ë³µì› ì¶”ì¶œì´ë‹¤.
+		}					// ê·¸ëŸ¬ë‚˜ ì„œë²„ì—ì„œ ê³„ì‚°í• ë•Œ m_pbMax ê°’ì„ ìƒ˜í”Œë§ê°¯ìˆ˜ ê·¸ëŒ€ë¡œ ë°›ê¸°ìœ„í•´
+							// cbox_idx ë³€ìˆ˜ë¥¼ 1ë¡œ ì„¤ì •í•œë‹¤.
       }
 
-//      else if (selected_index == 3) // ÃşÈ­ ÃßÃâ
+//      else if (selected_index == 3) // ì¸µí™” ì¶”ì¶œ
 //      {
 // 	      if (jCheckBox3.isSelected())
 //		  {
-//			cbox_idx = 1; //º¹¿ø ÃßÃâ
+//			cbox_idx = 1; //ë³µì› ì¶”ì¶œ
 //		  }
 //		  else
 //		  {
-//			cbox_idx = 0; //ºñº¹¿ø ÃßÃâ
+//			cbox_idx = 0; //ë¹„ë³µì› ì¶”ì¶œ
 //		  }
 //
 //		sampling_number = Integer.parseInt(jtxtfStratifiedSamplingNumber.getText());
 //		cluster_number = Integer.parseInt(jtxtfStratifiedClusterNumber.getText());
 //		standard_column = jcboStandardColumn.getSelectedIndex();
 //
-//		sds.setClusteringNumber(cluster_number);	// ÃşÈ­µÈ ±ºÁıÀÇ ¼ö ¼ÂÆÃ(¼­¹öÃø¿¡ º¸³½´Ù.)
+//		sds.setClusteringNumber(cluster_number);	// ì¸µí™”ëœ êµ°ì§‘ì˜ ìˆ˜ ì…‹íŒ…(ì„œë²„ì¸¡ì— ë³´ë‚¸ë‹¤.)
 //      }
 
 	  if (sampling_number > 0 && sampling_number <= total_data_number)
 	  {
-		  sds.setSelectedIndex(selected_index); // ¸î¹øÂ° ÅÇÀ» ¼±ÅÃÇß´Â°¡ ?
-		  sds.setSamplingNumber(sampling_number); // ¸î°³ÀÇ µ¥ÀÌÅÍ¸¦ ÃßÃâÇÏ°íÀÚ ÇÏ´Â°¡ ? 1º¸´Ù´Â Ä¿¾ßÇÑ´Ù.
+		  sds.setSelectedIndex(selected_index); // ëª‡ë²ˆì§¸ íƒ­ì„ ì„ íƒí–ˆëŠ”ê°€ ?
+		  sds.setSamplingNumber(sampling_number); // ëª‡ê°œì˜ ë°ì´í„°ë¥¼ ì¶”ì¶œí•˜ê³ ì í•˜ëŠ”ê°€ ? 1ë³´ë‹¤ëŠ” ì»¤ì•¼í•œë‹¤.
 		  sds.setCheckBoxValue(cbox_idx);
 		  sds.close();
 		  dispose();
 
-		  // »ùÇÃ¸µ °´Ã¼ÀÇ ÇöÀç »óÅÂ¸¦ ÀúÀåÇÑ´Ù.
+		  // ìƒ˜í”Œë§ ê°ì²´ì˜ í˜„ì¬ ìƒíƒœë¥¼ ì €ì¥í•œë‹¤.
 		  setSamplingObjectStatus(selected_index, sampling_number,
 								  cbox_idx, cluster_number,
 								  standard_column);
@@ -672,11 +672,11 @@ public class XMDialogDNodeSampling extends JDialog
 	  }
 	  else if (sampling_number <= 0)
 	  {
-		  showWarningInputError("ÃßÃâ ÇàÀÇ ¼ö´Â 0 º¸´Ù Ä¿¾ß ÇÕ´Ï´Ù!");
+		  showWarningInputError("ì¶”ì¶œ í–‰ì˜ ìˆ˜ëŠ” 0 ë³´ë‹¤ ì»¤ì•¼ í•©ë‹ˆë‹¤!");
 	  }
 	  else if (sampling_number > total_data_number)
 	  {
-		  showWarningInputError("ÃßÃâ ÇàÀÇ ¼ö´Â ÀüÃ¼ µ¥ÀÌÅÍ ¼öº¸´Ù Àû¾î¾ß ÇÕ´Ï´Ù!");
+		  showWarningInputError("ì¶”ì¶œ í–‰ì˜ ìˆ˜ëŠ” ì „ì²´ ë°ì´í„° ìˆ˜ë³´ë‹¤ ì ì–´ì•¼ í•©ë‹ˆë‹¤!");
 	  }
 
     }
@@ -686,7 +686,7 @@ public class XMDialogDNodeSampling extends JDialog
 ///////////////////////////////////////////////////////////////////////////////////
 
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
-  // »ùÇÃ¸µ °´Ã¼ ¼ÂÆÃ ÇÔ¼ö
+  // ìƒ˜í”Œë§ ê°ì²´ ì…‹íŒ… í•¨ìˆ˜
   void setSamplingObjectStatus(int selected_index, int sampling_number,
 							   int cbox_idx, int cluster_number,
 							   int standard_column)
@@ -708,7 +708,7 @@ public class XMDialogDNodeSampling extends JDialog
 
   }
 
-  // ¼±ÅÃµÈ »ùÇÃ¸µ°´Ã¼ÀÇ »óÅÂ °¡Á®¿À±â
+  // ì„ íƒëœ ìƒ˜í”Œë§ê°ì²´ì˜ ìƒíƒœ ê°€ì ¸ì˜¤ê¸°
   void getSamplingObjectStatus()
   {
 	int total_data_number_in_object = cds.getTotalDataNumber();
@@ -736,16 +736,16 @@ public class XMDialogDNodeSampling extends JDialog
 
     switch (Sampling_Type)
     {
-      case 0:	// ¹«ÀÛÀ§ ÃßÃâ
+      case 0:	// ë¬´ì‘ìœ„ ì¶”ì¶œ
         if (Sampling_Number > 0)
         {
           jTextField1.setText(Sampling_Number + "");
 	      jTextField2.setText(Sampling_Rate + "");
         }
-        jCheckBox1.setSelected(status);	// status º¯¼öÀÇ »óÅÂ¿¡ µû¶ó¼­ Ã¼Å©¹Ú½ºÀÇ ¼±ÅÃ À¯¹«¸¦ ¾Ë¼ö ÀÖ´Ù.
+        jCheckBox1.setSelected(status);	// status ë³€ìˆ˜ì˜ ìƒíƒœì— ë”°ë¼ì„œ ì²´í¬ë°•ìŠ¤ì˜ ì„ íƒ ìœ ë¬´ë¥¼ ì•Œìˆ˜ ìˆë‹¤.
 		break;
 
-      case 1:	// ±ºÁı ÃßÃâ
+      case 1:	// êµ°ì§‘ ì¶”ì¶œ
         if (Sampling_Number > 0)
         {
           jTextField4.setText(Sampling_Number + "");
@@ -755,7 +755,7 @@ public class XMDialogDNodeSampling extends JDialog
         jCheckBox2.setSelected(status);
 		break;
 
-      case 2:	// Ã¼°èÀû Ç¥º» ÃßÃâ
+      case 2:	// ì²´ê³„ì  í‘œë³¸ ì¶”ì¶œ
         if (Sampling_Number > 0)
         {
           jtxtfSysSampling.setText(Sampling_Number + "");
@@ -763,7 +763,7 @@ public class XMDialogDNodeSampling extends JDialog
         }
 		break;
 
-//	  case 3:	// ÃşÈ­ ÃßÃâ
+//	  case 3:	// ì¸µí™” ì¶”ì¶œ
 //        if (Sampling_Number > 0)
 //        {
 //          jtxtfStratifiedClusterNumber.setText(Cluster_Number + "");
@@ -780,9 +780,9 @@ public class XMDialogDNodeSampling extends JDialog
 ///////////////////////////////////////////////////////////////////////////////////
 
 
-// Cancel¹öÆ°
+// Cancelë²„íŠ¼
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
-// Ãë¼Ò¹öÆ°À» ´©¸£¸é ¿ø·¡ °´Ã¼°¡ °¡Áö°í ÀÖ´ø °ªµé·Î ¼­¹ö¸¦ ¼¼ÆÃÇÑ´Ù.
+// ì·¨ì†Œë²„íŠ¼ì„ ëˆ„ë¥´ë©´ ì›ë˜ ê°ì²´ê°€ ê°€ì§€ê³  ìˆë˜ ê°’ë“¤ë¡œ ì„œë²„ë¥¼ ì„¸íŒ…í•œë‹¤.
   void button_cancel_actionPerformed(ActionEvent e)
   {
 		save_action();
@@ -795,7 +795,7 @@ public class XMDialogDNodeSampling extends JDialog
       dispose();
   }
 
-  // Äµ½½¹öÆ°À» ´©¸£°Å³ª À©µµ¿ì Á¾·á(X) ¹öÆ°À» ´­·¯¼­ ¿¡µğÆ®¹Ú½º¸¦ Á¾·áÇÒ °æ¿ì
+  // ìº”ìŠ¬ë²„íŠ¼ì„ ëˆ„ë¥´ê±°ë‚˜ ìœˆë„ìš° ì¢…ë£Œ(X) ë²„íŠ¼ì„ ëˆŒëŸ¬ì„œ ì—ë””íŠ¸ë°•ìŠ¤ë¥¼ ì¢…ë£Œí•  ê²½ìš°
   void save_action()
   {
 	int cluster_number = cds.getClusterNumber();
@@ -805,8 +805,8 @@ public class XMDialogDNodeSampling extends JDialog
 
 //	jcboStandardColumn.setSelectedIndex(standard_column);
 	sds.setClusteringNumber(cluster_number);
-	sds.setSelectedIndex(selected_index); // ¸î¹øÂ° ÅÇÀ» ¼±ÅÃÇß´Â°¡ ?
-    sds.setSamplingNumber(sampling_number); // ¸î°³ÀÇ µ¥ÀÌÅÍ¸¦ ÃßÃâÇÏ°íÀÚ ÇÏ´Â°¡ ?
+	sds.setSelectedIndex(selected_index); // ëª‡ë²ˆì§¸ íƒ­ì„ ì„ íƒí–ˆëŠ”ê°€ ?
+    sds.setSamplingNumber(sampling_number); // ëª‡ê°œì˜ ë°ì´í„°ë¥¼ ì¶”ì¶œí•˜ê³ ì í•˜ëŠ”ê°€ ?
     sds.setCheckBoxValue(cbox_idx);
     sds.close();
 
@@ -837,7 +837,7 @@ public class XMDialogDNodeSampling extends JDialog
        sampling_number = Integer.parseInt(jTextField4.getText());
        if (sampling_number > 0)
        {
-           tmp_percent = sds.calNumToPer(sampling_number); //sampling °³¼ö¸¦ ¹éºĞÀ²·Î º¯È¯
+           tmp_percent = sds.calNumToPer(sampling_number); //sampling ê°œìˆ˜ë¥¼ ë°±ë¶„ìœ¨ë¡œ ë³€í™˜
            jTextField5.setText(String.valueOf(tmp_percent));
        }
   }
@@ -846,21 +846,21 @@ public class XMDialogDNodeSampling extends JDialog
 /*
   void jTextField5_actionPerformed(ActionEvent e)
   {
-      int sampling_percent = 0; //¹éºĞÀ² Ã³¸® º¯¼ö ¼±¾ğ
-      int tmp_number = 0; //¹éºĞÀ² sampling °³¼ö º¯È¯°ª Ã³¸® º¯¼ö ¼±¾ğ
+      int sampling_percent = 0; //ë°±ë¶„ìœ¨ ì²˜ë¦¬ ë³€ìˆ˜ ì„ ì–¸
+      int tmp_number = 0; //ë°±ë¶„ìœ¨ sampling ê°œìˆ˜ ë³€í™˜ê°’ ì²˜ë¦¬ ë³€ìˆ˜ ì„ ì–¸
       sampling_percent = Integer.parseInt(jTextField5.getText());
 
       if (sampling_percent > 0)
       {
-         tmp_number = sds.calPerToNum(sampling_percent); //¹éºĞÀ²À» sampling °³¼ö·Î º¯È¯
+         tmp_number = sds.calPerToNum(sampling_percent); //ë°±ë¶„ìœ¨ì„ sampling ê°œìˆ˜ë¡œ ë³€í™˜
          jTextField4.setText(String.valueOf(tmp_number));
       }
   }
 */
 
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
-  //Ã¼°èÀû Ç¥º» ÃßÃúÅÇÀÇ ÃßÃâ Çà °¹¼ö¿¡ ¼ıÀÚ¸¦ ÀÔ·ÂÇÒ °æ¿ìÀÇ ÀÌº¥Æ®
-  //ÃßÃâÇà °¹¼ö ¾Æ·¡ÀÇ K¿¡ ÇØ´çÇÏ´Â ÅØ½ºÆ®¹Ú½º¿¡ K°ªÀÌ °è»êµÇ¾î µé¾î°¨.
+  //ì²´ê³„ì  í‘œë³¸ ì¶”ì¸¨íƒ­ì˜ ì¶”ì¶œ í–‰ ê°¯ìˆ˜ì— ìˆ«ìë¥¼ ì…ë ¥í•  ê²½ìš°ì˜ ì´ë²¤íŠ¸
+  //ì¶”ì¶œí–‰ ê°¯ìˆ˜ ì•„ë˜ì˜ Kì— í•´ë‹¹í•˜ëŠ” í…ìŠ¤íŠ¸ë°•ìŠ¤ì— Kê°’ì´ ê³„ì‚°ë˜ì–´ ë“¤ì–´ê°.
   void jtxtfSysSampling_keyReleased(KeyEvent e)
   {
     int K = 0;
@@ -869,7 +869,7 @@ public class XMDialogDNodeSampling extends JDialog
 
 	try
 	{
-		// ÀüÃ¼ µ¥ÀÌÅÍ °¹¼ö
+		// ì „ì²´ ë°ì´í„° ê°¯ìˆ˜
 		total_data_number = Integer.parseInt(jTextField3.getText());
 
 		if (jtxtfSysSampling.getText().equals("") || Integer.parseInt(jtxtfSysSampling.getText()) <= 0)
@@ -887,7 +887,7 @@ public class XMDialogDNodeSampling extends JDialog
 	{}
   }
 
-  // ·£´ı »ùÇÃ¸µ¿¡¼­ Ç¥º» Å©±â Á¤ÇÔ¿¡ µû¶ó º¯ÇÏ´Â Ç¥º» ÆÛ¼¾Æ®¿¡ °üÇÑ ÀÌº¥Æ®
+  // ëœë¤ ìƒ˜í”Œë§ì—ì„œ í‘œë³¸ í¬ê¸° ì •í•¨ì— ë”°ë¼ ë³€í•˜ëŠ” í‘œë³¸ í¼ì„¼íŠ¸ì— ê´€í•œ ì´ë²¤íŠ¸
   void jTextField1_keyReleased(KeyEvent e)
   {
 	int sampling_number = 0;
@@ -902,7 +902,7 @@ public class XMDialogDNodeSampling extends JDialog
 		else if(Integer.parseInt(jTextField1.getText()) >= 0)
 		{
 		  sampling_number = Integer.parseInt(jTextField1.getText());
-		  tmp_percent = sds.calNumToPer(sampling_number); //sampling °³¼ö¸¦ ¹éºĞÀ²·Î º¯È¯
+		  tmp_percent = sds.calNumToPer(sampling_number); //sampling ê°œìˆ˜ë¥¼ ë°±ë¶„ìœ¨ë¡œ ë³€í™˜
 		  jTextField2.setText(String.valueOf(tmp_percent));
 		}
 	}
@@ -910,7 +910,7 @@ public class XMDialogDNodeSampling extends JDialog
 	{}
   }
 
-  // ±ºÁı »ùÇÃ¸µ¿¡¼­ Ç¥º» Å©±â Á¤ÇÔ¿¡ µû¶ó º¯ÇÏ´Â Ç¥º» ÆÛ¼¾Æ®¿¡ °üÇÑ ÀÌº¥Æ®
+  // êµ°ì§‘ ìƒ˜í”Œë§ì—ì„œ í‘œë³¸ í¬ê¸° ì •í•¨ì— ë”°ë¼ ë³€í•˜ëŠ” í‘œë³¸ í¼ì„¼íŠ¸ì— ê´€í•œ ì´ë²¤íŠ¸
   void jTextField4_keyReleased(KeyEvent e)
   {
     int sampling_number = 0;
@@ -925,7 +925,7 @@ public class XMDialogDNodeSampling extends JDialog
 		else if(Integer.parseInt(jTextField4.getText()) >= 0)
 		{
 		  sampling_number = Integer.parseInt(jTextField4.getText());
-		  tmp_percent = sds.calNumToPer(sampling_number); //sampling °³¼ö¸¦ ¹éºĞÀ²·Î º¯È¯
+		  tmp_percent = sds.calNumToPer(sampling_number); //sampling ê°œìˆ˜ë¥¼ ë°±ë¶„ìœ¨ë¡œ ë³€í™˜
 		  jTextField5.setText(String.valueOf(tmp_percent));
 		}
 	}
@@ -933,7 +933,7 @@ public class XMDialogDNodeSampling extends JDialog
 	{}
   }
 
-  // ÃşÈ­ »ùÇÃ¸µ ÅÇ¿¡¼­ ±âÁØÀ¸·Î »ïÀ» µ¥ÀÌÅÍÀÇ ¿­À» ¼±ÅÃÇÏ´Â ÄŞº¸¹Ú½º ÀÇ ÀÌº¥Æ®
+  // ì¸µí™” ìƒ˜í”Œë§ íƒ­ì—ì„œ ê¸°ì¤€ìœ¼ë¡œ ì‚¼ì„ ë°ì´í„°ì˜ ì—´ì„ ì„ íƒí•˜ëŠ” ì½¤ë³´ë°•ìŠ¤ ì˜ ì´ë²¤íŠ¸
   void jcboStandardColumn_itemStateChanged(ItemEvent e)
   {
 	  ComboBoxAction();
@@ -944,7 +944,7 @@ public class XMDialogDNodeSampling extends JDialog
 //	  System.out.println(jcboStandardColumn.getSelectedItem());
   }
 
-  // ÃşÈ­ »ùÇÃ¸µ¿¡¼­ ÃßÃâÇàÀÇ ¼ö¸¦ °áÁ¤ÇÏ´Â°Í°ú µ¿½Ã¿¡ ÃßÃâ ºñÀ²À» °è»êÇÑ´Ù.
+  // ì¸µí™” ìƒ˜í”Œë§ì—ì„œ ì¶”ì¶œí–‰ì˜ ìˆ˜ë¥¼ ê²°ì •í•˜ëŠ”ê²ƒê³¼ ë™ì‹œì— ì¶”ì¶œ ë¹„ìœ¨ì„ ê³„ì‚°í•œë‹¤.
   void jtxtfStratifiedSamplingNumber_keyReleased(KeyEvent e)
   {
 //    int sampling_number = 0;
@@ -959,7 +959,7 @@ public class XMDialogDNodeSampling extends JDialog
 //		else if(Integer.parseInt(jtxtfStratifiedSamplingNumber.getText()) >= 0)
 //		{
 //		  sampling_number = Integer.parseInt(jtxtfStratifiedSamplingNumber.getText());
-//		  tmp_percent = sds.calNumToPer(sampling_number); //sampling °³¼ö¸¦ ¹éºĞÀ²·Î º¯È¯
+//		  tmp_percent = sds.calNumToPer(sampling_number); //sampling ê°œìˆ˜ë¥¼ ë°±ë¶„ìœ¨ë¡œ ë³€í™˜
 //		  jtxtfStratifiedSamplingRate.setText(String.valueOf(tmp_percent));
 //		}
 //	}
@@ -967,7 +967,7 @@ public class XMDialogDNodeSampling extends JDialog
 //	{}
   }
 
-  // ÃşÈ­ ÃßÃâ¿¡¼­ ÇÊÅÍ¸µ ¹öÆ°ÀÇ ÀÌº¥Æ® Ã³¸®
+  // ì¸µí™” ì¶”ì¶œì—ì„œ í•„í„°ë§ ë²„íŠ¼ì˜ ì´ë²¤íŠ¸ ì²˜ë¦¬
   void jbtnFiltering_actionPerformed(ActionEvent e)
   {
   }
@@ -1020,7 +1020,7 @@ class XMDialogDNodeSampling_jtxtfSysSampling_keyAdapter extends java.awt.event.K
     this.adaptee = adaptee;
   }
 
-  //Ã¼°èÀû Ç¥º» ÃßÃúÅÇÀÇ ÃßÃâ Çà °¹¼ö¿¡ ¼ıÀÚ¸¦ ÀÔ·ÂÇÒ °æ¿ìÀÇ ÀÌº¥Æ®
+  //ì²´ê³„ì  í‘œë³¸ ì¶”ì¸¨íƒ­ì˜ ì¶”ì¶œ í–‰ ê°¯ìˆ˜ì— ìˆ«ìë¥¼ ì…ë ¥í•  ê²½ìš°ì˜ ì´ë²¤íŠ¸
   public void keyReleased(KeyEvent e)
   {
     adaptee.jtxtfSysSampling_keyReleased(e);
@@ -1055,7 +1055,7 @@ class XMDialogDNodeSampling_jTextField4_keyAdapter extends java.awt.event.KeyAda
   }
 }
 
-// ÃşÈ­ »ùÇÃ¸µÀÇ ±âÁØÄÃ·³ÀÌ ¼±ÅÃµÉ¶§¸¶´Ù ¹ß»ıÇÏ´ÂÀÌº¥Æ® Ã³¸®
+// ì¸µí™” ìƒ˜í”Œë§ì˜ ê¸°ì¤€ì»¬ëŸ¼ì´ ì„ íƒë ë•Œë§ˆë‹¤ ë°œìƒí•˜ëŠ”ì´ë²¤íŠ¸ ì²˜ë¦¬
 class XMDialogDNodeSampling_jcboStandardColumn_itemAdapter implements java.awt.event.ItemListener
 {
   XMDialogDNodeSampling adaptee;
@@ -1070,7 +1070,7 @@ class XMDialogDNodeSampling_jcboStandardColumn_itemAdapter implements java.awt.e
   }
 }
 
-// ÃşÈ­ »ùÇÃ¸µ¿¡¼­ ÃßÃâÇà°¹¼ö¸¦ °áÁ¤ÇÒ ¶§¸¶´Ù ÃßÃâ ºñÀ² °è»êÀ» ÇàÇÏ´Â ÀÌº¥Æ® Ã³¸®
+// ì¸µí™” ìƒ˜í”Œë§ì—ì„œ ì¶”ì¶œí–‰ê°¯ìˆ˜ë¥¼ ê²°ì •í•  ë•Œë§ˆë‹¤ ì¶”ì¶œ ë¹„ìœ¨ ê³„ì‚°ì„ í–‰í•˜ëŠ” ì´ë²¤íŠ¸ ì²˜ë¦¬
 class XMDialogDNodeSampling_jtxtfStratifiedSamplingNumber_keyAdapter extends java.awt.event.KeyAdapter
 {
   XMDialogDNodeSampling adaptee;

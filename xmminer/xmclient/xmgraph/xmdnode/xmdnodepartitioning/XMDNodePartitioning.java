@@ -8,9 +8,9 @@
 
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////
 //																				//
-//		Title : XM-Miner Å¬¶óÀÌ¾ğÆ® ÆÄÆ¼¼Å´× °´Ã¼								//
-//	 	2001³â 4¿ù 14ÀÏ ¼öÁ¤ ½ÃÀÛ (by ¼±ÁöÇå)									//
-//		Last update : 2001³â 4¿ù 18ÀÏ ¼±ÁöÇå									//
+//		Title : XM-Miner í´ë¼ì´ì–¸íŠ¸ íŒŒí‹°ì…”ë‹ ê°ì²´								//
+//	 	2001ë…„ 4ì›” 14ì¼ ìˆ˜ì • ì‹œì‘ (by ì„ ì§€í—Œ)									//
+//		Last update : 2001ë…„ 4ì›” 18ì¼ ì„ ì§€í—Œ									//
 //																				//
 //////////////////////////////////////////////////////////////////////////////////
 
@@ -50,7 +50,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 	private String partitioning_range_of_training;
 	private String partitioning_range_of_testing;
 
-	private JOptionPane optionPane;	// ¿¡·¯ ¸Ş¼¼Áö Ãâ·ÂÀ»À§ÇÑ 
+	private JOptionPane optionPane;	// ì—ëŸ¬ ë©”ì„¸ì§€ ì¶œë ¥ì„ìœ„í•œ 
 
 	public void setColumnCount(int tmp)
 	{
@@ -284,7 +284,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
   	    previous_index = GetInElement(0, graph).GetUniqueId();
   	}  catch(NullPointerException ne1)
   	    {
-  	         showWarningDialog(frame, "ÀÔ·Â Data Node°¡ ¾ø½À´Ï´Ù !", "ÃÊ±âÈ­¿¡·¯");
+  	         showWarningDialog(frame, "ì…ë ¥ Data Nodeê°€ ì—†ìŠµë‹ˆë‹¤ !", "ì´ˆê¸°í™”ì—ëŸ¬");
   	         return XMGESTAT_EDIT_NOCHANGE;
   	    }
   	try
@@ -293,7 +293,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
   	    validation_index = GetOutElement(1, graph).GetUniqueId();
   	} catch (NullPointerException ne2)
   	   {
-  	         showWarningDialog(frame, "Ãâ·Â Data Node°¡ ¾ø½À´Ï´Ù !", "ÃÊ±âÈ­¿¡·¯");
+  	         showWarningDialog(frame, "ì¶œë ¥ Data Nodeê°€ ì—†ìŠµë‹ˆë‹¤ !", "ì´ˆê¸°í™”ì—ëŸ¬");
   	         return XMGESTAT_EDIT_NOCHANGE;
   	   }
 
@@ -341,7 +341,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 
   public JDialog CreateDialog(JFrame frame)
   {
-    return(new DNodeDialogPrgBar(frame, "µ¥ÀÌÅÍ ºĞÇÒ(Partitioning)", true, this));
+    return(new DNodeDialogPrgBar(frame, "ë°ì´í„° ë¶„í• (Partitioning)", true, this));
   }
 
   public class ThreadProgress implements Runnable {
@@ -378,7 +378,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
   }
 
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////
-// ½ÇÇà
+// ì‹¤í–‰
 	public int Run(JFrame frame, XMGraph graph)
 	{
 		try
@@ -390,7 +390,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		}
 		catch (Exception e)
 		{
-			showWarningDialog(frame, "°´Ã¼ÀÇ Á¤º¸°¡ ÀûÀıÇÏ°Ô ÃÊ±âÈ­ µÇÁö ¾Ê¾Ò½À´Ï´Ù !", "ÃÊ±âÈ­¿¡·¯");
+			showWarningDialog(frame, "ê°ì²´ì˜ ì •ë³´ê°€ ì ì ˆí•˜ê²Œ ì´ˆê¸°í™” ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤ !", "ì´ˆê¸°í™”ì—ëŸ¬");
 			return(1);
 		}
 
@@ -400,7 +400,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		}  
 		catch(NullPointerException ne1)
 		{
-			showWarningDialog(frame, "ÀÔ·Â Data Node°¡ ¾ø½À´Ï´Ù !", "ÃÊ±âÈ­¿¡·¯");
+			showWarningDialog(frame, "ì…ë ¥ Data Nodeê°€ ì—†ìŠµë‹ˆë‹¤ !", "ì´ˆê¸°í™”ì—ëŸ¬");
 			return(1);
 		}
 
@@ -411,7 +411,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		} 
 		catch (NullPointerException ne2)
 		{
-			showWarningDialog(frame, "Ãâ·Â Data Node°¡ ¾ø°Å³ª ºÎÁ·ÇÕ´Ï´Ù !", "ÃÊ±âÈ­¿¡·¯");
+			showWarningDialog(frame, "ì¶œë ¥ Data Nodeê°€ ì—†ê±°ë‚˜ ë¶€ì¡±í•©ë‹ˆë‹¤ !", "ì´ˆê¸°í™”ì—ëŸ¬");
 			return(1);
 		}
 
@@ -437,7 +437,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		int r = m_sDNodePartitioning.setFileStatus(project_name,previous_arc,training_arc,validation_arc,"run");
 		if (r!=0) 
 		{
-			showWarningDialog(frame, "°´Ã¼ÀÇ Á¤º¸°¡ ÀûÀıÇÏ°Ô ÃÊ±âÈ­ µÇÁö ¾Ê¾Ò½À´Ï´Ù !", "ÃÊ±âÈ­¿¡·¯");
+			showWarningDialog(frame, "ê°ì²´ì˜ ì •ë³´ê°€ ì ì ˆí•˜ê²Œ ì´ˆê¸°í™” ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤ !", "ì´ˆê¸°í™”ì—ëŸ¬");
 			return XMGESTAT_RUN_ERROR;
 		}
 		
@@ -452,7 +452,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		}
 		catch (Exception e)
 		{
-			showWarningDialog(frame, "µ¥ÀÌÅÍ¿¡ º¯µ¿ÀÌ ÀÖ°Å³ª µ¥ÀÌÅÍ°¡ ÁØºñµÇÁö ¾Ê¾Ò½À´Ï´Ù !", "ÃÊ±âÈ­¿¡·¯");
+			showWarningDialog(frame, "ë°ì´í„°ì— ë³€ë™ì´ ìˆê±°ë‚˜ ë°ì´í„°ê°€ ì¤€ë¹„ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤ !", "ì´ˆê¸°í™”ì—ëŸ¬");
 			return(1);
 		}
 

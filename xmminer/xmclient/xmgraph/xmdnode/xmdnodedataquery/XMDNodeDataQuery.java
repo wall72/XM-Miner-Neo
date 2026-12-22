@@ -211,11 +211,11 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
   {
     if (trans_status==0)
     {
-      return(new DNodeDialogPrgBar(frame, "µ•¿Ã≈Õ ªË¡¶(Data Delete)", true, this));
+      return(new DNodeDialogPrgBar(frame, "Îç∞Ïù¥ÌÑ∞ ÏÇ≠Ï†ú(Data Delete)", true, this));
     }
     else
     {
-      return(new DNodeDialogPrgBar(frame, "µ•¿Ã≈Õ ¿˙¿Â(Data Save)", true, this));
+      return(new DNodeDialogPrgBar(frame, "Îç∞Ïù¥ÌÑ∞ Ï†ÄÏû•(Data Save)", true, this));
     }
   }
 

@@ -19,9 +19,9 @@ public class XMDNodeCalculateTableModel extends AbstractTableModel
         data[i][1] = column_list[i];
         data[i][2] = column_type[i];
       }
-      table_column[0] = "¼±ÅÃ";
-      table_column[1] = "Ä®·³¸í";
-      table_column[2] = "ÇüÅÂ";
+      table_column[0] = "ì„ íƒ";
+      table_column[1] = "ì¹¼ëŸ¼ëª…";
+      table_column[2] = "í˜•íƒœ";
   }
 
   public void setNotSelectedModelValue()
@@ -34,9 +34,9 @@ public class XMDNodeCalculateTableModel extends AbstractTableModel
         data[i][1] = column_list[i];
         data[i][2] = column_type[i];
       }
-      table_column[0] = "¼±ÅÃ";
-      table_column[1] = "Ä®·³¸í";
-      table_column[2] = "ÇüÅÂ";
+      table_column[0] = "ì„ íƒ";
+      table_column[1] = "ì¹¼ëŸ¼ëª…";
+      table_column[2] = "í˜•íƒœ";
   }
 
   public int getColumnCount()

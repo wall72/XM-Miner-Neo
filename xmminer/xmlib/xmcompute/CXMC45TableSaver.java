@@ -6,13 +6,13 @@ import xmminer.xmlib.xmtable.*;
 
 public class CXMC45TableSaver
 {
-    private final static int    IGNORE1=1;       //Æ¯Á¤ÇÑ Ä®·³À» »ç¿ëÇÏÁö ¾ÊÀ» °æ¿ì
-    private final static int    DISCRETE=2;      //Ä®·³ÀÇ Data TypeÀÌ ¼ıÀÚÀÎÁö ¹®ÀÚÀÎÁö ±¸º°
-    private final static int    CONTINUOUS=3;    //Ä®·³ÀÇ Data TypeÀÌ ¼ıÀÚÀÎÁö ¹®ÀÚÀÎÁö ±¸º°
-    private final static double Unknown= -999;   //data°ªÀ» ¸ğ¸¦ °æ¿ì -999·Î ÇÒ´ç
+    private final static int    IGNORE1=1;       //íŠ¹ì •í•œ ì¹¼ëŸ¼ì„ ì‚¬ìš©í•˜ì§€ ì•Šì„ ê²½ìš°
+    private final static int    DISCRETE=2;      //ì¹¼ëŸ¼ì˜ Data Typeì´ ìˆ«ìì¸ì§€ ë¬¸ìì¸ì§€ êµ¬ë³„
+    private final static int    CONTINUOUS=3;    //ì¹¼ëŸ¼ì˜ Data Typeì´ ìˆ«ìì¸ì§€ ë¬¸ìì¸ì§€ êµ¬ë³„
+    private final static double Unknown= -999;   //dataê°’ì„ ëª¨ë¥¼ ê²½ìš° -999ë¡œ í• ë‹¹
   
     
-    private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+    private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
     private String data_path = "/data/";
     private String index_path = "/index/";
     private String set_data_path;
@@ -75,9 +75,9 @@ public class CXMC45TableSaver
     
     private  String m_sModelName;
         
-    private  int    MaxAttVal[];      //°¢ Ä®·³ÀÇ data setÀÇ Å©±â¸¦ ÀúÀå
-    private  int    MaxItem;          //CXMTableÀÇ row number
-    private  int    SpecialStatus[];  //°¢ Ä®·³ÀÇ data type :DISCRETE,CONTINUOUS,IGNORE1
+    private  int    MaxAttVal[];      //ê° ì¹¼ëŸ¼ì˜ data setì˜ í¬ê¸°ë¥¼ ì €ì¥
+    private  int    MaxItem;          //CXMTableì˜ row number
+    private  int    SpecialStatus[];  //ê° ì¹¼ëŸ¼ì˜ data type :DISCRETE,CONTINUOUS,IGNORE1
     
     public CXMC45TableSaver()
     {

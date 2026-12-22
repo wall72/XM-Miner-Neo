@@ -107,7 +107,7 @@ public class XMDialogDNodePartitioning extends JDialog {
   FlowLayout flowLayout5 = new FlowLayout();
 
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////
-  // »ı¼ºÀÚ
+  // ìƒì„±ì
   public XMDialogDNodePartitioning(JFrame frame, String title,
 								   boolean modal,
 								   XMBDNodePartitioning server_module,
@@ -125,8 +125,8 @@ public class XMDialogDNodePartitioning extends JDialog {
 	  sdp.setFileStatus(cdp.project_name,previous_arc,training_arc,validation_arc,"edit");
       meta_status = sdp.setFileStatus(cdp.project_name,previous_arc,training_arc,validation_arc,"edit");
 	  setInitStatus();
-	  getPartitioningObjectStatus();	// °´Ã¼ÀÇ »óÅÂÁ¤º¸ °¡Á®¿À±â
-	  save_action();	// ÆÄÆ¼¼Å´× °´Ã¼ÀÇ ÇöÀç »óÅÂ¸¦ ¼­¹ö¿¡ ÀúÀåÇÑ´Ù.
+	  getPartitioningObjectStatus();	// ê°ì²´ì˜ ìƒíƒœì •ë³´ ê°€ì ¸ì˜¤ê¸°
+	  save_action();	// íŒŒí‹°ì…”ë‹ ê°ì²´ì˜ í˜„ì¬ ìƒíƒœë¥¼ ì„œë²„ì— ì €ì¥í•œë‹¤.
     }
     catch (Exception e) {
       e.printStackTrace();
@@ -158,14 +158,14 @@ public class XMDialogDNodePartitioning extends JDialog {
 	  button_ok.setBorder(border1);
 	  button_ok.setMinimumSize(new Dimension(90, 30));
 	  button_ok.setPreferredSize(new Dimension(90, 30));
-	  button_ok.setText("È®ÀÎ");
+	  button_ok.setText("í™•ì¸");
 	  button_ok.addActionListener(new XMDialogDNodePartitioning_button_ok_actionAdapter(this));
 	  button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
 	  button_cancel.setBorder(border1);
 	  button_cancel.setMaximumSize(new Dimension(90, 30));
 	  button_cancel.setMinimumSize(new Dimension(90, 30));
 	  button_cancel.setPreferredSize(new Dimension(90, 30));
-	  button_cancel.setText("Ãë¼Ò");
+	  button_cancel.setText("ì·¨ì†Œ");
 	  button_cancel.addActionListener(new XMDialogDNodePartitioning_button_cancel_actionAdapter(this));
 	  this.addWindowListener(new XMDialogDNodePartitioning_this_windowAdapter(this));
 	  panel1.setLayout(borderLayout6);
@@ -190,7 +190,7 @@ public class XMDialogDNodePartitioning extends JDialog {
     jPanel21.setLayout(borderLayout3);
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel3.setText("µ¥ÀÌÅÍ ºĞÇÒ ÆÄÀÏ ÀüÃ¼ Çà¼ö");
+    jLabel3.setText("ë°ì´í„° ë¶„í•  íŒŒì¼ ì „ì²´ í–‰ìˆ˜");
     jTextField3.setBorder(border5);
     jTextField3.setPreferredSize(new Dimension(150, 22));
     jTextField3.setEditable(false);
@@ -201,7 +201,7 @@ public class XMDialogDNodePartitioning extends JDialog {
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel2.setPreferredSize(new Dimension(90, 18));
     jLabel2.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel2.setText("ºĞÇÒÇà °¹¼ö");
+    jLabel2.setText("ë¶„í• í–‰ ê°¯ìˆ˜");
     jTextField2.setPreferredSize(new Dimension(210, 22));
     jTextField2.setHorizontalAlignment(SwingConstants.RIGHT);
 
@@ -231,23 +231,23 @@ public class XMDialogDNodePartitioning extends JDialog {
     jLabel7.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel7.setPreferredSize(new Dimension(90, 18));
     jLabel7.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel7.setText("ºĞÇÒ¹üÀ§");
+    jLabel7.setText("ë¶„í• ë²”ìœ„");
     jPanel24.setLayout(flowLayout5);
     jLabel8.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel8.setMaximumSize(new Dimension(150, 18));
     jLabel8.setPreferredSize(new Dimension(90, 18));
     jLabel8.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel8.setText("ºĞÇÒ¹üÀ§");
+    jLabel8.setText("ë¶„í• ë²”ìœ„");
     jLabel9.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel9.setMaximumSize(new Dimension(150, 18));
     jLabel9.setPreferredSize(new Dimension(90, 18));
     jLabel9.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel9.setText("ºĞÇÒºñÀ²(%)");
+    jLabel9.setText("ë¶„í• ë¹„ìœ¨(%)");
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel6.setPreferredSize(new Dimension(90, 18));
     jLabel6.setToolTipText("");
     jLabel6.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel6.setText("ºĞÇÒºñÀ²(%)");
+    jLabel6.setText("ë¶„í• ë¹„ìœ¨(%)");
 
     borderLayout5.setHgap(10);
     borderLayout5.setVgap(10);
@@ -274,16 +274,16 @@ public class XMDialogDNodePartitioning extends JDialog {
 	jLabel4.setPreferredSize(new Dimension(90, 18));
 	jLabel4.setHorizontalAlignment(SwingConstants.LEFT);
 	jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel4.setText("ºĞÇÒÇà °¹¼ö");
+	jLabel4.setText("ë¶„í• í–‰ ê°¯ìˆ˜");
 	jLabel5.setMaximumSize(new Dimension(150, 18));
 	jLabel5.setPreferredSize(new Dimension(90, 18));
     jLabel5.setHorizontalAlignment(SwingConstants.LEFT);
 	jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel5.setText("ºĞÇÒºñÀ²(%)");
+	jLabel5.setText("ë¶„í• ë¹„ìœ¨(%)");
 	jLabel1.setMaximumSize(new Dimension(150, 18));
 	jLabel1.setPreferredSize(new Dimension(90, 18));
 	jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel1.setText("ºĞÇÒºñÀ²(%)");
+	jLabel1.setText("ë¶„í• ë¹„ìœ¨(%)");
 	gridLayout1.setRows(2);
 	flowLayout3.setHgap(10);
 	flowLayout3.setVgap(10);
@@ -308,7 +308,7 @@ public class XMDialogDNodePartitioning extends JDialog {
     flowLayout5.setVgap(10);
     panel1.add(panel2, BorderLayout.CENTER);
     panel2.add(jTabbedPane1, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel2, "         ¹«ÀÛÀ§ ºĞÇÒ         ");
+    jTabbedPane1.add(jPanel2, "         ë¬´ì‘ìœ„ ë¶„í•          ");
     jPanel2.add(jPanel7, BorderLayout.CENTER);
     jPanel7.add(jPanel4, null);
     jPanel4.add(jLabel4, null);
@@ -320,7 +320,7 @@ public class XMDialogDNodePartitioning extends JDialog {
     jPanel13.add(jTextField5, null);
     jPanel13.add(jLabel1, null);
     jPanel13.add(jTextField4, null);
-    jTabbedPane1.add(jPanel3, "          ¼øÂ÷Àû ºĞÇÒ          ");
+    jTabbedPane1.add(jPanel3, "          ìˆœì°¨ì  ë¶„í•           ");
     jPanel3.add(jPanel16, BorderLayout.CENTER);
     jPanel16.add(jPanel20, null);
     jPanel20.add(jLabel7, null);
@@ -343,7 +343,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 }
 
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////
-	// ÆÄÆ¼¼Å´× °´Ã¼¿¡¼­ »óÅÂÁ¤º¸ °¡Á®¿À±â
+	// íŒŒí‹°ì…”ë‹ ê°ì²´ì—ì„œ ìƒíƒœì •ë³´ ê°€ì ¸ì˜¤ê¸°
 	void getPartitioningObjectStatus()
 	{
 		int total_data_number = cdp.getTotalDataNumber();
@@ -374,7 +374,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		}
 	}
 
-	// ÆÄÆ¼¼Å´× °´Ã¼ÀÇ »óÅÂÁ¤º¸ ¼ÂÆÃÇÏ±â (¹«ÀÛÀ§ ºĞÇÒ)
+	// íŒŒí‹°ì…”ë‹ ê°ì²´ì˜ ìƒíƒœì •ë³´ ì…‹íŒ…í•˜ê¸° (ë¬´ì‘ìœ„ ë¶„í• )
 	void setPartitioningObjectStatus(int selected_index, int partitioning_number_of_training,
 									 int partitioning_rate_of_training, int partitioning_number_of_testing,
 									 int partitioning_rate_of_teting)
@@ -391,7 +391,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		cdp.setColumnCount(column_count);
 	}
 
-	// ÆÄÆ¼¼Å´× °´Ã¼ÀÇ »óÅÂÁ¤º¸ ¼ÂÆÃÇÏ±â (¼øÂ÷Àû ºĞÇÒ)
+	// íŒŒí‹°ì…”ë‹ ê°ì²´ì˜ ìƒíƒœì •ë³´ ì…‹íŒ…í•˜ê¸° (ìˆœì°¨ì  ë¶„í• )
 	void setPartitioningObjectStatus(int selected_index, int partitioning_number_of_training,
 									 int partitioning_rate_of_training, int partitioning_number_of_testing,
 									 int partitioning_rate_of_teting, String partitioning_range_of_training,
@@ -411,7 +411,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		cdp.setColumnCount(column_count);
 	}
 
-  // OK¹öÆ°
+  // OKë²„íŠ¼
   void button_ok_actionPerformed(ActionEvent e)
   {
     int training_number = 0;
@@ -429,7 +429,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 				Integer.parseInt(jTextField5.getText()) > Integer.parseInt(jTextField3.getText())
 				)
 			{
-				showWarningDialog("ÀÔ·Â°ªÀÌ Àß¸øµÇ¾ú½À´Ï´Ù ! 1", "ÀÔ·Â¿¡·¯");
+				showWarningDialog("ì…ë ¥ê°’ì´ ì˜ëª»ë˜ì—ˆìŠµë‹ˆë‹¤ ! 1", "ì…ë ¥ì—ëŸ¬");
 			}
 			else
 			{
@@ -440,7 +440,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		}
 		catch (Exception ae)
 		{
-			showWarningDialog("ÀÔ·Â°ªÀÌ Àß¸øµÇ¾ú½À´Ï´Ù ! 2", "ÀÔ·Â¿¡·¯");
+			showWarningDialog("ì…ë ¥ê°’ì´ ì˜ëª»ë˜ì—ˆìŠµë‹ˆë‹¤ ! 2", "ì…ë ¥ì—ëŸ¬");
 			System.out.println(ae);
 		}
     }
@@ -453,7 +453,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 				jTextField9.getText().equals("") ||
 				jTextField8.getText().equals("") || Integer.parseInt(jTextField8.getText()) < 0)
 			{
-				showWarningDialog("ÀÔ·Â°ªÀÌ Àß¸øµÇ¾ú½À´Ï´Ù ! 3", "ÀÔ·Â¿¡·¯");
+				showWarningDialog("ì…ë ¥ê°’ì´ ì˜ëª»ë˜ì—ˆìŠµë‹ˆë‹¤ ! 3", "ì…ë ¥ì—ëŸ¬");
 			}
 			else
 			{
@@ -468,7 +468,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		}
 		catch (Exception ae)
 		{
-			showWarningDialog("ÀÔ·Â°ªÀÌ Àß¸øµÇ¾ú½À´Ï´Ù ! 4", "ÀÔ·Â¿¡·¯");
+			showWarningDialog("ì…ë ¥ê°’ì´ ì˜ëª»ë˜ì—ˆìŠµë‹ˆë‹¤ ! 4", "ì…ë ¥ì—ëŸ¬");
 		}
     }
   }
@@ -485,7 +485,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		dispose();
 		modified = true;
 
-		// ¹«ÀÛÀ§ ºĞÇÒ
+		// ë¬´ì‘ìœ„ ë¶„í• 
 		if (selected_index == 0)
 		{
 			pnotr = Integer.parseInt(jTextField2.getText());
@@ -496,7 +496,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 
 		}
 
-		// ¼øÂ÷Àû ºĞÇÒ
+		// ìˆœì°¨ì  ë¶„í• 
 		else
 		{
 			prangeotr = jTextField7.getText();
@@ -531,7 +531,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		sdp.close();
 	}
 
-  // Cancel ¹öÆ°
+  // Cancel ë²„íŠ¼
 	void button_cancel_actionPerformed(ActionEvent e)
 	{
 		save_action();
@@ -566,7 +566,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 
   private void showWarningDialog()
   {
-     optionPane.showMessageDialog(m_frame,"¸ŞÅ¸ Á¤º¸°¡ Á¸ÀçÇÏÁö ¾Ê½À´Ï´Ù.","¸ŞÅ¸ Á¤º¸ Ã³¸® È®ÀÎ", optionPane.WARNING_MESSAGE);
+     optionPane.showMessageDialog(m_frame,"ë©”íƒ€ ì •ë³´ê°€ ì¡´ì¬í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.","ë©”íƒ€ ì •ë³´ ì²˜ë¦¬ í™•ì¸", optionPane.WARNING_MESSAGE);
   }
 
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////
@@ -602,11 +602,11 @@ public class XMDialogDNodePartitioning extends JDialog {
   }
 
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////
-// Æ®·¹ÀÌ´× ºĞÇÒÇà °¹¼ö
+// íŠ¸ë ˆì´ë‹ ë¶„í• í–‰ ê°¯ìˆ˜
 	void jTextField2_keyReleased(KeyEvent e)
 	{
-		int training_number = 0; //training ¿­¼ö¸¦ ÀúÀåÇÒ integerÇü º¯¼ö ¼±¾ğ
-		int training_percent = 0; //¹éºĞÀ² Ã³¸® º¯¼ö ¼±¾ğ
+		int training_number = 0; //training ì—´ìˆ˜ë¥¼ ì €ì¥í•  integerí˜• ë³€ìˆ˜ ì„ ì–¸
+		int training_percent = 0; //ë°±ë¶„ìœ¨ ì²˜ë¦¬ ë³€ìˆ˜ ì„ ì–¸
 		int tmp = e.getKeyCode();
 
 		try
@@ -621,11 +621,11 @@ public class XMDialogDNodePartitioning extends JDialog {
 				}
 				else if (Integer.parseInt(jTextField2.getText()) >= 0)
 				{
-					training_number = Integer.parseInt(jTextField2.getText()); //training ¿­¼ö¸¦ ÀĞ´Â´Ù.
-					training_percent = sdp.calNumToPer(training_number); //training º¯¼ö¸¦ ¹éºĞÀ²·Î º¯È¯
-					jTextField1.setText(String.valueOf(training_percent)); //training ºñÀ²À» º¸¿©ÁÜ
-					jTextField5.setText(String.valueOf(total_rows-training_number)); // validation ¿­¼ö º¸¿©ÁÜ
-					jTextField4.setText(String.valueOf(100-training_percent)); //validation ºñÀ² º¸¿©ÁÜ
+					training_number = Integer.parseInt(jTextField2.getText()); //training ì—´ìˆ˜ë¥¼ ì½ëŠ”ë‹¤.
+					training_percent = sdp.calNumToPer(training_number); //training ë³€ìˆ˜ë¥¼ ë°±ë¶„ìœ¨ë¡œ ë³€í™˜
+					jTextField1.setText(String.valueOf(training_percent)); //training ë¹„ìœ¨ì„ ë³´ì—¬ì¤Œ
+					jTextField5.setText(String.valueOf(total_rows-training_number)); // validation ì—´ìˆ˜ ë³´ì—¬ì¤Œ
+					jTextField4.setText(String.valueOf(100-training_percent)); //validation ë¹„ìœ¨ ë³´ì—¬ì¤Œ
 				}
 			}
 		}
@@ -633,11 +633,11 @@ public class XMDialogDNodePartitioning extends JDialog {
 		{}
 	}
 
-	// Æ®·¹ÀÌ´× ºĞÇÒ ºñÀ²
+	// íŠ¸ë ˆì´ë‹ ë¶„í•  ë¹„ìœ¨
 	void jTextField1_keyReleased(KeyEvent e)
 	{
-		int training_percent = 0; //training ºñÀ²À» ÀúÀåÇÒ integerÇü º¯¼ö ¼±¾ğ
-		int training_number = 0; //º¯È¯µÈ ¿­¼ö Ã³¸® º¯¼ö ¼±¾ğ
+		int training_percent = 0; //training ë¹„ìœ¨ì„ ì €ì¥í•  integerí˜• ë³€ìˆ˜ ì„ ì–¸
+		int training_number = 0; //ë³€í™˜ëœ ì—´ìˆ˜ ì²˜ë¦¬ ë³€ìˆ˜ ì„ ì–¸
 		int tmp = e.getKeyCode();
 
 		try
@@ -653,11 +653,11 @@ public class XMDialogDNodePartitioning extends JDialog {
 
 				else if (Integer.parseInt(jTextField1.getText()) >= 0)
 				{
-					training_percent = Integer.parseInt(jTextField1.getText()); //training ¿­¼ö¸¦ ÀĞ´Â´Ù.
-					training_number = sdp.calPerToNum(training_percent); //training ºñÀ²À» ¿­¼ö·Î º¯È¯
-					jTextField2.setText(String.valueOf(training_number)); //training ¿­¼ö¸¦ º¸¿©ÁÜ
-					jTextField5.setText(String.valueOf(total_rows-training_number)); // validation ¿­¼ö º¸¿©ÁÜ
-					jTextField4.setText(String.valueOf(100-training_percent)); //validation ºñÀ² º¸¿©ÁÜ
+					training_percent = Integer.parseInt(jTextField1.getText()); //training ì—´ìˆ˜ë¥¼ ì½ëŠ”ë‹¤.
+					training_number = sdp.calPerToNum(training_percent); //training ë¹„ìœ¨ì„ ì—´ìˆ˜ë¡œ ë³€í™˜
+					jTextField2.setText(String.valueOf(training_number)); //training ì—´ìˆ˜ë¥¼ ë³´ì—¬ì¤Œ
+					jTextField5.setText(String.valueOf(total_rows-training_number)); // validation ì—´ìˆ˜ ë³´ì—¬ì¤Œ
+					jTextField4.setText(String.valueOf(100-training_percent)); //validation ë¹„ìœ¨ ë³´ì—¬ì¤Œ
 				}
 			}
 		}
@@ -665,7 +665,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		{}
 	}
 
-	// Å×½ºÆÃ ºĞÇÒ ºñÀ²
+	// í…ŒìŠ¤íŒ… ë¶„í•  ë¹„ìœ¨
 	void jTextField4_keyReleased(KeyEvent e)
 	{
 		int validation_percent = 0;
@@ -686,10 +686,10 @@ public class XMDialogDNodePartitioning extends JDialog {
 				else if (Integer.parseInt(jTextField4.getText()) >= 0)
 				{
 					validation_percent = Integer.parseInt(jTextField4.getText());
-					validation_number = sdp.calPerToNum(validation_percent); //validation ºñÀ²À» ¿­¼ö·Î º¯È¯
-					jTextField5.setText(String.valueOf(validation_number)); //validation ¿­¼ö¸¦ º¸¿©ÁÜ
-					jTextField2.setText(String.valueOf(total_rows-validation_number)); // training ¿­¼ö º¸¿©ÁÜ
-					jTextField1.setText(String.valueOf(100-validation_percent)); //training ºñÀ² º¸¿©ÁÜ
+					validation_number = sdp.calPerToNum(validation_percent); //validation ë¹„ìœ¨ì„ ì—´ìˆ˜ë¡œ ë³€í™˜
+					jTextField5.setText(String.valueOf(validation_number)); //validation ì—´ìˆ˜ë¥¼ ë³´ì—¬ì¤Œ
+					jTextField2.setText(String.valueOf(total_rows-validation_number)); // training ì—´ìˆ˜ ë³´ì—¬ì¤Œ
+					jTextField1.setText(String.valueOf(100-validation_percent)); //training ë¹„ìœ¨ ë³´ì—¬ì¤Œ
 				}
 			}
 		}
@@ -697,11 +697,11 @@ public class XMDialogDNodePartitioning extends JDialog {
 		{}
 	}
 
-	// Å×½ºÆÃ ºĞÇÒÇà °¹¼ö
+	// í…ŒìŠ¤íŒ… ë¶„í• í–‰ ê°¯ìˆ˜
 	void jTextField5_keyReleased(KeyEvent e)
 	{
-		int validation_number = 0; //validation ¿­¼ö¸¦ ÀúÀåÇÒ integerÇü º¯¼ö ¼±¾ğ
-		int validation_percent = 0; //¹éºĞÀ² Ã³¸® º¯¼ö ¼±¾ğ
+		int validation_number = 0; //validation ì—´ìˆ˜ë¥¼ ì €ì¥í•  integerí˜• ë³€ìˆ˜ ì„ ì–¸
+		int validation_percent = 0; //ë°±ë¶„ìœ¨ ì²˜ë¦¬ ë³€ìˆ˜ ì„ ì–¸
 		int tmp = e.getKeyCode();
 
 		try
@@ -717,7 +717,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 
 				else if ( validation_number >= 0 )
 				{
-					validation_number = Integer.parseInt(jTextField5.getText()); //validation ¿­¼ö¸¦ ÀĞ´Â´Ù.
+					validation_number = Integer.parseInt(jTextField5.getText()); //validation ì—´ìˆ˜ë¥¼ ì½ëŠ”ë‹¤.
 					validation_percent = sdp.calNumToPer(validation_number);
 					jTextField4.setText(String.valueOf(validation_percent));
 					jTextField2.setText(String.valueOf(total_rows-validation_number));
@@ -729,7 +729,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		{}
 	}
 
-	// ¼øÂ÷Àû ºĞÇÒ Æ®·¹ÀÌ´× ºĞÇÒ ¹üÀ§
+	// ìˆœì°¨ì  ë¶„í•  íŠ¸ë ˆì´ë‹ ë¶„í•  ë²”ìœ„
 	void jTextField7_keyReleased(KeyEvent e)
 	{
 		try
@@ -749,7 +749,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		{}
 	}
 
-	// ¼øÂ÷Àû ºĞÇÒ Å×½ºÆÃ ºĞÇÒ¹üÀ§
+	// ìˆœì°¨ì  ë¶„í•  í…ŒìŠ¤íŒ… ë¶„í• ë²”ìœ„
 	void jTextField9_keyReleased(KeyEvent e)
 	{
 		try

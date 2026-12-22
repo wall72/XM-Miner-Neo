@@ -7,7 +7,7 @@ import xmminer.xmlib.xmtable.*;
 public class CXMSetFilteredValueNumber
 {
 
-  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
   private String data_path = "/data/";
   private String index_path = "/index/";
   private String set_data_path;

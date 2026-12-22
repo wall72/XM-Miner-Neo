@@ -52,12 +52,12 @@ public class XMBXNodeFile implements Runnable
  			System.out.println("setProjectInfo [XMBXNodeFileImpl] is called... projectname is " + _projectname);	
     		isDisconnect = false;
 
-   			//2002.10.03 C/S Ãß°¡
+   			//2002.10.03 C/S ì¶”ê°€
 			try{
 				dirProperties = new Properties();
    				dirProperties.load(new FileInputStream("environment.properties"));
 
-				_workfilepath = dirProperties.getProperty("DIR1") + "/"; //prj.path[0]; 2002.09.29 C/S ¼öÁ¤
+				_workfilepath = dirProperties.getProperty("DIR1") + "/"; //prj.path[0]; 2002.09.29 C/S ìˆ˜ì •
 				System.out.println("_workfilepath = " + _workfilepath);
     		} catch (IOException e) {
       			System.out.println(e.getMessage());
@@ -188,20 +188,20 @@ public class XMBXNodeFile implements Runnable
     		System.out.println("datePattern : " + _info.datePattern);
     
     		ExtractRunner runner = new ExtractRunner();
-    		long lineCount = runner.extract(makeFilePath(_info.srcdata),   //±âÁ¸ µ¥ÀÌÅÍÀÌ¸§
+    		long lineCount = runner.extract(makeFilePath(_info.srcdata),   //ê¸°ì¡´ ë°ì´í„°ì´ë¦„
 				_workfilepath,
 				"arc" + outputID,
-//            _workfilepath + makeNewFilename(_info.srcdata.filename),   //»õµ¥ÀÌÅÍ ÀÌ¸§
-            _cman,   //ÄÃ·³ Á¤º¸
-            _info.delimiter.getBytes(),         //ÄÃ·³ ±¸ºĞÀÚ
-            _info.nullvalue.getBytes(),        //³Î°ª Ç¥½Ã ±âÈ£
+//            _workfilepath + makeNewFilename(_info.srcdata.filename),   //ìƒˆë°ì´í„° ì´ë¦„
+            _cman,   //ì»¬ëŸ¼ ì •ë³´
+            _info.delimiter.getBytes(),         //ì»¬ëŸ¼ êµ¬ë¶„ì
+            _info.nullvalue.getBytes(),        //ë„ê°’ í‘œì‹œ ê¸°í˜¸
             keeper,
              new java.text.SimpleDateFormat(_info.datePattern, java.util.Locale.KOREA),
              _info.ignoreLinePointer,  
             _projectname);
     
-    		// extracted row count¸¦ .meta¿¡ ±â·ÏÇÑ´Ù.
-    		// ´Ü »õ·Î¿î CXMMetaData¸¦ ÀÌ¿ëÇÒ °ÍÀÌ¹Ç·Î ÃßÇÏ¿¡ »ı¼º)
+    		// extracted row countë¥¼ .metaì— ê¸°ë¡í•œë‹¤.
+    		// ë‹¨ ìƒˆë¡œìš´ CXMMetaDataë¥¼ ì´ìš©í•  ê²ƒì´ë¯€ë¡œ ì¶”í•˜ì— ìƒì„±)
     		System.out.println(long2Str(lineCount) + " rows is extracted successfully");
   	}// end of extract
 
@@ -365,10 +365,10 @@ public class XMBXNodeFile implements Runnable
   	public DirectoryType[] getInitDirectoryInfo()
 	{
       		System.out.println("getInitDirectoryInfo is called... ");
-      		// ¸ğµç Directory Á¤º¸¸¦ ´ã±âÀ§ÇÑ ±¸Á¶Ã¼¸¦ »ı¼ºÇÑ´Ù.
+      		// ëª¨ë“  Directory ì •ë³´ë¥¼ ë‹´ê¸°ìœ„í•œ êµ¬ì¡°ì²´ë¥¼ ìƒì„±í•œë‹¤.
       		int num = 1;
       		DirectoryType[] dirList = new DirectoryType[dirManager.length*2+1];
-      		// Directory Á¤º¸¸¦ ÇÏ³ª·Î º´ÇÕÇÑ´Ù.
+      		// Directory ì •ë³´ë¥¼ í•˜ë‚˜ë¡œ ë³‘í•©í•œë‹¤.
       		dirList[0] = new DirectoryType();
       		dirList[0].nodeName = "ROOT";
       		dirList[0].nodeType = "folder";
@@ -419,11 +419,11 @@ public class XMBXNodeFile implements Runnable
    */   		return dirList;
 	}// end of getInitDirectoryInfo
 
-  	//directory Á¤º¸¸¦ Depth First Search ¼ø¼­ÀÇ String ¹è¿­·Î ¸®ÅÏ
+  	//directory ì •ë³´ë¥¼ Depth First Search ìˆœì„œì˜ String ë°°ì—´ë¡œ ë¦¬í„´
   	public DirectoryType[] getDirectoryInfo()
   	{
       		System.out.println("getDirectoryInfo is called... ");
-      		// Directory Á¤º¸¸¦ ÀĞ¾îµéÀÎ´Ù.
+      		// Directory ì •ë³´ë¥¼ ì½ì–´ë“¤ì¸ë‹¤.
       		DirectoryType[][] dir = new DirectoryType[dirManager.length][];
       		File dirFile = null;
       		try {
@@ -440,12 +440,12 @@ public class XMBXNodeFile implements Runnable
       			e.printStackTrace();
       		}
 
-      		// ¸ğµç Directory Á¤º¸¸¦ ´ã±âÀ§ÇÑ ±¸Á¶Ã¼¸¦ »ı¼ºÇÑ´Ù.
+      		// ëª¨ë“  Directory ì •ë³´ë¥¼ ë‹´ê¸°ìœ„í•œ êµ¬ì¡°ì²´ë¥¼ ìƒì„±í•œë‹¤.
       		int num = 1;
       		for (int i=0; i<dirManager.length; i++) num = num + dir[i].length;
       		DirectoryType[] dirList = new DirectoryType[num];
 
-      		// Directory Á¤º¸¸¦ ÇÏ³ª·Î º´ÇÕÇÑ´Ù.
+      		// Directory ì •ë³´ë¥¼ í•˜ë‚˜ë¡œ ë³‘í•©í•œë‹¤.
       		dirList[0] = new DirectoryType();
       		dirList[0].nodeName = "ROOT";
       		dirList[0].nodeType = "folder";
@@ -506,7 +506,7 @@ public class XMBXNodeFile implements Runnable
 
 
 /* *****************************************************
- *	getRows, getLines °ü·Ã
+ *	getRows, getLines ê´€ë ¨
  * ***************************************************** */
   public java.lang.String[][] getRows(FilePath file, int numberOfRows) throws FaultDataException
   {
@@ -547,7 +547,7 @@ public class XMBXNodeFile implements Runnable
       PointAccessFileReader freader;
 //    	try {
         if (findex == null) {
-            throw new FaultDataException("ÀÛµ¿ ¼ø¼­¸¦ Á¦´ë·Î µû¶ó ÁÖ¼¼¿ä.");
+            throw new FaultDataException("ì‘ë™ ìˆœì„œë¥¼ ì œëŒ€ë¡œ ë”°ë¼ ì£¼ì„¸ìš”.");
         } else {
             freader = new PointAccessFileReader(makeFilePath(previewFile), _numOfPreviewLines,findex);
         }
@@ -567,7 +567,7 @@ public class XMBXNodeFile implements Runnable
       PointAccessFileReader freader;
 //    	try {
         if (findex == null) {
-            throw new FaultDataException("ÀÛµ¿ ¼ø¼­¸¦ Á¦´ë·Î µû¶ó ÁÖ¼¼¿ä.");
+            throw new FaultDataException("ì‘ë™ ìˆœì„œë¥¼ ì œëŒ€ë¡œ ë”°ë¼ ì£¼ì„¸ìš”.");
         } else {
             freader = new PointAccessFileReader(makeFilePath(previewFile),  _numOfPreviewLines,findex);
         }

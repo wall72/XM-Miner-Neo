@@ -1,10 +1,10 @@
 /*--------------------------------------------------------------------------*/
 //																			//
-//		Title : XM-Miner ¼­¹ö »ùÇÃ¸µ ¸ğµâ									//
-//	 	2001³â 3¿ù 16ÀÏ ¼öÁ¤ ½ÃÀÛ (by ¼±ÁöÇå)									//
-//		2001³â 3¿ù 16ÀÏ ÇöÀç ·£´ı »ùÇÃ¸µ°ú Å¬·¯½ºÅÍ »ùÇÃ¸µ ±¸ÇöµÇ¾îÀÖÀ½		//
-//		Last update : 2001³â 3¿ù 21ÀÏ ¼±ÁöÇå									//
-//			- Ã¼°èÀû Ç¥º»ÃßÃâ ¿Ï·á (3¿ù 21ÀÏ)									//
+//		Title : XM-Miner ì„œë²„ ìƒ˜í”Œë§ ëª¨ë“ˆ									//
+//	 	2001ë…„ 3ì›” 16ì¼ ìˆ˜ì • ì‹œì‘ (by ì„ ì§€í—Œ)									//
+//		2001ë…„ 3ì›” 16ì¼ í˜„ì¬ ëœë¤ ìƒ˜í”Œë§ê³¼ í´ëŸ¬ìŠ¤í„° ìƒ˜í”Œë§ êµ¬í˜„ë˜ì–´ìˆìŒ		//
+//		Last update : 2001ë…„ 3ì›” 21ì¼ ì„ ì§€í—Œ									//
+//			- ì²´ê³„ì  í‘œë³¸ì¶”ì¶œ ì™„ë£Œ (3ì›” 21ì¼)									//
 //																			//
 /*--------------------------------------------------------------------------*/
 
@@ -74,7 +74,7 @@ public class XMBDNodeSampling
             }
             total_rows = cdm.getTotalRows();
 			// Modified by Sun Jee Hun ---------------------------------------------//
-			// µ¥ÀÌÅÍ·ÎºÎÅÍ ÄÃ·³Á¤º¸¸¦ ÀĞ¾î¿Â´Ù.
+			// ë°ì´í„°ë¡œë¶€í„° ì»¬ëŸ¼ì •ë³´ë¥¼ ì½ì–´ì˜¨ë‹¤.
 			column_list = cdm.getColumnList();
 			// ---------------------------------------------------------------------//
             cs.setTotalRows(total_rows);
@@ -116,7 +116,7 @@ public class XMBDNodeSampling
   }
 
 // Modified by Sun Jee Hun ---------------------//
-// Ã¼°èÀû Ç¥º» ÃßÃâ¿¡¼­ »ç¿ëµÇ´Â K°ªÀÇ °è»ê(ÀüÃ¼ÀÚ·á / »ùÇÃ¼ö)
+// ì²´ê³„ì  í‘œë³¸ ì¶”ì¶œì—ì„œ ì‚¬ìš©ë˜ëŠ” Kê°’ì˜ ê³„ì‚°(ì „ì²´ìë£Œ / ìƒ˜í”Œìˆ˜)
   public int calKValue(int sampling_number)
   {
 	return cs.calKValue(sampling_number);
@@ -177,11 +177,11 @@ public class XMBDNodeSampling
 
   private void SetPBMax ()
   {
-    if (cbox_idx==0)		// ºñº¹¿øÃßÃâ
+    if (cbox_idx==0)		// ë¹„ë³µì›ì¶”ì¶œ
     {
        m_pbMax = sampling_number+total_rows;
     }
-    else if (cbox_idx==1)	// º¹¿ø ÃßÃâ
+    else if (cbox_idx==1)	// ë³µì› ì¶”ì¶œ
     {
     	m_pbMax = sampling_number;
     }
@@ -193,7 +193,7 @@ public class XMBDNodeSampling
   }
 
   // Modified by Sun Jee Hun-----------------------------//
-  // ½ÇÁ¦ Çàµ¿ÇÏ´Â ºÎºĞ
+  // ì‹¤ì œ í–‰ë™í•˜ëŠ” ë¶€ë¶„
   public int PerformRunning()
   {
 	  cs.setPreSamplingStatus(project, cbox_idx);
@@ -215,7 +215,7 @@ public class XMBDNodeSampling
   // ----------------------------------------------------//
 
   // Modified by Sun Jee Hun-----------------------------//
-  // Ã¼°èÀû Ç¥º»ÃßÃâ
+  // ì²´ê³„ì  í‘œë³¸ì¶”ì¶œ
   private int systematicSampling()
   {
 	int first_number = 0;
@@ -242,11 +242,11 @@ public class XMBDNodeSampling
   // ----------------------------------------------------//
 
 
-  // ·£´ı »ùÇÃ¸µ
+  // ëœë¤ ìƒ˜í”Œë§
   private int randomSampling()
   {
       int rand_number = 0;
-      if (cbox_idx==1)	// º¹¿ø ÃßÃâ
+      if (cbox_idx==1)	// ë³µì› ì¶”ì¶œ
       {
 		 for (int x = m_pbMin; KeepRunning() && x <= m_pbMax; )
          {
@@ -256,7 +256,7 @@ public class XMBDNodeSampling
              x++;
          }
       }
-      else if (cbox_idx==0)	// ºñº¹¿ø ÃßÃâ
+      else if (cbox_idx==0)	// ë¹„ë³µì› ì¶”ì¶œ
       {
          for (int x = m_pbMin; KeepRunning() && x <= m_pbMax;)
          {
@@ -287,7 +287,7 @@ public class XMBDNodeSampling
     return(0);
   }
 
-  // ±ºÁı »ùÇÃ¸µ
+  // êµ°ì§‘ ìƒ˜í”Œë§
   private int clusterSampling()
   {
       int rand_number = 0;
@@ -296,7 +296,7 @@ public class XMBDNodeSampling
       int number_in_cluster = getNumberInCluster();
       int[] cluster_sampling_number = getSamplingNumberInCluster();
 
-      if (cbox_idx==1)	// º¹¿ø ÃßÃâ
+      if (cbox_idx==1)	// ë³µì› ì¶”ì¶œ
       {
 		 for (int x = m_pbMin; KeepRunning() && x <= m_pbMax; )
          {
@@ -323,7 +323,7 @@ public class XMBDNodeSampling
              x++;
          }
       }
-      else if (cbox_idx==0)	// ºñº¹¿øÃßÃâ
+      else if (cbox_idx==0)	// ë¹„ë³µì›ì¶”ì¶œ
       {
             for (int x = m_pbMin; KeepRunning() && x <= m_pbMax;)
             {

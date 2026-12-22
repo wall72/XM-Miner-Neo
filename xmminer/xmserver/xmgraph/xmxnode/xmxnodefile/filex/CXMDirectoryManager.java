@@ -4,7 +4,7 @@
  *      2000.  1. 13. : first programmed by Lee Hyun-Young
  *      2000.  1. 13. : last modified by Lee Hyun-Young
  * 			---------------------------------------------------------------
- *     µğ·ºÅä¸® °ü¸®ÀÚ (»ı¼º, »èÁ§, ¸®½ºÆ®)
+ *     ë””ë ‰í† ë¦¬ ê´€ë¦¬ì (ìƒì„±, ì‚­ì , ë¦¬ìŠ¤íŠ¸)
  *   ******************************************************************* */
 package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.filex;
 import java.io.*;
@@ -41,8 +41,8 @@ public class CXMDirectoryManager implements Serializable
 				if (d < 10) whenMake.append('0');
 				whenMake.append(d);
 				m = calendar.get(Calendar.AM_PM);
-				if (m == 0) 	whenMake.append(" ¿ÀÀü ");
-				else 	whenMake.append(" ¿ÀÈÄ ");
+				if (m == 0) 	whenMake.append(" ì˜¤ì „ ");
+				else 	whenMake.append(" ì˜¤í›„ ");
 				m = calendar.get(Calendar.HOUR);
 				whenMake.append(new Integer(m).toString());
 				m = calendar.get(Calendar.MINUTE);

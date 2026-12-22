@@ -28,13 +28,13 @@ public class XMBMNodeSequenceRule{
   int min_sup;        //min_sup
   int min_sup_type;   //min_sup_type
   float min_conf;     //min_conf
-  int transNumber;    //transaction ¼ö
+  int transNumber;    //transaction ìˆ˜
 
-  String transIDFld = "IP" ;  //±âÁØÀÌ µÇ´Â ÇÊµå¸í(transaction ID)
-  String targetFld = "LOG" ;  //item ÇÊµå¸í
+  String transIDFld = "IP" ;  //ê¸°ì¤€ì´ ë˜ëŠ” í•„ë“œëª…(transaction ID)
+  String targetFld = "LOG" ;  //item í•„ë“œëª…
   String timeFld = "TIME" ;   //"time";
 
-  public static int num_rows;  ///  arc xxx  ¿¡ rule¿¡ ÀúÀåµÉ rowÀÇ ¼ö
+  public static int num_rows;  ///  arc xxx  ì— ruleì— ì €ì¥ë  rowì˜ ìˆ˜
 
   public XMBMNodeSequenceRule() {
     super();
@@ -81,7 +81,7 @@ public class XMBMNodeSequenceRule{
     min_sup_type = str2Int(temp);
 
     float min_sup_float = 0f;
-    if(min_sup_type == 0){ //°³
+    if(min_sup_type == 0){ //ê°œ
       temp = pdata.getProfile("MIN_SUP");
       min_sup = str2Int(temp);
     }else{
@@ -181,7 +181,7 @@ public class XMBMNodeSequenceRule{
   }
 
   public Hashtable addHashtable(Hashtable child, Hashtable parent){
-    //childÀÇ itemÀ» parent¿¡ Ãß°¡ÇÑ´Ù.
+    //childì˜ itemì„ parentì— ì¶”ê°€í•œë‹¤.
     String itemset = new String();
     Integer support;
 
@@ -197,7 +197,7 @@ public class XMBMNodeSequenceRule{
   }
 
   public int getNumItems(String litemset){
-    //litemsetÀÌ ¸î°³ÀÇ itemÀ¸·Î ÀÌ·ç¾îÁ³´ÂÁö °³¼ö¸¦ ¸®ÅÏÇÑ´Ù.
+    //litemsetì´ ëª‡ê°œì˜ itemìœ¼ë¡œ ì´ë£¨ì–´ì¡ŒëŠ”ì§€ ê°œìˆ˜ë¥¼ ë¦¬í„´í•œë‹¤.
     StringTokenizer tokend_litem = new StringTokenizer(litemset, ",");
     int num = tokend_litem.countTokens();
 
@@ -213,9 +213,9 @@ public class XMBMNodeSequenceRule{
     Hashtable largeHash = new Hashtable();
 
     try{
-      //large 1-sequence¸¦ ±¸ÇÑ´Ù.
+      //large 1-sequenceë¥¼ êµ¬í•œë‹¤.
       SeqPattern sequen = new SeqPattern(1, sup, model, num_trans, projectName, dataFile, projectPath);
-      Hashtable L1sequence = sequen.genL1Sequence(transIDFld, targetFld, timeFld);  //±¸ÇØÁø large 1-sequenceÀÇ ¼ö
+      Hashtable L1sequence = sequen.genL1Sequence(transIDFld, targetFld, timeFld);  //êµ¬í•´ì§„ large 1-sequenceì˜ ìˆ˜
       addHashtable(L1sequence, largeHash);
       int num_litems = L1sequence.size();
 
@@ -226,11 +226,11 @@ public class XMBMNodeSequenceRule{
 
       //AprioriAll
       do{
-        //sup, model, num_trans, projectName, dataFile ´Â Ç×»ó °°´Ù. => staticÀ¸·Î ¹Ù²Ù±â
+        //sup, model, num_trans, projectName, dataFile ëŠ” í•­ìƒ ê°™ë‹¤. => staticìœ¼ë¡œ ë°”ê¾¸ê¸°
         LSitemset litemset = new LSitemset(k, sup, model, num_trans, projectName, dataFile,projectPath);   //num_items, support
-        if(k == 1) litemset.putLitem(num_litems);    //Candidate 1-ItemsetÀ» ±¸ÇÑ´Ù.
+        if(k == 1) litemset.putLitem(num_litems);    //Candidate 1-Itemsetì„ êµ¬í•œë‹¤.
         else{
-          num_litems = litemsetTmp.aprioriGen2(litemset);  //Candidate itemsetÀ» »ı¼ºÇÑ´Ù.
+          num_litems = litemsetTmp.aprioriGen2(litemset);  //Candidate itemsetì„ ìƒì„±í•œë‹¤.
           if(num_litems == 0) break;
           num_litems = litemset.genLitemset2();
           addHashtable(litemset.table, largeHash);
@@ -238,11 +238,11 @@ public class XMBMNodeSequenceRule{
         }
         litemsetTmp = litemset;
 
-        k++;    //breakÇÑ°ÅÇÏ°í.. k++ÇÏ°í »ó°üÀÖ³ª...
+        k++;    //breakí•œê±°í•˜ê³ .. k++í•˜ê³  ìƒê´€ìˆë‚˜...
 
         if(KeepRunning()){ //52-66
 		  if(k <= 7) m_pbValue += 2;
-          else return;   // KeepRunning ÀÌ false
+          else return;   // KeepRunning ì´ false
 		}
       }while(num_litems != 0);
 
@@ -268,7 +268,7 @@ public class XMBMNodeSequenceRule{
         Integer litem_sup = (Integer)largeHash.get(litem);
         sup = litem_sup.intValue();
         int i = getNumItems(litem);
-        if(i >= 2){ //litemÀÌ 2°³ ÀÌ»óÀÇ item·Î ÀÌ·ç¾îÁø °æ¿ì¸¸
+        if(i >= 2){ //litemì´ 2ê°œ ì´ìƒì˜ itemë¡œ ì´ë£¨ì–´ì§„ ê²½ìš°ë§Œ
           SequenRule Lkset_rules = new SequenRule(litem, i, sup);
           Lkset_rules.gen_rule(i, ruleData);
         }
@@ -281,7 +281,7 @@ public class XMBMNodeSequenceRule{
 	  ruleData.close();
       RuleComplete();
     }catch(IOException ex){
-      System.out.println("ÆÄÀÏ ÀÔÃâ·Â ¿¡·¯");
+      System.out.println("íŒŒì¼ ì…ì¶œë ¥ ì—ëŸ¬");
     }finally{}
 
 	return;
@@ -378,7 +378,7 @@ public class XMBMNodeSequenceRule{
     m_pbValue = 1;
 
     CXMGetUniqueColumnValue transData = new CXMGetUniqueColumnValue();
-    //transIDFld¿¡ ´ëÇÑ À¯ÀÏÇÑ °ªµéÀ» Vector¿¡ ÀúÀåÇÑ´Ù.    
+    //transIDFldì— ëŒ€í•œ ìœ ì¼í•œ ê°’ë“¤ì„ Vectorì— ì €ì¥í•œë‹¤.    
     transData.setFileStatus(_ProjectName, Arcfile, transIDfld);  
     colValues = transData.getUniqueValueSet();    
     transData.close();    
@@ -387,10 +387,10 @@ public class XMBMNodeSequenceRule{
     m_pbValue = 10;
 
     Vector transaction;   //customer sequence
-    int size; //ÇÏ³ªÀÇ transactionÀ» ÀÌ·ç°í ÀÖ´Â itemµéÀÇ ¼ö
+    int size; //í•˜ë‚˜ì˜ transactionì„ ì´ë£¨ê³  ìˆëŠ” itemë“¤ì˜ ìˆ˜
     String transLine = new String();
 
-    int[] colIndex = new int[1];  //1°³ÀÇ column
+    int[] colIndex = new int[1];  //1ê°œì˜ column
     byte[] row, column;   
     CXMGetSequenceTransaction transData2 = new CXMGetSequenceTransaction();  //transaction data file     
     transData2.setFileStatus(_ProjectName, Arcfile,timeFld,transIDFld,targetFld);  
@@ -410,7 +410,7 @@ public class XMBMNodeSequenceRule{
         transLine = transLine.substring(0, transLine.length()-1); //ex)apples,carrots,tomatoes
         row = transLine.getBytes();   //transaction
         colIndex[0] = row.length;
-        transData3.createRowData(row, colIndex);  //ÇÏ³ªÀÇ transactionÀ» ÀúÀåÇÑ´Ù.
+        transData3.createRowData(row, colIndex);  //í•˜ë‚˜ì˜ transactionì„ ì €ì¥í•œë‹¤.
 
         if(n_trans == 100*m){
           if(n_trans <= 2900){
@@ -429,7 +429,7 @@ public class XMBMNodeSequenceRule{
 
     CXMMetaDataSaver metaData = new CXMMetaDataSaver();
     metaData.setFileStatus(_ProjectName, modelName + "_seq_trans");
-    metaData.setProfile("NUMBER_OF_ROWS", Integer.toString(n_trans)); //transaction ¼ö
+    metaData.setProfile("NUMBER_OF_ROWS", Integer.toString(n_trans)); //transaction ìˆ˜
     metaData.setProfile("NUMBER_OF_COLUMNS", Integer.toString(1));
     metaData.setProfile("COLUMN_LIST", "trans");
     metaData.setProfile("COLUMN_INDEX", "1");

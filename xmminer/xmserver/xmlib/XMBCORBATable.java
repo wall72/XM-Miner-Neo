@@ -99,7 +99,7 @@ public class XMBCORBATable {
     }
   }
 
-  public java.lang.String[][] GetAllRows(){ //´ë¿ë·® Ã³¸® ±â´É Ãß°¡!!!
+  public java.lang.String[][] GetAllRows(){ //ëŒ€ìš©ëŸ‰ ì²˜ë¦¬ ê¸°ëŠ¥ ì¶”ê°€!!!
     String rows[][] = new String[m_nRow][];
 	CXMTableQuerier t_tableQuerier = new CXMTableQuerier();
     t_tableQuerier.setFileStatus(m_projectName, m_metaFilename, null, m_metaDataReader.getProfiles("COLUMN_LIST"));

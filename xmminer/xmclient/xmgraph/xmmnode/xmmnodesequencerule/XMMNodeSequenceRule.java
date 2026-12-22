@@ -16,7 +16,7 @@ import xmminer.xmclient.xmgraph.xmmnode.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.*;
 
 public class XMMNodeSequenceRule extends XMMNode implements Serializable{
-  boolean IsExistFile;   //ÀÌÀü¿¡ ÆÄ¶ó¹ÌÅÍ ¼¼ÆÃÀ» Çß´ÂÁö¿¡ ´ëÇÑ Á¤º¸
+  boolean IsExistFile;   //ì´ì „ì— íŒŒë¼ë¯¸í„° ì„¸íŒ…ì„ í–ˆëŠ”ì§€ì— ëŒ€í•œ ì •ë³´
   public String IsExistRule = "false";
   public String next_node;
   public String ParameterFileName="" ;
@@ -26,7 +26,7 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
   public String ProjectPath = "";
   public String MetaFileName;
   public String model = "model01";
-  public int transNumber = -1;    //transaction ¼ö
+  public int transNumber = -1;    //transaction ìˆ˜
 
   public float min_sup = 20f;
   public float min_conf = 60f;
@@ -248,7 +248,7 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
     public void actionPerformed(ActionEvent e){
  	  String list= "premise^consequent^support_num^support_per^confidence";
 
-	  //¼±ÅÃµÈ attributes¸¦ "^"·Î ÆÄ½ÌÇÑ´Ù.
+	  //ì„ íƒëœ attributesë¥¼ "^"ë¡œ íŒŒì‹±í•œë‹¤.
       StringTokenizer tokened_attributes = new StringTokenizer(list, "^");
       int num_attributes = tokened_attributes.countTokens();
       String[] Attributes = new String[num_attributes];

@@ -139,7 +139,7 @@ public class CXMDataDBModule {
 		_rs.next();
 	 	_Val = _rs.getString(1);
 //	  	if(_Val.compareTo("KO16KSC5601") == 0)  _charSet = "KSC5601";
-	  	if(_Val.compareTo("KO16MSWIN949") == 0)  _charSet = "KSC5601"; // 2002.10.11 �ѱ۹��׼���
+	  	if(_Val.compareTo("KO16MSWIN949") == 0)  _charSet = "KSC5601"; // 2002.10.11 한글버그수정
 		else _charSet = "NOKSC5601";
 		_rs.close();
    	  }else{
@@ -157,8 +157,8 @@ public class CXMDataDBModule {
   }
 
   //*--------------------------[getColumnNames]---------------------------------*//
-  //���õǾ��� ���̺��� �÷��� �����Ѵ�.
-  //���ϰ����� �����ϸ� true, �����ϸ� false�� ���� �Ѵ�.
+  //선택되어진 테이블의 컬럼을 리턴한다.
+  //리턴값으로 성공하면 true, 실패하면 false를 리턴 한다.
   public String[] getColumnAll(String tableNames) throws JavaException{
 	int         columnNum;
 	_VEC.removeAllElements();
@@ -197,8 +197,8 @@ public class CXMDataDBModule {
   }
 
   //*--------------------------[getColumnNames]---------------------------------*//
-  //���õǾ��� ���̺��� �÷��� �����Ѵ�.
-  //���ϰ����� �����ϸ� true, �����ϸ� false�� ���� �Ѵ�.
+  //선택되어진 테이블의 컬럼을 리턴한다.
+  //리턴값으로 성공하면 true, 실패하면 false를 리턴 한다.
   public String[] getColumnNames(String tableNames) throws JavaException{
 	int         columnNum;
 	_VEC.removeAllElements();
@@ -224,7 +224,7 @@ public class CXMDataDBModule {
   }
 
   //*--------------------------[getPrimaryKeyColumn]---------------------------------*//
-  //���õǾ��� ���̺�������̸Ӹ?Ű�� ��Ʈ�� ��̷� �����Ѵ�.
+  //선택되어진 테이블의조瓚見疸?키를 스트링 어레이로 리턴한다.
   public String[] ms_getPKColumn(String tableName) throws JavaException{
     try{
       DatabaseMetaData dbmd = _Con.getMetaData();
@@ -321,7 +321,7 @@ public class CXMDataDBModule {
         if(_rs.getString(i+1) != null) {
           columnValue = _rs.getString(i+1);
           columnValue = _CCT.ascii2ksc(columnValue, _charSet);
-        }else columnValue = "���� �����!!!";
+        }else columnValue = "값이 없어요!!!";
         obj[tt][i] = columnValue;
       }
       tt++;
@@ -382,7 +382,7 @@ public class CXMDataDBModule {
           if(_rs.getString(i+1) != null) {
             columnValue = _rs.getString(i+1);
             columnValue = _CCT.ascii2ksc(columnValue, _charSet);
-          }else columnValue = "���� �����!!!";
+          }else columnValue = "값이 없어요!!!";
             obj[tt][i] = columnValue;
         }
         tt++;
@@ -434,7 +434,7 @@ public class CXMDataDBModule {
           if(_rs.getString(i+1) != null){
             columnValue = _rs.getString(i+1);
             columnValue = _CCT.ascii2ksc(columnValue, _charSet);
-          }else columnValue = "���� �����!!!";
+          }else columnValue = "값이 없어요!!!";
           obj[tt][i] = columnValue;
         }
         tt++;
@@ -511,7 +511,7 @@ public class CXMDataDBModule {
         for (int i = 0; i < k; i++){
           if(_rs.getString(i+1) != null){
             columnValue = _CCT.ascii2ksc(_rs.getString(i+1), _charSet);
-          }else columnValue = "���� �����!!!";
+          }else columnValue = "값이 없어요!!!";
             obj[tt][i] = columnValue;
         }
         tt++;
@@ -549,7 +549,7 @@ public class CXMDataDBModule {
       while(_rs.next()){
         if(_rs.getString(1) != null){
           columnValue = _CCT.ascii2ksc(_rs.getString(1), _charSet);
-        }else columnValue = "���� �����!!!";
+        }else columnValue = "값이 없어요!!!";
         _Tables[tt] = columnValue;
         tt++;
       }
@@ -612,9 +612,9 @@ public class CXMDataDBModule {
             _stmt.close();
             return false;
           }
-// �ڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡ�
-// �� ��¥�� �� �κ��� ���ľ� �Ѵ� DB�� ��Ÿ������(_rsmd)�� �о datetime���� �ִ� ��� �̸� ��ȯ�ؼ� �ִ´�
-// �ڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡ�
+// ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+// ★ 날짜는 이 부분을 고쳐야 한다 DB의 메타데이터(_rsmd)를 읽어서 datetime형이 있는 경우 이를 변환해서 넣는다
+// ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
 //        if(u!=0) FOS.write(enter);
           FOS.write(_rs.getString(ii+1).getBytes());
 		  System.out.println("u = " + u + ", Value = " + _rs.getString(ii+1));
@@ -697,15 +697,15 @@ public class CXMDataDBModule {
       _rs.next();
       int u = 1;
                 				
-      long timeValue; // 2000.10.22 ��âȣ �߰�
+      long timeValue; // 2000.10.22 이창호 추가
 
 	  while (k > 0){
-// �ڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡ�
-// �� 2000.10.22 ��âȣ ����
-// �� source :	 FOS.write(_rs.getBytes(u));
-// ��            k = k - 1;
-// ��            u++;
-// �ڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡ�
+// ★★★★★★★★★★★★★★★★★★★★★★★★★★★
+// ★ 2000.10.22 이창호 수정
+// ★ source :	 FOS.write(_rs.getBytes(u));
+// ★            k = k - 1;
+// ★            u++;
+// ★★★★★★★★★★★★★★★★★★★★★★★★★★★
 		if(_rsmd.getColumnTypeName(u).compareTo("varchar")==0) FOS.write(_rs.getBytes(u));
  		else if(_rsmd.getColumnTypeName(u).compareTo("char")==0) FOS.write(_rs.getBytes(u));
 		else if(_rsmd.getColumnTypeName(u).compareTo("smallint")==0) FOS.write(String.valueOf(_rs.getInt(u)).getBytes());
@@ -754,15 +754,15 @@ public class CXMDataDBModule {
       int u = 1;
       int k = _rsmd.getColumnCount() - 1;
 
-	  long timeValue; // 2000.10.22 ��âȣ �߰�
+	  long timeValue; // 2000.10.22 이창호 추가
             
 	  while (k > 0){
-// �ڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡ�
-// �� 2000.10.22 ��âȣ ����
-// �� source :	 FOS.write(sub_ResultSet.getBytes(u));
-// ��            k = k - 1;
-// ��            u++;
-// �ڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡ�
+// ★★★★★★★★★★★★★★★★★★★★★★★★★★★
+// ★ 2000.10.22 이창호 수정
+// ★ source :	 FOS.write(sub_ResultSet.getBytes(u));
+// ★            k = k - 1;
+// ★            u++;
+// ★★★★★★★★★★★★★★★★★★★★★★★★★★★
                 				
 		if(_rsmd.getColumnTypeName(u).compareTo("varchar")==0) FOS.write(sub_ResultSet.getBytes(u));
 		else if(_rsmd.getColumnTypeName(u).compareTo("char")==0) FOS.write(sub_ResultSet.getBytes(u));
@@ -925,7 +925,7 @@ public class CXMDataDBModule {
           if(_rs.getString(i+1) != null){
             columnValue = _rs.getString(i+1);
             columnValue = _CCT.ascii2ksc(columnValue, _charSet);
-          }else columnValue = "���� �����!!!";
+          }else columnValue = "값이 없어요!!!";
           obj[tt][i] = columnValue;
         }
         tt++;

@@ -67,7 +67,7 @@ public class XMDialogGraphElement extends JDialog
   {
     border1 = BorderFactory.createRaisedBevelBorder();
     panelCenter.setLayout(borderLayout3);
-    buttonStop.setText("Ãë¼Ò");
+    buttonStop.setText("ì·¨ì†Œ");
     buttonStop.addActionListener(new XMDialogGraphElement_buttonStop_actionAdapter(this));
     this.addWindowListener(new XMDialogGraphElement_this_windowAdapter(this));
     panelMain.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));

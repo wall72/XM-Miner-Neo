@@ -175,7 +175,7 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
   	SetCORBA();
   	 System.out.println("dialog_status="+dialog_status);
   	XMDialogDNodeCalculate ddc;
-  	//XMDialogDNodeCalculate ddc = new XMDialogDNodeCalculate(frame,"µ•¿Ã≈Õ ∞ËªÍ(Calculate)",true,m_sDNodeCalculate,this,column_list,column_type);
+  	//XMDialogDNodeCalculate ddc = new XMDialogDNodeCalculate(frame,"Îç∞Ïù¥ÌÑ∞ Í≥ÑÏÇ∞(Calculate)",true,m_sDNodeCalculate,this,column_list,column_type);
   	if (dialog_status==0)
   	{
   	    ddc = new XMDialogDNodeCalculate(frame,"Calculate V1.0",true,m_sDNodeCalculate,this,dcs);
@@ -207,7 +207,7 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
 
   public JDialog CreateDialog(JFrame frame)
   {
-    return(new DNodeDialogPrgBar(frame, "µ•¿Ã≈Õ ∞ËªÍ(Calculate)", true, this));
+    return(new DNodeDialogPrgBar(frame, "Îç∞Ïù¥ÌÑ∞ Í≥ÑÏÇ∞(Calculate)", true, this));
   }
 
   public class ThreadProgress implements Runnable {

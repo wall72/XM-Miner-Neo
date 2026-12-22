@@ -2,8 +2,8 @@
 //Title:        Data Manager
 //Version:
 //Copyright:    Copyright (c) 1999
-//Author:       ÀÌ½ÂÈñ
-//Company:      ´ë¿ìÁ¤º¸½Ã½ºÅÛ
+//Author:       ì´ìŠ¹í¬
+//Company:      ëŒ€ìš°ì •ë³´ì‹œìŠ¤í…œ
 //Description:  Your description
 package xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling;
 
@@ -46,7 +46,7 @@ public class CXMSampling //Sampling Class
   }
 
 // Modified by Sun Jee Hun ---------------------//
-// Ã¼°èÀû Ç¥º» ÃßÃâ¿¡¼­ »ç¿ëµÇ´Â K°ªÀÇ °è»ê(ÀüÃ¼ÀÚ·á / »ùÇÃ¼ö)
+// ì²´ê³„ì  í‘œë³¸ ì¶”ì¶œì—ì„œ ì‚¬ìš©ë˜ëŠ” Kê°’ì˜ ê³„ì‚°(ì „ì²´ìë£Œ / ìƒ˜í”Œìˆ˜)
   public int calKValue(int sampling_number)
   {
 	int K = total_rows / sampling_number;
@@ -55,17 +55,17 @@ public class CXMSampling //Sampling Class
 // ---------------------------------------------//
 
 
-  public int calNumToPer(int i_n) //»ç¿ëÀÚ°¡ ÀÔ·ÂÇÑ ¿­¼ö¸¦ ¹éºĞÀ²·Î ¹Ù²Ù¾î ÁÜ
+  public int calNumToPer(int i_n) //ì‚¬ìš©ìê°€ ì…ë ¥í•œ ì—´ìˆ˜ë¥¼ ë°±ë¶„ìœ¨ë¡œ ë°”ê¾¸ì–´ ì¤Œ
   {
     float s_p = ((i_n*100)/total_rows);
-    int r_s_p = java.lang.Math.round(s_p); //¹éºĞÀ²À» ¹İ¿Ã¸²
+    int r_s_p = java.lang.Math.round(s_p); //ë°±ë¶„ìœ¨ì„ ë°˜ì˜¬ë¦¼
     return r_s_p;
   }
 
-  public int calPerToNum(int i_p) //»ç¿ëÀÚ°¡ ÀÔ·ÂÇÑ ¹éºĞÀ²À» ¿­¼ö·Î ¹Ù²Ù¾î ÁÜ
+  public int calPerToNum(int i_p) //ì‚¬ìš©ìê°€ ì…ë ¥í•œ ë°±ë¶„ìœ¨ì„ ì—´ìˆ˜ë¡œ ë°”ê¾¸ì–´ ì¤Œ
   {
     float s_r = (total_rows*i_p)/100;
-    int r_s_r = java.lang.Math.round(s_r); //¿­¼ö¸¦ ¹İ¿Ã¸²
+    int r_s_r = java.lang.Math.round(s_r); //ì—´ìˆ˜ë¥¼ ë°˜ì˜¬ë¦¼
     return r_s_r;
   }
   
@@ -73,7 +73,7 @@ public class CXMSampling //Sampling Class
   {    
     if (cbox_idx==0)
     {
-      crc = new CXMRedundantCheck(project_name, getByteSize()); //total number¸¦ settingÇÑ ÈÄ ¼±¾ğ
+      crc = new CXMRedundantCheck(project_name, getByteSize()); //total numberë¥¼ settingí•œ í›„ ì„ ì–¸
       crc.fileOpen();
     }
     cis = new CXMIndexSaver();

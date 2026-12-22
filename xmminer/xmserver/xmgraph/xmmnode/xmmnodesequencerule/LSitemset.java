@@ -13,17 +13,17 @@ public class LSitemset {
   Hashtable table = new Hashtable();
 
   static int min_sup;
-  static int num_L1Sequence;    //ÃÑ litem(L1Sequence)¼ö
-  static int num_trans;  //customer-transaction ¼ö
+  static int num_L1Sequence;    //ì´ litem(L1Sequence)ìˆ˜
+  static int num_trans;  //customer-transaction ìˆ˜
 
   private String dataFile;
   private String projectName;
   private String modelName;
   private String projectPath;
 
-  private String transIDFld;  //±âÁØÀÌ µÇ´Â ÇÊµå¸í(transaction ID)
-  private String targetFld;   //item ÇÊµå¸í
-  private String timeFld;     //time ÇÊµå¸í
+  private String transIDFld;  //ê¸°ì¤€ì´ ë˜ëŠ” í•„ë“œëª…(transaction ID)
+  private String targetFld;   //item í•„ë“œëª…
+  private String timeFld;     //time í•„ë“œëª…
 
   public LSitemset(int num, int support, String model, int transNumber, String project, String data, String path){
     projectName = project;
@@ -65,8 +65,8 @@ public class LSitemset {
 
 
   public void itemsDataSaver(){
-    //"items.txt(dataFile.udat)¸¦ »ı¼ºÇÑ´Ù.
-    num_L1Sequence = 0;   //ÃÑ litem(L1Sequence)¼ö (ÇÑ¹ø¸¸ ºÒ·¯Áö¹Ç·Î)
+    //"items.txt(dataFile.udat)ë¥¼ ìƒì„±í•œë‹¤.
+    num_L1Sequence = 0;   //ì´ litem(L1Sequence)ìˆ˜ (í•œë²ˆë§Œ ë¶ˆëŸ¬ì§€ë¯€ë¡œ)
 
     String[] columnList = new String[1];
     columnList[0] = targetFld;
@@ -79,8 +79,8 @@ public class LSitemset {
 
 
   public int readItemList() throws IOException{
-    //metaData file¿¡¼­ ÃÑ transcation ¼ö¸¦ ¾Ë¾Æ³»°í
-    //data fileÀ» ÀĞ¾î ¸ğµç itemµéÀ» items.txt¿¡ ÀúÀåÇÑ´Ù.
+    //metaData fileì—ì„œ ì´ transcation ìˆ˜ë¥¼ ì•Œì•„ë‚´ê³ 
+    //data fileì„ ì½ì–´ ëª¨ë“  itemë“¤ì„ items.txtì— ì €ì¥í•œë‹¤.
     int num_trans;
     CXMGetUniqueColumnValue transData = new CXMGetUniqueColumnValue();
     transData.setFileStatus(projectName, dataFile, transIDFld);
@@ -91,7 +91,7 @@ public class LSitemset {
   }
 
   public void putLitem(int num_litems){
-    //Large 1 Sequence¸¦ table¿¡ ³Ö´Â´Ù...
+    //Large 1 Sequenceë¥¼ tableì— ë„£ëŠ”ë‹¤...
     for(int i = 0; i < num_litems ; i++){
       String item = Integer.toString(i);    //Integer(i).toString();,Integer.toString(i);
       table.put(item, new Integer(0));
@@ -99,8 +99,8 @@ public class LSitemset {
   }
 
   private boolean checkContains(String trans, String itemset){
-    //trans¿¡ itemsetÀÌ Æ÷ÇÔµÇ¸é true¸¦ ¸®ÅÏÇÑ´Ù.
-    //itemsetÀÇ °¢ item°£ÀÇ ¼ø¼­¾øÀÌ ¸ğµç itemÀÌ Æ÷ÇÔµÇ ÀÖ´Â°¡¸¸À» È®ÀÎÇÑ´Ù.
+    //transì— itemsetì´ í¬í•¨ë˜ë©´ trueë¥¼ ë¦¬í„´í•œë‹¤.
+    //itemsetì˜ ê° itemê°„ì˜ ìˆœì„œì—†ì´ ëª¨ë“  itemì´ í¬í•¨ë˜ ìˆëŠ”ê°€ë§Œì„ í™•ì¸í•œë‹¤.
     String item = new String();
     boolean check = true;
 
@@ -115,9 +115,9 @@ public class LSitemset {
     while(tokenizedItemset.hasMoreTokens()){
       item = tokenizedItemset.nextToken();
 
-      //¸ğµç itemÀÌ trans¿¡ substringÀ¸·Î Æ÷ÇÔµÇ¾î ÀÖ´ÂÁö È®ÀÎÇÑ´Ù...
+      //ëª¨ë“  itemì´ transì— substringìœ¼ë¡œ í¬í•¨ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤...
       if(imsi.contains(item) == false){
-      //if(trans.indexOf(item) == -1){     //Æ÷ÇÔµÇ¾î ÀÖÁö ¾ÊÀ¸¸é...
+      //if(trans.indexOf(item) == -1){     //í¬í•¨ë˜ì–´ ìˆì§€ ì•Šìœ¼ë©´...
         check = false;
         break;
       }
@@ -127,7 +127,7 @@ public class LSitemset {
   }
 
   private Hashtable addHashtable(Hashtable child, Hashtable parent){
-    //childÀÇ itemÀ» parent¿¡ Ãß°¡ÇÑ´Ù.
+    //childì˜ itemì„ parentì— ì¶”ê°€í•œë‹¤.
 
     String itemset = new String();
     Integer support;
@@ -144,32 +144,32 @@ public class LSitemset {
   }
 
   public int genLitemset(Hashtable L1sequence) throws IOException{
-    //large 1-sequence(ex)40,70)¸¦ ±¸ÇÏ±âÀ§ÇØ È£ÃâµÇ´Â ÇÔ¼ö
+    //large 1-sequence(ex)40,70)ë¥¼ êµ¬í•˜ê¸°ìœ„í•´ í˜¸ì¶œë˜ëŠ” í•¨ìˆ˜
     int num_litems;
 
     getSupport();
-    num_litems = getLargeItemset();     //small itemsetÀº table¿¡¼­ »èÁ¦ÇÑ´Ù.
+    num_litems = getLargeItemset();     //small itemsetì€ tableì—ì„œ ì‚­ì œí•œë‹¤.
 
-    //ÀÌ¹ø pass¿¡¼­ ±¸ÇØÁø large 1-sequence¸¦ Hashtable L1sequence¿¡ Ãß°¡ÇÑ´Ù.
+    //ì´ë²ˆ passì—ì„œ êµ¬í•´ì§„ large 1-sequenceë¥¼ Hashtable L1sequenceì— ì¶”ê°€í•œë‹¤.
     addHashtable(table, L1sequence);
 
-    return num_litems;  //±¸ÇØÁø L1Sequence ¼ö¸¦ ¸®ÅÏ
+    return num_litems;  //êµ¬í•´ì§„ L1Sequence ìˆ˜ë¥¼ ë¦¬í„´
   }
 
   public int genLitemset2() throws IOException{
-    //large 1-sequence·Î transform&mappingµÈ nctrans.txtÆÄÀÏÀ» °¡Áö°í
-    //large k-sequence(k>=2)¸¦ ±¸ÇÏ±âÀ§ÇØ È£ÃâµÇ´Â ÇÔ¼ö
+    //large 1-sequenceë¡œ transform&mappingëœ nctrans.txtíŒŒì¼ì„ ê°€ì§€ê³ 
+    //large k-sequence(k>=2)ë¥¼ êµ¬í•˜ê¸°ìœ„í•´ í˜¸ì¶œë˜ëŠ” í•¨ìˆ˜
     int num_litems;
 
     getSupport2();
-    num_litems = getLargeItemset();      //small itemsetÀº table¿¡¼­ »èÁ¦ÇÑ´Ù.
+    num_litems = getLargeItemset();      //small itemsetì€ tableì—ì„œ ì‚­ì œí•œë‹¤.
 
     return num_litems;
   }
 
   private void getSupport() throws IOException{
-    //transactionÀ» ÀĞ¾î Ct¸¦ Ã£°í, HashtableÀÇ ÇØ´ç support¸¦ Áõ°¡½ÃÅ²´Ù.
-    //large 1-sequence¸¦ Ã£±âÀ§ÇØ È£ÃâµÇ´Â ÇÔ¼ö
+    //transactionì„ ì½ì–´ Ctë¥¼ ì°¾ê³ , Hashtableì˜ í•´ë‹¹ supportë¥¼ ì¦ê°€ì‹œí‚¨ë‹¤.
+    //large 1-sequenceë¥¼ ì°¾ê¸°ìœ„í•´ í˜¸ì¶œë˜ëŠ” í•¨ìˆ˜
     String itemset, trans;
     Vector cusSequence, containedItemset;
     String transLine;
@@ -177,10 +177,10 @@ public class LSitemset {
     CXMTableReader transData2 = new CXMTableReader();  //transaction data file
     transData2.setFileStatus(projectName, modelName + "_seq_trans");
 
-    for(int t = 0; t < num_trans; t++){  //transaction ¼ö
+    for(int t = 0; t < num_trans; t++){  //transaction ìˆ˜
       cusSequence = new Vector();
 
-      //cxmtable¿¡¼­ ÇÏ³ªÀÇ customer-transactionÀ» ÀĞ¾î transaction Vector¿¡ ÀúÀåÇÑ´Ù.
+      //cxmtableì—ì„œ í•˜ë‚˜ì˜ customer-transactionì„ ì½ì–´ transaction Vectorì— ì €ì¥í•œë‹¤.
       transLine = transData2.getString(t + 1);  //ex)"Juice;Cider,Water;Beer,Coke"
       StringTokenizer tokened_trans = new StringTokenizer(transLine, ";");
       while(tokened_trans.hasMoreTokens()){
@@ -192,10 +192,10 @@ public class LSitemset {
       int numCt = containedItemset.size();
       for(int i=0; i < numCt; i++){
         itemset = (String)containedItemset.elementAt(i);
-        if(table.containsKey(itemset)){   //table¿¡ itemsetÀÌ ÀúÀåµÇ¾î ÀÖÀ¸¸é
+        if(table.containsKey(itemset)){   //tableì— itemsetì´ ì €ì¥ë˜ì–´ ìˆìœ¼ë©´
           Integer sup = (Integer)table.get(itemset);
           int sup_tmp = sup.intValue();
-          sup_tmp++;                    //ÇØ´ç itemÀÇ support¸¦ Áõ°¡½ÃÅ²´Ù.
+          sup_tmp++;                    //í•´ë‹¹ itemì˜ supportë¥¼ ì¦ê°€ì‹œí‚¨ë‹¤.
           sup = new Integer(sup_tmp);
           table.put(itemset, sup);
         }//end if
@@ -208,27 +208,27 @@ public class LSitemset {
   }
 
   public void getSupport2() throws IOException{
-    //nctrans.txtÆÄÀÏ¿¡¼­ transactionÀ» ÀĞ¾î Ct¸¦ Ã£°í, HashtableÀÇ ÇØ´ç support¸¦ Áõ°¡½ÃÅ²´Ù.
-    //large k-sequence(k>=2)¸¦ Ã£±âÀ§ÇØ È£ÃâµÇ´Â ÇÔ¼ö(nctrans.txt)
+    //nctrans.txtíŒŒì¼ì—ì„œ transactionì„ ì½ì–´ Ctë¥¼ ì°¾ê³ , Hashtableì˜ í•´ë‹¹ supportë¥¼ ì¦ê°€ì‹œí‚¨ë‹¤.
+    //large k-sequence(k>=2)ë¥¼ ì°¾ê¸°ìœ„í•´ í˜¸ì¶œë˜ëŠ” í•¨ìˆ˜(nctrans.txt)
     FileInputStream db_file = new FileInputStream(projectPath + projectName + "/" + modelName + "_nctrans.txt");
 	BufferedReader db_data = new BufferedReader(new InputStreamReader(db_file));
 
     String line = new String();
 
-    // num_items°¡ 2ÀÌ»óÀÏ ¶§
+    // num_itemsê°€ 2ì´ìƒì¼ ë•Œ
     Vector containedItemset; // = new Vector();
     String itemset = new String();
 
     while((line = db_data.readLine()) != null){   //c:\test\nctrans.txt
-      containedItemset = containedItemsets2(line);    //Ct¸¦ ±¸ÇÑ´Ù.
+      containedItemset = containedItemsets2(line);    //Ctë¥¼ êµ¬í•œë‹¤.
       int numCt = containedItemset.size();
 
       for(int i=0; i < numCt; i++){
         itemset = (String)containedItemset.elementAt(i);
-        if(table.containsKey(itemset)){   //table¿¡ itemsetÀÌ ÀúÀåµÇ¾î ÀÖÀ¸¸é
+        if(table.containsKey(itemset)){   //tableì— itemsetì´ ì €ì¥ë˜ì–´ ìˆìœ¼ë©´
           Integer sup = (Integer)table.get(itemset);
           int sup_tmp = sup.intValue();
-          sup_tmp++;                    //ÇØ´ç itemÀÇ support¸¦ Áõ°¡½ÃÅ²´Ù.
+          sup_tmp++;                    //í•´ë‹¹ itemì˜ supportë¥¼ ì¦ê°€ì‹œí‚¨ë‹¤.
           sup = new Integer(sup_tmp);
           table.put(itemset, sup);
         }//end if
@@ -240,7 +240,7 @@ public class LSitemset {
   }
 
   private Vector containedItemsets(Vector cusSequence){
-    //tableÀÇ itemsetµé Áß ÇØ´ç cusSequenceÀÇ subsetÀÎ °ÍÀ» Ã£¾Æ Vector¿¡ ÀúÀåÇÑ´Ù.
+    //tableì˜ itemsetë“¤ ì¤‘ í•´ë‹¹ cusSequenceì˜ subsetì¸ ê²ƒì„ ì°¾ì•„ Vectorì— ì €ì¥í•œë‹¤.
     String trans = new String();
     String item = new String();
     String itemset = new String();
@@ -260,12 +260,12 @@ public class LSitemset {
         while(tokenizedItemset.hasMoreTokens()){
           item = tokenizedItemset.nextToken();
 
-          //¸ğµç itemÀÌ cusSequence¿¡ substringÀ¸·Î Æ÷ÇÔµÇ¾î ÀÖ´ÂÁö È®ÀÎÇÑ´Ù...
+          //ëª¨ë“  itemì´ cusSequenceì— substringìœ¼ë¡œ í¬í•¨ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤...
           if( checkContains(trans, item) == false){
-            continue outsideLoop;   //Æ÷ÇÔµÇÁö ¾ÊÀ¸¸é ´ÙÀ½ itemsetÀ¸·Î ³Ñ¾î°£´Ù.
+            continue outsideLoop;   //í¬í•¨ë˜ì§€ ì•Šìœ¼ë©´ ë‹¤ìŒ itemsetìœ¼ë¡œ ë„˜ì–´ê°„ë‹¤.
           }
         }//end while
-        //itemÀÌ trans¿¡ Æ÷ÇÔµÇ¾î ÀÖÀ¸¸é ÀÌ¹Ì ÀúÀåµÇ¾î ÀÖ´ÂÁö È®ÀÎÇÑ´Ù.
+        //itemì´ transì— í¬í•¨ë˜ì–´ ìˆìœ¼ë©´ ì´ë¯¸ ì €ì¥ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤.
         if(containedItemset.contains(itemset) == false){
           containedItemset.addElement(itemset);
         }
@@ -276,21 +276,21 @@ public class LSitemset {
   }
 
   private Vector containedItemsets2(String cusSequence){
-    //tableÀÇ itemsetµé Áß ÇØ´ç cusSequenceÀÇ subset(Ct)ÀÎ °ÍÀ» Ã£¾Æ Vector¿¡ ÀúÀåÇÑ´Ù.
-    //large k-sequence(k>=2)¸¦ Ã£±âÀ§ÇØ È£ÃâµÇ´Â ÇÔ¼ö
+    //tableì˜ itemsetë“¤ ì¤‘ í•´ë‹¹ cusSequenceì˜ subset(Ct)ì¸ ê²ƒì„ ì°¾ì•„ Vectorì— ì €ì¥í•œë‹¤.
+    //large k-sequence(k>=2)ë¥¼ ì°¾ê¸°ìœ„í•´ í˜¸ì¶œë˜ëŠ” í•¨ìˆ˜
     String trans = new String();
     String item = new String();
     String itemset = new String();
 
-    boolean itemCheck = false;    //itemÀ» checkÇß³ª?
-    boolean itemExist = false;    //itemÀÌ trans¿¡ Á¸ÀçÇÏ³ª?
+    boolean itemCheck = false;    //itemì„ checkí–ˆë‚˜?
+    boolean itemExist = false;    //itemì´ transì— ì¡´ì¬í•˜ë‚˜?
 
     Vector containedItemset = new Vector();
 
     Enumeration itemsets = table.keys();
     while(itemsets.hasMoreElements()){
-      //°¢ itemsetÀ» testÇÏ±â À§ÇØ ¸ÇÃ³À½ transactionÀ¸·Î ÀÌµ¿ÇÑ´Ù.
-      //itemsets¿¡´Â ';'°¡ ¾ø´Ù.
+      //ê° itemsetì„ testí•˜ê¸° ìœ„í•´ ë§¨ì²˜ìŒ transactionìœ¼ë¡œ ì´ë™í•œë‹¤.
+      //itemsetsì—ëŠ” ';'ê°€ ì—†ë‹¤.
       StringTokenizer tokenizedCusSequence = new StringTokenizer(cusSequence, ";");
 
       itemset = (String)itemsets.nextElement();
@@ -303,14 +303,14 @@ public class LSitemset {
 
         while(tokenizedCusSequence.hasMoreTokens()){
           trans = tokenizedCusSequence.nextToken();
-          //itemÀÌ cusSequence¿¡ Æ÷ÇÔµÇ¾î ÀÖÁö ¾ÊÀ¸¸é,
-          //next trans¿¡ ÇöÀç itemÀÌ Æ÷ÇÔµÇ¾î ÀÖ´ÂÁö È®ÀÎÇÑ´Ù..
+          //itemì´ cusSequenceì— í¬í•¨ë˜ì–´ ìˆì§€ ì•Šìœ¼ë©´,
+          //next transì— í˜„ì¬ itemì´ í¬í•¨ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤..
           if( checkContains(trans, item) == false){
             itemExist = false;
             itemCheck = true;
           }
-          //itemÀÌ cusSequence¿¡ Æ÷ÇÔµÇ¾î ÀÖÀ¸¸é,
-          //next itemÀÌ next trans¿¡ Æ÷ÇÔµÇ¾î ÀÖ´ÂÁö È®ÀÎÇÑ´Ù..
+          //itemì´ cusSequenceì— í¬í•¨ë˜ì–´ ìˆìœ¼ë©´,
+          //next itemì´ next transì— í¬í•¨ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤..
           else{
             itemExist = true;
             itemCheck = true;
@@ -319,10 +319,10 @@ public class LSitemset {
         }//end while(trans)
       }//end while(item)
 
-      //¸¶Áö¸· item±îÁö Æ÷ÇÔµÇ¾î ÀÖÀ¸¸é ÀúÀåÇÑ´Ù.
+      //ë§ˆì§€ë§‰ itemê¹Œì§€ í¬í•¨ë˜ì–´ ìˆìœ¼ë©´ ì €ì¥í•œë‹¤.
       if(itemExist && itemCheck){
         containedItemset.addElement(itemset);
-        itemExist = false;      //ÃÊ±âÈ­
+        itemExist = false;      //ì´ˆê¸°í™”
       }
     }//end while(itemset)
 
@@ -331,16 +331,16 @@ public class LSitemset {
 
 
   public int aprioriGen(LSitemset Candiset){
-    //candidate itemsetsÀ» ±¸ÇÑ´ÙÀ½ ±¸ÇØÁø itemsetÀÇ ¼ö¸¦ ¸®ÅÏÇÑ´Ù.
+    //candidate itemsetsì„ êµ¬í•œë‹¤ìŒ êµ¬í•´ì§„ itemsetì˜ ìˆ˜ë¥¼ ë¦¬í„´í•œë‹¤.
     String pitemset = new String();
     String qitemset = new String();
     String temp = new String();
 
-    if(num_items == 1){   // 1°³ÀÇ itemÀ¸·Î ÀÌ·ç¾îÁø itemset¿¡¼­..
+    if(num_items == 1){   // 1ê°œì˜ itemìœ¼ë¡œ ì´ë£¨ì–´ì§„ itemsetì—ì„œ..
       int num_keys = table.size();
       String[] items = new String[num_keys];
 
-      //itemsÀ» ¼ÒÆÃÇÑ´Ù.
+      //itemsì„ ì†ŒíŒ…í•œë‹¤.
       int j = 0;
       Enumeration itemsets = table.keys();
       while(itemsets.hasMoreElements()){
@@ -348,7 +348,7 @@ public class LSitemset {
       }
       Arrays.sort(items);
 
-      //String items[]À» °¡Áö°í joinÀÛ¾÷À» ½ÇÇàÇÑ´Ù.
+      //String items[]ì„ ê°€ì§€ê³  joinì‘ì—…ì„ ì‹¤í–‰í•œë‹¤.
       for(int i = 0; i < num_keys; i++){
         for(int k=i+1; k < num_keys; k++){
           pitemset = items[i];
@@ -357,11 +357,11 @@ public class LSitemset {
           Candiset.table.put(temp, new Integer(0));
         }
       }//end for
-    }else{     // num_items°¡ 2ÀÌ»óÀÏ ¶§
+    }else{     // num_itemsê°€ 2ì´ìƒì¼ ë•Œ
       Vector candiset = join();
       candiset = prune(candiset);
 
-      //LitemsetÇü candidate itemset¿¡ ÀúÀåÇÑ´Ù.
+      //Litemsetí˜• candidate itemsetì— ì €ì¥í•œë‹¤.
       int num_candisets = candiset.size();
       for(int i=0; i < num_candisets; i++){
         temp = (String)candiset.elementAt(i);
@@ -373,16 +373,16 @@ public class LSitemset {
   }
 
   public int aprioriGen2(LSitemset Candiset){
-    //candidate itemsetsÀ» ±¸ÇÑ´ÙÀ½ ±¸ÇØÁø itemsetÀÇ ¼ö¸¦ ¸®ÅÏÇÑ´Ù.
+    //candidate itemsetsì„ êµ¬í•œë‹¤ìŒ êµ¬í•´ì§„ itemsetì˜ ìˆ˜ë¥¼ ë¦¬í„´í•œë‹¤.
     String pitemset = new String();
     String qitemset = new String();
     String temp = new String();
 
-    if(num_items == 1){   // 1°³ÀÇ itemÀ¸·Î ÀÌ·ç¾îÁø itemset¿¡¼­..
+    if(num_items == 1){   // 1ê°œì˜ itemìœ¼ë¡œ ì´ë£¨ì–´ì§„ itemsetì—ì„œ..
       int num_keys = table.size();
       String[] items = new String[num_keys];
 
-      //itemsÀ» ¼ÒÆÃÇÑ´Ù.
+      //itemsì„ ì†ŒíŒ…í•œë‹¤.
       int j = 0;
       Enumeration itemsets = table.keys();
       while(itemsets.hasMoreElements()){
@@ -390,7 +390,7 @@ public class LSitemset {
       }
       Arrays.sort(items);
 
-      //String items[]À» °¡Áö°í joinÀÛ¾÷À» ½ÇÇàÇÑ´Ù.
+      //String items[]ì„ ê°€ì§€ê³  joinì‘ì—…ì„ ì‹¤í–‰í•œë‹¤.
       for(int i = 0; i < num_keys; i++){
         for(int k=i+1; k < num_keys; k++){
           pitemset = items[i];
@@ -398,16 +398,16 @@ public class LSitemset {
           temp = pitemset + "," + qitemset;
           Candiset.table.put(temp, new Integer(0));
 
-          //¼ø¼­¹Ù²Û candidate sequenceµµ ÀúÀåÇÑ´Ù.
+          //ìˆœì„œë°”ê¾¼ candidate sequenceë„ ì €ì¥í•œë‹¤.
           temp = qitemset + "," + pitemset;
           Candiset.table.put(temp, new Integer(0));
         }
       }//end for
-    }else{     // num_items°¡ 2ÀÌ»óÀÏ ¶§
+    }else{     // num_itemsê°€ 2ì´ìƒì¼ ë•Œ
       Vector candiset = join();
       candiset = prune(candiset);
 
-      //LitemsetÇü candidate itemset¿¡ ÀúÀåÇÑ´Ù.
+      //Litemsetí˜• candidate itemsetì— ì €ì¥í•œë‹¤.
       int num_candisets = candiset.size();
       for(int i=0; i < num_candisets; i++){
         temp = (String)candiset.elementAt(i);
@@ -420,17 +420,17 @@ public class LSitemset {
   }
 
   private Vector join() throws IndexOutOfBoundsException{
-    //tableÀÇ itemsetµéÀ» joinÇÏ¿© ÀÓ½Ã candidate itemsetÀ» »ı¼ºÇÑ´Ù.
+    //tableì˜ itemsetë“¤ì„ joiní•˜ì—¬ ì„ì‹œ candidate itemsetì„ ìƒì„±í•œë‹¤.
     Vector candiset = new Vector();
     String temp;
     String cmp_itemset = new String();
-    int capacityIncrement = 0;   //String itemsets[]º¯¼öÀÇ Áõ°¡·®
-    //k-1°³±îÁöÀÇ itemsÀÌ µ¿ÀÏÇÑ itemsetµéÀ» sortÇÏ±â À§ÇØ ¸ğ¾ÆµÑ º¯¼ö
-    //µ¿ÀûÀ¸·Î ÇÒ´çÇÏ´Â °Å »ı°¢ÇØº¸±â..!(system.arraycopy)
-    int i;        //k-1°³±îÁöÀÇ itemsÀÌ µ¿ÀÏÇÑ itemsetµéÀÌ ¸î°³ÀÎÁö Ã¼Å©ÇÒ º¯¼ö
-    int index;    //k-1°³±îÁöÀÇ itemsÀ» ±¸ºĞÇÏ±â À§ÇÑ º¯¼ö
+    int capacityIncrement = 0;   //String itemsets[]ë³€ìˆ˜ì˜ ì¦ê°€ëŸ‰
+    //k-1ê°œê¹Œì§€ì˜ itemsì´ ë™ì¼í•œ itemsetë“¤ì„ sortí•˜ê¸° ìœ„í•´ ëª¨ì•„ë‘˜ ë³€ìˆ˜
+    //ë™ì ìœ¼ë¡œ í• ë‹¹í•˜ëŠ” ê±° ìƒê°í•´ë³´ê¸°..!(system.arraycopy)
+    int i;        //k-1ê°œê¹Œì§€ì˜ itemsì´ ë™ì¼í•œ itemsetë“¤ì´ ëª‡ê°œì¸ì§€ ì²´í¬í•  ë³€ìˆ˜
+    int index;    //k-1ê°œê¹Œì§€ì˜ itemsì„ êµ¬ë¶„í•˜ê¸° ìœ„í•œ ë³€ìˆ˜
 
-    //tableÀÇ itemsetsÀ» VectorÇü º¯¼ö·Î º¹»çÇÑ´Ù.
+    //tableì˜ itemsetsì„ Vectorí˜• ë³€ìˆ˜ë¡œ ë³µì‚¬í•œë‹¤.
     Vector table_tmp = new Vector();
     Enumeration itemsets_tmp = table.keys();
     while(itemsets_tmp.hasMoreElements()){
@@ -438,10 +438,10 @@ public class LSitemset {
       table_tmp.addElement(temp);
     }
 
-    //º¹»çµÈ VectorÇü º¯¼ö table_tmp¸¦ °¡Áö°í ÇÏ³ª¾¿ ²¨³»¿Â´Ù.
+    //ë³µì‚¬ëœ Vectorí˜• ë³€ìˆ˜ table_tmpë¥¼ ê°€ì§€ê³  í•˜ë‚˜ì”© êº¼ë‚´ì˜¨ë‹¤.
     itemsets_tmp = table_tmp.elements();
-    while(table_tmp.isEmpty() == false){ //empty°¡ ¾Æ´Ò µ¿¾È...
-      String itemsets[] = new String[10];   //k-1±îÁöÀÇ itemÀÌ µ¿ÀÏÇÑ itemsetÀ» ¸ğ¾ÆµÑ º¯¼ö
+    while(table_tmp.isEmpty() == false){ //emptyê°€ ì•„ë‹ ë™ì•ˆ...
+      String itemsets[] = new String[10];   //k-1ê¹Œì§€ì˜ itemì´ ë™ì¼í•œ itemsetì„ ëª¨ì•„ë‘˜ ë³€ìˆ˜
       i = 0;
       capacityIncrement = 0;
       itemsets_tmp = table_tmp.elements();
@@ -450,19 +450,19 @@ public class LSitemset {
       capacityIncrement = capacityIncrement + 1;
 
       index = temp.lastIndexOf(',');
-      cmp_itemset = temp.substring(0, index + 1);   //','±îÁö Æ÷ÇÔµÈ cmp_itemset
+      cmp_itemset = temp.substring(0, index + 1);   //','ê¹Œì§€ í¬í•¨ëœ cmp_itemset
 
-      //cmp_itemset ºÎºĞÀÌ µ¿ÀÏÇÑ itemsetµéÀ» ±¸ÇÏ¿© itemsets[]¿¡ ÀúÀåÇÑ´Ù.
+      //cmp_itemset ë¶€ë¶„ì´ ë™ì¼í•œ itemsetë“¤ì„ êµ¬í•˜ì—¬ itemsets[]ì— ì €ì¥í•œë‹¤.
       while(itemsets_tmp.hasMoreElements()){
         temp = (String)itemsets_tmp.nextElement();
-        //itemset_tmp°¡ qitemsetÀÌ µÉ ¼ö ÀÖ´ÂÁö È®ÀÎÇÑ´Ù.
-        if(temp.indexOf(cmp_itemset) == 0){   //k-1°³±îÁöÀÇ itemsÀÌ µ¿ÀÏÇÏ´Ù¸é,
+        //itemset_tmpê°€ qitemsetì´ ë  ìˆ˜ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤.
+        if(temp.indexOf(cmp_itemset) == 0){   //k-1ê°œê¹Œì§€ì˜ itemsì´ ë™ì¼í•˜ë‹¤ë©´,
           itemsets[i++] = temp;
 
-          //capacityIncrement°¡ 10ÀÌ µÇ¸é ¸Ş¸ğ¸®¸¦ ´Ã·ÁÁØ´Ù...!!
+          //capacityIncrementê°€ 10ì´ ë˜ë©´ ë©”ëª¨ë¦¬ë¥¼ ëŠ˜ë ¤ì¤€ë‹¤...!!
           capacityIncrement = capacityIncrement + 1;
           if(capacityIncrement == 10){
-            capacityIncrement = 0;            //´Ù½Ã 0À¸·Î ÃÊ±âÈ­
+            capacityIncrement = 0;            //ë‹¤ì‹œ 0ìœ¼ë¡œ ì´ˆê¸°í™”
 
             int oldCapacity = itemsets.length;
             String oldData[] = itemsets;
@@ -472,9 +472,9 @@ public class LSitemset {
           }
         }
       }//end while
-      Arrays.sort(itemsets, 0, i);     //String itemsets[]À» ¼ÒÆÃÇÑ´Ù.(i-1)???
+      Arrays.sort(itemsets, 0, i);     //String itemsets[]ì„ ì†ŒíŒ…í•œë‹¤.(i-1)???
 
-      //String itemsets[]À» °¡Áö°í, ½ÇÁ¦ joinÀÛ¾÷À» ½ÇÇàÇÑ´Ù.
+      //String itemsets[]ì„ ê°€ì§€ê³ , ì‹¤ì œ joinì‘ì—…ì„ ì‹¤í–‰í•œë‹¤.
       String pitemset, qitemset;
 
       for(int j=0; j < i; j++){
@@ -485,12 +485,12 @@ public class LSitemset {
           qitemset = itemsets[k];
 
           index = pitemset.lastIndexOf(',');
-          temp += pitemset.substring(index+1) + ","; //pitemsetÀÇ ¸¶Áö¸· item Ãß°¡
+          temp += pitemset.substring(index+1) + ","; //pitemsetì˜ ë§ˆì§€ë§‰ item ì¶”ê°€
 
           index = qitemset.lastIndexOf(',');
-          temp += qitemset.substring(index+1);  //qitemsetÀÇ ¸¶Áö¸· item Ãß°¡
+          temp += qitemset.substring(index+1);  //qitemsetì˜ ë§ˆì§€ë§‰ item ì¶”ê°€
 
-          candiset.addElement(temp);     //Vector º¯¼ö¿¡ ÀúÀå
+          candiset.addElement(temp);     //Vector ë³€ìˆ˜ì— ì €ì¥
         }
       }//end for
       for(int j=0; j < i; j++){
@@ -503,9 +503,9 @@ public class LSitemset {
   }
 
   private Vector prune(Vector candiset){
-    //joinÀ¸·Î »ı¼ºµÈ itemsetµéÀ» tableÀÇ itemset°ú ºñ±³ÇÏ¿©
-    //tableÀÇ itemsetÀÇ subsetÀÌ ¾Æ´Ï¸é pruningÇÑ´Ù.
-    //candiset : joinÀ¸·Î »ı¼ºµÈ itemsets
+    //joinìœ¼ë¡œ ìƒì„±ëœ itemsetë“¤ì„ tableì˜ itemsetê³¼ ë¹„êµí•˜ì—¬
+    //tableì˜ itemsetì˜ subsetì´ ì•„ë‹ˆë©´ pruningí•œë‹¤.
+    //candiset : joinìœ¼ë¡œ ìƒì„±ëœ itemsets
 
     int num_candisets = candiset.size();
 
@@ -514,12 +514,12 @@ public class LSitemset {
       Vector subsets = subset(itemset);
 
       int num_subsets = subsets.size();
-      //num_subsets°³ÀÇ subset ¸ğµÎ table¿¡ Æ÷ÇÔµÇ¾î ÀÖ¾î¾ß
-      //candisetÀÇ itemsetÀ» pruning½ÃÅ°Áö ¾Ê´Â´Ù.
+      //num_subsetsê°œì˜ subset ëª¨ë‘ tableì— í¬í•¨ë˜ì–´ ìˆì–´ì•¼
+      //candisetì˜ itemsetì„ pruningì‹œí‚¤ì§€ ì•ŠëŠ”ë‹¤.
       for(int j=0; j < num_subsets; j++){
         String subset = (String)subsets.elementAt(j);
-        if(table.containsKey(subset) == false){ //subsetÀÌ table¿¡ Æ÷ÇÔµÇÁö ¾ÊÀ¸¸é,
-          candiset.remove(i);          //ÇØ´ç candidate itemsetÀ» »èÁ¦ÇÑ´Ù.
+        if(table.containsKey(subset) == false){ //subsetì´ tableì— í¬í•¨ë˜ì§€ ì•Šìœ¼ë©´,
+          candiset.remove(i);          //í•´ë‹¹ candidate itemsetì„ ì‚­ì œí•œë‹¤.
           i--;
           num_candisets--;
           break;
@@ -531,7 +531,7 @@ public class LSitemset {
   }
 
   public static Vector subset(String itemset){
-    //¸ğµç °¡´ÉÇÑ k-1°³ÀÇ items·Î ÀÌ·ç¾îÁø subsetÀ» ±¸ÇÑ´Ù.
+    //ëª¨ë“  ê°€ëŠ¥í•œ k-1ê°œì˜ itemsë¡œ ì´ë£¨ì–´ì§„ subsetì„ êµ¬í•œë‹¤.
     Vector items = new Vector();
     Vector subsets = new Vector();
     String temp;
@@ -542,7 +542,7 @@ public class LSitemset {
       items.addElement(temp);
     }
     int s = items.size();
-    //item_tmpÀ» ¸¶Áö¸·²¨ºÎÅÍ Á¦°ÅÇØ°¡¸ç subsetÀ» »ı¼ºÇÑ´Ù.
+    //item_tmpì„ ë§ˆì§€ë§‰êº¼ë¶€í„° ì œê±°í•´ê°€ë©° subsetì„ ìƒì„±í•œë‹¤.
     Vector items_tmp = (Vector)items.clone();
     for(int i = s-1; i > -1; i--){
       items_tmp.remove(i);
@@ -553,14 +553,14 @@ public class LSitemset {
       }
       temp = temp.substring(0, temp.length() - 1);
 
-      subsets.addElement(temp);   //ÇÏ³ªÀÇ subsetÀ» Ãß°¡ÇÑ´Ù.
+      subsets.addElement(temp);   //í•˜ë‚˜ì˜ subsetì„ ì¶”ê°€í•œë‹¤.
       items_tmp = (Vector)items.clone();
     }
     return subsets;
   }
 
   public int getLargeItemset(){
-    //ÇöÀç itemset Áß largeÀÎ °Í¸¸À» °ñ¶ó³½´Ù.
+    //í˜„ì¬ itemset ì¤‘ largeì¸ ê²ƒë§Œì„ ê³¨ë¼ë‚¸ë‹¤.
     String itemset = new String();
     Integer sup;
     int sup_tmp;
@@ -572,16 +572,16 @@ public class LSitemset {
       sup_tmp = sup.intValue();
 
       if(sup_tmp < min_sup){
-        table.remove(itemset);   //small itemsetÀº Hashtable¿¡¼­ »èÁ¦ÇÑ´Ù.
+        table.remove(itemset);   //small itemsetì€ Hashtableì—ì„œ ì‚­ì œí•œë‹¤.
       }
     }//end while
 
-    return table.size();     //large itemsetÀÇ °³¼ö¸¦ ¸®ÅÏÇÑ´Ù.
+    return table.size();     //large itemsetì˜ ê°œìˆ˜ë¥¼ ë¦¬í„´í•œë‹¤.
   }
 
 
   public static int getNumItem(String itemset){
-    //¸î°³ÀÇ itemÀ¸·Î ÀÌ·ç¾îÁ³´ÂÁö ±× ¼ö¸¦ ¸®ÅÏÇÑ´Ù.
+    //ëª‡ê°œì˜ itemìœ¼ë¡œ ì´ë£¨ì–´ì¡ŒëŠ”ì§€ ê·¸ ìˆ˜ë¥¼ ë¦¬í„´í•œë‹¤.
     StringTokenizer tokenized_line = new StringTokenizer(itemset, ",");
     int num = tokenized_line.countTokens();
 
@@ -590,15 +590,15 @@ public class LSitemset {
 
 
   private void writeItemset_imsi(String fname) throws IOException{
-    //ÆÄÀÏ¿¡ mapping_number¿Í itemset°ú support¸¦ ÀúÀåÇÑ´Ù.
-    //getL1Sequence()ÀÇ pass¸¸Å­ È£ÃâµÇ¾î L1set.txt C1set.txt µîÀ»¸¦ ÀúÀåÇÒ¶§ ¾²ÀÎ´Ù.
+    //íŒŒì¼ì— mapping_numberì™€ itemsetê³¼ supportë¥¼ ì €ì¥í•œë‹¤.
+    //getL1Sequence()ì˜ passë§Œí¼ í˜¸ì¶œë˜ì–´ L1set.txt C1set.txt ë“±ì„ë¥¼ ì €ì¥í• ë•Œ ì“°ì¸ë‹¤.
     RandomAccessFile litemFile = new RandomAccessFile(fname, "rw");
     long fp;
 
     fp = litemFile.length();
-    litemFile.seek(fp);       //fileÀÇ ³¡À¸·Î ÀÌµ¿
+    litemFile.seek(fp);       //fileì˜ ëìœ¼ë¡œ ì´ë™
 
-    String temp = new String();    //lineÀ» ÀúÀåÇÒ ÀÓ½Ã º¯¼ö
+    String temp = new String();    //lineì„ ì €ì¥í•  ì„ì‹œ ë³€ìˆ˜
     String itemset = new String();
     Integer sup;
     int sup_tmp;
@@ -618,15 +618,15 @@ public class LSitemset {
 
 
   public void writeItemset(String fname) throws IOException{
-    //ÆÄÀÏ¿¡ mapping_number¿Í itemset°ú support¸¦ ÀúÀåÇÑ´Ù.
-    //getL1Sequence()ÀÇ pass¸¸Å­ È£ÃâµÇ¾î LS1set.txt¸¦ ÀúÀåÇÒ¶§¸¸ ¾²ÀÎ´Ù.
+    //íŒŒì¼ì— mapping_numberì™€ itemsetê³¼ supportë¥¼ ì €ì¥í•œë‹¤.
+    //getL1Sequence()ì˜ passë§Œí¼ í˜¸ì¶œë˜ì–´ LS1set.txtë¥¼ ì €ì¥í• ë•Œë§Œ ì“°ì¸ë‹¤.
     RandomAccessFile litemFile = new RandomAccessFile(fname, "rw");
     long fp;
 
     fp = litemFile.length();
-    litemFile.seek(fp);       //fileÀÇ ³¡À¸·Î ÀÌµ¿
+    litemFile.seek(fp);       //fileì˜ ëìœ¼ë¡œ ì´ë™
 
-    String temp = new String();    //lineÀ» ÀúÀåÇÒ ÀÓ½Ã º¯¼ö
+    String temp = new String();    //lineì„ ì €ì¥í•  ì„ì‹œ ë³€ìˆ˜
     String itemset = new String();
     Integer sup;
     int sup_tmp;
@@ -637,9 +637,9 @@ public class LSitemset {
       sup = (Integer)table.get(itemset);
       sup_tmp = sup.intValue();
 
-      //»ı¼ºµÈ Large 1-sequence¸¦ Vector L1sequence¿¡ ÀúÀåÇÑ´Ù.
+      //ìƒì„±ëœ Large 1-sequenceë¥¼ Vector L1sequenceì— ì €ì¥í•œë‹¤.
       temp = num_L1Sequence + ";" + sup_tmp + ";(" + itemset + ")" +  "\r\n";
-      num_L1Sequence++;     //mapping number¸¦ Áõ°¡½ÃÅ²´Ù.
+      num_L1Sequence++;     //mapping numberë¥¼ ì¦ê°€ì‹œí‚¨ë‹¤.
       litemFile.writeBytes(temp);
     }
     
@@ -648,14 +648,14 @@ public class LSitemset {
 
 
   public void writeItemset2(String fname) throws IOException{
-    //ÆÄÀÏ¿¡ itemset°ú support¸¦ ÀúÀåÇÑ´Ù.
+    //íŒŒì¼ì— itemsetê³¼ supportë¥¼ ì €ì¥í•œë‹¤.
     RandomAccessFile litemFile = new RandomAccessFile(fname, "rw");
     long fp;
 
     fp = litemFile.length();
-    litemFile.seek(fp);       //fileÀÇ ³¡À¸·Î ÀÌµ¿
+    litemFile.seek(fp);       //fileì˜ ëìœ¼ë¡œ ì´ë™
 
-    String temp = new String();    //lineÀ» ÀúÀåÇÒ ÀÓ½Ã º¯¼ö
+    String temp = new String();    //lineì„ ì €ì¥í•  ì„ì‹œ ë³€ìˆ˜
     String itemset = new String();
     Integer sup;
     int sup_tmp;

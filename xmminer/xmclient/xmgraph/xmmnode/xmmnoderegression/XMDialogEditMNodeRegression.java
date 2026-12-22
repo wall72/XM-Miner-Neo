@@ -126,7 +126,7 @@ public class XMDialogEditMNodeRegression extends JDialog
     panelEditMNodeRegressionBasic.setLayout(borderLayoutEditMNodeRegressionBasic);
     buttonEditMNodeRegressionBasicOK.setBorder(BorderFactory.createRaisedBevelBorder());
     buttonEditMNodeRegressionBasicOK.setPreferredSize(new Dimension(90, 29));
-    buttonEditMNodeRegressionBasicOK.setText("»Æ¿Œ");
+    buttonEditMNodeRegressionBasicOK.setText("ÌôïÏù∏");
     buttonEditMNodeRegressionBasicOK.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -137,7 +137,7 @@ public class XMDialogEditMNodeRegression extends JDialog
     });
     buttonEditMNodeRegressionBasicCancel.setBorder(BorderFactory.createRaisedBevelBorder());
     buttonEditMNodeRegressionBasicCancel.setPreferredSize(new Dimension(90, 29));
-    buttonEditMNodeRegressionBasicCancel.setText("√Îº“");
+    buttonEditMNodeRegressionBasicCancel.setText("Ï∑®ÏÜå");
     buttonEditMNodeRegressionBasicCancel.addActionListener(new java.awt.event.ActionListener()
     {
 

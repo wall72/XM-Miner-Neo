@@ -2,8 +2,8 @@
 //Title:        C45_Classifier
 //Version:
 //Copyright:    Copyright (c) 1999
-//Author:       ÃÖ´ë¿ì
-//Company:      ÀüºÏ´ëÇĞ±³ »ê¾÷°øÇĞ°ú Áö´ÉÁ¤º¸½Ã½ºÅÛ
+//Author:       ìµœëŒ€ìš°
+//Company:      ì „ë¶ëŒ€í•™êµ ì‚°ì—…ê³µí•™ê³¼ ì§€ëŠ¥ì •ë³´ì‹œìŠ¤í…œ
 //Description:  Your description
 package xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen;
 import java.util.*;
@@ -18,7 +18,7 @@ public class XMCTreeEvaluation extends XMCPruneTreeGen
   
 ////////////////////////////////////////////////////////////////////////////////
 //
-// »ı¼ºÀÚ
+// ìƒì„±ì
 // public XMCTreeEvaluation()
 // public XMCTreeEvaluation(String ProjectName, String Modelname)
 // 
@@ -37,7 +37,7 @@ public class XMCTreeEvaluation extends XMCPruneTreeGen
   
 ////////////////////////////////////////////////////////////////////////////////
 //
-// »ı¼ºÀÚ
+// ìƒì„±ì
 // public XMCTreeEvaluation()
 // public XMCTreeEvaluation(int mode)
 // public XMCTreeEvaluation(String DataFileName)
@@ -70,7 +70,7 @@ public class XMCTreeEvaluation extends XMCPruneTreeGen
     {
         m_iPbCount_num++;
         RealClass          = GetClassValue(i);//Item[i][MaxAtt+1]
-        EstimateClass=(int) Category(i, ETree); //ÃßÁ¤µÈ Å¬·¡½ºÀÇ °ª
+        EstimateClass=(int) Category(i, ETree); //ì¶”ì •ëœ í´ë˜ìŠ¤ì˜ ê°’
         SetEstimateValue(i,EstimateClass);
 
         SetEstimateValue(i,EstimateClass);
@@ -301,7 +301,7 @@ public int Category(int m_iRowNum,XMCTree DecisionTree)  throws IOException
   }//End of public void Classify(Description CaseDesc,XMCTree T,double Weight)
 public static byte[] addColAtRow(byte col[], byte row[], int[] colIndex, int j)
 {
-  //ÇöÀç row¿¡´Ù colÀ» µ¡ºÙÀÌ°í, colIndex[j]¿¡ colÀÇ length¸¦ Ãß°¡ÇÏ´Â ·çÆ¾ÀÌ´Ù.
+  //í˜„ì¬ rowì—ë‹¤ colì„ ë§ë¶™ì´ê³ , colIndex[j]ì— colì˜ lengthë¥¼ ì¶”ê°€í•˜ëŠ” ë£¨í‹´ì´ë‹¤.
 
     int colLength = col.length;
     int rowLength = row.length;
@@ -354,7 +354,7 @@ void    PrintConfusionMatrix(int[] ConfusionMat,String m_sProjectName, String m_
   }
   catch (IOException ce)
   {
-      System.out.println("ÆÄÀÏ ¿¡·¯ ÀÔ´Ï´Ù. ConfusionDataÀ» ÆÄÀÏ¿¡ ¾µ¼ö ¾ø½À´Ï´Ù.");      
+      System.out.println("íŒŒì¼ ì—ëŸ¬ ì…ë‹ˆë‹¤. ConfusionDataì„ íŒŒì¼ì— ì“¸ìˆ˜ ì—†ìŠµë‹ˆë‹¤.");      
   }
 }
 

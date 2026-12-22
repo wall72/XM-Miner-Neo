@@ -1,6 +1,6 @@
-/////////****************8¼öÁ¤*********///////
+/////////****************8ìˆ˜ì •*********///////
 package xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork;
-////////**************¼öÁ¤***************////
+////////**************ìˆ˜ì •***************////
 
 import javax.swing.*;
 import java.io.*;
@@ -8,19 +8,19 @@ import java.util.*;
 import java.awt.*;
 import java.awt.event.*;
 
-////////***********»ğÀÔ************//
+////////***********ì‚½ì…************//
 import xmminer.*;
 import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmmnode.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.*;
-///////////********»ğÀÔ***************///
+///////////********ì‚½ì…***************///
 import xmminer.xmlib.*;
 
-///***********¼öÁ¤**********************************///
+///***********ìˆ˜ì •**********************************///
 public class XMMNodeNeuralNetwork extends XMMNode implements Serializable
-////*****************¼öÁ¤************************///
+////*****************ìˆ˜ì •************************///
 {
   public  String m_Projectpath;
   public  String ProjectName ; 
@@ -50,7 +50,7 @@ public class XMMNodeNeuralNetwork extends XMMNode implements Serializable
   String m_sSelectedTestOutput=null;
   
   //*******************************
-  //PARAMETER SETTING(Àü·«)
+  //PARAMETER SETTING(ì „ëµ)
   //*******************************
   double m_ErrorCriteria=0.100000;
   int m_EndingEpoch=1000;
@@ -59,7 +59,7 @@ public class XMMNodeNeuralNetwork extends XMMNode implements Serializable
   double m_MomentumRate=0.900000;
 
   //*******************************
-  //PARAMETER SETTING(ÅäÆú·ÎÁö)
+  //PARAMETER SETTING(í† í´ë¡œì§€)
   //*******************************
   String [] m_HiddenNode = {"2","2","2"};
   int   m_HiddenNodeNum = 2;
@@ -76,7 +76,7 @@ public class XMMNodeNeuralNetwork extends XMMNode implements Serializable
 //////////
 
  // Constructors
-  public XMMNodeNeuralNetwork(int stat)   ///***********¼öÁ¤
+  public XMMNodeNeuralNetwork(int stat)   ///***********ìˆ˜ì •
   {
     super(stat);
 	bEdit = false;
@@ -92,7 +92,7 @@ public class XMMNodeNeuralNetwork extends XMMNode implements Serializable
 
   public static XMGraphElement Create(int stat)
   {
-    return(new XMMNodeNeuralNetwork(stat));   ///***********¼öÁ¤
+    return(new XMMNodeNeuralNetwork(stat));   ///***********ìˆ˜ì •
   }
 
   
@@ -181,7 +181,7 @@ public void setParameterName(String filename,boolean bCheck,String modelName)
 }
 
 
-  //CORBA       ///***************¼öÁ¤**************///////
+  //CORBA       ///***************ìˆ˜ì •**************///////
     //transient xmminer.xmvbj.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork m_sMNodeNeuralNetwork = null;
     transient xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork m_sMNodeNeuralNetwork = null;
 
@@ -204,7 +204,7 @@ public void setParameterName(String filename,boolean bCheck,String modelName)
    String temp = new String();
 
    if(InputArcNum<=0)
-   {  System.out.println(" ÀÔ·Â ³ëµå°¡ ¾ø½À´Ï´Ù.");
+   {  System.out.println(" ì…ë ¥ ë…¸ë“œê°€ ì—†ìŠµë‹ˆë‹¤.");
 	   return -1;
    }
    else
@@ -230,7 +230,7 @@ public int getOutArcList(XMGraph graph)
    XMNode xmnode;
    String temp = new String();
    if (OutArcNum<=0)
-   {  System.out.println(" Ãâ·Â ³ëµå°¡ ¾ø½À´Ï´Ù.");
+   {  System.out.println(" ì¶œë ¥ ë…¸ë“œê°€ ì—†ìŠµë‹ˆë‹¤.");
      return -1;
    }
     else
@@ -356,14 +356,14 @@ public int getOutArcList(XMGraph graph)
   public int Run(JFrame frame, XMGraph graph)
   {
 	    if (!bEdit)
-	    {  System.out.println("ÆÄ¶ó¹ÌÅÍ ¼¼ÆÃÀ» ÇÏÁö ¾Ê¾Ò½À´Ï´Ù.!");
+	    {  System.out.println("íŒŒë¼ë¯¸í„° ì„¸íŒ…ì„ í•˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.!");
            return 1;  		  
 	    }
 	    
 	    SetCORBA();
         m_sMNodeNeuralNetwork.setParameterFileName(ParameterFileName);
 		m_sMNodeNeuralNetwork.setProjectName(ProjectName,next_node);
-////////////////////////////ÆÄÀÏ Àü¼Û ³¡/////////////////////
+////////////////////////////íŒŒì¼ ì „ì†¡ ë/////////////////////
 
 	// Dialog
 

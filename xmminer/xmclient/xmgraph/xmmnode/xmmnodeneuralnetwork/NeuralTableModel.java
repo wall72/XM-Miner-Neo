@@ -10,13 +10,13 @@ import javax.swing.*;
 class NeuralTableModel extends AbstractTableModel 
 {
   public static final ColumnNameFormatData m_columns[] = {
-    new ColumnNameFormatData( "¹øÈ£", 40, JLabel.CENTER ),
-    new ColumnNameFormatData( "Ä®·³ÀÌ¸§", 120, JLabel.CENTER),
-    new ColumnNameFormatData( "µ¥ÀÌÅ¸ Å¸ÀÔ", 120, JLabel.CENTER),
-    new ColumnNameFormatData( "º¯È¯ÇÔ¼ö", 150, JLabel.CENTER),
-    new ColumnNameFormatData( "ÀÔ·Â", 60, JLabel.CENTER ),
-    new ColumnNameFormatData( "Ãâ·Â", 60, JLabel.CENTER),
-    new ColumnNameFormatData( "»ç¿ë(X)", 60, JLabel.CENTER )
+    new ColumnNameFormatData( "ë²ˆí˜¸", 40, JLabel.CENTER ),
+    new ColumnNameFormatData( "ì¹¼ëŸ¼ì´ë¦„", 120, JLabel.CENTER),
+    new ColumnNameFormatData( "ë°ì´íƒ€ íƒ€ì…", 120, JLabel.CENTER),
+    new ColumnNameFormatData( "ë³€í™˜í•¨ìˆ˜", 150, JLabel.CENTER),
+    new ColumnNameFormatData( "ì…ë ¥", 60, JLabel.CENTER ),
+    new ColumnNameFormatData( "ì¶œë ¥", 60, JLabel.CENTER),
+    new ColumnNameFormatData( "ì‚¬ìš©(X)", 60, JLabel.CENTER )
   };
 
   public static final int COL_NUMBER = 0;
@@ -119,10 +119,10 @@ class NeuralTableModel extends AbstractTableModel
     m_vector.insertElementAt(colData, row);
   }
 
-// ¼öÁ¤ 2002.09.15 by ÀÌÃ¢È£
+// ìˆ˜ì • 2002.09.15 by ì´ì°½í˜¸
 public void setData(Vector attriName, Vector attriType) {
     m_vector.removeAllElements();
-    int  num_attributes = attriName.size(); //tableÀÇ row ¼ö
+    int  num_attributes = attriName.size(); //tableì˜ row ìˆ˜
  	for (int i=0;i < num_attributes; i++ )
 	{
 	  ColumnData colData = new ColumnData();
@@ -167,7 +167,7 @@ public void setData(Vector attriName, Vector attriType) {
   }
 }  
 
-class ColumnNameFormatData  // ÄÃ·³ ¸í¿¡ ´ëÇÑ Æ÷¸Ë
+class ColumnNameFormatData  // ì»¬ëŸ¼ ëª…ì— ëŒ€í•œ í¬ë§·
 {
   public String  m_title;
   int m_width;
