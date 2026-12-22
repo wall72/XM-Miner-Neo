@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261222-source-utf8
 title: "CP949 소스 157개를 UTF-8로 변환(내용 중립)"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-22
 approval: {by: user, at: 2026-12-22, basis: "4개 모두 승인 (Recommended)", digest: "sha256:7f3a3bd596fadc304bdaadbb633838e28ff5c74f9ffc1d3a5d61bcf9f339d812"}
