@@ -1,7 +1,7 @@
 package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile;
 
 
-public final class XMXNodeFileInfo implements org.omg.CORBA.portable.IDLEntity {
+public final class XMXNodeFileInfo implements java.io.Serializable {
   public xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath srcdata;
   public int columnNameLinePointer;
   public int ignoreLinePointer;

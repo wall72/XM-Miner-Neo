@@ -1,7 +1,7 @@
 package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile;
 
 
-public final class FilePath implements org.omg.CORBA.portable.IDLEntity {
+public final class FilePath implements java.io.Serializable {
   public java.lang.String[] path;
   public java.lang.String filename;
 

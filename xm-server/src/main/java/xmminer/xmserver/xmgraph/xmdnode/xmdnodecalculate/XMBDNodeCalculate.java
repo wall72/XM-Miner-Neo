@@ -4,7 +4,6 @@ import java.util.*;
 
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
-import xmminer.xmserver.*;
 import xmminer.xmserver.xmgraph.xmdnode.xmdatamanage.*;
 
 public class XMBDNodeCalculate 

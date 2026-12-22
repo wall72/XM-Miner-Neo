@@ -6,7 +6,6 @@ import java.lang.*;
 
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
-import xmminer.xmserver.*;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen.*;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.rulegen.*;
 

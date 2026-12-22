@@ -3,8 +3,6 @@ package xmminer.xmserver.xmlib;
 import xmminer.xmlib.*;
 import xmminer.xmlib.xmcompute.*;
 import xmminer.xmlib.xmtable.*;
-import xmminer.xmserver.*;
-import xmminer.xmclient.xmgraph.*;
 
 public class XMBCORBAFTable implements XMProgress
 {
@@ -55,7 +53,7 @@ public class XMBCORBAFTable implements XMProgress
     suv.close();
 
     setProgress(100, "Finished!");
-    return(XMGraphElement.XMGESTAT_RUN_SUCCESS);
+    return(XMGEStatus.RUN_SUCCESS);
   }
 
   public int InitializeRunning () {

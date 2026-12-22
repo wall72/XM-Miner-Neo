@@ -114,9 +114,9 @@ public class CXMColumnInfoManager implements Serializable {
 									if (flist == null) colsInfoList[i] = new ColumnInfoType(list[i], "ENUMERATION", true);
 									else {
             								colsInfoList[i] = new ColumnInfoType(list[i], "ENUMERATION", true);
-            								TreeSet enum = new TreeSet();
-            								for (int j=0; j<flist.length; j++)  enum.add(flist[j]);
-            								filterInfo.put(list[i], enum);											
+            								TreeSet en = new TreeSet();
+            								for (int j=0; j<flist.length; j++)  en.add(flist[j]);
+            								filterInfo.put(list[i], en);											
 									}
 							}// end of else
 					} else {

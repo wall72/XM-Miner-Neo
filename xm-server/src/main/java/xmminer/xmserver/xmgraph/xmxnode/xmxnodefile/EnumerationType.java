@@ -1,7 +1,7 @@
 package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile;
 
 
-public final class EnumerationType implements org.omg.CORBA.portable.IDLEntity {
+public final class EnumerationType implements java.io.Serializable {
   public java.lang.String key;
   public java.lang.String[] values;
 

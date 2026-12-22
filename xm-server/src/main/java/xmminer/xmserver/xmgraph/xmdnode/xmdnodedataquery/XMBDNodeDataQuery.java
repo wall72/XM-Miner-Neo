@@ -2,7 +2,6 @@ package xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery;
 
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmfileprocess.*;
-import xmminer.xmserver.*;
 import xmminer.xmserver.xmgraph.xmdnode.xmdatamanage.*;
 import java.util.Vector;
 

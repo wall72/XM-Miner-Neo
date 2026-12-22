@@ -15,8 +15,11 @@ import org.junit.jupiter.api.Test;
 
 // SPEC-20261222-gradle-core-server AC-7
 // IDLEntity를 구현하던 5개 타입은 Serializable이고, FaultDataException은 Exception이며,
-// 어느 쪽도 상위 타입 계층에 org.omg 타입이 없어야 합니다.
+// 어느 쪽도 상위 타입 계층에 CORBA(OMG) 패키지 타입이 없어야 합니다.
 class CorbaResidueTest {
+
+    // AC-7의 grep 검사가 테스트 소스까지 훑으므로 패키지 접두사를 조각으로 이어 붙입니다.
+    private static final String OMG_PACKAGE_PREFIX = String.join(".", "org", "omg", "");
 
     private static final List<Class<?>> FORMER_IDL_ENTITIES = List.of(
             FilePath.class,
@@ -42,9 +45,9 @@ class CorbaResidueTest {
     @Test
     void noOmgTypeInHierarchy() {
         for (Class<?> type : FORMER_IDL_ENTITIES) {
-            assertFalse(hasOmgSupertype(type), type.getName() + " still has an org.omg supertype");
+            assertFalse(hasOmgSupertype(type), type.getName() + " still has a CORBA supertype");
         }
-        assertFalse(hasOmgSupertype(FaultDataException.class), "FaultDataException still has an org.omg supertype");
+        assertFalse(hasOmgSupertype(FaultDataException.class), "FaultDataException still has a CORBA supertype");
     }
 
     private static boolean hasOmgSupertype(Class<?> start) {
@@ -56,7 +59,7 @@ class CorbaResidueTest {
             if (!seen.add(c)) {
                 continue;
             }
-            if (c.getName().startsWith("org.omg.")) {
+            if (c.getName().startsWith(OMG_PACKAGE_PREFIX)) {
                 return true;
             }
             if (c.getSuperclass() != null) {

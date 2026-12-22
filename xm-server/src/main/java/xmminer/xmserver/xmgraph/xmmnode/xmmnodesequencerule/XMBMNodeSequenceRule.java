@@ -1,8 +1,6 @@
 package xmminer.xmserver.xmgraph.xmmnode.xmmnodesequencerule;
 
-import xmminer.xmserver.*;
 import xmminer.xmserver.xmgraph.*;
-import xmminer.xmserver.xmgraph.xmmnode.*;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodesequencerule.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;

@@ -1,7 +1,7 @@
 package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile;
 
 
-public final class ColumnInfoType implements org.omg.CORBA.portable.IDLEntity {
+public final class ColumnInfoType implements java.io.Serializable {
   public java.lang.String name;
   public java.lang.String type;
   public boolean use;

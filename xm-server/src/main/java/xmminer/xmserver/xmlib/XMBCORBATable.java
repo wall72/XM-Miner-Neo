@@ -3,7 +3,6 @@ package xmminer.xmserver.xmlib;
 import java.io.*;
 
 import xmminer.xmlib.xmtable.*;
-import xmminer.xmserver.*;
 
 public class XMBCORBATable {
 

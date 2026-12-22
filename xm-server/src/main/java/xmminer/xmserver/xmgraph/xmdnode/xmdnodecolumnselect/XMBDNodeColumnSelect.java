@@ -1,7 +1,6 @@
 package xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect;
 
 import xmminer.xmlib.xmtable.*;
-import xmminer.xmserver.*;
 import xmminer.xmserver.xmgraph.xmdnode.xmdatamanage.*;
 
 public class XMBDNodeColumnSelect 

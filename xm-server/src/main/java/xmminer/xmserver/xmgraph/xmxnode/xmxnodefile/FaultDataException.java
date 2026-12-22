@@ -1,7 +1,7 @@
 package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile;
 
 
-public final class FaultDataException extends org.omg.CORBA.UserException {
+public final class FaultDataException extends java.lang.Exception {
   public java.lang.String message;
 
   public FaultDataException () {

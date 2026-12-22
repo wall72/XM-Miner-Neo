@@ -7,12 +7,9 @@ package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile;
 
 import java.util.*;
 import java.io.*;
-import org.omg.CORBA.*;
 import javax.swing.*;
 
-import xmminer.*;
 import xmminer.xmlib.*;
-import xmminer.xmserver.*;
 import xmminer.xmserver.xmgraph.*;
 import xmminer.xmlib.xmtable.CXMSetMetaDataColumnProperty;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;

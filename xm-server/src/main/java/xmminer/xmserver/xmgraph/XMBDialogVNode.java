@@ -2,8 +2,6 @@ package xmminer.xmserver.xmgraph;
 
 import xmminer.xmlib.*;
 import xmminer.xmlib.xmtable.*;
-import xmminer.xmserver.*;
-import xmminer.xmclient.xmgraph.XMGraphElement;
 
 public class XMBDialogVNode {
 
@@ -84,7 +82,7 @@ public class XMBDialogVNode {
 
     if (n <= 0)
     {
-      return(XMGraphElement.XMGESTAT_RUN_NORUN);
+      return(XMGEStatus.RUN_NORUN);
     }
 
     listColumn = XMLib.SqueezeArray(tempListColumn, n);
@@ -164,7 +162,7 @@ public class XMBDialogVNode {
       }
     }
 
-    return(XMGraphElement.XMGESTAT_RUN_SUCCESS);
+    return(XMGEStatus.RUN_SUCCESS);
   }
 
   public int InitializeRunning () {

@@ -1,7 +1,7 @@
 package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile;
 
 
-public final class DirectoryType implements org.omg.CORBA.portable.IDLEntity {
+public final class DirectoryType implements java.io.Serializable {
   public java.lang.String nodeName;
   public java.lang.String nodeType;
   public java.lang.String nodeSize;

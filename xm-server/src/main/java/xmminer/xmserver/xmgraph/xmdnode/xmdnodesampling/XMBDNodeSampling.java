@@ -12,7 +12,6 @@ package xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling;
 
 import java.io.*;
 import xmminer.xmlib.xmtable.*;
-import xmminer.xmserver.*;
 import xmminer.xmserver.xmgraph.xmdnode.xmdatamanage.*;
 import java.util.Random;
 
