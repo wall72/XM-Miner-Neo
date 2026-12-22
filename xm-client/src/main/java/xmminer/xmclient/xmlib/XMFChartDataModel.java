@@ -8,7 +8,6 @@
 
 package xmminer.xmclient.xmlib;
 
-import jclass.chart.*;
 import java.awt.*;
 import java.util.*;
 
@@ -66,11 +65,6 @@ public class XMFChartDataModel implements XMChartable
       }
     }
     return(val);
-  }
-
-  public int getDataInterpretation()
-  {
-    return(ARRAY);
   }
 
   public int getNumRows()

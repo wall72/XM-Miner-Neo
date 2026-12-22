@@ -8,7 +8,6 @@
 
 package xmminer.xmclient.xmlib;
 
-import jclass.chart.*;
 import java.util.*;
 
 import xmminer.xmclient.xmlib.*;
@@ -46,12 +45,6 @@ public class XMChartModel
     return(n == 0 ? m_chartDataModel1 : m_chartDataModel2);
   }
 
-  public String GetDataChart()
-  {
-    return("(data1 " + ((m_chartDataModel1 == null) ? "PLOT" : m_chartDataModel1.GetChartType()) + ")"
-           + "(data2 " + ((m_chartDataModel2 == null) ? "PLOT" : m_chartDataModel2.GetChartType()) + ")");
-  }
-
   // Value, Point_Labels
   public void SetAxisAnnotations(String annotationsXAxis1, String annotationsYAxis1, String annotationsXAxis2, String annotationsYAxis2)
   {
@@ -61,10 +54,9 @@ public class XMChartModel
     m_annotationsYAxis2 = annotationsYAxis2;
   }
 
-  public String GetAxisAnnotations()
+  public String GetXAxisAnnotations()
   {
-    return("(x1 " + m_annotationsXAxis1 + ")(y1 " + m_annotationsYAxis1 + ")"
-           + "(x2 " + m_annotationsXAxis2 + ")(y2 " + m_annotationsYAxis2 + ")");
+    return(m_annotationsXAxis1);
   }
 
   public void SetBAxisGrid(boolean bGridXAxis1, boolean bGridYAxis1, boolean bGridXAxis2, boolean bGridYAxis2)
@@ -75,10 +67,14 @@ public class XMChartModel
     m_bGridYAxis2 = bGridYAxis2;
   }
 
-  public String GetBAxisGrid()
+  public boolean GetBXAxisGrid()
   {
-    return("(x1 " + m_bGridXAxis1 + ")(y1 " + m_bGridYAxis1 + ")"
-           + "(x2 " + m_bGridXAxis2 + ")(y2 " + m_bGridYAxis2 + ")");
+    return(m_bGridXAxis1);
+  }
+
+  public boolean GetBYAxisGrid()
+  {
+    return(m_bGridYAxis1);
   }
 
   public void SetAxisTitle(String titleXAxis1, String titleYAxis1, String titleXAxis2, String titleYAxis2)
@@ -89,10 +85,14 @@ public class XMChartModel
     m_titleYAxis2 = titleYAxis2;
   }
 
-  public String GetAxisTitle()
+  public String GetXAxisTitle()
   {
-    return("(x1 " + m_titleXAxis1 + ")(y1 " + m_titleYAxis1 + ")"
-           + "(x2 " + m_titleXAxis2 + ")(y2 " + m_titleYAxis2 + ")");
+    return(m_titleXAxis1);
+  }
+
+  public String GetYAxisTitle()
+  {
+    return(m_titleYAxis1);
   }
 
   public void SetHeaderText(String headerText)

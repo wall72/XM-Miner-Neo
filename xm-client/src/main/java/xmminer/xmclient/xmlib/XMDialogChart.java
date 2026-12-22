@@ -11,7 +11,8 @@ package xmminer.xmclient.xmlib;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
-import jclass.chart.*;
+import org.jfree.chart.ChartPanel;
+import org.jfree.chart.JFreeChart;
 
 import xmminer.xmclient.xmlib.*;
 
@@ -21,7 +22,8 @@ public class XMDialogChart extends JDialog
   BorderLayout borderLayoutMain = new BorderLayout();
   JScrollPane scrollPaneCenter;
   XMChartModel m_chartModel;
-  MultiChart multiChart = new MultiChart();
+  // 차트를 위에서 아래로 쌓습니다. PIE는 따로 한 칸을 씁니다(XMChartFactory).
+  JPanel panelCharts = new JPanel(new GridLayout(0, 1));
   JFrame m_frame;
   JMenuBar jMenuBar1 = new JMenuBar();
   JMenu jMenu1 = new JMenu();
@@ -48,33 +50,14 @@ public class XMDialogChart extends JDialog
 
   void jbInit() throws Exception
   {
-    String text;
-
     panelMain.setLayout(borderLayoutMain);
     scrollPaneCenter = new JXMScrollPane(m_frame);
 
-    multiChart.getDataView(0).setDataSource(m_chartModel.GetChartDataModel(0));
-    multiChart.getDataView(1).setDataSource(m_chartModel.GetChartDataModel(1));
-    multiChart.setTriggerList(new jclass.chart.TriggerWrapper("Zoom","None","None","None","None",false));
-    multiChart.setAxisAnnotations(new jclass.chart.AxisAnnoWrapper(m_chartModel.GetAxisAnnotations(),"(x1 None)(y1 None)(x2 None)(y2 None)","(x1 Dialog-PLAIN-12)(y1 Dialog-PLAIN-12)(x2 Dialog-PLAIN-12)(y2 Dialog-PLAIN-12)","(x1 3)(y1 3)(x2 3)(y2 3)"));
-    multiChart.setAxisGrid(new jclass.chart.AxisGridWrapper(m_chartModel.GetBAxisGrid(),"","(x1 Solid)(y1 Solid)(x2 Solid)(y2 Solid)","(x1 1)(y1 1)(x2 1)(y2 1)","(x1 black)(y1 black)(x2 black)(y2 black)"));
-    multiChart.setAxisTitle(new jclass.chart.AxisTitleWrapper(m_chartModel.GetAxisTitle(),"(x1 0)(y1 0)(x2 0)(y2 0)","","(x1 Dialog-PLAIN-12)(y1 Dialog-PLAIN-12)(x2 Dialog-PLAIN-12)(y2 Dialog-PLAIN-12)"));
-    multiChart.setChartAppearance(new jclass.chart.AppearanceWrapper("lightGray","black",false,"In",0,false));
-    multiChart.setChartAreaAppearance(new jclass.chart.AppearanceWrapper("lightGray","black",true,"Frame_In",0,false));
-    multiChart.setDataChart(new jclass.chart.MultiDataChartWrapper(m_chartModel.GetDataChart(),"(data1 x1)(data2 x1)","(data1 y1)(data2 y1)"));
-    multiChart.setFooterAppearance(new jclass.chart.AppearanceWrapper("lightGray","black",true,"Frame_In",0,false));
-    if ((text = m_chartModel.GetFooterText()) != null)
+    // 머리글·바닥글·축 제목·격자·범례는 XMChartFactory가 넣고, 끌어서 확대는 ChartPanel이 합니다.
+    for (JFreeChart chart : XMChartFactory.CreateCharts(m_chartModel))
     {
-      multiChart.setFooterText(new jclass.chart.TitleWrapper("Dialog-PLAIN-12",text,"Center"));
+      panelCharts.add(new ChartPanel(chart));
     }
-    multiChart.setHeaderAppearance(new jclass.chart.AppearanceWrapper("lightGray","black",true,"Frame_In",0,false));
-    if ((text = m_chartModel.GetHeaderText()) != null)
-    {
-      multiChart.setHeaderText(new jclass.chart.TitleWrapper("Dialog-PLAIN-12",text,"Center"));
-    }
-    multiChart.setLegendAppearance(new jclass.chart.AppearanceWrapper("lightGray","black",true,"Frame_In",0,false));
-    multiChart.setLegendLayout(new jclass.chart.LegendWrapper("Vertical","East"));
-    multiChart.setPlotAreaAppearance(new jclass.chart.AppearanceWrapper("lightGray","black",true,"None",0,true));
 
     jMenu1.setText("File");
     jMenuItem1.setText("Print");
@@ -99,7 +82,7 @@ public class XMDialogChart extends JDialog
     jMenu1.add(jMenuItem2);
     panelMain.add(scrollPaneCenter, BorderLayout.CENTER);
     panelMain.add(jMenuBar1, BorderLayout.NORTH);
-    scrollPaneCenter.getViewport().add(multiChart, null);
+    scrollPaneCenter.getViewport().add(panelCharts, null);
     getContentPane().add(panelMain);
   }
 
