@@ -159,7 +159,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     		agent = new CorbaAgent(m_sXNodeFile, graph.GetProjectName());
     		System.out.println("corbaAgent create is OK");
 
-    		save(tempFilePath());
+			save(tempFilePath());
     		agent.setAllInfo(info);
 
     		InputFrame frame1 = new InputFrame();
@@ -175,12 +175,12 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     		String s = (String)frame1.inputValues.get(0);
     		if (s.equals("OK")) {
         			info = (XMXNodeFileInfo)frame1.inputValues.get(1);
-        			delete(tempFilePath());
+					delete(tempFilePath());
     		                SetSchema(graph);
     		                m_sXNodeFile.disconnect();
     		                return XMGESTAT_EDIT_CRITICALCHANGE;
     		} else if (s.equals("CANCEL")) {
-    				restore(tempFilePath());
+					restore(tempFilePath());
 //    		                SetSchema(graph);
     		                m_sXNodeFile.disconnect();
                             return XMGESTAT_EDIT_NOCHANGE;
