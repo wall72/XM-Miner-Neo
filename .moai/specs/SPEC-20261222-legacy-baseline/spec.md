@@ -2,9 +2,9 @@
 id: SPEC-20261222-legacy-baseline
 title: "레거시 트리 기준선 커밋(기본 DB 자격 증명 리터럴 가림)"
 status: approved
-revision: 1
+revision: 2
 created: 2026-12-22
-approval: {by: user, at: 2026-12-22, basis: "4개 모두 승인 (Recommended)", digest: "sha256:24c78878f91ad4e6e86446bc2d3d9b98e92ae9307f7520a2ab38fddbd95b01bf"}
+approval: {by: user, at: 2026-12-22, basis: "승인 (Recommended)", digest: "sha256:83ff770ccf6c63afd39918a6c9644970f4130f17d9410c906cbbf98d0c6083bc"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -42,7 +42,7 @@ none: 사용자 문서가 바뀌지 않습니다. DB 로그인 대화상자의 �
 - AC-2 (REQ-3, REQ-7): 원본과 다른 줄이 정확히 6줄이고, 작업 트리에 커밋되지 않은 레거시 변경이 없다 · verify: `git show HEAD:xmminer/xmclient/xmgraph/xmxnode/xmxnodedb/DBLogin_Dialog.java | LC_ALL=C diff "$SCRATCH/DBLogin_Dialog.java.orig" - | LC_ALL=C grep -c '^>'` → `6`, 그리고 `test -z "$(git status --porcelain -- xmminer xmfiles make.bat environment.properties README.md LICENSE .gitignore)"`
 - AC-3 (REQ-4): 레거시 `.java` 283개가 추적된다 · verify: `git ls-files -- 'xmminer/*.java' | wc -l` → `283`
 - AC-4 (REQ-3): 빌드 파일이 들어가지 않았다 · verify: `git show --name-only --format= HEAD | grep -cE '(^|/)(build|settings)\.gradle|gradlew|libs\.versions\.toml'` → `0`
-- AC-5 (REQ-5, REQ-6): 추적 파일에 비지 않은 기본 자격 증명 인자가 없다 · verify: `git grep -n -a -E 'XnodeDBMetaDataSave\("(Mlog|Mps|Olog|Ops)", "[^"]+"|jPasswordField1\.setText\("[^"]+"\)|jTextField2\.setText\("[^"]+"\)' HEAD -- xmminer; test $? -eq 1`
+- AC-5 (REQ-5, REQ-6): `DBLogin_Dialog.java`에 비지 않은 기본 자격 증명 인자가 없다. 다른 파일의 `jTextField2`는 규칙 대화상자의 숫자 매개변수라서 검사 대상이 아니다 · verify: `git grep -n -a -E 'XnodeDBMetaDataSave\("(Mlog|Mps|Olog|Ops)", "[^"]+"|jPasswordField1\.setText\("[^"]+"\)|jTextField2\.setText\("[^"]+"\)' HEAD -- xmminer/xmclient/xmgraph/xmxnode/xmxnodedb/DBLogin_Dialog.java; test $? -eq 1`
 - AC-6 (REQ-8): 원본 사본이 남아 있지 않다 · verify: `test ! -e "$SCRATCH/DBLogin_Dialog.java.orig"`
 - AC-7 (REQ-1): 커밋에 SPEC 트레일러가 있다 · verify: `moai trailer-check main..HEAD`
 
@@ -80,3 +80,5 @@ none: 사용자 문서가 바뀌지 않습니다. DB 로그인 대화상자의 �
 
 - Q1: 기준선을 커밋할 때 하드코딩된 비밀번호는? → A: 비밀번호만 가리고 커밋한다
 - Q2: 96·105행 기본값도 가릴까? → A: 둘 다 가린다
+- Q3: (revision 1 승인, digest sha256:24c78878f91ad4e6e86446bc2d3d9b98e92ae9307f7520a2ab38fddbd95b01bf) 4개 모두 승인할까? → A: 4개 모두 승인 (Recommended)
+- Q4: revision 2(AC-5 검사 범위를 DBLogin_Dialog.java로 좁힘. assoInputDialog.java:206, seqInputDialog.java:195의 2자리 숫자 기본값이 잘못 잡힘)를 승인할까? → A: 승인 (Recommended), digest sha256:83ff770ccf6c63afd39918a6c9644970f4130f17d9410c906cbbf98d0c6083bc
