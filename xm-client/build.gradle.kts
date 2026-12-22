@@ -1,5 +1,29 @@
 plugins {
     java
+    application
+}
+
+// 실행과 배포본(SPEC-20261222-client-resources-run REQ-7, REQ-8).
+// 기본 앱 홈(~/.xmminer)은 시작 스크립트가 아니라 XMAppHome이 정합니다(D-6).
+application {
+    mainClass = "xmminer.xmclient.XMMiner"
+}
+
+tasks.named<JavaExec>("run") {
+    // ./gradlew :xm-client:run -PminerDir=<폴더> 로 앱 홈을 바꿉니다.
+    (findProperty("minerDir") as String?)?.let { systemProperty("minerdir", it) }
+}
+
+distributions {
+    main {
+        contents {
+            from(rootProject.file("LICENSE"))
+            from(rootProject.file("NOTICE"))
+            from(rootProject.file("licenses")) {
+                into("licenses")
+            }
+        }
+    }
 }
 
 dependencies {
