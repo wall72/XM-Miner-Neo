@@ -1286,6 +1286,12 @@ public class XMMinerFrame extends JFrame{
       {
         ioe.printStackTrace(System.err);
         System.out.println(res.getString("XM_Error_can_t_write") + m_graph.m_file);
+        // 쓰기 실패를 화면에도 알립니다. 화면이 없으면 위의 출력만 남깁니다(SPEC-20261222-client-resources-run AC-12 (6)).
+        if (!GraphicsEnvironment.isHeadless())
+        {
+          JOptionPane.showMessageDialog(this, res.getString("XM_Error_can_t_write") + m_graph.m_file + "\n" + ioe.getMessage(),
+                                        "XM-Miner", JOptionPane.ERROR_MESSAGE);
+        }
       }
     }
   }
@@ -1320,7 +1326,8 @@ public class XMMinerFrame extends JFrame{
   // (SPEC-20261222-client-resources-run AC-12 (6)).
   static File withXmfExtension(File file)
   {
-    return file;
+    if (file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".xmf")) return file;
+    return new File(file.getPath() + ".xmf");
   }
 
   void menuFilePrint_actionPerformed(ActionEvent e)
@@ -1563,10 +1570,8 @@ public class XMMinerFrame extends JFrame{
   public void helpAbout_actionPerformed(ActionEvent e)
   {
     XMMinerFrame_AboutBox dlg = new XMMinerFrame_AboutBox(this);
-    Dimension dlgSize = dlg.getPreferredSize();
-    Dimension frmSize = getSize();
-    Point loc = getLocation();
-    dlg.setLocation((frmSize.width - dlgSize.width) / 2 + loc.x, (frmSize.height - dlgSize.height) / 2 + loc.y);
+    // 창 크기가 정해진 뒤 프레임 가운데에 둡니다(SPEC-20261222-client-resources-run AC-12 (7)).
+    dlg.setLocationRelativeTo(this);
     dlg.setModal(true);
     dlg.show();
   }
