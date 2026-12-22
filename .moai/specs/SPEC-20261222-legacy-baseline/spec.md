@@ -82,3 +82,17 @@ none: 사용자 문서가 바뀌지 않습니다. DB 로그인 대화상자의 �
 - Q2: 96·105행 기본값도 가릴까? → A: 둘 다 가린다
 - Q3: (revision 1 승인, digest sha256:24c78878f91ad4e6e86446bc2d3d9b98e92ae9307f7520a2ab38fddbd95b01bf) 4개 모두 승인할까? → A: 4개 모두 승인 (Recommended)
 - Q4: revision 2(AC-5 검사 범위를 DBLogin_Dialog.java로 좁힘. assoInputDialog.java:206, seqInputDialog.java:195의 2자리 숫자 기본값이 잘못 잡힘)를 승인할까? → A: 승인 (Recommended), digest sha256:83ff770ccf6c63afd39918a6c9644970f4130f17d9410c906cbbf98d0c6083bc
+
+## Result
+
+검증 기준: head `88c55cedd181fe72a6360660196bbd3c70daa5bd`(브랜치 `spec/legacy-baseline-20261222`, base `cc9f71df345bc9b50babecc96ba5ae352cddd0cb`), 2026-12-22 구현 에이전트가 실행하고 상위 세션이 다시 실행했습니다.
+
+- AC-1: met — 6줄 검사가 `6`을 출력(exit 0)
+- AC-2: met — 원본 사본과의 `diff`에서 `>` 줄이 6개(exit 0, 사본을 지우기 전에 실행), 레거시 경로에 대한 `git status --porcelain` 출력이 비어 있음(exit 0)
+- AC-3: met — `git ls-files -- 'xmminer/*.java' | wc -l` → `283`
+- AC-4: met — 빌드 파일 grep 개수 `0`
+- AC-5: met — HEAD의 `DBLogin_Dialog.java`에서 자격 증명 패턴이 매치되지 않아 `git grep`이 exit 1, 검사는 exit 0
+- AC-6: met — `test ! -e "$SCRATCH/DBLogin_Dialog.java.orig"` exit 0
+- AC-7: met — `moai trailer-check main..HEAD` 결과 `ok:true`, findings `[]`, failing `0`
+- 참고(AC 아님): `git diff --check`가 레거시 파일의 공백 문제를 보고하지만, REQ-3이 바이트 단위로 같은 내용을 요구하므로 그대로 둡니다.
+- 참고(AC 아님): 자동 보안 리뷰가 기존부터 있던 문제를 짚었습니다. 비밀번호 평문 저장(C13에서 처리 예정), 접속 시 비밀번호 출력(C6에서 처리 예정), `xmminer/xmclient/XMMinerFrame.java`의 검증 없는 Java 역직렬화(XMGraph를 `ObjectInputStream.readObject`로 읽음, 이 SPEC이 아니라 상위 SPEC에 후속 작업으로 추가 예정)입니다.
