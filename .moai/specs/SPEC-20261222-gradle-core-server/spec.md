@@ -89,3 +89,23 @@ parent: SPEC-20261222-java21-gradle-migration
 ## Interview
 
 - Q1: 예전 프로젝트 파일(직렬화) 호환이 필요한가? → A: 필요 없다
+
+## Result
+
+검증 기준: 브랜치 `spec/gradle-core-server-20261222`, head `b41f9905cdc08fb83cbfdb88f4fe72eb57c28e88`, 기준선 `9177301d7e301b8599452c135bb1a5390e98719a`(UTF-8 변환을 머지한 뒤의 main입니다. 원래 기준선 뒤에 소스를 변환했으므로 이 커밋을 `<기준선커밋>`으로 씁니다), 2026-12-22 구현 에이전트가 실행하고 상위 세션이 일부를 다시 실행했습니다. 커밋: `fda5e6c` 래퍼와 빌드 파일, `1478dd9` 파일 164개 `git mv`(모두 R100), `af80757` 테스트, `b35a7f1` 컴파일 수정, `3dd9307` SPEC 문서 수정, `b41f990` 이름을 바꾼 5줄의 공백 정리와 `target/` 무시.
+
+- AC-1: met — 래퍼가 `gradle-9.9.4-bin.zip`을 가리키고 `distributionSha256Sum`이 고정됨(공식 값 `b2e94884…f9b`), `gradlew`·`gradlew.bat`·`gradle-wrapper.jar` 추적 `3`개
+- AC-2: met — `settings.gradle.kts`·`build.gradle.kts`가 있고 `build.gradle`은 없음
+- AC-3: met — `./gradlew --no-daemon :xm-core:build :xm-server:build` exit 0, 클래스 파일 major version 65
+- AC-4: met — `xm-core` compileClasspath의 프로젝트 의존 `0`개
+- AC-5: met — `xm-core`·`xm-server` src에서 `xmminer.xmclient`를 참조하는 파일 `0`개
+- AC-6: met — 고친 verify 명령(git이 rename을 찾도록 pathspec에 `xmminer`를 넣음)으로 바뀐 `package` 줄 `0`개. 원래 명령은 `167`을 냈는데, 이동 원본 경로가 없어서 옮긴 파일이 모두 새 파일로 세어졌기 때문입니다.
+- AC-7: met — `org.omg` 참조 `0`개, `CorbaResidueTest` 통과(테스트 3개), `FilePath`에서 `Serializable`을 뺀 뮤턴트에서는 실패함
+- AC-8: met — `XMGEStatusTest` 통과, `RUN_ERROR=-2` 뮤턴트에서는 실패함
+- 참고(AC 아님): 계획에 없던 컴파일 수정으로, 저장소 어디에도 타입이 없는 패키지(`xmminer.*`, `xmminer.xmserver.*`, `xmminer.xmserver.xmgraph.xmmnode.*`)의 와일드카드 import 18개를 지웠습니다. 동작은 바뀌지 않습니다.
+- 참고(AC 아님): 컴파일 경고가 남아 있습니다(`xm-core` 8건, `xm-server` 100건 이상, 대부분 [removal]). 이 SPEC의 범위 밖입니다.
+- 참고(AC 아님): 공백을 정리한 5줄은 들여쓰기가 섞여 있어서 tab=4일 때만 폭이 유지됩니다.
+- 참고(AC 아님): `gradlew.bat`이 LF로 커밋되었습니다. `.gitattributes` 후속 작업은 상위 SPEC의 Plan에 C4로 기록했습니다.
+- 참고(AC 아님): C4에서 합칠 때까지 클라이언트 `XMGraphElement`의 상수는 `XMGEStatus`와 같은 값을 유지해야 합니다.
+- 참고(AC 아님): 이 프로젝트에서 `moai check affected`는 Java 테스트를 실행하지 않으므로(스택이 선언되지 않아 kotlin으로 감지됨), 테스트는 `gradlew`로 실행했습니다.
+- 참고(AC 아님): 사용자 승인을 받아 커밋 `3dd9307`의 메시지에 `Moai-Verified: none`을 넣어 다시 썼습니다(트리는 그대로). `moai trailer-check main..HEAD` ok, 커밋 6개.
