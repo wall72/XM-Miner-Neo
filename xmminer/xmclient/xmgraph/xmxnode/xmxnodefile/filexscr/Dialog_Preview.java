@@ -125,7 +125,7 @@ public class Dialog_Preview extends JDialog {
   }
 
   private void jbInit() throws Exception {
-	jLabel1.setText("∆ƒ¿œ ¿Ã∏ß");
+	jLabel1.setText("ÌååÏùº Ïù¥Î¶Ñ");
     jTextField1.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField1.setPreferredSize(new Dimension(120, 22));
     jButton_previous.setBorder(BorderFactory.createEtchedBorder());
@@ -170,7 +170,7 @@ public class Dialog_Preview extends JDialog {
 
     button_ok.setBorder(BorderFactory.createRaisedBevelBorder());
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("»Æ¿Œ");
+    button_ok.setText("ÌôïÏù∏");
     button_ok.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         button_ok_actionPerformed(e);
@@ -179,7 +179,7 @@ public class Dialog_Preview extends JDialog {
 
     button_cancel.setBorder(BorderFactory.createRaisedBevelBorder());
     button_cancel.setPreferredSize(new Dimension(110, 50));
-    button_cancel.setText("√Îº“");
+    button_cancel.setText("Ï∑®ÏÜå");
     button_cancel.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         button_cancel_actionPerformed(e);

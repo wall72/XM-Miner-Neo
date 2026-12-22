@@ -39,7 +39,7 @@ public class DNodeDialogPrgBar extends JDialog {
     panel1.setLayout(borderLayout1);
     borderLayout1.setVgap(5);
     jPanel1.setLayout(borderLayout2);
-    jButton1.setText("Ãë¼Ò");
+    jButton1.setText("ì·¨ì†Œ");
     jButton1.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {

@@ -6,9 +6,9 @@ import xmminer.xmlib.xmfileprocess.*;
 
 public class CXMMetaDataReader
 {
-  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
   private String meta_path = "/meta/";
-  private String lib_path = System.getProperty("minerdir") + "/xmminer/xmlib/xmlibmeta/";//"/XM-Miner/xmminer/xmlib/xmlibmeta/"); ¼öÁ¤ 2002.09.22
+  private String lib_path = System.getProperty("minerdir") + "/xmminer/xmlib/xmlibmeta/";//"/XM-Miner/xmminer/xmlib/xmlibmeta/"); ìˆ˜ì • 2002.09.22
   private String set_meta_path;
 
 

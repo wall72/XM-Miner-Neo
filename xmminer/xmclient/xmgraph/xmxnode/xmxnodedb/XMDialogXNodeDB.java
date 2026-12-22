@@ -130,14 +130,14 @@ public class XMDialogXNodeDB extends JDialog {
 	button_ok.setBorder(border1);
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("Ȯ��");
+    button_ok.setText("확인");
     button_ok.addActionListener(new DBExtractor_dialog_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
 	button_cancel.setBorder(border1);
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("���");
+    button_cancel.setText("취소");
     button_cancel.addActionListener(new DBExtractor_dialog_button_cancel_actionAdapter(this));
     addWindowListener(new DBExtractor_dialog_this_windowAdapter(this));
     panel1.setLayout(gridBagLayout1);
@@ -152,7 +152,7 @@ public class XMDialogXNodeDB extends JDialog {
     jButton1.setMinimumSize(new Dimension(100, 40));
     jButton1.setPreferredSize(new Dimension(100, 40));
     jButton1.setMargin(new Insets(2, 2, 2, 2));
-    jButton1.setText("��ü����");
+    jButton1.setText("전체삭제");
     jButton1.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton1_actionPerformed(e);
@@ -162,7 +162,7 @@ public class XMDialogXNodeDB extends JDialog {
 	jButton2.setMaximumSize(new Dimension(100, 40));
     jButton2.setMinimumSize(new Dimension(100, 40));
     jButton2.setPreferredSize(new Dimension(100, 40));
-    jButton2.setText("����");
+    jButton2.setText("삭제");
     jButton2.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton2_actionPerformed(e);
@@ -172,7 +172,7 @@ public class XMDialogXNodeDB extends JDialog {
 	jButton3.setMaximumSize(new Dimension(100, 40));
     jButton3.setMinimumSize(new Dimension(100, 40));
     jButton3.setPreferredSize(new Dimension(100, 40));
-    jButton3.setText("�߰�");
+    jButton3.setText("추가");
     jButton3.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton3_actionPerformed(e);
@@ -246,7 +246,7 @@ public class XMDialogXNodeDB extends JDialog {
 	//jButton8.setMaximumSize(new Dimension(90, 30));
     //jButton8.setMinimumSize(new Dimension(90, 30));
     //jButton8.setPreferredSize(new Dimension(90, 30));
-    //jButton8.setText("����");
+    //jButton8.setText("수정");
     //jButton8.addActionListener(new java.awt.event.ActionListener(){
     //   public void actionPerformed(ActionEvent e){
     //    jButton8_actionPerformed(e);
@@ -280,7 +280,7 @@ public class XMDialogXNodeDB extends JDialog {
     panel2.add(jSplitPane1, BorderLayout.CENTER);
     jSplitPane1.add(pTree, JSplitPane.LEFT);
     jSplitPane1.add(jTabbedPane1, JSplitPane.RIGHT);
-    jTabbedPane1.add(jPanel_colList, "�÷� ����Ʈ");
+    jTabbedPane1.add(jPanel_colList, "컬럼 리스트");
     jPanel_colList.add(jSplitPane2, BorderLayout.CENTER);
     jSplitPane2.add(pTable, JSplitPane.LEFT);
     jSplitPane2.add(jPanel8, JSplitPane.RIGHT);
@@ -291,12 +291,12 @@ public class XMDialogXNodeDB extends JDialog {
     jPanel8.add(jPanel10, BorderLayout.CENTER);
     jPanel10.add(jScrollPane1, BorderLayout.CENTER);
     jScrollPane1.getViewport().add(jList1, null);
-    jTabbedPane1.add(jPanel_view, "������ ��");
+    jTabbedPane1.add(jPanel_view, "데이터 뷰");
     jPanel_view.add(jPanel2, BorderLayout.EAST);
     jPanel2.add(jButton5, null);
     jPanel2.add(jButton4, null);
     jPanel_view.add(pt, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel_sqlMaker, "SQL�� ����");
+    jTabbedPane1.add(jPanel_sqlMaker, "SQL문 보기");
     jPanel_sqlMaker.add(jPanel3, BorderLayout.CENTER);
     jPanel3.add(jPanel7, BorderLayout.NORTH);
     //jPanel7.add(jButton8, null);
@@ -306,7 +306,7 @@ public class XMDialogXNodeDB extends JDialog {
     jSplitPane4.add(jScrollPane2, JSplitPane.BOTTOM);
     jScrollPane2.getViewport().add(jTextArea2, null);
     jScrollPane3.getViewport().add(jTextArea1, null);
-    jTabbedPane1.add(jPanel6, "�̸�����");
+    jTabbedPane1.add(jPanel6, "미리보기");
     jPanel6.add(jSplitPane3, BorderLayout.CENTER);
     jSplitPane3.add(jScrollPane4, JSplitPane.BOTTOM);
     jScrollPane4.getViewport().add(jTextArea3, null);
@@ -347,8 +347,8 @@ public class XMDialogXNodeDB extends JDialog {
     System.out.println("#[TRACE MSG: XMXNodeDB] Saving Meta files...");
 
     if(_vec.size() > 0){
-// �ڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡڡ�
-// �� 2000.10.22 ��âȣ ����
+// ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+// ★ 2000.10.22 이창호 수정
       DCM.XnodeDBMetaDataSave("colList",vec2Str(_vec), _XND.m_projectname);
       DCM.XnodeDBMetaDataSave("colnum",int2Str(_vec.size()), _XND.m_projectname);
       DCM.XnodeDBMetaDataSave("colType",vec2Str(_vec3), _XND.m_projectname);

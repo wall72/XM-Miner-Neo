@@ -50,22 +50,22 @@ public class CXMDataDBManager {
   }
 
   //*--------------------------[getTableNames]---------------------------------*//
-  //¼±ÅÃµÇ¾îÁø µğºñÀÇ Å×ÀÌºí ¸®½ºÆ®¸¦ ¹è¿­·Î ¸®ÅÏÇÑ´Ù.
-  //¸®ÅÏ°ªÀ¸·Î ¼º°øÇÏ¸é true, ½ÇÆĞÇÏ¸é false¸¦ ¸®ÅÏ ÇÑ´Ù.
+  //ì„ íƒë˜ì–´ì§„ ë””ë¹„ì˜ í…Œì´ë¸” ë¦¬ìŠ¤íŠ¸ë¥¼ ë°°ì—´ë¡œ ë¦¬í„´í•œë‹¤.
+  //ë¦¬í„´ê°’ìœ¼ë¡œ ì„±ê³µí•˜ë©´ true, ì‹¤íŒ¨í•˜ë©´ falseë¥¼ ë¦¬í„´ í•œë‹¤.
   public String[] getTableNames() throws JavaException {
 	return _CDDM.getTableNames();
   }
 
   //*--------------------------[getColumnNames]---------------------------------*//
-  //¼±ÅÃµÇ¾îÁø Å×ÀÌºíÀÇ ÄÃ·³À» ¸®ÅÏÇÑ´Ù.
-  //¸®ÅÏ°ªÀ¸·Î ¼º°øÇÏ¸é true, ½ÇÆĞÇÏ¸é false¸¦ ¸®ÅÏ ÇÑ´Ù.
+  //ì„ íƒë˜ì–´ì§„ í…Œì´ë¸”ì˜ ì»¬ëŸ¼ì„ ë¦¬í„´í•œë‹¤.
+  //ë¦¬í„´ê°’ìœ¼ë¡œ ì„±ê³µí•˜ë©´ true, ì‹¤íŒ¨í•˜ë©´ falseë¥¼ ë¦¬í„´ í•œë‹¤.
   public String[] getColumnAll(String tableNames) throws JavaException{
     return _CDDM.getColumnAll(tableNames);
   }
 
   //*--------------------------[getColumnNames]---------------------------------*//
-  //¼±ÅÃµÇ¾îÁø Å×ÀÌºíÀÇ ÄÃ·³À» ¸®ÅÏÇÑ´Ù.
-  //¸®ÅÏ°ªÀ¸·Î ¼º°øÇÏ¸é true, ½ÇÆĞÇÏ¸é false¸¦ ¸®ÅÏ ÇÑ´Ù.
+  //ì„ íƒë˜ì–´ì§„ í…Œì´ë¸”ì˜ ì»¬ëŸ¼ì„ ë¦¬í„´í•œë‹¤.
+  //ë¦¬í„´ê°’ìœ¼ë¡œ ì„±ê³µí•˜ë©´ true, ì‹¤íŒ¨í•˜ë©´ falseë¥¼ ë¦¬í„´ í•œë‹¤.
   public String[] getColumnNames(String tableName) throws JavaException{
     return _CDDM.getColumnNames(tableName);
   }
@@ -75,7 +75,7 @@ public class CXMDataDBManager {
   }
 
   //*--------------------------[getPrimaryKeyColumn]---------------------------------*//
-  //¼±ÅÃµÇ¾îÁø Å×ÀÌºíÀÇÁ¶óÀÌ¸Ó¸?Å°¸¦ ½ºÆ®¸µ ¾î·¹ÀÌ·Î ¸®ÅÏÇÑ´Ù.
+  //ì„ íƒë˜ì–´ì§„ í…Œì´ë¸”ì˜ì¡°ç“šè¦‹ç–¸?í‚¤ë¥¼ ìŠ¤íŠ¸ë§ ì–´ë ˆì´ë¡œ ë¦¬í„´í•œë‹¤.
   public String[] getPKColumn(String tableName) throws JavaException{
     if(_CDC.getDriverName().compareTo("oracle.jdbc.driver.OracleDriver") == 0){
       return _CDDM.ora_getPKColumn(tableName);
@@ -87,8 +87,8 @@ public class CXMDataDBManager {
   }
 
   //*--------------------------[getFKTable]---------------------------------*//
-  //¼±ÅÃµÈ Å×ÀÌºíÀÇ ¿ÜºÎÅ°°¡ °É·Á ÀÖ´Â °ÍÀ» °¡Áö°í ¿Â´Ù.
-  //¸®ÅÏ°ªÀ¸·Î ¼º°øÇÏ¸é String[] ¸¦ ³Ñ±â°í ½ÇÆĞÇÏ¸é SQLException Ã³¸®ÇÑ´Ù.
+  //ì„ íƒëœ í…Œì´ë¸”ì˜ ì™¸ë¶€í‚¤ê°€ ê±¸ë ¤ ìˆëŠ” ê²ƒì„ ê°€ì§€ê³  ì˜¨ë‹¤.
+  //ë¦¬í„´ê°’ìœ¼ë¡œ ì„±ê³µí•˜ë©´ String[] ë¥¼ ë„˜ê¸°ê³  ì‹¤íŒ¨í•˜ë©´ SQLException ì²˜ë¦¬í•œë‹¤.
   public String[]  getFKTable(String tableName)  throws JavaException{
     return _CDDM.getFKTable(tableName);
   }

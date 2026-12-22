@@ -17,7 +17,7 @@ public class FileUploader {
   public String questionDialog(String oldfilename)
   {
   	return CXMDialog.getInputStringDialog(new JPanel(), oldfilename + "\n"
-          + "ÀÌ ÆÄÀÏÀ» ¼­¹ö·Î Upload ÇÏ½Ã°Ú½À´Ï±î? \n ±×·¯½Ã´Ù¸é ¼­¹ö¿¡¼­ÀÇ ÆÄÀÏ ÀÌ¸§À» ÀÔ·ÂÇØÁÖ½Ê½Ã¿À.");
+          + "ì´ íŒŒì¼ì„ ì„œë²„ë¡œ Upload í•˜ì‹œê² ìŠµë‹ˆê¹Œ? \n ê·¸ëŸ¬ì‹œë‹¤ë©´ ì„œë²„ì—ì„œì˜ íŒŒì¼ ì´ë¦„ì„ ì…ë ¥í•´ì£¼ì‹­ì‹œì˜¤.");
   }
   public boolean upload(String oldfilename, String name)
   {

@@ -20,7 +20,7 @@ private double		BIS_LR		;
 private int		    END_EPOCHE	;
 
 private int        NumData;                            /* Number of input data          */
-private int        NumLayer;                           /* Number of total layer (input layer Á¦¿Ü   */
+private int        NumLayer;                           /* Number of total layer (input layer ì œì™¸   */
 private int[]      NumLayerNode ; //= {2,4,1}; //= new int [3];            /* Number of each layer's nodes  */
 private double	   Err_limit ;      //= 0.1f;
 
@@ -80,7 +80,7 @@ protected void init_net_For_common(){
 	MOM_LR		= NNData.m_MomentumRate;
     BIS_LR		= NNData.m_LearningRate;
     END_EPOCHE	= NNData.m_EndingEpoch;
-    NumLayer    = NNData.m_HiddenLayerNum+1 ;         /* Number of total layer (input layer Á¦¿Ü)  */
+    NumLayer    = NNData.m_HiddenLayerNum+1 ;         /* Number of total layer (input layer ì œì™¸)  */
 
 	NumLayerNode = new int[NNData.m_HiddenLayerNum+2];
 	NumLayerNode[0] = NUM_INP;
@@ -174,8 +174,8 @@ protected void init_net_For_Test()
 		if (NNImpl.KeepRunning()){
               NNImpl.setPBvalue(1);
 		  }
-		 else   // KeepRunning ÀÌ false
-		 { System.out.println("»ç¿ëÀÚ¿¡ ÀÇÇÑ Neural network »ı¼º ÀÛ¾÷ Á¾·á");
+		 else   // KeepRunning ì´ false
+		 { System.out.println("ì‚¬ìš©ìì— ì˜í•œ Neural network ìƒì„± ì‘ì—… ì¢…ë£Œ");
 		   return;
 		 }
        NNFile.getInputOutput(data,Input,Desired);
@@ -195,9 +195,9 @@ protected void init_net_For_Test()
 		 if (NNImpl.KeepRunning()){
               NNImpl.setPBvalue(1);
 		  }
-		 else   // KeepRunning ÀÌ false
+		 else   // KeepRunning ì´ false
 		 {
-            System.out.println("»ç¿ëÀÚ¿¡ ÀÇÇÑ Neural network »ı¼º ÀÛ¾÷ Á¾·á");
+            System.out.println("ì‚¬ìš©ìì— ì˜í•œ Neural network ìƒì„± ì‘ì—… ì¢…ë£Œ");
 		   return;
 		 }
 

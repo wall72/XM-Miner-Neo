@@ -145,13 +145,13 @@ public class DBLogin_Dialog extends JDialog {
     panel1.add(jPanel2, BorderLayout.SOUTH);
     jPanel2.add(jButton2, null);
     jPanel2.add(jButton1, null);
-    jComboBox1.addItem("Driver¸¦ ¼±ÅÃÇÏ½Ã¿À");
+    jComboBox1.addItem("Driverë¥¼ ì„ íƒí•˜ì‹œì˜¤");
     jComboBox1.addItem("net.sourceforge.jtds.jdbc.Driver");
     jComboBox1.addItem("oracle.jdbc.driver.OracleDriver");
 
     setResizable(false);
 
-    //meta data °¡ ¾øÀ»¶§ È£ÃâÇÏµµ·Ï ÇØ¾ßÇÔ...
+    //meta data ê°€ ì—†ì„ë•Œ í˜¸ì¶œí•˜ë„ë¡ í•´ì•¼í•¨...
 	_DCM.XnodeDBMetaDataSave("Mdriver", "net.sourceforge.jtds.jdbc.Driver", m_projectname);
     _DCM.XnodeDBMetaDataSave("Murl", "jdbc:jtds:sqlserver://127.0.0.1:1433", m_projectname);
     _DCM.XnodeDBMetaDataSave("Mlog", "", m_projectname);
@@ -189,7 +189,7 @@ public class DBLogin_Dialog extends JDialog {
     LoginInfo[1] = jTextField1.getText();
     LoginInfo[2] = jTextField2.getText();
     LoginInfo[3] = new String(jPasswordField1.getPassword());
-    if(LoginInfo[0] == "Driver¸¦ ¼±ÅÃÇÏ½Ã¿À") LoginInfo[0] = "net.sourceforge.jtds.jdbc.Driver";
+    if(LoginInfo[0] == "Driverë¥¼ ì„ íƒí•˜ì‹œì˜¤") LoginInfo[0] = "net.sourceforge.jtds.jdbc.Driver";
 
     try{
       _DCM.dbConnect(LoginInfo[0],LoginInfo[1],LoginInfo[2],LoginInfo[3]);

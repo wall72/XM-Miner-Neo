@@ -6,7 +6,7 @@ import javax.swing.JComboBox;
 public class ColumnNameTableModel extends AbstractTableModel
 {
     Object[][] data = null;
-    String[] columnNames = { "ÄÃ·³¸í", "ÄÃ·³Å¸ÀÔ", "»ç¿ë¿©ºÎ" };
+    String[] columnNames = { "ì»¬ëŸ¼ëª…", "ì»¬ëŸ¼íƒ€ìž…", "ì‚¬ìš©ì—¬ë¶€" };
 
     public ColumnNameTableModel(Object[][] c)
     {

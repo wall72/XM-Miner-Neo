@@ -2,8 +2,8 @@
 //Title:        Your Product Name
 //Version:
 //Copyright:    Copyright (c) 1999
-//Author:       ÃÖ´ë¿ì
-//Company:      ÀüºÏ´ëÇĞ±³ »ê¾÷°øÇĞ°ú Áö´ÉÁ¤º¸½Ã½ºÅÛ
+//Author:       ìµœëŒ€ìš°
+//Company:      ì „ë¶ëŒ€í•™êµ ì‚°ì—…ê³µí•™ê³¼ ì§€ëŠ¥ì •ë³´ì‹œìŠ¤í…œ
 //Description:  Your description
 package xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.rulegen;
 import  xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen.*;
@@ -22,7 +22,7 @@ public class XMCTestRules extends XMCMakeRules
 //
 ////////////////////////////////////////////////////////////////////////////////
 //
-// »ı¼ºÀÚ
+// ìƒì„±ì
 // public XMCGenRules()
 // public XMCGenRules(String ProjectName, String Modelname)
 // 
@@ -395,7 +395,7 @@ void    PrintConfusionMatrix(int[] ConfusionMat,String m_sProjectName, String m_
   }
   catch (IOException ce)
   {
-      System.out.println("ÆÄÀÏ ¿¡·¯ ÀÔ´Ï´Ù. ConfusionDataÀ» ÆÄÀÏ¿¡ ¾µ¼ö ¾ø½À´Ï´Ù.");      
+      System.out.println("íŒŒì¼ ì—ëŸ¬ ì…ë‹ˆë‹¤. ConfusionDataì„ íŒŒì¼ì— ì“¸ìˆ˜ ì—†ìŠµë‹ˆë‹¤.");      
   }
 }
 

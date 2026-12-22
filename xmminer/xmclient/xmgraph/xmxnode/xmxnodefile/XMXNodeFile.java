@@ -137,7 +137,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
    				int outputID = GetOutElement(0, graph).GetUniqueId();
    				m_sXNodeFile.createMetafile(outputID);
 		} catch (NullPointerException ne) {
-				CXMDialog.errorDialog(new JPanel(), "Ãâ·ÂÇÒ ³ëµå°¡ ¾ø½À´Ï´Ù.");
+				CXMDialog.errorDialog(new JPanel(), "ì¶œë ¥í•  ë…¸ë“œê°€ ì—†ìŠµë‹ˆë‹¤.");
 				return(1);
 		}
     	return(0);
@@ -150,7 +150,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     		System.out.println("Edit is called....");
     		SetCORBA();
 
-    		String str[] = {System.getProperty("minerdir") + "/xmminer/user/"};//"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+    		String str[] = {System.getProperty("minerdir") + "/xmminer/user/"};//"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
     		m_sXNodeFile.setProjectInfo(new FilePath(str, graph.GetProjectName()));
     		agent = new CorbaAgent(m_sXNodeFile, graph.GetProjectName());
     		System.out.println("corbaAgent create is OK");
@@ -183,7 +183,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     		}
             return XMGESTAT_EDIT_NOCHANGE;
     	} catch (org.omg.CORBA.OBJECT_NOT_EXIST e) {
-    		CXMDialog.errorDialog(new JPanel(), "¼­¹ö°´Ã¼¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù.\nÁ¢±Ù È¯°æÀ» È®ÀÎÇØÁÖ½Ê½Ã¿À.");
+    		CXMDialog.errorDialog(new JPanel(), "ì„œë²„ê°ì²´ë¥¼ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤.\nì ‘ê·¼ í™˜ê²½ì„ í™•ì¸í•´ì£¼ì‹­ì‹œì˜¤.");
     		return XMGESTAT_EDIT_NOCHANGE;
     	}
   }
@@ -192,7 +192,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   {
   		try {
     			SetCORBA();
-    		String str[] = {System.getProperty("minerdir") + "/xmminer/user/"};//"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+    		String str[] = {System.getProperty("minerdir") + "/xmminer/user/"};//"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
     		m_sXNodeFile.setProjectInfo(new FilePath(str, graph.GetProjectName()));
 
     			agent = new CorbaAgent(m_sXNodeFile, graph.GetProjectName());
@@ -218,14 +218,14 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
                     dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
                     dialog.setVisible(true);
 				} catch (NullPointerException ne) {
-					CXMDialog.errorDialog(new JPanel(), "Ãâ·ÂÇÒ ³ëµå°¡ ¾ø½À´Ï´Ù.");
+					CXMDialog.errorDialog(new JPanel(), "ì¶œë ¥í•  ë…¸ë“œê°€ ì—†ìŠµë‹ˆë‹¤.");
 					return 1;
 				}
     			m_sXNodeFile.disconnect();
 
     			return(0);
     	} catch (org.omg.CORBA.OBJECT_NOT_EXIST e) {
-    		CXMDialog.errorDialog(new JPanel(), "¼­¹ö°´Ã¼¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù.\nÁ¢±Ù È¯°æÀ» È®ÀÎÇØÁÖ½Ê½Ã¿À.");
+    		CXMDialog.errorDialog(new JPanel(), "ì„œë²„ê°ì²´ë¥¼ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤.\nì ‘ê·¼ í™˜ê²½ì„ í™•ì¸í•´ì£¼ì‹­ì‹œì˜¤.");
     		return 1;
     	}
 

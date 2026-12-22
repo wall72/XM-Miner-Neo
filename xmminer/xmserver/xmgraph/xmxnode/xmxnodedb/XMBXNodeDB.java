@@ -66,8 +66,8 @@ public class XMBXNodeDB{
   }
 
 //*--------------------------[getColumnNames]---------------------------------*//
-//¼±ÅÃµÇ¾îÁø Å×ÀÌºíÀÇ ÄÃ·³À» ¸®ÅÏÇÑ´Ù.
-//¸®ÅÏ°ªÀ¸·Î ¼º°øÇÏ¸é true, ½ÇÆĞÇÏ¸é false¸¦ ¸®ÅÏ ÇÑ´Ù.
+//ì„ íƒë˜ì–´ì§„ í…Œì´ë¸”ì˜ ì»¬ëŸ¼ì„ ë¦¬í„´í•œë‹¤.
+//ë¦¬í„´ê°’ìœ¼ë¡œ ì„±ê³µí•˜ë©´ true, ì‹¤íŒ¨í•˜ë©´ falseë¥¼ ë¦¬í„´ í•œë‹¤.
   public String[] getColumnAll(String tabName){
     try{ return _CDDM.getColumnAll(tabName); }
     catch(JavaException je){ return null; }
@@ -99,9 +99,9 @@ public class XMBXNodeDB{
     }
   }
 
-//SQL¹® »ı¼º±â¸¦ ÅëÇØ¼­ »ı¼ºµÈ SQLÀ» ½ÇÇà½Ã ±× °ªÀ» ºÎºĞÀûÀ¸·Î ³Ñ°ÜÁØ´Ù.(ÇöÀç 20°³¾¿ º¸¿©ÁØ´Ù.)
-//colList´Â ÄÃ·³ ¸®½ºÆ®¸¦   tabList´Â Å×ÀÌºí ¸®½ºÆ®¸¦
-//sql´Â ½ÇÁ¦ sql¹®À»   rowSetÀº °¡Áö°í ¿À´Â ·Î¿ìÀÇ ½ÃÀÛÁ¡À» ÀÇ¹ÌÇÑ´Ù.
+//SQLë¬¸ ìƒì„±ê¸°ë¥¼ í†µí•´ì„œ ìƒì„±ëœ SQLì„ ì‹¤í–‰ì‹œ ê·¸ ê°’ì„ ë¶€ë¶„ì ìœ¼ë¡œ ë„˜ê²¨ì¤€ë‹¤.(í˜„ì¬ 20ê°œì”© ë³´ì—¬ì¤€ë‹¤.)
+//colListëŠ” ì»¬ëŸ¼ ë¦¬ìŠ¤íŠ¸ë¥¼   tabListëŠ” í…Œì´ë¸” ë¦¬ìŠ¤íŠ¸ë¥¼
+//sqlëŠ” ì‹¤ì œ sqlë¬¸ì„   rowSetì€ ê°€ì§€ê³  ì˜¤ëŠ” ë¡œìš°ì˜ ì‹œì‘ì ì„ ì˜ë¯¸í•œë‹¤.
   public String[][] sqlGenPreview(String[] colList, String[] tabList, String sql, int rowSet) throws XNodeDBException {
     try{
       if(_CDC.getDriverName().compareTo("oracle.jdbc.driver.OracleDriver") == 0){
@@ -295,7 +295,7 @@ public class XMBXNodeDB{
     m_bStop = false;
     m_bAlive = true;
     int r = PerformRunning(index, projectpath, projectname);
-    //Stop Ã³¸® ÇÊ¿ä...e.g. meta-data Ã³¸®...
+    //Stop ì²˜ë¦¬ í•„ìš”...e.g. meta-data ì²˜ë¦¬...
     m_bAlive = false;
     m_bStop = true;
     return(r);

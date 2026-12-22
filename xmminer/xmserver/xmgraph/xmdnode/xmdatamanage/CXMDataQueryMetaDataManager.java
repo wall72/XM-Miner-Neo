@@ -17,7 +17,7 @@ public class CXMDataQueryMetaDataManager
   private String node;
   private String list_value;
   private String index_value;
-  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
   private String meta_path = "/meta/";
   private String path;
   private String filtering_file;
@@ -128,7 +128,7 @@ public class CXMDataQueryMetaDataManager
            return(0);
       } catch (Exception ie)
          {
-             System.out.println(node+"ÀÇ ÀÌÀü VNODE ¸ŞÅ¸ Á¤º¸°¡ Á¸ÀçÇÏÁö ¾Ê½À´Ï´Ù");
+             System.out.println(node+"ì˜ ì´ì „ VNODE ë©”íƒ€ ì •ë³´ê°€ ì¡´ì¬í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤");
              return(1);
          }
   }

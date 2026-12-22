@@ -11,15 +11,15 @@ class C45TableModel extends AbstractTableModel
   Object[][] i_data = new Object[630][6];  //(frolle)
 
 
-  String[] cn = {"¹øÈ£","Ä®·³ ÀÌ¸§","Ä®·³ µ¥ÀÌÅ¸ Å¸ÀÔ","ÀÔ·Âº¯¼ö","Ãâ·Âº¯¼ö","»ç¿ë¾ÊÀ½"};
-  int num_attributes = 0;   //DBÀÇ Attributes ¼ö(=talbeÀÇ row ¼ö)
+  String[] cn = {"ë²ˆí˜¸","ì¹¼ëŸ¼ ì´ë¦„","ì¹¼ëŸ¼ ë°ì´íƒ€ íƒ€ì…","ì…ë ¥ë³€ìˆ˜","ì¶œë ¥ë³€ìˆ˜","ì‚¬ìš©ì•ŠìŒ"};
+  int num_attributes = 0;   //DBì˜ Attributes ìˆ˜(=talbeì˜ row ìˆ˜)
   boolean m_bEnable=true;
 
   public int getColumnCount() { //4
     return cn.length;
   }
 
-  public int getRowCount() {  //DBÀÇ Attributes ¼ö(=talbeÀÇ row ¼ö)
+  public int getRowCount() {  //DBì˜ Attributes ìˆ˜(=talbeì˜ row ìˆ˜)
     //return i_data.length;
     return num_attributes;
   }
@@ -108,22 +108,22 @@ class C45TableModel extends AbstractTableModel
             i_data = value;
   }
 
-  //assoInputDialogÀÇ »ı¼ºÀÚ¿¡¼­ ºÒ·ÁÁö´Â ÇÔ¼ö
+  //assoInputDialogì˜ ìƒì„±ìì—ì„œ ë¶ˆë ¤ì§€ëŠ” í•¨ìˆ˜
   public void setData(Vector attriName, Vector attriType)
   {
-    num_attributes = attriName.size(); //tableÀÇ row ¼ö
+    num_attributes = attriName.size(); //tableì˜ row ìˆ˜
     System.out.println("setData   #1");
 	System.out.println("num_attributes="+num_attributes);
 	int i=0;
     for( i = 0; i < num_attributes-1;i ++)
     {
-      //No. ³Ö±â
+      //No. ë„£ê¸°
       i_data[i][0] = new Integer( i + 1 );
 
-      //attribute name cell ³Ö±â
+      //attribute name cell ë„£ê¸°
       i_data[i][1] = (String)attriName.elementAt(i);
 
-      //attribute type cell ³Ö±â
+      //attribute type cell ë„£ê¸°
       i_data[i][2] = (String)attriType.elementAt(i);
       i_data[i][3] = new Boolean(true);
       i_data[i][4] = new Boolean(false);
@@ -131,10 +131,10 @@ class C45TableModel extends AbstractTableModel
     }
     i_data[i][0] = new Integer( i + 1 );
 
-      //attribute name cell ³Ö±â
+      //attribute name cell ë„£ê¸°
     i_data[i][1] = (String)attriName.elementAt(i);
 
-      //attribute type cell ³Ö±â
+      //attribute type cell ë„£ê¸°
     i_data[i][2] = (String)attriType.elementAt(i);
     i_data[i][3] = new Boolean(false);
     i_data[i][4] = new Boolean(true);

@@ -19,9 +19,9 @@ public class XMDNodeColumnComputeTableModel extends AbstractTableModel
       data[i][1] = column_type[i];
       data[i][2] = "C"+i;
     }        
-    table_column[0] = "Ä®·³¸í"; 
-    table_column[1] = "Ä®·³ÇüÅÂ";
-    table_column[2] = "¿¬»êÄ®·³¸í";
+    table_column[0] = "ì¹¼ëŸ¼ëª…"; 
+    table_column[1] = "ì¹¼ëŸ¼í˜•íƒœ";
+    table_column[2] = "ì—°ì‚°ì¹¼ëŸ¼ëª…";
   }
 
   public int getColumnCount()

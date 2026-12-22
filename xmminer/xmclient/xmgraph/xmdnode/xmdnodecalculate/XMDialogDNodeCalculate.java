@@ -182,7 +182,7 @@ System.out.println("d12");
     jPanel4.setPreferredSize(new Dimension(160, 10));
     jPanel4.setLayout(borderLayout4);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel1.setText("Ä®·³ ¸®½ºÆ®");
+    jLabel1.setText("ì¹¼ëŸ¼ ë¦¬ìŠ¤íŠ¸");
     jPanel8.setPreferredSize(new Dimension(10, 252));
     jPanel8.setLayout(borderLayout6);
     borderLayout2.setHgap(5);
@@ -198,7 +198,7 @@ System.out.println("d12");
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setBorder(BorderFactory.createEtchedBorder());
     jLabel3.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel3.setText("[  °è»ê Á¶°Ç  ]");
+    jLabel3.setText("[  ê³„ì‚° ì¡°ê±´  ]");
     borderLayout6.setVgap(5);
     jPanel13.setLayout(gridLayout2);
     gridLayout2.setColumns(2);
@@ -206,7 +206,7 @@ System.out.println("d12");
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton1.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton1.setPreferredSize(new Dimension(90, 29));
-    jButton1.setText("È®ÀÎ");
+    jButton1.setText("í™•ì¸");
     jButton1.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -216,7 +216,7 @@ System.out.println("d12");
     jButton2.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton2.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton2.setPreferredSize(new Dimension(90, 29));
-    jButton2.setText("Ãë¼Ò");
+    jButton2.setText("ì·¨ì†Œ");
     jButton2.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -227,7 +227,7 @@ System.out.println("d12");
     jPanel7.setPreferredSize(new Dimension(138, 24));
     jPanel7.setLayout(borderLayout5);
     jPanel3.setPreferredSize(new Dimension(454, 420));
-    jCheckBox6.setText("¸ğµç Ä®·³ ¼±ÅÃ");
+    jCheckBox6.setText("ëª¨ë“  ì¹¼ëŸ¼ ì„ íƒ");
     jCheckBox6.setFont(new java.awt.Font("Dialog", 0, 12));
     jCheckBox6.addChangeListener(new javax.swing.event.ChangeListener() {
 
@@ -235,7 +235,7 @@ System.out.println("d12");
         jCheckBox6_stateChanged(e);
       }
     });
-    jRadioButton1.setText("Æò±Õ°ª");
+    jRadioButton1.setText("í‰ê· ê°’");
     jRadioButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton1.addChangeListener(new javax.swing.event.ChangeListener() {
 
@@ -243,7 +243,7 @@ System.out.println("d12");
         jRadioButton1_stateChanged(e);
       }
     });
-    jRadioButton2.setText("ÃÖ´ë°ª");
+    jRadioButton2.setText("ìµœëŒ€ê°’");
     jRadioButton2.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton2.addChangeListener(new javax.swing.event.ChangeListener() {
 
@@ -251,7 +251,7 @@ System.out.println("d12");
         jRadioButton2_stateChanged(e);
       }
     });
-    jRadioButton3.setText("ÃÖ¼Ò°ª");
+    jRadioButton3.setText("ìµœì†Œê°’");
     jRadioButton3.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton3.addChangeListener(new javax.swing.event.ChangeListener() {
 
@@ -259,7 +259,7 @@ System.out.println("d12");
         jRadioButton3_stateChanged(e);
       }
     });
-    jRadioButton4.setText("ÇÊÅÍ¸µ");
+    jRadioButton4.setText("í•„í„°ë§");
     jRadioButton4.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton4.addChangeListener(new javax.swing.event.ChangeListener() {
 
@@ -267,7 +267,7 @@ System.out.println("d12");
         jRadioButton4_stateChanged(e);
       }
     });
-    jRadioButton5.setText("MissingºñÀ²(%)");
+    jRadioButton5.setText("Missingë¹„ìœ¨(%)");
     jRadioButton5.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton5.addChangeListener(new javax.swing.event.ChangeListener() {
 
@@ -502,9 +502,9 @@ System.out.println("d12");
       }
       if (v==0)
       {
-         Object[] options={"È®ÀÎ"};
+         Object[] options={"í™•ì¸"};
          int ops = optionPane.showOptionDialog
-         (this,"ÃÖ¼ÒÇÑ ÇÑ °¡Áö ÀÌ»ó °è»ê Á¶°ÇÀ» ¼±ÅÃÇÏ¼Å¾ß ÇÕ´Ï´Ù.","°è»ê Á¶°Ç ¼±ÅÃ ¿À·ù",
+         (this,"ìµœì†Œí•œ í•œ ê°€ì§€ ì´ìƒ ê³„ì‚° ì¡°ê±´ì„ ì„ íƒí•˜ì…”ì•¼ í•©ë‹ˆë‹¤.","ê³„ì‚° ì¡°ê±´ ì„ íƒ ì˜¤ë¥˜",
          JOptionPane.OK_OPTION,JOptionPane.WARNING_MESSAGE,null,options,options[0]);
          jTable1.setRowSelectionInterval(pre_selected_row_number,pre_selected_row_number);
         // setRadioButtons(pre_select_type);
@@ -608,9 +608,9 @@ System.out.println("d12");
       }
   }
 
-  private void setColumnWidth() //tableÀÇ column width¸¦ ¼³Á¤ÇÑ´Ù.
+  private void setColumnWidth() //tableì˜ column widthë¥¼ ì„¤ì •í•œë‹¤.
   {
-      TableColumn c = null; //TableColumn ¼±¾ğ
+      TableColumn c = null; //TableColumn ì„ ì–¸
       for (int i=0; i<3; i++)
       {
           c = jTable1.getColumnModel().getColumn(i);
@@ -629,9 +629,9 @@ System.out.println("d12");
       }
   }
 
-  private void setStartColumnWidth() //tableÀÇ column width¸¦ ¼³Á¤ÇÑ´Ù.
+  private void setStartColumnWidth() //tableì˜ column widthë¥¼ ì„¤ì •í•œë‹¤.
   {
-      TableColumn c = null; //TableColumn ¼±¾ğ
+      TableColumn c = null; //TableColumn ì„ ì–¸
       for (int i=0; i<3; i++)
       {
           c = jTable1.getColumnModel().getColumn(i);

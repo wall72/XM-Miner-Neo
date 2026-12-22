@@ -2,8 +2,8 @@
 //Title:        Data Manager
 //Version:      
 //Copyright:    Copyright (c) 1999
-//Author:       ÀÌ½ÂÈñ
-//Company:      ´ë¿ìÁ¤º¸½Ã½ºÅÛ
+//Author:       ì´ìŠ¹í¬
+//Company:      ëŒ€ìš°ì •ë³´ì‹œìŠ¤í…œ
 //Description:  Your description
 package xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning;
 
@@ -44,17 +44,17 @@ public class CXMPartitioning
     return total_rows;
   }
 
-  public int calNumToPer(int i_num) //»ç¿ëÀÚ°¡ ÀÔ·ÂÇÑ Çà¼ö¸¦ ¹éºĞÀ²·Î ¹Ù²Ù¾î ÁÜ
+  public int calNumToPer(int i_num) //ì‚¬ìš©ìê°€ ì…ë ¥í•œ í–‰ìˆ˜ë¥¼ ë°±ë¶„ìœ¨ë¡œ ë°”ê¾¸ì–´ ì¤Œ
   {
     float partitioning_percent = ((i_num*100)/total_rows);
-    int rounded_partitioning_percent = java.lang.Math.round(partitioning_percent); //¹éºĞÀ²À» ¹İ¿Ã¸²
+    int rounded_partitioning_percent = java.lang.Math.round(partitioning_percent); //ë°±ë¶„ìœ¨ì„ ë°˜ì˜¬ë¦¼
     return rounded_partitioning_percent;
   }
 
-  public int calPerToNum(int i_percent) //»ç¿ëÀÚ°¡ ÀÔ·ÂÇÑ ¹éºĞÀ²À» Çà¼ö·Î ¹Ù²Ù¾î ÁÜ
+  public int calPerToNum(int i_percent) //ì‚¬ìš©ìê°€ ì…ë ¥í•œ ë°±ë¶„ìœ¨ì„ í–‰ìˆ˜ë¡œ ë°”ê¾¸ì–´ ì¤Œ
   {
     float partitioning_number = (total_rows*i_percent)/100;
-    int rounded_partitioning_number = java.lang.Math.round(partitioning_number); //¿­¼ö¸¦ ¹İ¿Ã¸²
+    int rounded_partitioning_number = java.lang.Math.round(partitioning_number); //ì—´ìˆ˜ë¥¼ ë°˜ì˜¬ë¦¼
     return rounded_partitioning_number;
   }
   
@@ -63,7 +63,7 @@ public class CXMPartitioning
       p_index = partition_index;
       if (p_index==0)
       {
-          crc = new CXMRedundantCheck(project_name,getByteSize()); //total number¸¦ settingÇÑ ÈÄ ¼±¾ğ
+          crc = new CXMRedundantCheck(project_name,getByteSize()); //total numberë¥¼ settingí•œ í›„ ì„ ì–¸
           crc.fileOpen();
       }
       training_cis = new CXMIndexSaver();

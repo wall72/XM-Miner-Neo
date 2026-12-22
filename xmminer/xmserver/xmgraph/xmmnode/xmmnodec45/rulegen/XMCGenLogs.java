@@ -2,8 +2,8 @@
 //Title:        Your Product Name
 //Version:
 //Copyright:    Copyright (c) 1999
-//Author:       ÃÖ´ë¿ì
-//Company:      ÀüºÏ´ëÇĞ±³ »ê¾÷°øÇĞ°ú Áö´ÉÁ¤º¸½Ã½ºÅÛ
+//Author:       ìµœëŒ€ìš°
+//Company:      ì „ë¶ëŒ€í•™êµ ì‚°ì—…ê³µí•™ê³¼ ì§€ëŠ¥ì •ë³´ì‹œìŠ¤í…œ
 //Description:  Your description
 package xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.rulegen;
 import  xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen.*;
@@ -13,7 +13,7 @@ import xmminer.xmlib.xmcompute.*;
 
 public class XMCGenLogs extends XMCTreeEvaluation
 {
-   public final static int    C_LOGITEMNO=1;       //Æ¯Á¤ÇÑ Ä®·³À» »ç¿ëÇÏÁö ¾ÊÀ» °æ¿ì
+   public final static int    C_LOGITEMNO=1;       //íŠ¹ì •í•œ ì¹¼ëŸ¼ì„ ì‚¬ìš©í•˜ì§€ ì•Šì„ ê²½ìš°
    public final static int    C_LOGFACT=2;
    XMCPR	Rule[];		        // production rules
 
@@ -48,7 +48,7 @@ public class XMCGenLogs extends XMCTreeEvaluation
 //
 ////////////////////////////////////////////////////////////////////////////////
 //
-// »ı¼ºÀÚ
+// ìƒì„±ì
 // public XMCGenLogs()
 // public XMCGenLogs(String ProjectName, String Modelname)
 // 

@@ -46,14 +46,14 @@ public class Dialog_HeaderSelect extends JDialog {
     button_ok.setBorder(BorderFactory.createRaisedBevelBorder());
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("È®ÀÎ");
+    button_ok.setText("í™•ì¸");
     button_ok.addActionListener(new Dialog_HeaderSelect_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
     button_cancel.setBorder(BorderFactory.createRaisedBevelBorder());
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("Ãë¼Ò");
+    button_cancel.setText("ì·¨ì†Œ");
     button_cancel.addActionListener(new Dialog_HeaderSelect_button_cancel_actionAdapter(this));
     this.addWindowListener(new Dialog_HeaderSelect_this_windowAdapter(this));
     panel1.setLayout(gridBagLayout1);
@@ -86,7 +86,7 @@ public class Dialog_HeaderSelect extends JDialog {
           frame.inputValues.add(panel2.getColumnDelimiter());
           dispose();
       } else {
-          CXMDialog.errorDialog(new JPanel(), "´ë»ó ÆÄÀÏÀÌ³ª ±¸ºĞÀÚ¸¦ À» ¼±ÅÃÇØ ÁÖ½Ê½Ã¿À.");
+          CXMDialog.errorDialog(new JPanel(), "ëŒ€ìƒ íŒŒì¼ì´ë‚˜ êµ¬ë¶„ìë¥¼ ì„ ì„ íƒí•´ ì£¼ì‹­ì‹œì˜¤.");
       }
   }// end of button_ok_actionPerformed
 

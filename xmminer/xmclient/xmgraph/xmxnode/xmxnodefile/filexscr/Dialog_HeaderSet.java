@@ -46,14 +46,14 @@ public class Dialog_HeaderSet extends JDialog {
     button_ok.setBorder(BorderFactory.createEtchedBorder());
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("»Æ¿Œ");
+    button_ok.setText("ÌôïÏù∏");
     button_ok.addActionListener(new Dialog_HeaderSet_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
     button_cancel.setBorder(BorderFactory.createEtchedBorder());
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("√Îº“");
+    button_cancel.setText("Ï∑®ÏÜå");
     button_cancel.addActionListener(new Dialog_HeaderSet_button_cancel_actionAdapter(this));
     this.addWindowListener(new Dialog_HeaderSet_this_windowAdapter(this));
     panel1.setLayout(gridBagLayout1);

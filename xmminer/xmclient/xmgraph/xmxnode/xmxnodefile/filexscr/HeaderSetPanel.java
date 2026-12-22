@@ -115,14 +115,14 @@ public class HeaderSetPanel extends JPanel {
     jPanel9.setPreferredSize(new Dimension(200, 230));
     jPanel9.setLayout(gridBagLayout4);
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel3.setText("ÄÃ·³ Á¤º¸¸¦ ¼öÁ¤ÇÏ¼¼¿ä...");
+    jLabel3.setText("ì»¬ëŸ¼ ì •ë³´ë¥¼ ìˆ˜ì •í•˜ì„¸ìš”...");
     jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel4.setPreferredSize(new Dimension(60, 18));
-    jLabel4.setText("ÄÃ·³Á¤º¸");
+    jLabel4.setText("ì»¬ëŸ¼ì •ë³´");
     jButton_ref.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton_ref.setBorder(BorderFactory.createEtchedBorder());
     jButton_ref.setPreferredSize(new Dimension(113, 20));
-    jButton_ref.setText("´Ù¸¥ ÆÄÀÏ Âü°í");
+    jButton_ref.setText("ë‹¤ë¥¸ íŒŒì¼ ì°¸ê³ ");
    // jButton_ref.setIcon(brwsIcon);
     jButton_ref.addActionListener(new java.awt.event.ActionListener()
     {
@@ -133,7 +133,7 @@ public class HeaderSetPanel extends JPanel {
       }
     });
     jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel5.setText("µ¥ÀÌÅÍ »ùÇÃ");
+    jLabel5.setText("ë°ì´í„° ìƒ˜í”Œ");
     jPanel6.setLayout(gridBagLayout6);
     jPanel6.setPreferredSize(new Dimension(650, 180));
 
@@ -152,20 +152,20 @@ public class HeaderSetPanel extends JPanel {
     jPanel2.setPreferredSize(new Dimension(200, 230));
     jPanel2.setLayout(gridBagLayout1);
     jButton_all.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton_all.setActionCommand("¸ğµÎ ¼±ÅÃ");
+    jButton_all.setActionCommand("ëª¨ë‘ ì„ íƒ");
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel1.setText("Enumeration ¸ñ·Ï");
+    jLabel1.setText("Enumeration ëª©ë¡");
     jScrollPane1.setPreferredSize(new Dimension(180, 220));
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel2.setText("ÄÃ·³ Å¸ÀÔ ¼öÁ¤");
+    jLabel2.setText("ì»¬ëŸ¼ íƒ€ì… ìˆ˜ì •");
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel6.setText(" »ç¿ë¿©ºÎ ¼öÁ¤");
+    jLabel6.setText(" ì‚¬ìš©ì—¬ë¶€ ìˆ˜ì •");
     jButton_reflect.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton_reflect.setBorder(BorderFactory.createEtchedBorder());
     jButton_reflect.setMaximumSize(new Dimension(60, 22));
     jButton_reflect.setMinimumSize(new Dimension(60, 22));
     jButton_reflect.setPreferredSize(new Dimension(60, 22));
-    jButton_reflect.setText("Àû¿ë");
+    jButton_reflect.setText("ì ìš©");
     //jButton_reflect.setIcon(saveIcon);
     jButton_reflect.addActionListener(new java.awt.event.ActionListener()
     {
@@ -195,7 +195,7 @@ public class HeaderSetPanel extends JPanel {
 
     jRadioButton_notuse.setPreferredSize(new Dimension(73, 22));
     jRadioButton_notuse.setMinimumSize(new Dimension(73, 22));
-    jRadioButton_notuse.setText("»ç¿ë¾ÈÇÔ");
+    jRadioButton_notuse.setText("ì‚¬ìš©ì•ˆí•¨");
     jRadioButton_notuse.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton_notuse.addItemListener(new java.awt.event.ItemListener()
     {
@@ -207,7 +207,7 @@ public class HeaderSetPanel extends JPanel {
     });
     jRadioButton_use.setPreferredSize(new Dimension(49, 22));
     jRadioButton_use.setMinimumSize(new Dimension(49, 22));
-    jRadioButton_use.setText("»ç¿ë");
+    jRadioButton_use.setText("ì‚¬ìš©");
     jRadioButton_use.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton_use.addItemListener(new java.awt.event.ItemListener()
     {
@@ -218,13 +218,13 @@ public class HeaderSetPanel extends JPanel {
       }
     });
     jLabel7.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel7.setText("Enumeration ¸ñ·Ï ÆíÁı");
+    jLabel7.setText("Enumeration ëª©ë¡ í¸ì§‘");
     jButton_delete.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton_delete.setBorder(BorderFactory.createEtchedBorder());
     jButton_delete.setMaximumSize(new Dimension(180, 22));
     jButton_delete.setMinimumSize(new Dimension(120, 22));
     jButton_delete.setPreferredSize(new Dimension(180, 22));
-    jButton_delete.setText("¼±ÅÃµÈ Å¸ÀÔ »èÁ¦");
+    jButton_delete.setText("ì„ íƒëœ íƒ€ì… ì‚­ì œ");
     jButton_delete.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -238,7 +238,7 @@ public class HeaderSetPanel extends JPanel {
     jButton_add.setMaximumSize(new Dimension(180, 22));
     jButton_add.setMinimumSize(new Dimension(97, 22));
     jButton_add.setPreferredSize(new Dimension(180, 22));
-    jButton_add.setText("¸ñ·Ï¿¡ Ãß°¡");
+    jButton_add.setText("ëª©ë¡ì— ì¶”ê°€");
     jButton_add.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -251,8 +251,8 @@ public class HeaderSetPanel extends JPanel {
     jTextArea1.setLineWrap(true);
     jTextArea1.setWrapStyleWord(true);
     jLabel8.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel8.setText("³¯Â¥(Date) Å¸ÀÔ ¼±ÅÃ");
-    jRadio_dSelect.setText("±ÇÀå Å¸ÀÔ Áß ÅÃ 1");
+    jLabel8.setText("ë‚ ì§œ(Date) íƒ€ì… ì„ íƒ");
+    jRadio_dSelect.setText("ê¶Œì¥ íƒ€ì… ì¤‘ íƒ 1");
     jRadio_dSelect.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadio_dSelect.addItemListener(new java.awt.event.ItemListener() {
 
@@ -260,7 +260,7 @@ public class HeaderSetPanel extends JPanel {
         jRadio_dSelect_itemStateChanged(e);
       }
     });
-    jRadio_dEdit.setText("»ç¿ëÀÚ ÆíÁı");
+    jRadio_dEdit.setText("ì‚¬ìš©ì í¸ì§‘");
     jRadio_dEdit.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadio_dEdit.addItemListener(new java.awt.event.ItemListener() {
 
@@ -285,7 +285,7 @@ public class HeaderSetPanel extends JPanel {
     jButton_all.setMaximumSize(new Dimension(60, 22));
     jButton_all.setMinimumSize(new Dimension(60, 22));
     jButton_all.setPreferredSize(new Dimension(60, 22));
-    jButton_all.setText("¸ğµÎ ¼±ÅÃ");
+    jButton_all.setText("ëª¨ë‘ ì„ íƒ");
     //jButton_all.setIcon(allIcon);
     jButton_all.addActionListener(new java.awt.event.ActionListener() {
 
@@ -297,8 +297,8 @@ public class HeaderSetPanel extends JPanel {
     jButton_undo.setMaximumSize(new Dimension(60, 22));
     jButton_undo.setMinimumSize(new Dimension(60, 22));
     jButton_undo.setPreferredSize(new Dimension(60, 22));
-    jButton_undo.setActionCommand("¼±ÅÃ");
-    jButton_undo.setText("µÇµ¹¸®±â");
+    jButton_undo.setActionCommand("ì„ íƒ");
+    jButton_undo.setText("ë˜ëŒë¦¬ê¸°");
     //jButton_undo.setIcon(undoIcon);
     jButton_undo.addActionListener(new java.awt.event.ActionListener() {
 

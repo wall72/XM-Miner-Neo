@@ -18,7 +18,7 @@ public String project;
 public String projectpath;
 public String ParameterFileName;
 
-public String ms_networkname ;  //Model ¸í...
+public String ms_networkname ;  //Model ëª…...
  
 public boolean MethodLearn ; // True :Learn, False :
 public boolean MethodTest ; // True :Test, False :
@@ -31,7 +31,7 @@ public  String m_sSelectedTestData  ;
 public  String m_sSelectedTestOutput ;
   
   //*******************************
-  //PARAMETER SETTING(Àü·«)
+  //PARAMETER SETTING(ì „ëµ)
   //*******************************
 public   double m_ErrorCriteria ;
 public   int m_EndingEpoch ;
@@ -40,7 +40,7 @@ public   double m_LearningRate ;
 public   double m_MomentumRate ;
 
   //*******************************
-  //PARAMETER SETTING(ÅäÆú·ÎÁö)
+  //PARAMETER SETTING(í† í´ë¡œì§€)
   //*******************************
 public   String [] m_HiddenNode  ;
 public   int   m_HiddenLayerNum  ;

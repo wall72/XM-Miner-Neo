@@ -108,14 +108,14 @@ public class XMDialogDNodeColumnSelect extends JDialog
     button_ok.setBorder(border1);
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("È®ÀÎ");
+    button_ok.setText("í™•ì¸");
     button_ok.addActionListener(new XMDialogDNodeColumnSelect_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
     button_cancel.setBorder(border1);
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("Ãë¼Ò");
+    button_cancel.setText("ì·¨ì†Œ");
     button_cancel.addActionListener(new XMDialogDNodeColumnSelect_button_cancel_actionAdapter(this));
     this.addWindowListener(new XMDialogDNodeColumnSelect_this_windowClosingAdapter(this));
     panel1.setLayout(gridBagLayout1);
@@ -133,19 +133,19 @@ public class XMDialogDNodeColumnSelect extends JDialog
     jScrollPane1.setPreferredSize(new Dimension(530, 404));
     jPanel6.setLayout(borderLayout3);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel1.setText("Ä®·³ ¸®½ºÆ® ");
+    jLabel1.setText("ì¹¼ëŸ¼ ë¦¬ìŠ¤íŠ¸ ");
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel2.setText("ºĞ¼®´ë»óÄ®·³");
+    jLabel2.setText("ë¶„ì„ëŒ€ìƒì¹¼ëŸ¼");
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setBorder(BorderFactory.createEtchedBorder());
     jLabel3.setHorizontalAlignment(SwingConstants.CENTER);
     jLabel3.setHorizontalTextPosition(SwingConstants.CENTER);
-    jLabel3.setText("ºĞ¼®´ë»óÄ®·³¼ö");
+    jLabel3.setText("ë¶„ì„ëŒ€ìƒì¹¼ëŸ¼ìˆ˜");
     jTextField1.setHorizontalAlignment(SwingConstants.RIGHT);
     borderLayout2.setHgap(10);
     jTable1.setCellSelectionEnabled(true);
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton1.setText("¼Ó¼º Á¤º¸ »ı¼º");
+    jButton1.setText("ì†ì„± ì •ë³´ ìƒì„±");
     jButton1.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -219,7 +219,7 @@ public class XMDialogDNodeColumnSelect extends JDialog
 
   private void showWarningDialog()
   {
-     optionPane.showMessageDialog(m_frame,"¸ŞÅ¸ Á¤º¸°¡ Á¸ÀçÇÏÁö ¾Ê½À´Ï´Ù.","¸ŞÅ¸ Á¤º¸ Ã³¸® È®ÀÎ", optionPane.WARNING_MESSAGE);
+     optionPane.showMessageDialog(m_frame,"ë©”íƒ€ ì •ë³´ê°€ ì¡´ì¬í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.","ë©”íƒ€ ì •ë³´ ì²˜ë¦¬ í™•ì¸", optionPane.WARNING_MESSAGE);
   }
 
   private void setTableModel()
@@ -317,9 +317,9 @@ public class XMDialogDNodeColumnSelect extends JDialog
     }
   }
 
-  private void setColumnWidth() //tableÀÇ column width¸¦ ¼³Á¤ÇÑ´Ù.
+  private void setColumnWidth() //tableì˜ column widthë¥¼ ì„¤ì •í•œë‹¤.
   {
-      TableColumn c = null; //TableColumn ¼±¾ğ
+      TableColumn c = null; //TableColumn ì„ ì–¸
 
       for (int i=0; i<8; i++)
       {
@@ -361,9 +361,9 @@ public class XMDialogDNodeColumnSelect extends JDialog
 
   private void openCalDialog()
   {
-        Object[] options = {"¿¹","¾Æ´Ï¿À"};
+        Object[] options = {"ì˜ˆ","ì•„ë‹ˆì˜¤"};
         int ops = optionPane.showOptionDialog
-        (this,"¼Ó¼º Á¤º¸°¡ ¾ø´Â Ä®·³ÀÌ Á¸ÀçÇÕ´Ï´Ù. ¼Ó¼º Á¤º¸¸¦ »ı¼ºÇÏ½Ã°Ú½À´Ï±î?","¼Ó¼º Á¤º¸ »ı¼º",
+        (this,"ì†ì„± ì •ë³´ê°€ ì—†ëŠ” ì¹¼ëŸ¼ì´ ì¡´ì¬í•©ë‹ˆë‹¤. ì†ì„± ì •ë³´ë¥¼ ìƒì„±í•˜ì‹œê² ìŠµë‹ˆê¹Œ?","ì†ì„± ì •ë³´ ìƒì„±",
         JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,options,options[0]);
         if (ops==0)
         {

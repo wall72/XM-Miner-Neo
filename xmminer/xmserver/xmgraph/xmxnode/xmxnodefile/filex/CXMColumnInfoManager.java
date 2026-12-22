@@ -88,16 +88,16 @@ public class CXMColumnInfoManager implements Serializable {
       try {
           CXMMetaDataReader file = new CXMMetaDataReader();
           file.setFileStatus(filename);
-          // ÄÃ·³ ¼ö¸¦ ÀĞ¾îµéÀÎ´Ù.
+          // ì»¬ëŸ¼ ìˆ˜ë¥¼ ì½ì–´ë“¤ì¸ë‹¤.
           String str = file.getProfile(NUMBER_OF_COLUMNS);
           numberOfColumns = str2Int(str);
           colsInfoList = new ColumnInfoType[numberOfColumns];
-          // ÄÃ·³ ÀÌ¸§ÀÇ ¸®½ºÆ®¸¦ ÀĞ¾îµéÀÎ´Ù.
+          // ì»¬ëŸ¼ ì´ë¦„ì˜ ë¦¬ìŠ¤íŠ¸ë¥¼ ì½ì–´ë“¤ì¸ë‹¤.
           String list[] = file.getProfiles(COLUMN_LIST);
 //          if (list == null) throw new FaultDataException("Fault Header File");
           if (numberOfColumns != list.length) throw new FaultDataException("Number of column list is not matched.");
 
-          // ÄÃ·³ Á¤º¸¸¦ ÀĞ¾îµéÀÎ´Ù.
+          // ì»¬ëŸ¼ ì •ë³´ë¥¼ ì½ì–´ë“¤ì¸ë‹¤.
           for (int i=0; i<numberOfColumns; i++) {
               	String clist[] = file.getProfiles(list[i]);
 					if (clist[0].equals("INTEGER")) { 

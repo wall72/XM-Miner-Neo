@@ -123,7 +123,7 @@ public class XMXNodeDB extends XMXNode implements Serializable{
 	  if(GetChanged() == true) return XMGESTAT_EDIT_CRITICALCHANGE;
 	  else return XMGESTAT_EDIT_NOCHANGE;
     }catch(NullPointerException ne){
-      JOptionPane.showMessageDialog(frame,"Ãâ·ÂÇÒ Data Node°¡ ¾ø½À´Ï´Ù!");
+      JOptionPane.showMessageDialog(frame,"ì¶œë ¥í•  Data Nodeê°€ ì—†ìŠµë‹ˆë‹¤!");
       return XMGESTAT_EDIT_NOCHANGE;
     }
   }
@@ -239,11 +239,11 @@ public class XMXNodeDB extends XMXNode implements Serializable{
       m_dialog.show();
       SetChanged(false);
     }catch(NullPointerException ne){
-      JOptionPane.showMessageDialog(frame,"Ãâ·ÂÇÒ Data Node°¡ ¾ø½À´Ï´Ù!");
+      JOptionPane.showMessageDialog(frame,"ì¶œë ¥í•  Data Nodeê°€ ì—†ìŠµë‹ˆë‹¤!");
       return(0);
     }catch(Exception e333){
 	  e333.printStackTrace();
-      JOptionPane.showMessageDialog(frame,"Edit¸¦ ¸ÕÀú ÇÏ¼¼¿ä!");
+      JOptionPane.showMessageDialog(frame,"Editë¥¼ ë¨¼ì € í•˜ì„¸ìš”!");
       return(-1);
     }
 

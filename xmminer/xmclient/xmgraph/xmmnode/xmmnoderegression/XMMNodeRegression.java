@@ -86,7 +86,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     }
     else
     {
-      JOptionPane.showMessageDialog(frame, "1°³ÀÇ ÀÔ·Â³ëµå¸¸ °¡´ÉÇÕ´Ï´Ù.", "¿À·ù", JOptionPane.WARNING_MESSAGE);
+      JOptionPane.showMessageDialog(frame, "1ê°œì˜ ì…ë ¥ë…¸ë“œë§Œ ê°€ëŠ¥í•©ë‹ˆë‹¤.", "ì˜¤ë¥˜", JOptionPane.WARNING_MESSAGE);
       return(-1);
     }
   }
@@ -100,7 +100,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     }
     else
     {
-      JOptionPane.showMessageDialog(frame, "1°³ÀÇ Ãâ·Â³ëµå¸¸ °¡´ÉÇÕ´Ï´Ù.", "¿À·ù", JOptionPane.WARNING_MESSAGE);
+      JOptionPane.showMessageDialog(frame, "1ê°œì˜ ì¶œë ¥ë…¸ë“œë§Œ ê°€ëŠ¥í•©ë‹ˆë‹¤.", "ì˜¤ë¥˜", JOptionPane.WARNING_MESSAGE);
       return(-1);
     }
   }

@@ -6,7 +6,7 @@ import xmminer.xmlib.xmtable.*;
 public class CXMGetUniqueColumnValue
 {
 
-  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+  private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
   private String index_path = "/index/";
   private String set_index_path;
   private String project;

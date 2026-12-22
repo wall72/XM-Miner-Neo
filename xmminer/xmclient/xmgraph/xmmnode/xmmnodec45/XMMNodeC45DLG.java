@@ -2,8 +2,8 @@
 //Title:        Your Product Name
 //Version:
 //Copyright:    Copyright (c) 1999
-//Author:       ÃÖ´ë¿ì
-//Company:      ÀüºÏ´ëÇĞ±³ »ê¾÷°øÇĞ°ú Áö´ÉÁ¤º¸½Ã½ºÅÛ
+//Author:       ìµœëŒ€ìš°
+//Company:      ì „ë¶ëŒ€í•™êµ ì‚°ì—…ê³µí•™ê³¼ ì§€ëŠ¥ì •ë³´ì‹œìŠ¤í…œ
 //Description:  Your description
 
 package xmminer.xmclient.xmgraph.xmmnode.xmmnodec45;
@@ -45,16 +45,16 @@ public class XMMNodeC45DLG extends JDialog
   //LEARN AND TEST
   boolean MethodLearn =true; // True :Learn, False :
   boolean MethodTest =true; // True :Test, False :
-                  //¸¸¾à¿¡ Method°¡ Learning µÇ¾î ÀÖÁö ¾ÊÀ¸¸é
+                  //ë§Œì•½ì— Methodê°€ Learning ë˜ì–´ ìˆì§€ ì•Šìœ¼ë©´
                   // MethodLearn=true
   boolean old_MethodLearn =true; // True :Learn, False :
   boolean old_MethodTest =true; // True :Test, False :
   boolean Start_flag=true;
 
   //LEARNING DATA INOUT SELECTION
-  String m_sLearnData[];  //NodeÀÇ Input  ArcµéÀÇ String
+  String m_sLearnData[];  //Nodeì˜ Input  Arcë“¤ì˜ String
   String m_sLearnDataArc[];
-  String m_sLearnOutput[];//NodeÀÇ Output ArcµéÀÇ String
+  String m_sLearnOutput[];//Nodeì˜ Output Arcë“¤ì˜ String
   int    m_iLearnData=1;  //User Selcted  m_sLearnData num
   int    m_iLearnOutput=1;//User Selcted  m_sLearnResult num
 
@@ -66,8 +66,8 @@ public class XMMNodeC45DLG extends JDialog
 
 
   //TEST DATA INOUT SELECTION
-  String m_sTestData[];  //NodeÀÇ Input  ArcµéÀÇ String
-  String m_sTestOutput[];//NodeÀÇ Output ArcµéÀÇ String
+  String m_sTestData[];  //Nodeì˜ Input  Arcë“¤ì˜ String
+  String m_sTestOutput[];//Nodeì˜ Output Arcë“¤ì˜ String
   int    m_iTestData=1;  //User Selcted  m_sTestData num
   int    m_iTestOutput=1;//User Selcted  m_sTestResult num
   String m_sSelectedTestData=null;
@@ -114,7 +114,7 @@ public class XMMNodeC45DLG extends JDialog
   String ms_Sigthresh= null;
   Double md_Sigthresh= null;
 
-  boolean m_Sigtest = false;//Sigtest: TrueÀÏ °æ¿ì¿¡¸¸ m_Sigthresh°¡ Editable
+  boolean m_Sigtest = false;//Sigtest: Trueì¼ ê²½ìš°ì—ë§Œ m_Sigthreshê°€ Editable
   boolean old_m_Sigtest = false;
 
 
@@ -124,14 +124,14 @@ public class XMMNodeC45DLG extends JDialog
   //COLUMN SELECTION
   //
 
-  Vector v_sColumn_list = new Vector();//Ä®·³ÀÇ ÀÌ¸§
-  Vector v_sColumn_type = new Vector();//Ä®·³ÀÇ DataType
+  Vector v_sColumn_list = new Vector();//ì¹¼ëŸ¼ì˜ ì´ë¦„
+  Vector v_sColumn_type = new Vector();//ì¹¼ëŸ¼ì˜ DataType
   Vector v_iUse = new Vector();
   Vector new_v_iUse;
-  int num_instances;  //DBÀÇ row¼ö
-  int num_attributes; //DBÀÇ Attributes¼ö
-  int num_rows;       //tableÀÇ row¼ö(= DBÀÇ Attributes¼ö)
-  int num_columns;    //column¼ö(3°³)
+  int num_instances;  //DBì˜ rowìˆ˜
+  int num_attributes; //DBì˜ Attributesìˆ˜
+  int num_rows;       //tableì˜ rowìˆ˜(= DBì˜ Attributesìˆ˜)
+  int num_columns;    //columnìˆ˜(3ê°œ)
 
   //boolean ParameterSetting
   boolean ParameterSetting=false;
@@ -146,7 +146,7 @@ public class XMMNodeC45DLG extends JDialog
 
 
 
-  //¹é±×¶ó¿îµå ¹× ¹é±×¶ó¿îµåÀÇ north,center,south
+  //ë°±ê·¸ë¼ìš´ë“œ ë° ë°±ê·¸ë¼ìš´ë“œì˜ north,center,south
   JPanel panel_background = new JPanel();
   JPanel jPanel_north = new JPanel();
   JTabbedPane jTabbedPane_Center = new JTabbedPane();
@@ -176,7 +176,7 @@ public class XMMNodeC45DLG extends JDialog
   GridLayout gridLayout_MethodNorth = new GridLayout();
 
 
-  JPanel jPanel_ModelExplain = new JPanel();//ÇöÀç ¸ğµ¨ »óÅÂ
+  JPanel jPanel_ModelExplain = new JPanel();//í˜„ì¬ ëª¨ë¸ ìƒíƒœ
   FlowLayout flowLayoutModelExplain = new FlowLayout();
 
   //Parameter Setting
@@ -233,7 +233,7 @@ public class XMMNodeC45DLG extends JDialog
   JLabel jLabel_modelname = new JLabel();
   JTextField jTextField_modelname2 = new JTextField();
 
-  //jPanel_RorT  ÀÇ»ç°áÁ¤ Æ®¸® ¶Ç´Â ÀÇ»ç °áÁ¤RULE
+  //jPanel_RorT  ì˜ì‚¬ê²°ì • íŠ¸ë¦¬ ë˜ëŠ” ì˜ì‚¬ ê²°ì •RULE
   JRadioButton jRadioButton_Rule = new JRadioButton();
   JRadioButton jRadioButton_Tree = new JRadioButton();
   //jPanel_LandT LEARN AND TEST
@@ -251,7 +251,7 @@ public class XMMNodeC45DLG extends JDialog
   JLabel jLabel_TestInput = new JLabel();
   JComboBox jComboBoxTestOutput = new JComboBox();
 
-  //jPanel_ModelExplain : SYSTEM »óÅÂ ¼³¸í
+  //jPanel_ModelExplain : SYSTEM ìƒíƒœ ì„¤ëª…
   JLabel jLabel_modelstatus = new JLabel();
   JLabel jLabel_modelexplain = new JLabel();
 
@@ -366,8 +366,8 @@ public class XMMNodeC45DLG extends JDialog
         }
       }
 
-      // else if(vnodeÁßÀÇ ÇÏ³ª¸¦ ¼±ÅÃ)
-      // else (ºóÄ¯À¸·Î ³²°Ü³õÀ½)
+      // else if(vnodeì¤‘ì˜ í•˜ë‚˜ë¥¼ ì„ íƒ)
+      // else (ë¹ˆìº„ìœ¼ë¡œ ë‚¨ê²¨ë†“ìŒ)
       MetalLookAndFeel metalLF = new MetalLookAndFeel();
       UIManager.setLookAndFeel(metalLF);
       SwingUtilities.updateComponentTreeUI(this);
@@ -398,13 +398,13 @@ public class XMMNodeC45DLG extends JDialog
   {
 
     titledBorder1 = new TitledBorder("");
-    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"Æ®¸® »ı¼º ÆÄ¶ó¹ÌÅÍ");
-    titledBorder3 = new TitledBorder("¼öÇà ÀÛ¾÷ ¼±ÅÃ");
-    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"·ê »ı¼º ÆÄ¶ó¹ÌÅÍ");
-    titledBorder5 = new TitledBorder("µ¥ÀÌÅ¸ Á¤º¸");
-    titledBorder6 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ÀÇ»ç °áÁ¤ Æ®¸® ¶Ç´Â ÀÇ»ç °áÁ¤ ·ê");
-    titledBorder7 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ÇĞ½À, Å×½ºÆ®");
-    titledBorder8 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ÀÔ·Â ¹× Ãâ·Â ÆÄÀÏ ¼±ÅÃ");
+    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"íŠ¸ë¦¬ ìƒì„± íŒŒë¼ë¯¸í„°");
+    titledBorder3 = new TitledBorder("ìˆ˜í–‰ ì‘ì—… ì„ íƒ");
+    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ë£° ìƒì„± íŒŒë¼ë¯¸í„°");
+    titledBorder5 = new TitledBorder("ë°ì´íƒ€ ì •ë³´");
+    titledBorder6 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ì˜ì‚¬ ê²°ì • íŠ¸ë¦¬ ë˜ëŠ” ì˜ì‚¬ ê²°ì • ë£°");
+    titledBorder7 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"í•™ìŠµ, í…ŒìŠ¤íŠ¸");
+    titledBorder8 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ì…ë ¥ ë° ì¶œë ¥ íŒŒì¼ ì„ íƒ");
 
     //MINOBS
     mi_minobs = new Integer(old_m_minobs);
@@ -450,7 +450,7 @@ public class XMMNodeC45DLG extends JDialog
     jButton_caccel.setMaximumSize(new Dimension(83, 29));
     jButton_caccel.setMinimumSize(new Dimension(83, 29));
     jButton_caccel.setPreferredSize(new Dimension(83, 29));
-    jButton_caccel.setText("Ãë¼Ò");
+    jButton_caccel.setText("ì·¨ì†Œ");
     jButton_caccel.addMouseListener(new java.awt.event.MouseAdapter() {
 
       public void mouseClicked(MouseEvent e) {
@@ -464,7 +464,7 @@ public class XMMNodeC45DLG extends JDialog
     jButton_ok.setPreferredSize(new Dimension(83, 29));
     jButton_ok.setMargin(new Insets(2, 0, 2, 0));
     jButton_ok.setSelected(true);
-    jButton_ok.setText("È®ÀÎ");
+    jButton_ok.setText("í™•ì¸");
     jButton_ok.addMouseListener(new java.awt.event.MouseAdapter() {
 
       public void mouseClicked(MouseEvent e) {
@@ -525,7 +525,7 @@ public class XMMNodeC45DLG extends JDialog
     jTextField_modelname2.setText(old_ms_modelname);
     jTextField_modelname2.setPreferredSize(new Dimension(120, 30));
     jTextField_modelname2.setBorder(BorderFactory.createLoweredBevelBorder());
-    jLabel_modelname.setText("¸ğµ¨ ÀÌ¸§");
+    jLabel_modelname.setText("ëª¨ë¸ ì´ë¦„");
     jLabel_modelname.setHorizontalAlignment(SwingConstants.CENTER);
     jLabel_modelname.setPreferredSize(new Dimension(100, 30));
     jLabel_modelname.setMinimumSize(new Dimension(100, 30));
@@ -542,13 +542,13 @@ public class XMMNodeC45DLG extends JDialog
     switch(m_iMethodStatus)
     {
       case XMC45_TREE_BEFORE:
-           text=new String("Æ®¸®³ª ·êÀÌ »ı¼ºµÇÁö ¾Ê¾Ò½À´Ï´Ù.");
+           text=new String("íŠ¸ë¦¬ë‚˜ ë£°ì´ ìƒì„±ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.");
            break;
       case XMC45_TREE_LEARN:
-           text=new String("Æ®¸®°¡ »ı¼ºµÇ¾ú½À´Ï´Ù.");
+           text=new String("íŠ¸ë¦¬ê°€ ìƒì„±ë˜ì—ˆìŠµë‹ˆë‹¤.");
            break;
       case XMC45_RULE_LEARN:
-           text=new String("·êÀÌ »ı¼º µÇ¾ù½À´Ï´Ù.");
+           text=new String("ë£°ì´ ìƒì„± ë˜ì—‡ìŠµë‹ˆë‹¤.");
            break;
 
     }
@@ -557,7 +557,7 @@ public class XMMNodeC45DLG extends JDialog
     jLabel_modelstatus.setText(text);
     jLabel_modelexplain.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel_modelexplain.setForeground(new java.awt.Color(102, 102, 153));
-    jLabel_modelexplain.setText("ÇöÀç ¸ğµ¨ »óÅÂ :");
+    jLabel_modelexplain.setText("í˜„ì¬ ëª¨ë¸ ìƒíƒœ :");
     jPanel_ModelExplain.setLayout(flowLayoutModelExplain);
     jPanel_ModelExplain.setBorder(BorderFactory.createEtchedBorder());
     flowLayoutModelExplain.setAlignment(FlowLayout.LEFT);
@@ -566,7 +566,7 @@ public class XMMNodeC45DLG extends JDialog
     gridLayout_MethodCenter.setColumns(2);
     jPanel_RorT.setLayout(gridLayout_RorT);
 
-    jRadioButton_Rule.setText("ÀÇ»ç °áÁ¤ ·ê");
+    jRadioButton_Rule.setText("ì˜ì‚¬ ê²°ì • ë£°");
     jRadioButton_Rule.setForeground(new java.awt.Color(102, 102, 153));
     jRadioButton_Rule.setActionCommand("jRadioButton_Rule");
     jRadioButton_Rule.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -578,7 +578,7 @@ public class XMMNodeC45DLG extends JDialog
       }
     });
 
-    jRadioButton_Tree.setText("ÀÇ»ç °áÁ¤ Æ®¸®");
+    jRadioButton_Tree.setText("ì˜ì‚¬ ê²°ì • íŠ¸ë¦¬");
     jRadioButton_Tree.setForeground(new java.awt.Color(102, 102, 153));
     jRadioButton_Tree.setActionCommand("jRadioButton_Tree");
     jRadioButton_Tree.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -610,7 +610,7 @@ public class XMMNodeC45DLG extends JDialog
     jPanel_LandT.setLayout(gridLayout1);
 
     //LEARN AND TEST
-    jCheckBox_Learn.setText("ÇĞ½À(»ı¼º)");
+    jCheckBox_Learn.setText("í•™ìŠµ(ìƒì„±)");
     jCheckBox_Learn.setForeground(new java.awt.Color(102, 102, 153));
     jCheckBox_Learn.setHorizontalAlignment(SwingConstants.CENTER);
     jCheckBox_Learn.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -624,7 +624,7 @@ public class XMMNodeC45DLG extends JDialog
     else jCheckBox_Learn.setSelected(false);
 
     jCheckBox_Test.setPreferredSize(new Dimension(51, 26));
-    jCheckBox_Test.setText("Å×½ºÆ®");
+    jCheckBox_Test.setText("í…ŒìŠ¤íŠ¸");
     jCheckBox_Test.setForeground(new java.awt.Color(102, 102, 153));
     jCheckBox_Test.setHorizontalAlignment(SwingConstants.CENTER);
     jCheckBox_Test.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -643,13 +643,13 @@ public class XMMNodeC45DLG extends JDialog
     gridLayout_LearnInOut.setRows(4);
     gridLayout_TestInOut.setRows(4);
     jLabel_LearnInput.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel_LearnInput.setText("ÇĞ½À µ¥ÀÌÅ¸");
+    jLabel_LearnInput.setText("í•™ìŠµ ë°ì´íƒ€");
     jLabel_LearnOutput.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel_LearnOutput.setText("ÇĞ½À °á°ú Ãâ·Â");
+    jLabel_LearnOutput.setText("í•™ìŠµ ê²°ê³¼ ì¶œë ¥");
     jLabel_TestOutput.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel_TestOutput.setText("Å×½ºÆ® °á°ú Ãâ·Â");
+    jLabel_TestOutput.setText("í…ŒìŠ¤íŠ¸ ê²°ê³¼ ì¶œë ¥");
     jLabel_TestInput.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel_TestInput.setText("Å×½ºÆ® µ¥ÀÌÅ¸");
+    jLabel_TestInput.setText("í…ŒìŠ¤íŠ¸ ë°ì´íƒ€");
     jPanel_MethodSouth.setBorder(titledBorder8);
 
     jComboBox_LearnInput.addItemListener(new java.awt.event.ItemListener() {
@@ -887,7 +887,7 @@ public class XMMNodeC45DLG extends JDialog
     jPanel_north.add(jLabelC45, BorderLayout.CENTER);
 
     panel_background.add(jTabbedPane_Center, BorderLayout.CENTER);
-    jTabbedPane_Center.add(jPanel_Status, "¹æ¹ı·Ğ ¼ÂÆÃ");
+    jTabbedPane_Center.add(jPanel_Status, "ë°©ë²•ë¡  ì…‹íŒ…");
     jPanel_Status.add(jPanel_MethodSetting, BorderLayout.CENTER);
     jPanel_MethodSetting.add(jPanel_MethodCenter, BorderLayout.CENTER);
     jPanel_MethodCenter.add(jPanel_RorT, null);
@@ -913,7 +913,7 @@ public class XMMNodeC45DLG extends JDialog
     jPanel_Status.add(jPanel_ModelExplain, BorderLayout.SOUTH);
     jPanel_ModelExplain.add(jLabel_modelexplain, null);
     jPanel_ModelExplain.add(jLabel_modelstatus, null);
-    jTabbedPane_Center.add(jPanel_parm, "ÀÔ·ÂÆÄ¶ó¹ÌÅÍ ¼ÂÆÃ");
+    jTabbedPane_Center.add(jPanel_parm, "ì…ë ¥íŒŒë¼ë¯¸í„° ì…‹íŒ…");
     jPanel_parm.add(jPanel_Par_Rule, BorderLayout.SOUTH);
     jPanel_Par_Rule.add(jPanel_Sigtest_thresh, null);
     jPanel_Sigtest_thresh.add(jPanel_Sigthresh, BorderLayout.EAST);
@@ -940,7 +940,7 @@ public class XMMNodeC45DLG extends JDialog
     jPanel_Subset_Gain.add(jPanel_Gain, BorderLayout.EAST);
     jPanel_Gain.add(jRadioButton_gain, null);
     jPanel_Gain.add(jRadioButton_gainratio, null);
-    jTabbedPane_Center.add(jPanel_Column, "Ä®·³ ¼±ÅÃ");
+    jTabbedPane_Center.add(jPanel_Column, "ì¹¼ëŸ¼ ì„ íƒ");
     jPanel_Column.add(jScrollPane_Column, BorderLayout.CENTER);
     jScrollPane_Column.getViewport().add(jTable_Column, null);
     panel_background.add(jPanel_south, BorderLayout.SOUTH);
@@ -954,7 +954,7 @@ public class XMMNodeC45DLG extends JDialog
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// Ok,CancelÀ» »ı¼ºÇÏ´Â ÇÔ¼ö
+// Ok,Cancelì„ ìƒì„±í•˜ëŠ” í•¨ìˆ˜
 //
 //
 // jButton_ok_mouseClicked(MouseEvent e),
@@ -970,8 +970,8 @@ void jButton_ok_mouseClicked(MouseEvent e)
     ms_modelname=jTextField_modelname2.getText();
     if ( (ms_modelname.length() == 0))
     {
-        MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,
-              "ÀÔ·Â ¿¡·¯"," ¸ğµ¨ ÀÌ¸§À» ÀÔ·ÂÇÏ¿© ÁÖ½Ê½Ã¿À ");
+        MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,
+              "ì…ë ¥ ì—ëŸ¬"," ëª¨ë¸ ì´ë¦„ì„ ì…ë ¥í•˜ì—¬ ì£¼ì‹­ì‹œì˜¤ ");
         java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         java.awt.Dimension frameSize = err_box.getSize();
         if (frameSize.height > screenSize.height)
@@ -1098,8 +1098,8 @@ void jButton_ok_mouseClicked(MouseEvent e)
 	 }
 	 else
      {
-	    MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,
-              "Ä®·³ ¼±ÅÃ ¿¡·¯"," ÇÏ³ªÀÇ output Ä®·³°ú ÇÏ³ª ÀÌ»óÀÇ input Ä®·³À» ¼±ÅÃÇØ¾ß ÇÕ´Ï´Ù. ");
+	    MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,
+              "ì¹¼ëŸ¼ ì„ íƒ ì—ëŸ¬"," í•˜ë‚˜ì˜ output ì¹¼ëŸ¼ê³¼ í•˜ë‚˜ ì´ìƒì˜ input ì¹¼ëŸ¼ì„ ì„ íƒí•´ì•¼ í•©ë‹ˆë‹¤. ");
         java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         java.awt.Dimension frameSize = err_box.getSize();
         if (frameSize.height > screenSize.height/5)
@@ -1119,7 +1119,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// Gain and Gain RatioÀ» »ı¼ºÇÏ´Â ÇÔ¼ö
+// Gain and Gain Ratioì„ ìƒì„±í•˜ëŠ” í•¨ìˆ˜
 //
 // tableSetting(),getAttributesList(Vector attriName, Vector attriType)
 // jTable_Column_mouseClicked(MouseEvent e)
@@ -1140,7 +1140,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// Table columnÀ» »ı¼ºÇÏ´Â ÇÔ¼ö
+// Table columnì„ ìƒì„±í•˜ëŠ” í•¨ìˆ˜
 //
 // tableSetting(),getAttributesList(Vector attriName, Vector attriType)
 // jTable_Column_mouseClicked(MouseEvent e)
@@ -1152,13 +1152,13 @@ void jButton_ok_mouseClicked(MouseEvent e)
   private void tableSetting(String MetaFileName,boolean m_bsetting)
   {
 
-    //ÇÑ¹ø¿¡ ÇÏ³ªÀÇ row¸¸ ¼±ÅÃµÇµµ·Ï ÇÑ´Ù.(default´Â ¸ÖÆ¼ row ¼±ÅÃ °¡´É)
+    //í•œë²ˆì— í•˜ë‚˜ì˜ rowë§Œ ì„ íƒë˜ë„ë¡ í•œë‹¤.(defaultëŠ” ë©€í‹° row ì„ íƒ ê°€ëŠ¥)
     jTable_Column.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     //jTable_Column.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
     //jTable_Column.setSelectionBackground(SystemColor.activeCaption);
 
-    //Vector attriName = new Vector();  //attribute nameÀ» ÀúÀåÇÒ Vector
-    //Vector attriType = new Vector();  //attribute typeÀ» ÀúÀåÇÒ Vector
+    //Vector attriName = new Vector();  //attribute nameì„ ì €ì¥í•  Vector
+    //Vector attriType = new Vector();  //attribute typeì„ ì €ì¥í•  Vector
     //System.out.println("tableSetting #1 ");
     if(m_bsetting)
 	{
@@ -1170,13 +1170,13 @@ void jButton_ok_mouseClicked(MouseEvent e)
 	//System.out.println("tableSetting #2 ");
     num_rows = v_sColumn_list.size();
     //System.out.println("tableSetting #3 ");
-	C45Table.setData(v_sColumn_list, v_sColumn_type);  //tableModelÀÇ data°ªÀ» setting
+	C45Table.setData(v_sColumn_list, v_sColumn_type);  //tableModelì˜ dataê°’ì„ setting
     //System.out.println("tableSetting #4 ");
     jTable_Column.setModel(C45Table);
     //System.out.println("tableSetting #5 ");
-    //2¹øÂ° Ä®·³(checkbox)Àº eidt °¡´ÉÇÏ°Ô(frolle)
+    //2ë²ˆì§¸ ì¹¼ëŸ¼(checkbox)ì€ eidt ê°€ëŠ¥í•˜ê²Œ(frolle)
 
-    //column width Á¶ÀıÇÏ±â
+    //column width ì¡°ì ˆí•˜ê¸°
     TableColumn column = null;
     for (int i = 0; i < num_columns; i++) {
       column = jTable_Column.getColumnModel().getColumn(i); //return : TableColumnModel, TableColumn
@@ -1203,7 +1203,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
 		e.printStackTrace();
 	}
       String rowNumStr = NodeC45.m_sXMMNodeC45.Read_getProfile("NUMBER_OF_ROWS");
-	    String colNumStr = NodeC45.m_sXMMNodeC45.Read_getProfile("NUMBER_OF_COLUMNS"); //attributes ¼ö
+	    String colNumStr = NodeC45.m_sXMMNodeC45.Read_getProfile("NUMBER_OF_COLUMNS"); //attributes ìˆ˜
 	    String colList =  NodeC45.m_sXMMNodeC45.Read_getProfile("COLUMN_LIST");
 	    String newColList = NodeC45.m_sXMMNodeC45.Read_getProfile("NEW_COLUMN_LIST");
 	    String colIndex = NodeC45.m_sXMMNodeC45.Read_getProfile("COLUMN_INDEX");
@@ -1211,10 +1211,10 @@ void jButton_ok_mouseClicked(MouseEvent e)
 	    if(!newColList.equals("null")) {
 	    newColIndex = NodeC45.m_sXMMNodeC45.Read_getProfile("NEW_COLUMN_INDEX");
       }
-    //DBÀÇ instances ¼ö¸¦ setÇÑ´Ù.
+    //DBì˜ instances ìˆ˜ë¥¼ setí•œë‹¤.
     num_instances = Integer.parseInt(rowNumStr);
 
-    //tableÀÇ row¼ö¸¦ settingÇÑ´Ù.(tableÀÇ column ¼ö´Â 4°³·Î ÀÏÁ¤)
+    //tableì˜ rowìˆ˜ë¥¼ settingí•œë‹¤.(tableì˜ column ìˆ˜ëŠ” 4ê°œë¡œ ì¼ì •)
     StringTokenizer tokend_colIndex = new StringTokenizer(colIndex, "^");
     num_rows = tokend_colIndex.countTokens();
 
@@ -1223,33 +1223,33 @@ void jButton_ok_mouseClicked(MouseEvent e)
 	   tokend_newColIndex = new StringTokenizer(newColIndex, "^");
        num_rows += tokend_newColIndex.countTokens();
 	}
-    //DBÀÇ Attributes ¼ö¸¦ setÇÑ´Ù.
-    num_attributes = num_rows;    //tableÀÇ row¼ö(= DBÀÇ Attributes¼ö)
+    //DBì˜ Attributes ìˆ˜ë¥¼ setí•œë‹¤.
+    num_attributes = num_rows;    //tableì˜ rowìˆ˜(= DBì˜ Attributesìˆ˜)
 
-    //colList¿Í colIndex¸¦ °¡Áö°í attribute nameÀ» ±¸ÇÑ´Ù.
+    //colListì™€ colIndexë¥¼ ê°€ì§€ê³  attribute nameì„ êµ¬í•œë‹¤.
     StringTokenizer tokend_colList = new StringTokenizer(colList, "^");
     while(tokend_colList.hasMoreElements()){
-      attriName.add( (String)tokend_colList.nextElement() ); //column list¸¦ temp º¤ÅÍ¿¡ ³Ö´Â´Ù.
+      attriName.add( (String)tokend_colList.nextElement() ); //column listë¥¼ temp ë²¡í„°ì— ë„£ëŠ”ë‹¤.
     }
 
-	//newColList¿Í newColIndex¸¦ °¡Áö°í ³ª¸ÓÁö attribute nameÀ» ±¸ÇÑ´Ù.
+	//newColListì™€ newColIndexë¥¼ ê°€ì§€ê³  ë‚˜ë¨¸ì§€ attribute nameì„ êµ¬í•œë‹¤.
     if(!newColList.equals("null"))
 	{
 		StringTokenizer tokend_newColList = new StringTokenizer(newColList, "^");
 		while(tokend_newColList.hasMoreElements()){
-		  attriName.add( (String)tokend_newColList.nextElement() ); //column list¸¦ temp º¤ÅÍ¿¡ ³Ö´Â´Ù.
+		  attriName.add( (String)tokend_newColList.nextElement() ); //column listë¥¼ temp ë²¡í„°ì— ë„£ëŠ”ë‹¤.
 		}
 	}
-    //columnÀÇ typeÀ» ±¸ÇØ attriType Vector¿¡ ÀúÀåÇÑ´Ù.
+    //columnì˜ typeì„ êµ¬í•´ attriType Vectorì— ì €ì¥í•œë‹¤.
     String colName, colType, colProperty;
     int size = attriName.size();
 
     for(int i = 0; i < size; i++){
       colName = (String)attriName.elementAt(i);
       System.out.println("colName= "+colName);
-      colProperty = NodeC45.m_sXMMNodeC45.Read_getProfile(colName); //ÇØ´ç column ¼Ó¼ºÀ» ÀĞ´Â´Ù.
+      colProperty = NodeC45.m_sXMMNodeC45.Read_getProfile(colName); //í•´ë‹¹ column ì†ì„±ì„ ì½ëŠ”ë‹¤.
       StringTokenizer tokend_colProperty = new StringTokenizer(colProperty, "^");
-      colType = (String)tokend_colProperty.nextElement(); //column ¼Ó¼º¿¡¼­ column typeÀ» ¾ò´Â´Ù.
+      colType = (String)tokend_colProperty.nextElement(); //column ì†ì„±ì—ì„œ column typeì„ ì–»ëŠ”ë‹¤.
       attriType.add(colType);
     }
     NodeC45.m_sXMMNodeC45.Read_close();
@@ -1277,7 +1277,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// SetParameterÀ» »ı¼ºÇÏ´Â ÇÔ¼ö
+// SetParameterì„ ìƒì„±í•˜ëŠ” í•¨ìˆ˜
 //
 // SetParameter(),ReadParameter()
 //
@@ -1323,7 +1323,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
 
       return (int)0;
       //Column Selection
-      // Ãß°¡ ÇÊ¿ä
+      // ì¶”ê°€ í•„ìš”
 
     }
 
@@ -1675,7 +1675,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// Write PrameterÀ» »ı¼ºÇÏ´Â ÇÔ¼ö
+// Write Prameterì„ ìƒì„±í•˜ëŠ” í•¨ìˆ˜
 //
 //
 ////////////////////////////////////////////////////////////////////////////////
@@ -1954,7 +1954,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
 
 
 
-  //¼öÁ¤ ÇÊ¿ä
+  //ìˆ˜ì • í•„ìš”
   void jComboBox_LearnInput_itemStateChanged(ItemEvent e)
   {
      String TempData= new String("");
@@ -2011,7 +2011,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// MetaFileÀ» »ı¼ºÇÏ´Â ÇÔ¼ö
+// MetaFileì„ ìƒì„±í•˜ëŠ” í•¨ìˆ˜
 //
 // MakeMetaFile()
 // MakeMetaFileForLearnData()

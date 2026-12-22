@@ -2,8 +2,8 @@
 //Title:        XM_TreeGen
 //Version:      
 //Copyright:    Copyright (c) 1999
-//Author:       ÃÖ ´ë ¿ì
-//Company:      Áö´ÉÁ¤º¸½Ã½ºÅÛ
+//Author:       ìµœ ëŒ€ ìš°
+//Company:      ì§€ëŠ¥ì •ë³´ì‹œìŠ¤í…œ
 //Description:  OneTree
 package xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen;
 

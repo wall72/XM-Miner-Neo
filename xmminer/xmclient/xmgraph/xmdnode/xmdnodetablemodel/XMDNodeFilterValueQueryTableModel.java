@@ -33,9 +33,9 @@ public class XMDNodeFilterValueQueryTableModel extends AbstractTableModel
          data[i][2] = percent_value[i];
          System.out.println("p_value="+data[i][2]);
       }
-      table_column[0] = "ÇÊÅÍ¸µµÈ °ª";
-      table_column[1] = "ºóµµ";
-      table_column[2] = "ºñÀ²";
+      table_column[0] = "í•„í„°ë§ëœ ê°’";
+      table_column[1] = "ë¹ˆë„";
+      table_column[2] = "ë¹„ìœ¨";
   }
 
   public int getColumnCount()

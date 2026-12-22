@@ -156,7 +156,7 @@ public class XMMinerFrame extends JFrame{
       job.end();
 	}
 
-/* ÆäÀÌÁö¿¡ ¸Â°Ô Ãâ·Â... Àá½Ã À¯º¸µÊ... »ö±ò¹®Á¦...
+/* í˜ì´ì§€ì— ë§ê²Œ ì¶œë ¥... ì ì‹œ ìœ ë³´ë¨... ìƒ‰ê¹”ë¬¸ì œ...
 	public void Print(){
 	  java.awt.print.PrinterJob job = java.awt.print.PrinterJob.getPrinterJob();
 
@@ -183,16 +183,16 @@ public class XMMinerFrame extends JFrame{
 	  g2.translate((int)pf.getImageableX(), (int)pf.getImageableY());
 
 	  if(((size.width-300.0f)>pf.getImageableWidth())&((size.height-300.0f)>pf.getImageableHeight())){
-	    //µÑ´Ù Å©´Ù¸é...
+	    //ë‘˜ë‹¤ í¬ë‹¤ë©´...
 	    g2.scale((float)pf.getImageableWidth()/(size.width-300.0f),(float)pf.getImageableHeight()/(size.height-300.0f));
 	  }else if((size.width-300.0f)>pf.getImageableWidth()){
- 	    //Æø¸¸ Å©´Ù¸é...
+ 	    //í­ë§Œ í¬ë‹¤ë©´...
 	    g2.scale((float)pf.getImageableWidth()/(size.width-300.0f),1);
 	  }else if((size.height-300.0f)>pf.getImageableHeight()){
-	    //±æÀÌ¸¸ Å©´Ù¸é...
+	    //ê¸¸ì´ë§Œ í¬ë‹¤ë©´...
 	    g2.scale(1,(float)pf.getImageableHeight()/(size.height-300.0f));
 	  }else{
-	    //µÑ´Ù ÀÛ´Ù¸é...
+	    //ë‘˜ë‹¤ ì‘ë‹¤ë©´...
 	    g2.scale(1,1);
 	  }
 
@@ -1203,7 +1203,7 @@ public class XMMinerFrame extends JFrame{
     popupOW.add(popupOWConnect);
 
     // Etc 
-    m_fileChooser = new JFileChooser(System.getProperty("minerdir") + "/xmminer/user"); //"/XM-Miner/xmminer/user"); ¼öÁ¤ 2002.09.22
+    m_fileChooser = new JFileChooser(System.getProperty("minerdir") + "/xmminer/user"); //"/XM-Miner/xmminer/user"); ìˆ˜ì • 2002.09.22
 	m_fileChooser.setDialogTitle(res.getString("ChooserMsg")); //"Please choose a file or project: ");
     m_fileChooser.addChoosableFileFilter(new XMFileFilter("xmf", res.getString("ScenarioFile"))); //"Scenario Project"));
   }

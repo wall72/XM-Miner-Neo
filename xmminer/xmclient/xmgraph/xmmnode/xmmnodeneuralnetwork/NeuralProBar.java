@@ -15,7 +15,7 @@ import java.awt.event.*;
 
 public class NeuralProBar extends JDialog {
   //start member variables declaraion
-  XMMNodeNeuralNetwork NN;    //¼öÁ¤ÇÒ°Í!!
+  XMMNodeNeuralNetwork NN;    //ìˆ˜ì •í• ê²ƒ!!
   //end of member variables declaration
 
   JPanel panel1 = new JPanel();
@@ -77,7 +77,7 @@ public class NeuralProBar extends JDialog {
     jLabel_TSS.setPreferredSize(new Dimension(176, 29));
     jLabel_TSS.setHorizontalAlignment(SwingConstants.CENTER);
     jLabel_TSS.setHorizontalTextPosition(SwingConstants.CENTER);
-    jLabel_TSS.setText("ÃÑ Á¦°ö¿ÀÂ÷ ÇÕ");
+    jLabel_TSS.setText("ì´ ì œê³±ì˜¤ì°¨ í•©");
     jPanel6.setPreferredSize(new Dimension(382, 80));
     jPanel1.setLayout(borderLayout4);
 
@@ -87,7 +87,7 @@ public class NeuralProBar extends JDialog {
     jPanel2.setLayout(borderLayout3);
 
 
-    jButton_Stop.setText("Ãë¼Ò");
+    jButton_Stop.setText("ì·¨ì†Œ");
     jButton_Stop.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton_Stop_actionPerformed(e);
@@ -121,7 +121,7 @@ public class NeuralProBar extends JDialog {
 
   //event listener Stop Button: stopp running...
   void jButton_Stop_actionPerformed(ActionEvent e){
-     NN.m_sMNodeNeuralNetwork.StopRunning();  //¼öÁ¤ÇÒ°Í!!
+     NN.m_sMNodeNeuralNetwork.StopRunning();  //ìˆ˜ì •í• ê²ƒ!!
 
   }
 

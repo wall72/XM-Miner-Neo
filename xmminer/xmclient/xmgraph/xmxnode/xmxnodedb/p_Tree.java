@@ -58,7 +58,7 @@ public class p_Tree extends JPanel {
     DBList = new  DefaultMutableTreeNode(val)  ;
 
     jLabel1.setBorder(BorderFactory.createLoweredBevelBorder());
-    jLabel1.setText("  Å×ÀÌºí ¸®½ºÆ®");
+    jLabel1.setText("  í…Œì´ë¸” ë¦¬ìŠ¤íŠ¸");
     jSplitPane1.setOrientation(JSplitPane.VERTICAL_SPLIT);
     jSplitPane1.setMinimumSize(new Dimension(240, 64));
     jSplitPane1.setLastDividerLocation(300);
@@ -66,7 +66,7 @@ public class p_Tree extends JPanel {
     jPanel2.setLayout(borderLayout2);
     jPanel1.setLayout(gridLayout2);
     jLabel2.setMinimumSize(new Dimension(10, 10));
-    jLabel2.setText("°ü·Ã Å×ÀÌºí ¹× ÄÃ·³ ");
+    jLabel2.setText("ê´€ë ¨ í…Œì´ë¸” ë° ì»¬ëŸ¼ ");
     this.setBorder(BorderFactory.createRaisedBevelBorder());
     this.setMinimumSize(new Dimension(100, 100));
     this.setPreferredSize(new Dimension(350, 501));
@@ -130,6 +130,6 @@ public class p_Tree extends JPanel {
   }
 
   void jTree1_mouseClicked(MouseEvent e){
-    if(e.getClickCount() == 2) System.out.println("°Å±ä Å¬¸¯ÇÏÁö ¸¶¼¼¿ä!");
+    if(e.getClickCount() == 2) System.out.println("ê±°ê¸´ í´ë¦­í•˜ì§€ ë§ˆì„¸ìš”!");
   }
 }

@@ -37,7 +37,7 @@ public class XMDialogXNodeFile extends JDialog
   private void jbInit() throws Exception
   {
     jPanel1.setLayout(borderLayout2);
-    button1.setText("Ãë¼Ò");
+    button1.setText("ì·¨ì†Œ");
     button1.addActionListener(new XMDialogXNodeFile_button1_actionAdapter(this));
     this.addWindowListener(new XMDialogXNodeFile_this_windowAdapter(this));
 	panel1.setLayout(borderLayout1);

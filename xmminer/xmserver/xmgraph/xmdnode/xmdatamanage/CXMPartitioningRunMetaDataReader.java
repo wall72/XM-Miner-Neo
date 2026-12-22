@@ -69,7 +69,7 @@ public class CXMPartitioningRunMetaDataReader
          
       } catch (Exception ie)
         {
-            System.out.println(node+"ÀÇ ½ÇÇàÀ» À§ÇÑ ¸ŞÅ¸ Á¤º¸°¡ Á¸ÀçÇÏÁö ¾Ê½À´Ï´Ù");
+            System.out.println(node+"ì˜ ì‹¤í–‰ì„ ìœ„í•œ ë©”íƒ€ ì •ë³´ê°€ ì¡´ì¬í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤");
             return(1);
         }
         return(0);      

@@ -7,14 +7,14 @@ import java.util.Vector;
 class assoTableModel extends AbstractTableModel{
   private Object[][] i_data; // = new Object[100][4];  //(frolle)
 
-  String[] cn = {"¹øÈ£", "¼±ÅÃ", "ÄÃ·³ ¸í", "Å¸ÀÔ"};
-  int num_attributes = 0;   //DBÀÇ Attributes ¼ö(=talbeÀÇ row ¼ö)
+  String[] cn = {"ë²ˆí˜¸", "ì„ íƒ", "ì»¬ëŸ¼ ëª…", "íƒ€ì…"};
+  int num_attributes = 0;   //DBì˜ Attributes ìˆ˜(=talbeì˜ row ìˆ˜)
 
   public int getColumnCount(){ //4
     return cn.length;
   }
 
-  public int getRowCount(){  //DBÀÇ Attributes ¼ö(=talbeÀÇ row ¼ö)
+  public int getRowCount(){  //DBì˜ Attributes ìˆ˜(=talbeì˜ row ìˆ˜)
     return num_attributes;
   }
 
@@ -49,45 +49,45 @@ class assoTableModel extends AbstractTableModel{
     i_data = value;
   }
 
-  //"All" buttonÀÌ ´­·ÁÁú¶§ ºÒ·ÁÁú ÇÔ¼ö
+  //"All" buttonì´ ëˆŒë ¤ì§ˆë•Œ ë¶ˆë ¤ì§ˆ í•¨ìˆ˜
   public void includeAll(){
-    for (int i = 0; i < num_attributes; i++) //tableÀÇ row ¼ö ¸¸Å­
+    for (int i = 0; i < num_attributes; i++) //tableì˜ row ìˆ˜ ë§Œí¼
 	    i_data[i][1] = new Boolean(true);
     fireTableRowsUpdated(0, num_attributes);
   }
 
-  //"None" buttonÀÌ ´­·ÁÁú¶§ ºÒ·ÁÁú ÇÔ¼ö
+  //"None" buttonì´ ëˆŒë ¤ì§ˆë•Œ ë¶ˆë ¤ì§ˆ í•¨ìˆ˜
   public void removeAll() {
-    for (int i = 0; i < num_attributes; i++) //tableÀÇ row ¼ö ¸¸Å­
+    for (int i = 0; i < num_attributes; i++) //tableì˜ row ìˆ˜ ë§Œí¼
       i_data[i][1] = new Boolean(false);
     fireTableRowsUpdated(0, num_attributes);
   }
 
-  //"Invert" buttonÀÌ ´­·ÁÁú¶§ ºÒ·ÁÁú ÇÔ¼ö
+  //"Invert" buttonì´ ëˆŒë ¤ì§ˆë•Œ ë¶ˆë ¤ì§ˆ í•¨ìˆ˜
   public void invert(){
-    for(int i = 0; i < num_attributes; i++){ //tableÀÇ row ¼ö ¸¸Å­
+    for(int i = 0; i < num_attributes; i++){ //tableì˜ row ìˆ˜ ë§Œí¼
       if(((Boolean)i_data[i][1]).booleanValue() == true) i_data[i][1] = new Boolean(false);
       else i_data[i][1] = new Boolean(true);
     }
     fireTableRowsUpdated(0, num_attributes);
   }
 
-  //assoInputDialogÀÇ »ı¼ºÀÚ¿¡¼­ ºÒ·ÁÁö´Â ÇÔ¼ö
+  //assoInputDialogì˜ ìƒì„±ìì—ì„œ ë¶ˆë ¤ì§€ëŠ” í•¨ìˆ˜
   public void setData(Vector attriName, Vector attriType){
-    num_attributes = attriName.size(); //tableÀÇ row ¼ö
+    num_attributes = attriName.size(); //tableì˜ row ìˆ˜
     i_data = new Object[num_attributes][4];
 
     for(int i = 0; i < num_attributes;i ++){
-      //No. ³Ö±â
+      //No. ë„£ê¸°
       i_data[i][0] = new Integer( i + 1 );
 
-      //Boolean(check) ³Ö±â
+      //Boolean(check) ë„£ê¸°
       i_data[i][1] = new Boolean(true);
 
-	  //attribute name cell ³Ö±â
+	  //attribute name cell ë„£ê¸°
       i_data[i][2] = (String)attriName.elementAt(i);
 
-      //attribute type cell ³Ö±â
+      //attribute type cell ë„£ê¸°
       i_data[i][3] = (String)attriType.elementAt(i);
     }
   }

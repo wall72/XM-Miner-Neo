@@ -73,7 +73,7 @@ public class MessageBox extends JDialog {
     jButton1.setMaximumSize(new Dimension(59, 25));
         jButton1.setMinimumSize(new Dimension(59, 25));
         jButton1.setPreferredSize(new Dimension(60, 25));
-        jButton1.setText("»Æ¿Œ");
+        jButton1.setText("ÌôïÏù∏");
         jButton1.addActionListener(new java.awt.event.ActionListener()
         {
 

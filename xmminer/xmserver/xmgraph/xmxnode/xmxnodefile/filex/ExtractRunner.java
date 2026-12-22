@@ -15,24 +15,24 @@ import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmutil.CXMMetaDataSaver;
 public class ExtractRunner 
 {
 
-  	Hashtable enumList = new Hashtable();		// enumeration Å¸ÀÔ¿¡ ´ëÇÑ ¹Ì»ı¼º ¸ñ·ÏÀ» °¡Áö°í ÀÖ´Ù. ÁøÇà°úÁ¤¿¡¼­ »ı¼º
+  	Hashtable enumList = new Hashtable();		// enumeration íƒ€ì…ì— ëŒ€í•œ ë¯¸ìƒì„± ëª©ë¡ì„ ê°€ì§€ê³  ìˆë‹¤. ì§„í–‰ê³¼ì •ì—ì„œ ìƒì„±
   	byte[] NULL_VALUE = "-".getBytes();
-  	int rowUnit = 5;												// row index¿¡ ´ëÇÑ byte »çÀÌÁî ´ÜÀ§, ÃÖ´ë°ªÀÌ 5·Î fixµÇ¾î ÀÖÀ½  
+  	int rowUnit = 5;												// row indexì— ëŒ€í•œ byte ì‚¬ì´ì¦ˆ ë‹¨ìœ„, ìµœëŒ€ê°’ì´ 5ë¡œ fixë˜ì–´ ìˆìŒ  
 	final int MAX_ENUM_VALUES = 4096;			// 
 	SimpleDateFormat dFormatter = null;
 	int dateCount = 0;
 	
-  	// enumeration typeµéÀ» À§ÇÑ list¸¦ ÃÊ±âÈ­ÇÑ´Ù.
-  	// columnInfo¿¡ ÀÌ¹Ì ¸®½ºÆ®°¡ Á¸ÀçÇÏ¸é ±×°ÍÀ» »ç¿ë, Á¸ÀçÇÏÁö ¾ÊÀ»¸é »õ·Î »ı¼ºÇÒ enumList¿¡ Ãß°¡
+  	// enumeration typeë“¤ì„ ìœ„í•œ listë¥¼ ì´ˆê¸°í™”í•œë‹¤.
+  	// columnInfoì— ì´ë¯¸ ë¦¬ìŠ¤íŠ¸ê°€ ì¡´ì¬í•˜ë©´ ê·¸ê²ƒì„ ì‚¬ìš©, ì¡´ì¬í•˜ì§€ ì•Šì„ë©´ ìƒˆë¡œ ìƒì„±í•  enumListì— ì¶”ê°€
   	private void initNewEnumerationList(CXMColumnInfoManager colsInfo)
   	{
       		final String ENUMERATION = "ENUMERATION";
       		for (int i=0; i<colsInfo.numberOfColumns; i++) {
-          		// column typeÀÌ enumeration ÀÌ¸é
+          		// column typeì´ enumeration ì´ë©´
           		if (colsInfo.colsInfoList[i].type.equals(ENUMERATION)) {
-              			// column nameÀÌ ÇÊÅÍ¸µ Á¤º¸ÀÇ Å°¿¡ Á¸ÀçÇÏÁö ¾ÊÀ¸¸é
+              			// column nameì´ í•„í„°ë§ ì •ë³´ì˜ í‚¤ì— ì¡´ì¬í•˜ì§€ ì•Šìœ¼ë©´
               			if (!colsInfo.filterInfo.containsKey(colsInfo.colsInfoList[i].name)) {
-                  				// »õ·Î »ı¼ºÇÒ enumeration list¿¡ Ãß°¡
+                  				// ìƒˆë¡œ ìƒì„±í•  enumeration listì— ì¶”ê°€
 //                  				System.out.println("# key is " + colsInfo.colsInfoList[i].name);
                   				enumList.put(colsInfo.colsInfoList[i].name, new TreeSet());
               			}// end of if
@@ -42,7 +42,7 @@ public class ExtractRunner
       		}// end of for
   	}// end of initNewEnumerationList
   
- 	// µ¥ÀÌÅÍÀÇ ÀüÃ¼ row¸¦ °è»êÇÑ´Ù. 
+ 	// ë°ì´í„°ì˜ ì „ì²´ rowë¥¼ ê³„ì‚°í•œë‹¤. 
  	public long calculateNumberOfLines(String filename)
   	{
     		System.out.println("\n calculate number of rows.....");
@@ -78,7 +78,7 @@ public class ExtractRunner
     								CXMColumnInfoManager colsInfo, 		// meta information
     								byte[] inColumnDelimiter, 						// column delimiter for source data file
     								byte[] nullvalue, 									// null value sign for source data file
-    								Keeper keeper,										// °è¼Ó ÁøÇàÇÒÁö ¿©ºÎ¸¦ ¹®ÀÇÇÏ±â À§ÇÑ »óÅÂ ÇÃ·¯±× ³»Àå
+    								Keeper keeper,										// ê³„ì† ì§„í–‰í• ì§€ ì—¬ë¶€ë¥¼ ë¬¸ì˜í•˜ê¸° ìœ„í•œ ìƒíƒœ í”ŒëŸ¬ê·¸ ë‚´ì¥
     								SimpleDateFormat formatter, 
     								int ignoreLinePointer, 
     								String prjname)			
@@ -103,20 +103,20 @@ public class ExtractRunner
        			return 0;
     		}
     
-    		int lineUnit = 1000;					// ÁÙ ´ÜÀ§ (È­¸é¿¡ ÁøÇà»óÅÂ Ãâ·Â, Keeper¿¡ ÁøÇà»óÅÂ ±â·Ï, row index file write ´ÜÀ§) 
+    		int lineUnit = 1000;					// ì¤„ ë‹¨ìœ„ (í™”ë©´ì— ì§„í–‰ìƒíƒœ ì¶œë ¥, Keeperì— ì§„í–‰ìƒíƒœ ê¸°ë¡, row index file write ë‹¨ìœ„) 
     		long rowStartPosition = 0;		//
-    		String line;								// ÀĞ¾îµéÀÎ ¹®ÀÚ¿­À» °£Áø
-    		byte inBuffer[];						// ÀĞ¾îµéÀÎ ¹®ÀÚ¿­¿¡ ´ëÇÑ byte[]
+    		String line;								// ì½ì–´ë“¤ì¸ ë¬¸ìì—´ì„ ê°„ì§„
+    		byte inBuffer[];						// ì½ì–´ë“¤ì¸ ë¬¸ìì—´ì— ëŒ€í•œ byte[]
     		byte outBuffer[];					// out byte arrray
-    		byte rowIndexBuffer[] = new byte [rowUnit*lineUnit];	// row index¸¦ °¡Áö°í ÀÖ´Â ¹è¿­
-    		int rowIndexBufferIndex = 0;			// À§ ¹è¿­¿¡ ´ëÇÑ index
+    		byte rowIndexBuffer[] = new byte [rowUnit*lineUnit];	// row indexë¥¼ ê°€ì§€ê³  ìˆëŠ” ë°°ì—´
+    		int rowIndexBufferIndex = 0;			// ìœ„ ë°°ì—´ì— ëŒ€í•œ index
     		int sindex, slength;  // index for inBuffer ( point column start, column length )
     		int numberOfColumns = colsInfo.numberOfColumns;
-    		int columnLocList[][] = new int[numberOfColumns][2];  //0:½ÃÀÛÀ§Ä¡ 1:length
-    		int columnCount = 0;				// ÄÃ·³ ¼ö
-    		long lineCount = 0;					// ¶óÀÎ ¼ö
-    		long errLineCount = 0;			// ¿À·ù ¶óÀÎ ¼ö
-    		boolean checkResult = true;		// ÇöÀçÀÇ ÁÙÀÌ ¿À·ù°¡ ÀÖ´ÂÁö ¾ø´Â Áö (true : Á¤»ó, false : ¿À·ù ¹ß»ı)
+    		int columnLocList[][] = new int[numberOfColumns][2];  //0:ì‹œì‘ìœ„ì¹˜ 1:length
+    		int columnCount = 0;				// ì»¬ëŸ¼ ìˆ˜
+    		long lineCount = 0;					// ë¼ì¸ ìˆ˜
+    		long errLineCount = 0;			// ì˜¤ë¥˜ ë¼ì¸ ìˆ˜
+    		boolean checkResult = true;		// í˜„ì¬ì˜ ì¤„ì´ ì˜¤ë¥˜ê°€ ìˆëŠ”ì§€ ì—†ëŠ” ì§€ (true : ì •ìƒ, false : ì˜¤ë¥˜ ë°œìƒ)
 
 
     		try {
@@ -135,14 +135,14 @@ public class ExtractRunner
         						&& (keeper.keepRunning()) 
         					) {  
 
-            				// inBuffer¿¡ ÇÑÁÙÀ» Áı¾î³Ö´Â´Ù.
+            				// inBufferì— í•œì¤„ì„ ì§‘ì–´ë„£ëŠ”ë‹¤.
             				inBuffer = line.getBytes();
             				int inLength = inBuffer.length;
             				line = null;
             				sindex = slength = 0;
             				
             				for (int i=0; i<inLength; i++) {
-                				if ((inBuffer[i] == inColumnDelimiter[0]) && equals(inBuffer,i,inColumnDelimiter)) { //±¸ºĞÀÚ Æ÷Âø
+                				if ((inBuffer[i] == inColumnDelimiter[0]) && equals(inBuffer,i,inColumnDelimiter)) { //êµ¬ë¶„ì í¬ì°©
                    						if (columnCount >= numberOfColumns)  {
                    								checkResult = false;
                    								break;
@@ -279,7 +279,7 @@ public class ExtractRunner
   			out.close();
   	}// end of createNumberIndex
   	
-  	// »õ·Î »ı¼ºµÈ enumeration list¸¦ ±âÁ¸ÀÇ filter info¿Í ÅëÇÕÇÑ´Ù.
+  	// ìƒˆë¡œ ìƒì„±ëœ enumeration listë¥¼ ê¸°ì¡´ì˜ filter infoì™€ í†µí•©í•œë‹¤.
   	private void unifyColumnInfo(CXMColumnInfoManager colsInfo)
   	{
       		Object keys[] = enumList.keySet().toArray();
@@ -411,10 +411,10 @@ public class ExtractRunner
             				return checkDate(buffer,sindex,findex);
           		if (colsInfo.colsInfoList[columnCount].type.equals("ENUMERATION")) {
       	    				TreeSet enum = (TreeSet)colsInfo.getFilterInfo().get(colsInfo.colsInfoList[columnCount].name);
-            				// ±âÁ¸ enumeration list¿¡ Æ÷ÇÔµÇ¾î ÀÖ´ÂÁö È®ÀÎÇÑ´Ù.
+            				// ê¸°ì¡´ enumeration listì— í¬í•¨ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤.
             				if (enum != null) return enum.contains(new String(buffer, sindex,findex-sindex));
             				else {
-                  				// »õ·Î¿î enumeration list¿¡ Ãß°¡ÇÑ´Ù.
+                  				// ìƒˆë¡œìš´ enumeration listì— ì¶”ê°€í•œë‹¤.
                   				Object obj = enumList.get(colsInfo.colsInfoList[columnCount].name);
                   				if (obj instanceof TreeSet) {
               							TreeSet newEnum = (TreeSet)enumList.get(colsInfo.colsInfoList[columnCount].name);
@@ -443,7 +443,7 @@ public class ExtractRunner
    	 */
   	private boolean checkInteger(byte buffer[], int sindex, int findex)
    {
-      		// Ã¹ ±ÛÀÚ¸¦ Ã¼Å©ÇÑ´Ù. (+, -°¡ ¿Ã¼ö ÀÖ´Ù.)
+      		// ì²« ê¸€ìë¥¼ ì²´í¬í•œë‹¤. (+, -ê°€ ì˜¬ìˆ˜ ìˆë‹¤.)
       		byte b = buffer[sindex];
       		if ((b < 48) || (b > 57)) {
         			if (b != 45)
@@ -457,7 +457,7 @@ public class ExtractRunner
   	private boolean checkFloat(byte buffer[], int sindex, int findex)
   	{
       		boolean dotFound = false;
-      		// Ã¹ ±ÛÀÚ¸¦ Ã¼Å©ÇÑ´Ù. (+, -°¡ ¿Ã¼ö ÀÖ´Ù.)
+      		// ì²« ê¸€ìë¥¼ ì²´í¬í•œë‹¤. (+, -ê°€ ì˜¬ìˆ˜ ìˆë‹¤.)
       		byte b = buffer[sindex];
       		if ((b < 48) || (b > 57)) {
         			if (b != 45)

@@ -13,14 +13,14 @@ public class SeqPattern {
   private String projectName;
   private String projectPath;
 
-  static int num_trans;  //customer-transaction ¼ö
+  static int num_trans;  //customer-transaction ìˆ˜
   private String modelName;
 
-  private String transIDFld;  //±âÁØÀÌ µÇ´Â ÇÊµå¸í(transaction ID)
-  private String targetFld;   //item ÇÊµå¸í
-  private String timeFld;     //time ÇÊµå¸í
+  private String transIDFld;  //ê¸°ì¤€ì´ ë˜ëŠ” í•„ë“œëª…(transaction ID)
+  private String targetFld;   //item í•„ë“œëª…
+  private String timeFld;     //time í•„ë“œëª…
 
-  static Vector LS1set;  //large 1-sequenceÀÇ mappingÁ¤º¸¸¦ °¡Áö°í ÀÖ´Â Vector
+  static Vector LS1set;  //large 1-sequenceì˜ mappingì •ë³´ë¥¼ ê°€ì§€ê³  ìˆëŠ” Vector
 
   public SeqPattern(int num, int support, String model, int transNumber, String project, String data, String path){
     projectName = project;
@@ -38,32 +38,32 @@ public class SeqPattern {
   }
 
   private Hashtable getL1Sequence(String transIDFldName, String targetFldName, String timeFldName) throws IOException{
-    //custom transaction File¿¡¼­ Large 1-sequencesÀ» ±¸ÇÑ´Ù.
+    //custom transaction Fileì—ì„œ Large 1-sequencesì„ êµ¬í•œë‹¤.
     Hashtable L1sequence = new Hashtable();
 
     int k = 1;
-    int num_litems;            //±¸ÇØÁø large sequenceÀÇ °³¼ö
+    int num_litems;            //êµ¬í•´ì§„ large sequenceì˜ ê°œìˆ˜
     LSitemset litemsetTmp = new LSitemset(k);
 
     //Apriori
     do{
         LSitemset litemset = new LSitemset(k, min_sup, modelName, num_trans, projectName, dataFile, projectPath);  //num_items, min_sup
-        litemset.setParam(transIDFldName, targetFldName, timeFldName); //k°¡ Áõ°¡ÇÒ¶§¸¶´Ù LitemsetÀÌ ´Ù½Ã ¸¸µé¾îÁö¹Ç·Î..
+        litemset.setParam(transIDFldName, targetFldName, timeFldName); //kê°€ ì¦ê°€í• ë•Œë§ˆë‹¤ Litemsetì´ ë‹¤ì‹œ ë§Œë“¤ì–´ì§€ë¯€ë¡œ..
 
         if(k == 1){
           litemset.itemsDataSaver();
           XMBMNodeSequenceRule.m_pbValue = 42;
-          litemset.readAllItem();    //Candidate 1-ItemsetÀ» ±¸ÇÑ´Ù.
+          litemset.readAllItem();    //Candidate 1-Itemsetì„ êµ¬í•œë‹¤.
           XMBMNodeSequenceRule.m_pbValue = 44;
         }else{
-          num_litems = litemsetTmp.aprioriGen(litemset);  //Candidate itemsetÀ» »ı¼ºÇÑ´Ù.
+          num_litems = litemsetTmp.aprioriGen(litemset);  //Candidate itemsetì„ ìƒì„±í•œë‹¤.
           if(num_litems == 0) break;
         }
 
         num_litems = litemset.genLitemset(L1sequence);  //Hashtable
 
-        //°¢ pass¿¡¼­ »ı¼ºµÈ Large 1-sequence¸¦ Vector L1sequence¿¡ ÀúÀåÇÑ´Ù.
-        //=> genLitemset()¾È¿¡¼­ writeItemset()ÀÌ ¼öÇà..
+        //ê° passì—ì„œ ìƒì„±ëœ Large 1-sequenceë¥¼ Vector L1sequenceì— ì €ì¥í•œë‹¤.
+        //=> genLitemset()ì•ˆì—ì„œ writeItemset()ì´ ìˆ˜í–‰..
 
         litemsetTmp = litemset;
         k++;
@@ -86,37 +86,37 @@ public class SeqPattern {
     String itemset = new String();
     Integer sup;
 
-    //large 1-sequence¿¡ ´ëÇÑ mappingÁ¤º¸¸¦ Vector LS1set¿¡ ³Ö´Â´Ù.
+    //large 1-sequenceì— ëŒ€í•œ mappingì •ë³´ë¥¼ Vector LS1setì— ë„£ëŠ”ë‹¤.
     int i = 0;
     Enumeration keySet = L1sequence.keys();
     while(keySet.hasMoreElements()){
       itemset = (String)keySet.nextElement();
       sup = (Integer)L1sequence.get(itemset);
 
-      //mappingµÈ ¼ö·Î itemsetÀ» ´ëÄ¡ÇÏ¿© map_L1sequence Hashtable¿¡ ³Ö´Â´Ù.
+      //mappingëœ ìˆ˜ë¡œ itemsetì„ ëŒ€ì¹˜í•˜ì—¬ map_L1sequence Hashtableì— ë„£ëŠ”ë‹¤.
       Integer ii = new Integer(i);
       map_L1sequence.put(ii.toString(), sup);
 
       LS1set.add(i, itemset);
       i++;
     }
-    //L1sequence => (Gin; 2) (Beer, Cider; 4) (Water; 2) (Cider; 5) ... => getL1Sequence()ÀÇ °á°ú
-    //LS1set => 0(Gin) 1(Cider) 2(Water) 3(Beer, Cider) ... => transform(), reTransform()ÇÒ ¶§ ÇÊ¿ä
-    //map_L1sequence => (0; 2) (3; 4) (2; 2) (1; 5) ... => ruleÀ» »ı¼ºÇÒ ¶§(confidence°è»ê) ÇÊ¿ä
+    //L1sequence => (Gin; 2) (Beer, Cider; 4) (Water; 2) (Cider; 5) ... => getL1Sequence()ì˜ ê²°ê³¼
+    //LS1set => 0(Gin) 1(Cider) 2(Water) 3(Beer, Cider) ... => transform(), reTransform()í•  ë•Œ í•„ìš”
+    //map_L1sequence => (0; 2) (3; 4) (2; 2) (1; 5) ... => ruleì„ ìƒì„±í•  ë•Œ(confidenceê³„ì‚°) í•„ìš”
 
-    transform();  //¸â¹öº¯¼ö Vector LS1set¸¦ ÀÌ¿ëÇÏ¿© nctrans.txt»ı¼ºÇÑ´Ù. //46-52
+    transform();  //ë©¤ë²„ë³€ìˆ˜ Vector LS1setë¥¼ ì´ìš©í•˜ì—¬ nctrans.txtìƒì„±í•œë‹¤. //46-52
 
     return map_L1sequence;
   }
 
 
   private void writeItemset(Hashtable map_L1sequence) throws IOException{
-    //ÆÄÀÏ¿¡ mapping_number¿Í itemset°ú support¸¦ ÀúÀåÇÑ´Ù.
-    //getL1Sequence()ÀÇ pass¸¸Å­ È£ÃâµÇ¾î LS1set.txt¸¦ ÀúÀåÇÒ¶§¸¸ ¾²ÀÎ´Ù.
+    //íŒŒì¼ì— mapping_numberì™€ itemsetê³¼ supportë¥¼ ì €ì¥í•œë‹¤.
+    //getL1Sequence()ì˜ passë§Œí¼ í˜¸ì¶œë˜ì–´ LS1set.txtë¥¼ ì €ì¥í• ë•Œë§Œ ì“°ì¸ë‹¤.
     String fname = projectPath + projectName + "\\" + modelName + "_LS1set.txt";
     RandomAccessFile litemFile = new RandomAccessFile(fname, "rw");
 
-    String temp = new String();    //lineÀ» ÀúÀåÇÒ ÀÓ½Ã º¯¼ö
+    String temp = new String();    //lineì„ ì €ì¥í•  ì„ì‹œ ë³€ìˆ˜
     String itemset = new String();
     Integer sup;
     int sup_tmp;
@@ -138,7 +138,7 @@ public class SeqPattern {
   }
 
   public String reTransform(String project, String itemset, String model) throws IOException {
-    //itemsetÀ» ½ÇÁ¦ item¸íÀ¸·Î Àçº¯È¯ÇÏ¿© ³Ñ°ÜÁØ´Ù.
+    //itemsetì„ ì‹¤ì œ itemëª…ìœ¼ë¡œ ì¬ë³€í™˜í•˜ì—¬ ë„˜ê²¨ì¤€ë‹¤.
     String result = new String();     //result : transformed_itemset
     String temp = new String();
     Integer i;
@@ -163,8 +163,8 @@ public class SeqPattern {
 
 
   private void transform() throws IOException {
-    //custom transaction FileÀ» L1sequenceÀ¸·Î transform&mapping ÇÑ´Ù.
-    //nctrans.txt ÆÄÀÏ »ı¼º
+    //custom transaction Fileì„ L1sequenceìœ¼ë¡œ transform&mapping í•œë‹¤.
+    //nctrans.txt íŒŒì¼ ìƒì„±
 
     String newDBFile = projectPath + projectName + "\\" + modelName + "_nctrans.txt";
     RandomAccessFile newDb_File = new RandomAccessFile(newDBFile, "rw");
@@ -177,26 +177,26 @@ public class SeqPattern {
     CXMTableReader transData2 = new CXMTableReader();  //transaction data file
     transData2.setFileStatus(projectName, modelName + "_seq_trans");
 
-    for(int t = 0; t < num_trans; t++){  //transaction ¼ö
-      //cxmtable¿¡¼­ ÇÏ³ªÀÇ customer-transactionÀ» ÀĞ¾î transaction Vector¿¡ ÀúÀåÇÑ´Ù.
+    for(int t = 0; t < num_trans; t++){  //transaction ìˆ˜
+      //cxmtableì—ì„œ í•˜ë‚˜ì˜ customer-transactionì„ ì½ì–´ transaction Vectorì— ì €ì¥í•œë‹¤.
       transLine = transData2.getString(t + 1);  //ex)"Juice;Cider,Water;Beer,Coke"
       StringTokenizer tokened_trans = new StringTokenizer(transLine, ";");
       while(tokened_trans.hasMoreTokens()){
-        trans = tokened_trans.nextToken();  //customer-transaction¿¡¼­ ÇÏ³ªÀÇ transaction ºĞ¸®
+        trans = tokened_trans.nextToken();  //customer-transactionì—ì„œ í•˜ë‚˜ì˜ transaction ë¶„ë¦¬
 
 		Enumeration litemsets = LS1set.elements();
         while(litemsets.hasMoreElements()){
-          itemset = (String)litemsets.nextElement();  //large 1-sequence¸¦ ÇÏ³ª¾¿ ²¨³½´Ù.
+          itemset = (String)litemsets.nextElement();  //large 1-sequenceë¥¼ í•˜ë‚˜ì”© êº¼ë‚¸ë‹¤.
 
-          //trans¿¡ itemsetÀÌ Æ÷ÇÔµÇ¾î ÀÖÀ¸¸é...
+          //transì— itemsetì´ í¬í•¨ë˜ì–´ ìˆìœ¼ë©´...
           if(checkContains(trans, itemset) == true){
-            lineTmp += LS1set.indexOf((String)itemset) + ",";   //mappingµÈ ¼ö¸¦ ³Ö´Â´Ù.
+            lineTmp += LS1set.indexOf((String)itemset) + ",";   //mappingëœ ìˆ˜ë¥¼ ë„£ëŠ”ë‹¤.
           }
-        }//end while    --transaction ÇÏ³ª ³¡³²...
+        }//end while    --transaction í•˜ë‚˜ ëë‚¨...
         if(lineTmp.length() != 0){
           lineTmp = lineTmp.substring(0, lineTmp.length()-1) + ";";
         }
-      }//end while    --customer sequence ÇÏ³ª ³¡³²...
+      }//end while    --customer sequence í•˜ë‚˜ ëë‚¨...
 
 	  if(lineTmp.length() != 0){
         lineTmp = lineTmp.substring(0, lineTmp.length()-1) + "\r\n";
@@ -219,8 +219,8 @@ public class SeqPattern {
 
 
   public boolean checkContains(String trans, String itemset){
-    //trans¿¡ itemsetÀÌ Æ÷ÇÔµÇ¸é true¸¦ ¸®ÅÏÇÑ´Ù.
-    //itemsetÀÇ °¢ item°£ÀÇ ¼ø¼­¾øÀÌ ¸ğµç itemÀÌ Æ÷ÇÔµÇ ÀÖ´Â°¡¸¸À» È®ÀÎÇÑ´Ù.
+    //transì— itemsetì´ í¬í•¨ë˜ë©´ trueë¥¼ ë¦¬í„´í•œë‹¤.
+    //itemsetì˜ ê° itemê°„ì˜ ìˆœì„œì—†ì´ ëª¨ë“  itemì´ í¬í•¨ë˜ ìˆëŠ”ê°€ë§Œì„ í™•ì¸í•œë‹¤.
     String item = new String();
     boolean check = true;
 
@@ -235,7 +235,7 @@ public class SeqPattern {
     while(tokenizedItemset.hasMoreTokens()){
       item = tokenizedItemset.nextToken();
 
-      //¸ğµç itemÀÌ trans¿¡ substringÀ¸·Î Æ÷ÇÔµÇ¾î ÀÖ´ÂÁö È®ÀÎÇÑ´Ù...
+      //ëª¨ë“  itemì´ transì— substringìœ¼ë¡œ í¬í•¨ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤...
       if(imsi.contains(item) == false){
         check = false;
         break;
@@ -247,8 +247,8 @@ public class SeqPattern {
 
 
   public boolean checkOrderContains(String maxSequen, String sequen){
-    //maxSequen¿¡ sequenÀÌ Æ÷ÇÔµÇ¸é true¸¦ ¸®ÅÏÇÑ´Ù.
-    //sequenÀÇ °¢ item°£ÀÇ ¼ø¼­¸¦ °í·ÁÇÏ¿© Æ÷ÇÔµÇ¾î ÀÖ´Â°¡¸¦ È®ÀÎÇÑ´Ù.
+    //maxSequenì— sequenì´ í¬í•¨ë˜ë©´ trueë¥¼ ë¦¬í„´í•œë‹¤.
+    //sequenì˜ ê° itemê°„ì˜ ìˆœì„œë¥¼ ê³ ë ¤í•˜ì—¬ í¬í•¨ë˜ì–´ ìˆëŠ”ê°€ë¥¼ í™•ì¸í•œë‹¤.
     String item = new String();
     boolean check = true;
     int index = -1;
@@ -265,16 +265,16 @@ public class SeqPattern {
     while(tokenizedSequen.hasMoreTokens()){
       item = tokenizedSequen.nextToken();
 
-      //¸ğµç itemÀÌ maxSequen¿¡ substringÀ¸·Î Æ÷ÇÔµÇ¾î ÀÖ´ÂÁö È®ÀÎÇÑ´Ù...
+      //ëª¨ë“  itemì´ maxSequenì— substringìœ¼ë¡œ í¬í•¨ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤...
       if(imsi.contains(item) == false){
         check = false;
         break;
       }
-      else{ //Æ÷ÇÔµÇ¾î ÀÖÀ¸¸é...
+      else{ //í¬í•¨ë˜ì–´ ìˆìœ¼ë©´...
         index2 = imsi.indexOf(item);
         if(index2 > index){
           index = index2;
-        }else{  //¼ø¼­°¡ ¸ÂÁö ¾ÊÀ¸¸é break
+        }else{  //ìˆœì„œê°€ ë§ì§€ ì•Šìœ¼ë©´ break
           check = false;
           break;
         }
@@ -285,7 +285,7 @@ public class SeqPattern {
   }
 
   public int getNumItems(String litemset){
-    //litemsetÀÌ ¸î°³ÀÇ itemÀ¸·Î ÀÌ·ç¾îÁ³´ÂÁö °³¼ö¸¦ ¸®ÅÏÇÑ´Ù.
+    //litemsetì´ ëª‡ê°œì˜ itemìœ¼ë¡œ ì´ë£¨ì–´ì¡ŒëŠ”ì§€ ê°œìˆ˜ë¥¼ ë¦¬í„´í•œë‹¤.
     StringTokenizer tokend_litem = new StringTokenizer(litemset, ",");
     int num = tokend_litem.countTokens();
 
@@ -294,9 +294,9 @@ public class SeqPattern {
 
 
   public Vector maximalSequence(int k, Hashtable largeHash) throws IOException{
-    //Large k-sequence±îÁöÀÇ ¸ğµç sequence¿¡¼­ maximalÀÎ °Í¸¸ Ã£¾Æ ÆÄÀÏ¿¡ ÀúÀåÇÑ´Ù.
+    //Large k-sequenceê¹Œì§€ì˜ ëª¨ë“  sequenceì—ì„œ maximalì¸ ê²ƒë§Œ ì°¾ì•„ íŒŒì¼ì— ì €ì¥í•œë‹¤.
 
-    //Ãâ·ÂÇÒ ÆÄÀÏ..
+    //ì¶œë ¥í•  íŒŒì¼..
     String ofname = projectPath + projectName + "\\" + modelName + "_maxLS.txt";
     RandomAccessFile litemFile = new RandomAccessFile(ofname, "rw");
 
@@ -308,14 +308,14 @@ public class SeqPattern {
     boolean maximal = false;
     int num;
 
-    //large-sequence ÇÏ³ª¾¿ ²¨³» ±¸¼º item¼ö¸¦ ±¸ÇØ largeHashClone¿¡ ³Ö´Â´Ù.
+    //large-sequence í•˜ë‚˜ì”© êº¼ë‚´ êµ¬ì„± itemìˆ˜ë¥¼ êµ¬í•´ largeHashCloneì— ë„£ëŠ”ë‹¤.
     Hashtable largeHashClone = (Hashtable)largeHash.clone();
     Enumeration keySet = largeHashClone.keys();
     while(keySet.hasMoreElements()){
       sequen = (String)keySet.nextElement();
       largeHashClone.remove(sequen);
 
-      num = getNumItems(sequen); //¸î°³ÀÇ itemÀ¸·Î ÀÌ·ç¾îÁ®ÀÖ³ª
+      num = getNumItems(sequen); //ëª‡ê°œì˜ itemìœ¼ë¡œ ì´ë£¨ì–´ì ¸ìˆë‚˜
       largeHashClone.put(sequen, new Integer(num));
     }//end while
 
@@ -327,17 +327,17 @@ public class SeqPattern {
       while(keySet.hasMoreElements()){
         sequen = (String)keySet.nextElement();
         Integer numInt = (Integer)largeHashClone.get(sequen);
-        num = numInt.intValue();  //±¸¼º item¼ö
+        num = numInt.intValue();  //êµ¬ì„± itemìˆ˜
 
         if(num == i){
           if(num == k) maximal = true;
           else{
-            //sequen°¡ maximalÀÎÁö È®ÀÎÇÑ´Ù.
+            //sequenê°€ maximalì¸ì§€ í™•ì¸í•œë‹¤.
             Enumeration maxSequens = maxSequence.elements();
             while(maxSequens.hasMoreElements()){
               maxSequen = (String)maxSequens.nextElement();  //maxSequen
 
-              //sequenÀÌ maximal sequence°¡ ¾Æ´Ï¸é,
+              //sequenì´ maximal sequenceê°€ ì•„ë‹ˆë©´,
               if(checkOrderContains(maxSequen, sequen) == true){
                 maximal = false;
                 break;
@@ -350,21 +350,21 @@ public class SeqPattern {
         if(maximal == true){
           maxSequence.addElement((String)sequen);
 
-          //maximal sequence·Î È®ÀÎµÈ sequenÀÇ support¸¦ °¡Á®¿Í¼­ ÀúÀåÇÑ´Ù.
+          //maximal sequenceë¡œ í™•ì¸ëœ sequenì˜ supportë¥¼ ê°€ì ¸ì™€ì„œ ì €ì¥í•œë‹¤.
           Integer support = (Integer)largeHash.get(sequen);
           line = sequen + ";" + support + "\r\n";
           litemFile.writeBytes(line);
         }
 
-		maximal = false;    //ÃÊ±âÈ­
+		maximal = false;    //ì´ˆê¸°í™”
 
-      }//end while   ´ÙÀ½ sequence·Î ³Ñ¾î°£´Ù.
+      }//end while   ë‹¤ìŒ sequenceë¡œ ë„˜ì–´ê°„ë‹¤.
 
 
       if(m <= 5){  //68-73
 	    XMBMNodeSequenceRule.m_pbValue += 1;
-	  }else{   // KeepRunning ÀÌ false
-	    System.out.println("»ç¿ëÀÚ¿¡ ÀÇÇÑ Association Rule »ı¼º ÀÛ¾÷ Á¾·á");
+	  }else{   // KeepRunning ì´ false
+	    System.out.println("ì‚¬ìš©ìì— ì˜í•œ Association Rule ìƒì„± ì‘ì—… ì¢…ë£Œ");
 	    //return;
 	  }
       m++;

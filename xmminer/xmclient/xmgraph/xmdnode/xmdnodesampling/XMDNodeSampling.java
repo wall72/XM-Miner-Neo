@@ -8,14 +8,14 @@
 
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////
 //																				//
-//		Title : XM-Miner Å¬¶óÀÌ¾ğÆ® »ùÇÃ¸µ °´Ã¼									//
-//	 	2001³â 3¿ù 21ÀÏ ¼öÁ¤ ½ÃÀÛ (by ¼±ÁöÇå)									//
-//		2001³â 3¿ù 22ÀÏ ÇöÀç													//
-//			   ·£´ı »ùÇÃ¸µ°ú Å¬·¯½ºÅÍ »ùÇÃ¸µ, Ã¼°èÀû Ç¥º»ÃßÃâÀÌ ±¸ÇöµÇ¾îÀÖÀ½	//
-//		Last update : 2001³â 3¿ù 28ÀÏ ¼±ÁöÇå									//
-//			- Ã¼°èÀû Ç¥º»ÃßÃâ ¿Ï·á (3¿ù 22ÀÏ)									//
-//			- °´Ã¼¿¡ Ãß°¡ÇÒ Á¤º¸(»ùÇÃ¸µ ¹æ¹ı, ÃßÃâÇà °¹¼ö etc)¿¡ °üÇÑ ¼öÁ¤		//
-//			- Run ¸Ş¼­µå¿¡¼­ÀÇ ¿¡·¯Ã³¸®											//
+//		Title : XM-Miner í´ë¼ì´ì–¸íŠ¸ ìƒ˜í”Œë§ ê°ì²´									//
+//	 	2001ë…„ 3ì›” 21ì¼ ìˆ˜ì • ì‹œì‘ (by ì„ ì§€í—Œ)									//
+//		2001ë…„ 3ì›” 22ì¼ í˜„ì¬													//
+//			   ëœë¤ ìƒ˜í”Œë§ê³¼ í´ëŸ¬ìŠ¤í„° ìƒ˜í”Œë§, ì²´ê³„ì  í‘œë³¸ì¶”ì¶œì´ êµ¬í˜„ë˜ì–´ìˆìŒ	//
+//		Last update : 2001ë…„ 3ì›” 28ì¼ ì„ ì§€í—Œ									//
+//			- ì²´ê³„ì  í‘œë³¸ì¶”ì¶œ ì™„ë£Œ (3ì›” 22ì¼)									//
+//			- ê°ì²´ì— ì¶”ê°€í•  ì •ë³´(ìƒ˜í”Œë§ ë°©ë²•, ì¶”ì¶œí–‰ ê°¯ìˆ˜ etc)ì— ê´€í•œ ìˆ˜ì •		//
+//			- Run ë©”ì„œë“œì—ì„œì˜ ì—ëŸ¬ì²˜ë¦¬											//
 //																				//
 //////////////////////////////////////////////////////////////////////////////////
 
@@ -39,8 +39,8 @@ public class XMDNodeSampling extends XMDNode implements Serializable
   public int previous_index;
   public int next_index;
   
-  private int total_data_number = 0;	// ÀüÃ¼ µ¥ÀÌÅÍ ¼ö
-  private int sampling_type = 0;	// »ı¼ºµÈ °´Ã¼°¡ ¾î¶² »ùÇÃ¸µ ¹æ½ÄÀÌ ¼±ÅÃµÇ¾îÁ® ÀÖ´Â°¡¸¦ À§ÇÑ º¯¼ö
+  private int total_data_number = 0;	// ì „ì²´ ë°ì´í„° ìˆ˜
+  private int sampling_type = 0;	// ìƒì„±ëœ ê°ì²´ê°€ ì–´ë–¤ ìƒ˜í”Œë§ ë°©ì‹ì´ ì„ íƒë˜ì–´ì ¸ ìˆëŠ”ê°€ë¥¼ ìœ„í•œ ë³€ìˆ˜
   private int sampling_number = 0;
   private int cluster_number = 1;
   private int cbox_idx = 0;
@@ -54,124 +54,124 @@ public class XMDNodeSampling extends XMDNode implements Serializable
   private String next_arc;
   private String arc = "arc";
 
-  private JOptionPane optionPane;	// ¿¡·¯ ¸Ş¼¼Áö Ãâ·ÂÀ» À§ÇÑ°Í.
+  private JOptionPane optionPane;	// ì—ëŸ¬ ë©”ì„¸ì§€ ì¶œë ¥ì„ ìœ„í•œê²ƒ.
 
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////
-  // Constructors (»ı¼ºÀÚ)
+  // Constructors (ìƒì„±ì)
   public XMDNodeSampling(int stat)
   {
     super(stat);
   }
 
-  // ÀÔ·Â ¿¡·¯ ¹ß»ı½Ã °æ°í¹Ú½º Ç¥½Ã
+  // ì…ë ¥ ì—ëŸ¬ ë°œìƒì‹œ ê²½ê³ ë°•ìŠ¤ í‘œì‹œ
   private void showWarningInputError(JFrame frame, String msg)
   {
-	  optionPane.showMessageDialog(frame, msg, "ÃÊ±âÈ­ ¿¡·¯", optionPane.WARNING_MESSAGE);
+	  optionPane.showMessageDialog(frame, msg, "ì´ˆê¸°í™” ì—ëŸ¬", optionPane.WARNING_MESSAGE);
   }  
   
-  // ÀüÃ¼ µ¥ÀÌÅÍ ¼ö ÀúÀå
+  // ì „ì²´ ë°ì´í„° ìˆ˜ ì €ì¥
   public void setTotalDataNumber(int tmp)
   {
 	  total_data_number = tmp;
   }
   
-  // ÀüÃ¼ µ¥ÀÌÅÍ ¼ö ¾ò¾î¿À±â
+  // ì „ì²´ ë°ì´í„° ìˆ˜ ì–»ì–´ì˜¤ê¸°
   public int getTotalDataNumber()
   {
 	  return total_data_number;
   }
   
-  // »ùÇÃ¸µ ¹æ¹ı °áÁ¤¿¡ °üÇÑ Á¤º¸ ÀúÀå
+  // ìƒ˜í”Œë§ ë°©ë²• ê²°ì •ì— ê´€í•œ ì •ë³´ ì €ì¥
   public void setSamplingType(int tmp)
   {
 	sampling_type = tmp;
   }
 
-  // »ùÇÃ¸µ ¹æ¹ı °áÁ¤¿¡ °üÇÑ Á¤º¸ ¾ò¾î¿À±â
+  // ìƒ˜í”Œë§ ë°©ë²• ê²°ì •ì— ê´€í•œ ì •ë³´ ì–»ì–´ì˜¤ê¸°
   public int getSamplingType()
   {
 	return sampling_type;
   }
 
-  // ÃßÃâÇà °¹¼ö¿¡ °üÇÑ Á¤º¸ ¼ÂÆÃ
+  // ì¶”ì¶œí–‰ ê°¯ìˆ˜ì— ê´€í•œ ì •ë³´ ì…‹íŒ…
   public void setSamplingNumber(int tmp)
   {
 	sampling_number = tmp;
   }
 
-  // ÃßÃâÇà °¹¼ö¿¡ °üÇÑ Á¤º¸ ¾ò¾î¿À±â
+  // ì¶”ì¶œí–‰ ê°¯ìˆ˜ì— ê´€í•œ ì •ë³´ ì–»ì–´ì˜¤ê¸°
   public int getSamplingNumber()
   {
 	return sampling_number;
   }
 
-  // ÃßÃâ ºñÀ²¿¡ °üÇÑ Á¤º¸ ÀúÀå
+  // ì¶”ì¶œ ë¹„ìœ¨ì— ê´€í•œ ì •ë³´ ì €ì¥
   public void setSamplingRate(int tmp)
   {
 	sampling_rate = tmp;
   }
 
-  // ÃßÃâ ºñÀ²¿¡ °üÇÑ Á¤º¸ ¾ò¾î¿À±â
+  // ì¶”ì¶œ ë¹„ìœ¨ì— ê´€í•œ ì •ë³´ ì–»ì–´ì˜¤ê¸°
   public int getSamplingRate()
   {
 	return sampling_rate;
   }
 
-  // K¿¡ °üÇÑ Á¤º¸ ÀúÀå
+  // Kì— ê´€í•œ ì •ë³´ ì €ì¥
   public void setKValue(int tmp)
   {
 	K = tmp;
   }
 
-  // K¿¡ °üÇÑ Á¤º¸ ¾ò¾î¿À±â
+  // Kì— ê´€í•œ ì •ë³´ ì–»ì–´ì˜¤ê¸°
   public int getKValue()
   {
 	return K;
   }
 
-  // ±ºÁı °¹¼ö¿¡ °üÇÑ Á¤º¸ ÀúÀå (ÀÌ ¸Ş¼­µå´Â ÃşÈ­ ÃßÃâ°ú ±ºÁı ÃßÃâ¿¡¼­ °øÀ¯µÇ¾î »ç¿ëµÈ´Ù.)
+  // êµ°ì§‘ ê°¯ìˆ˜ì— ê´€í•œ ì •ë³´ ì €ì¥ (ì´ ë©”ì„œë“œëŠ” ì¸µí™” ì¶”ì¶œê³¼ êµ°ì§‘ ì¶”ì¶œì—ì„œ ê³µìœ ë˜ì–´ ì‚¬ìš©ëœë‹¤.)
   public void setClusterNumber(int tmp)
   {
 	cluster_number = tmp;
   }
 
-  // ±ºÁı °¹¼ö¿¡ °üÇÑ Á¤º¸ ¾ò¾î¿À±â (ÀÌ ¸Ş¼­µå´Â ÃşÈ­ ÃßÃâ°ú ±ºÁı ÃßÃâ¿¡¼­ °øÀ¯µÇ¾î »ç¿ëµÈ´Ù.)
+  // êµ°ì§‘ ê°¯ìˆ˜ì— ê´€í•œ ì •ë³´ ì–»ì–´ì˜¤ê¸° (ì´ ë©”ì„œë“œëŠ” ì¸µí™” ì¶”ì¶œê³¼ êµ°ì§‘ ì¶”ì¶œì—ì„œ ê³µìœ ë˜ì–´ ì‚¬ìš©ëœë‹¤.)
   public int getClusterNumber()
   {
 	return cluster_number;
   }
 
-  // º¹¿øÃßÃâÀÎ°¡ ¾Æ´Ñ°¡¿¡ ´ëÇÑ Á¤º¸ ÀúÀå
+  // ë³µì›ì¶”ì¶œì¸ê°€ ì•„ë‹Œê°€ì— ëŒ€í•œ ì •ë³´ ì €ì¥
   public void setCboxValue(int tmp)
   {
 	cbox_idx = tmp;
   }
 
-  // º¹¿øÃßÃâÀÎ°¡ ¾Æ´Ñ°¡¿¡ ´ëÇÑ Á¤º¸ ¾ò¾î¿À±â
+  // ë³µì›ì¶”ì¶œì¸ê°€ ì•„ë‹Œê°€ì— ëŒ€í•œ ì •ë³´ ì–»ì–´ì˜¤ê¸°
   public int getCboxValue()
   {
 	return cbox_idx;
   }
 
-  // ±âÁØ ÄÃ·³ ÁöÁ¤
+  // ê¸°ì¤€ ì»¬ëŸ¼ ì§€ì •
   public void setStandardColumn(int tmp)
   {
 	  standard_column = tmp;
   }
   
-  // ±âÁØ ÄÃ·³ Á¤º¸ ¾ò¾î¿À±â
+  // ê¸°ì¤€ ì»¬ëŸ¼ ì •ë³´ ì–»ì–´ì˜¤ê¸°
   public int getStandardColumn()
   {
 	  return standard_column;
   }
 
-  // ÃşÈ­ÃßÃâ¿¡¼­ ¼±ÅÃµÈ µ¥ÀÌÅÍÀÇ ÄÃ·³ °¹¼ö ÀúÀå
+  // ì¸µí™”ì¶”ì¶œì—ì„œ ì„ íƒëœ ë°ì´í„°ì˜ ì»¬ëŸ¼ ê°¯ìˆ˜ ì €ì¥
   public void setColumnCount(int tmp)
   {
 	  column_count = tmp;
   }
 
-  // ÃşÈ­ÃßÃâ¿¡¼­ ¼±ÅÃµÈ µ¥ÀÌÅÍÀÇ ÄÃ·³ °¹¼ö ¾ò¾î¿À±â
+  // ì¸µí™”ì¶”ì¶œì—ì„œ ì„ íƒëœ ë°ì´í„°ì˜ ì»¬ëŸ¼ ê°¯ìˆ˜ ì–»ì–´ì˜¤ê¸°
   public int getColumnCount()
   {
 	  return column_count;
@@ -324,7 +324,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
     next_index = GetOutElement(0, graph).GetUniqueId();
 	project_name = graph.GetProjectName();
 
-  	XMDialogDNodeSampling dds = new XMDialogDNodeSampling(frame, "µ¥ÀÌÅÍ ÃßÃâ(Sampling)",true,m_sDNodeSampling,this);
+  	XMDialogDNodeSampling dds = new XMDialogDNodeSampling(frame, "ë°ì´í„° ì¶”ì¶œ(Sampling)",true,m_sDNodeSampling,this);
   	Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension frameSize = dds.getSize();
     if (frameSize.height > screenSize.height)
@@ -335,11 +335,11 @@ public class XMDNodeSampling extends XMDNode implements Serializable
     dds.setVisible(true);
 
 // Modified by Sun Jee Hun ------------------------------------------------------//
-	if (dds.getisModified() == true)	// ¿¡µğÆ® ¹Ú½º¿¡¼­ È®ÀÎÀ» ´©¸£¸é º¯È­°¡ ÀÖ´Ù.
+	if (dds.getisModified() == true)	// ì—ë””íŠ¸ ë°•ìŠ¤ì—ì„œ í™•ì¸ì„ ëˆ„ë¥´ë©´ ë³€í™”ê°€ ìˆë‹¤.
 	{
 		return XMGESTAT_EDIT_CRITICALCHANGE;
 	}
-	else	// ±×·¸Áö ¾Ê°í Ãë¼Ò¸¦ ´©¸£¸é º¯È­ ¾ø´Ù.
+	else	// ê·¸ë ‡ì§€ ì•Šê³  ì·¨ì†Œë¥¼ ëˆ„ë¥´ë©´ ë³€í™” ì—†ë‹¤.
 	{
 		return XMGESTAT_EDIT_NOCHANGE;
 	}
@@ -358,7 +358,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 
   public JDialog CreateDialog(JFrame frame)
   {
-    return(new DNodeDialogPrgBar(frame, "µ¥ÀÌÅÍ ÃßÃâ(Sampling)", true, this));
+    return(new DNodeDialogPrgBar(frame, "ë°ì´í„° ì¶”ì¶œ(Sampling)", true, this));
   }
 
   public class ThreadProgress implements Runnable {
@@ -394,7 +394,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
     m_bStopped = true;
   }
 
-// RUN (½ÇÇà)
+// RUN (ì‹¤í–‰)
 // Modified by Sun Jee Hun ------------------------------------------------------//
   public int Run(JFrame frame, XMGraph graph)
   {
@@ -406,7 +406,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 			previous_index = GetInElement(0, graph).GetUniqueId();
 		}  catch(NullPointerException ne1)
 			{
-				 showWarningInputError(frame, "ÀÔ·Â Data Node°¡ ¾ø½À´Ï´Ù!");
+				 showWarningInputError(frame, "ì…ë ¥ Data Nodeê°€ ì—†ìŠµë‹ˆë‹¤!");
 				 return(1);
 			}
 		try
@@ -414,7 +414,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 			next_index = GetOutElement(0, graph).GetUniqueId();
 		} catch (NullPointerException ne2)
 		   {
-				 showWarningInputError(frame, "Ãâ·Â Data Node°¡ ¾ø½À´Ï´Ù!");
+				 showWarningInputError(frame, "ì¶œë ¥ Data Nodeê°€ ì—†ìŠµë‹ˆë‹¤!");
 				 return(1);
 		   }
 
@@ -440,30 +440,30 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 		
 		if (r!=0)
 		{
-			showWarningInputError(frame, "°´Ã¼ÀÇ Á¤º¸°¡ ÀûÀıÇÏ°Ô ÃÊ±âÈ­ µÇÁö ¾Ê¾Ò½À´Ï´Ù !");
+			showWarningInputError(frame, "ê°ì²´ì˜ ì •ë³´ê°€ ì ì ˆí•˜ê²Œ ì´ˆê¸°í™” ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤ !");
 			return XMGESTAT_RUN_ERROR;
 		}  
 
 		String [] column_list = m_sDNodeSampling.getColumnList();
 
-		//(column_list´Â ¼­¹ö¿¡¼­ ÀĞÀº ÄÃ·³¼ö Á¤º¸, column_count´Â °´Ã¼°¡ ¿ø·¡ °¡Áö°í ÀÖ´ø ÄÃ·³¼ö Á¤º¸ÀÌ´Ù.
+		//(column_listëŠ” ì„œë²„ì—ì„œ ì½ì€ ì»¬ëŸ¼ìˆ˜ ì •ë³´, column_countëŠ” ê°ì²´ê°€ ì›ë˜ ê°€ì§€ê³  ìˆë˜ ì»¬ëŸ¼ìˆ˜ ì •ë³´ì´ë‹¤.
 		if (column_count == 0)
 		{
-			showWarningInputError(frame, "°´Ã¼ÀÇ Á¤º¸°¡ ÀûÀıÇÏ°Ô ÃÊ±âÈ­ µÇÁö ¾Ê¾Ò½À´Ï´Ù !");
+			showWarningInputError(frame, "ê°ì²´ì˜ ì •ë³´ê°€ ì ì ˆí•˜ê²Œ ì´ˆê¸°í™” ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤ !");
 			return(1);
 		}
 
 		if (column_list.length != column_count) 
 		{
-			showWarningInputError(frame, "µ¥ÀÌÅÍ¿¡ º¯µ¿ÀÌ ÀÖ°Å³ª µ¥ÀÌÅÍ°¡ ÁØºñµÇÁö ¾Ê¾Ò½À´Ï´Ù !");
+			showWarningInputError(frame, "ë°ì´í„°ì— ë³€ë™ì´ ìˆê±°ë‚˜ ë°ì´í„°ê°€ ì¤€ë¹„ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤ !");
 			return (1);
 		}
 		
-		// m_sDNodeSampling.getTotalRows()´Â ¼­¹ö¿¡¼­ ÀĞÀº ÀüÃ¼ µ¥ÀÌÅÍ ¼ö Á¤º¸, total_data_number´Â
-		// °´Ã¼°¡ °¡Áö°í ÀÖ´ø ÀüÃ¼ µ¥ÀÌÅÍ ¼ö Á¤º¸ÀÌ´Ù.
+		// m_sDNodeSampling.getTotalRows()ëŠ” ì„œë²„ì—ì„œ ì½ì€ ì „ì²´ ë°ì´í„° ìˆ˜ ì •ë³´, total_data_numberëŠ”
+		// ê°ì²´ê°€ ê°€ì§€ê³  ìˆë˜ ì „ì²´ ë°ì´í„° ìˆ˜ ì •ë³´ì´ë‹¤.
 		if (m_sDNodeSampling.getTotalRows() != total_data_number)
 		{
-			showWarningInputError(frame, "µ¥ÀÌÅÍ¿¡ º¯µ¿ÀÌ ÀÖ°Å³ª µ¥ÀÌÅÍ°¡ ÁØºñµÇÁö ¾Ê¾Ò½À´Ï´Ù !");
+			showWarningInputError(frame, "ë°ì´í„°ì— ë³€ë™ì´ ìˆê±°ë‚˜ ë°ì´í„°ê°€ ì¤€ë¹„ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤ !");
 			return (1);
 		}
 
@@ -490,7 +490,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 	}
 	catch (Exception e)
 	{
-		showWarningInputError(frame, "µ¥ÀÌÅÍ¿¡ º¯µ¿ÀÌ ÀÖ°Å³ª µ¥ÀÌÅÍ°¡ ÁØºñµÇÁö ¾Ê¾Ò½À´Ï´Ù !");
+		showWarningInputError(frame, "ë°ì´í„°ì— ë³€ë™ì´ ìˆê±°ë‚˜ ë°ì´í„°ê°€ ì¤€ë¹„ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤ !");
 		return (1);
 	}
 	finally 

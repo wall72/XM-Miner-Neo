@@ -25,7 +25,7 @@ public class ModifyPanel extends JPanel {
   public DirectoryType[] serverDirList = null;
 
   private Object[][] data = {{" ", " ", " "},{" ", " ", " "},{" ", " ", " "},{" ", " ", " "},{" ", " ", " "},{" ", " ", " "},{" ", " ", " "}};
-  private String[] col = { "ÄÃ·³¸í","ÄÃ·³Å¸ÀÔ","»ç¿ë¿©ºÎ"};
+  private String[] col = { "ì»¬ëŸ¼ëª…","ì»¬ëŸ¼íƒ€ì…","ì‚¬ìš©ì—¬ë¶€"};
 
   Border border1;
   GridBagLayout gridBagLayout1 = new GridBagLayout();
@@ -107,10 +107,10 @@ public class ModifyPanel extends JPanel {
   }
   private void jbInit() throws Exception {
     border1 = BorderFactory.createRaisedBevelBorder();
-    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"´ë»ó ÆÄÀÏ");
-    titledBorder1 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"±¸ºĞ ±âÈ£");
-    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ÄÃ·³ Á¤º¸");
-    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"´©¶ôµ¥ÀÌÅÍ Ç¥½Ã");
+    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ëŒ€ìƒ íŒŒì¼");
+    titledBorder1 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"êµ¬ë¶„ ê¸°í˜¸");
+    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ì»¬ëŸ¼ ì •ë³´");
+    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ëˆ„ë½ë°ì´í„° í‘œì‹œ");
     this.setMinimumSize(new Dimension(380, 320));
     this.setPreferredSize(new Dimension(380, 320));
     this.setLayout(gridBagLayout2);
@@ -119,13 +119,13 @@ public class ModifyPanel extends JPanel {
     jLabel3.setMaximumSize(new Dimension(60, 18));
     jLabel3.setPreferredSize(new Dimension(55, 18));
     jLabel3.setHorizontalTextPosition(SwingConstants.LEFT);
-    jLabel3.setText("ÆÄÀÏ ÀÌ¸§");
+    jLabel3.setText("íŒŒì¼ ì´ë¦„");
     jBtn_srcSelect.setFont(new java.awt.Font("Dialog", 0, 12));
     jBtn_srcSelect.setBorder(BorderFactory.createEtchedBorder());
     jBtn_srcSelect.setMaximumSize(new Dimension(90, 22));
     jBtn_srcSelect.setMinimumSize(new Dimension(90, 22));
     jBtn_srcSelect.setPreferredSize(new Dimension(90, 22));
-    jBtn_srcSelect.setText("¼öÁ¤");
+    jBtn_srcSelect.setText("ìˆ˜ì •");
     //jBtn_srcSelect.setIcon(findIcon);
     jBtn_srcSelect.addActionListener(new ModifyPanel_jBtn_srcSelect_actionAdapter(this));
     jBtn_colsInfoSet.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -133,7 +133,7 @@ public class ModifyPanel extends JPanel {
     jBtn_colsInfoSet.setMaximumSize(new Dimension(90, 22));
     jBtn_colsInfoSet.setMinimumSize(new Dimension(90, 22));
     jBtn_colsInfoSet.setPreferredSize(new Dimension(90, 22));
-    jBtn_colsInfoSet.setText("¼öÁ¤");
+    jBtn_colsInfoSet.setText("ìˆ˜ì •");
     //jBtn_colsInfoSet.setIcon(findIcon);
     jBtn_colsInfoSet.addActionListener(new ModifyPanel_jBtn_colsInfoSet_actionAdapter(this));
     jPanel2.setBorder(titledBorder2);
@@ -149,7 +149,7 @@ public class ModifyPanel extends JPanel {
     jBtn_hdrSelect.setMaximumSize(new Dimension(90, 22));
     jBtn_hdrSelect.setMinimumSize(new Dimension(90, 22));
     jBtn_hdrSelect.setPreferredSize(new Dimension(90, 22));
-    jBtn_hdrSelect.setText("¼öÁ¤");
+    jBtn_hdrSelect.setText("ìˆ˜ì •");
     //jBtn_hdrSelect.setIcon(findIcon);
     jBtn_hdrSelect.addActionListener(new ModifyPanel_jBtn_hdrSelect_actionAdapter(this));
     jPanel4.setBorder(titledBorder3);
@@ -172,24 +172,24 @@ public class ModifyPanel extends JPanel {
       }
     });
     jLabel12.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel12.setText("ÃÑ ÄÃ·³ ¼ö");
+    jLabel12.setText("ì´ ì»¬ëŸ¼ ìˆ˜");
 //    this.add(jPanel2, new GridBagConstraints(0, 2, 1, 1, 1.0, 0.0
 //            ,GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(2, 2, 2, 2), 0, 0));
 //    this.add(this, new GridBagConstraints(0, 1, 1, 1, 1.0, 1.0
 //            ,GridBagConstraints.NORTH, GridBagConstraints.BOTH, new Insets(2, 5, 2, 5), 0, 0));
-    jRadioButton_comma.setText("½°Ç¥");
+    jRadioButton_comma.setText("ì‰¼í‘œ");
     jRadioButton_comma.setFont(new java.awt.Font("Dialog", 0, 12));
-    jRadioButton_space.setText("°ø¹é");
+    jRadioButton_space.setText("ê³µë°±");
     jRadioButton_space.setFont(new java.awt.Font("Dialog", 0, 12));
-    jRadioButton_semi.setText("¼¼¹ÌÄİ·Ğ");
+    jRadioButton_semi.setText("ì„¸ë¯¸ì½œë¡ ");
     jRadioButton_semi.setFont(new java.awt.Font("Dialog", 0, 12));
-    jRadioButton_etc.setText("±âÅ¸");
+    jRadioButton_etc.setText("ê¸°íƒ€");
     jRadioButton_etc.setFont(new java.awt.Font("Dialog", 0, 12));
     jTextField_etc.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_etc.setPreferredSize(new Dimension(60, 22));
     jTextField_etc.setEditable(false);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel1.setText("°³");
+    jLabel1.setText("ê°œ");
     jTextField_colNum.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_colNum.setMinimumSize(new Dimension(60, 22));
     jTextField_colNum.setPreferredSize(new Dimension(60, 22));
@@ -199,7 +199,7 @@ public class ModifyPanel extends JPanel {
     jPanel1.setBorder(titledBorder4);
     jPanel1.setPreferredSize(new Dimension(360, 75));
     jPanel1.setLayout(gridBagLayout6);
-    jRadio_ns_none.setText("¿¬¼ÓµÈ ±¸ºĞ±âÈ£ (a,,b)");
+    jRadio_ns_none.setText("ì—°ì†ëœ êµ¬ë¶„ê¸°í˜¸ (a,,b)");
     jRadio_ns_none.setActionCommand("");
     jRadio_ns_none.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadio_ns_none.addItemListener(new java.awt.event.ItemListener() {
@@ -208,7 +208,7 @@ public class ModifyPanel extends JPanel {
         jRadio_ns_none_itemStateChanged(e);
       }
     });
-    jRadio_ns_space.setText("°ø¹é (a, ,b)");
+    jRadio_ns_space.setText("ê³µë°± (a, ,b)");
     jRadio_ns_space.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadio_ns_space.addItemListener(new java.awt.event.ItemListener() {
 
@@ -216,7 +216,7 @@ public class ModifyPanel extends JPanel {
         jRadio_ns_space_itemStateChanged(e);
       }
     });
-    jRadio_ns_etc.setText("Æ¯º°ÇÑ ´©¶ôµ¥ÀÌÅÍ Ç¥½Ã±âÈ£");
+    jRadio_ns_etc.setText("íŠ¹ë³„í•œ ëˆ„ë½ë°ì´í„° í‘œì‹œê¸°í˜¸");
     jRadio_ns_etc.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadio_ns_etc.addItemListener(new java.awt.event.ItemListener() {
 
@@ -236,14 +236,14 @@ public class ModifyPanel extends JPanel {
     jScrollPane1.setPreferredSize(new Dimension(500, 160));
     jLabel9.setText(" ");
     jLabel10.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel10.setText("»ç¿ë ÄÃ·³ ¼ö ");
+    jLabel10.setText("ì‚¬ìš© ì»¬ëŸ¼ ìˆ˜ ");
     jTextField_useNum.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_useNum.setMinimumSize(new Dimension(60, 22));
     jTextField_useNum.setPreferredSize(new Dimension(60, 22));
     jTextField_useNum.setEditable(false);
     jTextField_useNum.setHorizontalAlignment(SwingConstants.RIGHT);
     jLabel11.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel11.setText("°³");
+    jLabel11.setText("ê°œ");
     jTable1.setEnabled(false);
     jTable1.setPreferredSize(new Dimension(500, 160));
 
@@ -389,7 +389,7 @@ public class ModifyPanel extends JPanel {
               }
             };
             worker.start();
-            CXMDialog.msgDialog(this. "¼­¹ö¿¡¼­ µğ·ºÅä¸® Á¤º¸¸¦ °¡Á®¿À´Â ÁßÀÔ´Ï´Ù.");
+            CXMDialog.msgDialog(this. "ì„œë²„ì—ì„œ ë””ë ‰í† ë¦¬ ì •ë³´ë¥¼ ê°€ì ¸ì˜¤ëŠ” ì¤‘ì…ë‹ˆë‹¤.");
             serverDirList = (DirectoryType[])worker.get();
             */
             serverDirList = agent.bxnodefile.getDirectoryInfo();

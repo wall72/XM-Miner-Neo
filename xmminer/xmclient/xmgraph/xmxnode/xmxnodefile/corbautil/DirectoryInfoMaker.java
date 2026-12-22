@@ -19,7 +19,7 @@ public class DirectoryInfoMaker {
    
   public JTree makeClientDirectoryInfo(ClientTreeMakerThread thread)
   {
-      DefaultMutableTreeNode top = new DefaultMutableTreeNode("³» ÄÄÇ»ÅÍ");
+      DefaultMutableTreeNode top = new DefaultMutableTreeNode("ë‚´ ì»´í“¨í„°");
       ClientDirectoryTreeModel treeModel = new ClientDirectoryTreeModel(thread, top);
       return new JTree((TreeModel)treeModel);
   }

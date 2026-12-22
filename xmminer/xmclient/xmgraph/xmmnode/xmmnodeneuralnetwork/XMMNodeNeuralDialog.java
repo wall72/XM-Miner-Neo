@@ -84,12 +84,12 @@ public class XMMNodeNeuralDialog extends JDialog {
  //COLUMN SELECTION
  //*******************************
 
-  int num_attributes; //DBÀÇ Attributes¼ö
-  int num_rows;       //tableÀÇ row¼ö(= DBÀÇ Attributes¼ö)
-  int num_columns;    //column¼ö(7°³)
+  int num_attributes; //DBì˜ Attributesìˆ˜
+  int num_rows;       //tableì˜ rowìˆ˜(= DBì˜ Attributesìˆ˜)
+  int num_columns;    //columnìˆ˜(7ê°œ)
 
 
-//////////========== º¯¼ö ¼¼ÆÃ ===========//////////////
+//////////========== ë³€ìˆ˜ ì„¸íŒ… ===========//////////////
   String  project ;
   String  metafile ;
   String  ProjectPath;
@@ -112,7 +112,7 @@ public class XMMNodeNeuralDialog extends JDialog {
   String   m_sSelectedTestOutput ;
 
   //*******************************
-  //PARAMETER SETTING(Àü·«)
+  //PARAMETER SETTING(ì „ëµ)
   //*******************************
    double  m_ErrorCriteria  ;
    int     m_EndingEpoch   ;
@@ -120,13 +120,13 @@ public class XMMNodeNeuralDialog extends JDialog {
    double  m_MomentumRate   ;
 
   //*******************************
-  //PARAMETER SETTING(ÅäÆú·ÎÁö)
+  //PARAMETER SETTING(í† í´ë¡œì§€)
   //*******************************
    String []  m_HiddenNode = new String[3];
    int    m_HiddenLayerNum;
 
    //*******************************
-  //PARAMETER SETTING(ÄÃ·³ ¼±ÅÃ)
+  //PARAMETER SETTING(ì»¬ëŸ¼ ì„ íƒ)
   //*******************************
 
 	Vector InputColumnList   = new  Vector();
@@ -139,8 +139,8 @@ public class XMMNodeNeuralDialog extends JDialog {
 
    Vector attriName = new Vector();
    Vector attriType = new Vector();
-//////////========== º¯¼ö ¼¼ÆÃ ===========//////////////
-///--------¸®½ºÆ® ¸ğµ¨ ¼±¾ğ-----///
+//////////========== ë³€ìˆ˜ ì„¸íŒ… ===========//////////////
+///--------ë¦¬ìŠ¤íŠ¸ ëª¨ë¸ ì„ ì–¸-----///
   private XMMNodeNeuralNetwork NodeNeural; // =null;
   private NeuralTableModel NeuralTable = new NeuralTableModel();
   private ColumnData colData;
@@ -185,7 +185,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
 	  jbInit();
 	  SetParameter();
       tablesetting();
-	  setTableValue();  //±âÁ¸¿¡  ÄÃ·³ ¼±ÅÃ Å×ÀÌºí¿¡¼­ ¼±ÅÃÇß´ø check °ªÀ» ¼¼ÆÃÇØÁÜ
+	  setTableValue();  //ê¸°ì¡´ì—  ì»¬ëŸ¼ ì„ íƒ í…Œì´ë¸”ì—ì„œ ì„ íƒí–ˆë˜ check ê°’ì„ ì„¸íŒ…í•´ì¤Œ
       pack();
     }
     catch(Exception ex)
@@ -241,17 +241,17 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
       }
     });
 
-    titledBorder1 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ÇĞ½À,Å×½ºÆ®");
-    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ÀÔ·Â ¹× Ãâ·Â ÆÄÀÏ ¼±ÅÃ");
-    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"Àü·«");
-    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ÅäÆú·ÎÁö");
+    titledBorder1 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"í•™ìŠµ,í…ŒìŠ¤íŠ¸");
+    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ì…ë ¥ ë° ì¶œë ¥ íŒŒì¼ ì„ íƒ");
+    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"ì „ëµ");
+    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"í† í´ë¡œì§€");
     panel1.setLayout(borderLayout1);
     jTabbedPane1.setFont(new java.awt.Font("Dialog", 0, 12));
     jTabbedPane1.setPreferredSize(new Dimension(450, 340));
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton1.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton1.setPreferredSize(new Dimension(83, 29));
-    jButton1.setText("È®ÀÎ");
+    jButton1.setText("í™•ì¸");
     jButton1.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -261,7 +261,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jButton2.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton2.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton2.setPreferredSize(new Dimension(83, 29));
-    jButton2.setText("Ãë¼Ò");
+    jButton2.setText("ì·¨ì†Œ");
     jButton2.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -276,7 +276,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel2.setPreferredSize(new Dimension(220, 27));
     jLabel2.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel2.setText("³×Æ®¿öÅ©ÀÌ¸§");
+    jLabel2.setText("ë„¤íŠ¸ì›Œí¬ì´ë¦„");
     jTextField_Networkname.setPreferredSize(new Dimension(200, 25));
     jTextField_Networkname.setText("Untitiled_network");
     jPanel2.setBackground(new java.awt.Color(204, 204, 204));
@@ -284,7 +284,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jPanel2.setPreferredSize(new Dimension(480, 50));
     jCheckBox_Learn.setPreferredSize(new Dimension(200, 25));
     jCheckBox_Learn.setSelected(true);
-    jCheckBox_Learn.setText("ÇĞ½À");
+    jCheckBox_Learn.setText("í•™ìŠµ");
     jCheckBox_Learn.setHorizontalAlignment(SwingConstants.CENTER);
     jCheckBox_Learn.setFont(new java.awt.Font("Dialog", 0, 12));
     jCheckBox_Learn.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -294,7 +294,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
       }
     });
     jCheckBox_Test.setPreferredSize(new Dimension(200, 25));
-    jCheckBox_Test.setText("Å×½ºÆ®");
+    jCheckBox_Test.setText("í…ŒìŠ¤íŠ¸");
     jCheckBox_Test.setHorizontalAlignment(SwingConstants.CENTER);
     jCheckBox_Test.setFont(new java.awt.Font("Dialog", 0, 12));
     jCheckBox_Test.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -305,16 +305,16 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     });
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setPreferredSize(new Dimension(200, 25));
-    jLabel3.setText("ÇĞ½À µ¥ÀÌÅ¸");
+    jLabel3.setText("í•™ìŠµ ë°ì´íƒ€");
     jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel4.setPreferredSize(new Dimension(200, 25));
-    jLabel4.setText("Å×½ºÆ® µ¥ÀÌÅ¸");
+    jLabel4.setText("í…ŒìŠ¤íŠ¸ ë°ì´íƒ€");
     jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel5.setPreferredSize(new Dimension(200, 25));
-    jLabel5.setText("ÇĞ½À °á°ú Ãâ·Â");
+    jLabel5.setText("í•™ìŠµ ê²°ê³¼ ì¶œë ¥");
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel6.setPreferredSize(new Dimension(200, 25));
-    jLabel6.setText("Å×½ºÆ® °á°ú Ãâ·Â");
+    jLabel6.setText("í…ŒìŠ¤íŠ¸ ê²°ê³¼ ì¶œë ¥");
     jComboBox_LearnInput.setFont(new java.awt.Font("Dialog", 0, 12));
     jComboBox_LearnInput.setPreferredSize(new Dimension(200, 25));
     jComboBox_TestInput.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -329,18 +329,18 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jPanel_Topology.setPreferredSize(new Dimension(480, 140));
     jLabel7.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel7.setPreferredSize(new Dimension(200, 25));
-    jLabel7.setText("Á¾·á ÁÖ±â");
+    jLabel7.setText("ì¢…ë£Œ ì£¼ê¸°");
     jTextField_EndingEpoch.setPreferredSize(new Dimension(200, 25));
     jTextField_EndingEpoch.setText("100");
     jLabel8.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel8.setPreferredSize(new Dimension(200, 25));
-    jLabel8.setText("¿¡·¯ ¹üÀ§");
+    jLabel8.setText("ì—ëŸ¬ ë²”ìœ„");
     jLabel9.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel9.setPreferredSize(new Dimension(200, 25));
-    jLabel9.setText("ÇĞ½À·ü °¡ÁßÄ¡");
+    jLabel9.setText("í•™ìŠµë¥  ê°€ì¤‘ì¹˜");
     jLabel10.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel10.setPreferredSize(new Dimension(200, 25));
-    jLabel10.setText("¸ğ¸àÅÒ °¡ÁßÄ¡");
+    jLabel10.setText("ëª¨ë©˜í…€ ê°€ì¤‘ì¹˜");
     jTextField_ErrorCriteria.setPreferredSize(new Dimension(200, 25));
     jTextField_ErrorCriteria.setText("0.1");
     jTextField_LearningRate.setPreferredSize(new Dimension(200, 25));
@@ -349,7 +349,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jTextField_MomentumRate.setText("0.9");
     jLabel11.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel11.setPreferredSize(new Dimension(200, 25));
-    jLabel11.setText("Àº´ĞÃşÀÇ ¼ö");
+    jLabel11.setText("ì€ë‹‰ì¸µì˜ ìˆ˜");
     jComboBox_HiddenLayerNum.setFont(new java.awt.Font("Dialog", 0, 12));
     jComboBox_HiddenLayerNum.setPreferredSize(new Dimension(200, 25));
     jPanel6.setPreferredSize(new Dimension(200, 105));
@@ -371,7 +371,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     });
     jLabel12.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel12.setPreferredSize(new Dimension(90, 20));
-    jLabel12.setText("³ëµåÀÇ ¼ö");
+    jLabel12.setText("ë…¸ë“œì˜ ìˆ˜");
     jTextField_HiddenNodeNum.setPreferredSize(new Dimension(90, 22));
     jTextField_HiddenNodeNum.setText("2");
     jTextField_HiddenNodeNum.addFocusListener(new java.awt.event.FocusAdapter() {
@@ -428,7 +428,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jPanel_bottom.add(jButton2, null);
     panel1.add(jPanel_center, BorderLayout.CENTER);
     jPanel_center.add(jTabbedPane1, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel_Method, "¹æ¹ı·Ğ ¼¼ÆÃ");
+    jTabbedPane1.add(jPanel_Method, "ë°©ë²•ë¡  ì„¸íŒ…");
     jPanel_Method.add(jPanel2, null);
     jPanel2.add(jPanel_model, null);
     jPanel_model.add(jLabel2, null);
@@ -445,7 +445,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jPanel4.add(jLabel6, null);
     jPanel4.add(jComboBox_LearnOutput, null);
     jPanel4.add(jComboBox_TestOutput, null);
-    jTabbedPane1.add(jPanel_parameter, "ÀÔ·ÂÆÄ¶ó¹ÌÅÍ ¼¼ÆÃ");
+    jTabbedPane1.add(jPanel_parameter, "ì…ë ¥íŒŒë¼ë¯¸í„° ì„¸íŒ…");
     jPanel_parameter.add(jPanel_strategy, null);
     jPanel_strategy.add(jLabel8, null);
     jPanel_strategy.add(jLabel7, null);
@@ -466,7 +466,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jPanel6.add(jTextField_HiddenNodeNum, null);
     jPanel6.add(jScrollPane1, null);
     jScrollPane1.getViewport().add(jList_HiddenNode, null);
-    jTabbedPane1.add(jPanel_column_sel, "ÄÃ·³ ¼±ÅÃ");
+    jTabbedPane1.add(jPanel_column_sel, "ì»¬ëŸ¼ ì„ íƒ");
     jPanel_column_sel.add(jPanel5, BorderLayout.CENTER);
     jPanel5.add(jScrollPane2, BorderLayout.CENTER);
     jScrollPane2.getViewport().add(jTable1, null);
@@ -478,7 +478,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// SetParameterÀ» »ı¼ºÇÏ´Â ÇÔ¼ö
+// SetParameterì„ ìƒì„±í•˜ëŠ” í•¨ìˆ˜
 //
 /////////////////////////////////////////////////////////////////////////////////
   private void SetParameter()
@@ -502,7 +502,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     m_sSelectedTestOutput = NodeNeural.m_sSelectedTestOutput;
 
   //*******************************
-  //PARAMETER SETTING(Àü·«)
+  //PARAMETER SETTING(ì „ëµ)
   //*******************************
      m_ErrorCriteria  =   NodeNeural.m_ErrorCriteria;
      m_EndingEpoch    =   NodeNeural.m_EndingEpoch;
@@ -510,7 +510,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
      m_MomentumRate   =   NodeNeural.m_MomentumRate;
 
   //*******************************
-  //PARAMETER SETTING(ÅäÆú·ÎÁö)
+  //PARAMETER SETTING(í† í´ë¡œì§€)
   //*******************************
      m_HiddenNode =  NodeNeural.m_HiddenNode;
      m_HiddenLayerNum = NodeNeural.m_HiddenLayerNum;
@@ -617,7 +617,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
 
    return;
   }
-    ////----------¸®½ºÆ®  °ª ¼¼ÆÃ ---------/////
+    ////----------ë¦¬ìŠ¤íŠ¸  ê°’ ì„¸íŒ… ---------/////
  private void setList()
  {
    listModel = new DefaultListModel();
@@ -719,7 +719,7 @@ private void  getAttributesList(){
     attriName.clear();
 	attriType.clear();
 
-    String colNumStr = NodeNeural.m_sMNodeNeuralNetwork.getProfile(project,metafile,"NUMBER_OF_COLUMNS"); //attributes ¼ö
+    String colNumStr = NodeNeural.m_sMNodeNeuralNetwork.getProfile(project,metafile,"NUMBER_OF_COLUMNS"); //attributes ìˆ˜
     String colList =  NodeNeural.m_sMNodeNeuralNetwork.getProfile(project,metafile,"COLUMN_LIST");
     String newColList = NodeNeural.m_sMNodeNeuralNetwork.getProfile(project,metafile,"NEW_COLUMN_LIST");
     String colIndex = NodeNeural.m_sMNodeNeuralNetwork.getProfile(project,metafile,"COLUMN_INDEX");
@@ -729,7 +729,7 @@ private void  getAttributesList(){
 	    newColIndex = NodeNeural.m_sMNodeNeuralNetwork.getProfile(project,metafile,"NEW_COLUMN_INDEX");
   		}
 
-     //tableÀÇ row¼ö¸¦ settingÇÑ´Ù.(tableÀÇ column ¼ö´Â 4°³·Î ÀÏÁ¤)
+     //tableì˜ rowìˆ˜ë¥¼ settingí•œë‹¤.(tableì˜ column ìˆ˜ëŠ” 4ê°œë¡œ ì¼ì •)
     StringTokenizer tokend_colIndex = new StringTokenizer(colIndex, "^");
     num_rows = tokend_colIndex.countTokens();
 
@@ -739,43 +739,43 @@ private void  getAttributesList(){
        num_rows += tokend_newColIndex.countTokens();
 	}
 
-    //DBÀÇ Attributes ¼ö¸¦ setÇÑ´Ù.
-    num_attributes = num_rows;    //tableÀÇ row¼ö(= DBÀÇ Attributes¼ö)
+    //DBì˜ Attributes ìˆ˜ë¥¼ setí•œë‹¤.
+    num_attributes = num_rows;    //tableì˜ rowìˆ˜(= DBì˜ Attributesìˆ˜)
   //  System.out.println("getAttributesList # 6 ");
-    //colList¿Í colIndex¸¦ °¡Áö°í attribute nameÀ» ±¸ÇÑ´Ù.
+    //colListì™€ colIndexë¥¼ ê°€ì§€ê³  attribute nameì„ êµ¬í•œë‹¤.
 
     StringTokenizer tokend_colList = new StringTokenizer(colList, "^");
     while(tokend_colList.hasMoreElements()){
-      temp.add( (String)tokend_colList.nextElement() ); //column list¸¦ temp º¤ÅÍ¿¡ ³Ö´Â´Ù.
+      temp.add( (String)tokend_colList.nextElement() ); //column listë¥¼ temp ë²¡í„°ì— ë„£ëŠ”ë‹¤.
     }
-    while(tokend_colIndex.hasMoreElements()){ //column index¿¡ Á¸ÀçÇÏ´Â column name¸¸À» °¡Á®¿Â´Ù.
+    while(tokend_colIndex.hasMoreElements()){ //column indexì— ì¡´ì¬í•˜ëŠ” column nameë§Œì„ ê°€ì ¸ì˜¨ë‹¤.
       int index = Integer.parseInt( (String)tokend_colIndex.nextElement());
       attriName.add( (String)temp.elementAt(index-1) );
     }
-    //newColList¿Í newColIndex¸¦ °¡Áö°í ³ª¸ÓÁö attribute nameÀ» ±¸ÇÑ´Ù.
+    //newColListì™€ newColIndexë¥¼ ê°€ì§€ê³  ë‚˜ë¨¸ì§€ attribute nameì„ êµ¬í•œë‹¤.
     temp.clear();
 
 	if(!newColList.equals("null"))
 	{
 		StringTokenizer tokend_newColList = new StringTokenizer(newColList, "^");
 		while(tokend_newColList.hasMoreElements()){
-		  temp.add( (String)tokend_newColList.nextElement() ); //column list¸¦ temp º¤ÅÍ¿¡ ³Ö´Â´Ù.
+		  temp.add( (String)tokend_newColList.nextElement() ); //column listë¥¼ temp ë²¡í„°ì— ë„£ëŠ”ë‹¤.
 		}
-		while(tokend_newColIndex.hasMoreElements()){ //column index¿¡ Á¸ÀçÇÏ´Â column name¸¸À» °¡Á®¿Â´Ù.
+		while(tokend_newColIndex.hasMoreElements()){ //column indexì— ì¡´ì¬í•˜ëŠ” column nameë§Œì„ ê°€ì ¸ì˜¨ë‹¤.
 		  int index = Integer.parseInt( (String)tokend_newColIndex.nextElement());
 		  attriName.add( (String)temp.elementAt(index-1) );
 		}
 	}
 
-    //columnÀÇ typeÀ» ±¸ÇØ attriType Vector¿¡ ÀúÀåÇÑ´Ù.
+    //columnì˜ typeì„ êµ¬í•´ attriType Vectorì— ì €ì¥í•œë‹¤.
     String colName, colType, colProperty;
     int size = attriName.size();
 
     for(int i = 0; i < size; i++){
       colName = (String)attriName.elementAt(i);
-      colProperty = NodeNeural.m_sMNodeNeuralNetwork.getProfile(project,metafile,colName); //ÇØ´ç column ¼Ó¼ºÀ» ÀĞ´Â´Ù.
+      colProperty = NodeNeural.m_sMNodeNeuralNetwork.getProfile(project,metafile,colName); //í•´ë‹¹ column ì†ì„±ì„ ì½ëŠ”ë‹¤.
       StringTokenizer tokend_colProperty = new StringTokenizer(colProperty, "^");
-      colType = (String)tokend_colProperty.nextElement(); //column ¼Ó¼º¿¡¼­ column typeÀ» ¾ò´Â´Ù.
+      colType = (String)tokend_colProperty.nextElement(); //column ì†ì„±ì—ì„œ column typeì„ ì–»ëŠ”ë‹¤.
       attriType.add(colType);
     }
 
@@ -784,12 +784,12 @@ return;
 }
 
 
-  void jButton1_actionPerformed(ActionEvent e) {        //ok ¹öÆ°
+  void jButton1_actionPerformed(ActionEvent e) {        //ok ë²„íŠ¼
     //NETWORK NAME SETTING
     ms_networkname=jTextField_Networkname.getText();
     if ( (ms_networkname.length() == 0)) {
-        MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,
-              "ÀÔ·Â ¿¡·¯"," ³×Æ®¿öÅ© ÀÌ¸§À» ÀÔ·ÂÇÏ¿© ÁÖ½Ê½Ã¿À ");
+        MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,
+              "ì…ë ¥ ì—ëŸ¬"," ë„¤íŠ¸ì›Œí¬ ì´ë¦„ì„ ì…ë ¥í•˜ì—¬ ì£¼ì‹­ì‹œì˜¤ ");
         java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         java.awt.Dimension frameSize = err_box.getSize();
         if (frameSize.height > screenSize.height)
@@ -925,7 +925,7 @@ return;
 		NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"OUTPUT_TRANS_METHOD",sOutputTransMethod);
 	}
 	else
-	{    MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,"ÀÔ·Â ¿¡·¯","  ¹İµå½Ã ÀÔ·Â³ëµå¿Í Ãâ·Â³ëµå´Â ¼±ÅÃÇÏ¿©¾ß ÇÕ´Ï´Ù.");
+	{    MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,"ì…ë ¥ ì—ëŸ¬","  ë°˜ë“œì‹œ ì…ë ¥ë…¸ë“œì™€ ì¶œë ¥ë…¸ë“œëŠ” ì„ íƒí•˜ì—¬ì•¼ í•©ë‹ˆë‹¤.");
          java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
          java.awt.Dimension frameSize = err_box.getSize();
         if (frameSize.height > screenSize.height)
@@ -950,7 +950,7 @@ return;
 
 
   //*******************************
-  //PARAMETER SETTING(Àü·«)
+  //PARAMETER SETTING(ì „ëµ)
   //*******************************
     NodeNeural.m_ErrorCriteria =  m_ErrorCriteria;
     NodeNeural.m_EndingEpoch   =  m_EndingEpoch;
@@ -958,7 +958,7 @@ return;
     NodeNeural.m_MomentumRate  =  m_MomentumRate;
 
   //*******************************
-  //PARAMETER SETTING(ÅäÆú·ÎÁö)
+  //PARAMETER SETTING(í† í´ë¡œì§€)
   //*******************************
     NodeNeural.m_HiddenNode = m_HiddenNode;
 	NodeNeural.m_HiddenLayerNum = m_HiddenLayerNum;
@@ -1041,7 +1041,7 @@ return;
 
     if (Integer.parseInt(jTextField_HiddenNodeNum.getText())<0)
       {
-        MessageBox  err_box = new MessageBox(this,"¿¡·¯¸Ş½ÃÁö",true,"ÀÔ·Â °ª ¿¡·¯","  Á¤¼ö¸¦ ÀÔ·Â ÇÏ¼¼¿ä");
+        MessageBox  err_box = new MessageBox(this,"ì—ëŸ¬ë©”ì‹œì§€",true,"ì…ë ¥ ê°’ ì—ëŸ¬","  ì •ìˆ˜ë¥¼ ì…ë ¥ í•˜ì„¸ìš”");
          java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
          java.awt.Dimension frameSize = err_box.getSize();
         if (frameSize.height > screenSize.height)
@@ -1123,7 +1123,7 @@ return;
        tablesetting();
   }
 
-}  // class ¸¶Áö¸· statement
+}  // class ë§ˆì§€ë§‰ statement
 
 
 class CheckCellRenderer extends JCheckBox implements TableCellRenderer

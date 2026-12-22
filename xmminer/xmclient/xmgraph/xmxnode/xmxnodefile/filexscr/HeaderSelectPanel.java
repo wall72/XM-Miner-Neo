@@ -5,7 +5,7 @@ import javax.swing.*;
 import java.awt.event.*;
 import java.util.Vector;
 import javax.swing.table.TableModel;
-//2000/10/13 ÀÌÃ¢È£ ¼öÁ¤
+//2000/10/13 ì´ì°½í˜¸ ìˆ˜ì •
 import java.lang.String;
 import javax.swing.border.*;
 import javax.swing.tree.*;
@@ -100,9 +100,9 @@ public class HeaderSelectPanel extends JPanel {
     jPanel8.setLayout(gridBagLayout2);
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel2.setPreferredSize(new Dimension(294, 30));
-    jLabel2.setText("Çì´õÆÄÀÏ°ú ±¸ºĞÀÚ¸¦ ÇÏ³ª¸¦ ¼±ÅÃÇÏ¿© ÁöÁ¤ÇØ ÁÖ½Ê½Ã¿À.");
+    jLabel2.setText("í—¤ë”íŒŒì¼ê³¼ êµ¬ë¶„ìë¥¼ í•˜ë‚˜ë¥¼ ì„ íƒí•˜ì—¬ ì§€ì •í•´ ì£¼ì‹­ì‹œì˜¤.");
     jRadioButton_header.setPreferredSize(new Dimension(120, 22));
-    jRadioButton_header.setText("Çì´õÆÄÀÏ ÀÖÀ½");
+    jRadioButton_header.setText("í—¤ë”íŒŒì¼ ìˆìŒ");
     jRadioButton_header.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton_header.addMouseListener(new java.awt.event.MouseAdapter()
     {
@@ -114,7 +114,7 @@ public class HeaderSelectPanel extends JPanel {
     });
     jRadioButton_del.setPreferredSize(new Dimension(120, 22));
     jRadioButton_del.setMaximumSize(new Dimension(120, 26));
-    jRadioButton_del.setText("±¸ºĞÀÚ »ç¿ë");
+    jRadioButton_del.setText("êµ¬ë¶„ì ì‚¬ìš©");
     jRadioButton_del.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton_del.addMouseListener(new java.awt.event.MouseAdapter()
     {
@@ -126,14 +126,14 @@ public class HeaderSelectPanel extends JPanel {
     });
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setPreferredSize(new Dimension(80, 22));
-    jLabel3.setText("Çì´õÆÄÀÏ ÀÌ¸§");
+    jLabel3.setText("í—¤ë”íŒŒì¼ ì´ë¦„");
     jTextField_hdr.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_hdr.setMinimumSize(new Dimension(160, 25));
     jTextField_hdr.setPreferredSize(new Dimension(160, 22));
     jButton_hdrSearch.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton_hdrSearch.setBorder(BorderFactory.createEtchedBorder());
     jButton_hdrSearch.setPreferredSize(new Dimension(90, 22));
-    jButton_hdrSearch.setText("Ã£±â");
+    jButton_hdrSearch.setText("ì°¾ê¸°");
     //jButton_hdrSearch.setIcon(searchIcon);
     jButton_hdrSearch.addActionListener(new java.awt.event.ActionListener() {
 
@@ -151,7 +151,7 @@ public class HeaderSelectPanel extends JPanel {
     jButton_preview.setMaximumSize(new Dimension(90, 22));
     jButton_preview.setMinimumSize(new Dimension(83, 22));
     jButton_preview.setPreferredSize(new Dimension(120, 22));
-    jButton_preview.setText("¹Ì¸®º¸±â");
+    jButton_preview.setText("ë¯¸ë¦¬ë³´ê¸°");
     //jButton_preview.setIcon(previewIcon);
     jButton_preview.addActionListener(new java.awt.event.ActionListener() {
 
@@ -164,22 +164,22 @@ public class HeaderSelectPanel extends JPanel {
     jPanel1.setBorder(BorderFactory.createEtchedBorder());
     jPanel2.setLayout(gridBagLayout4);
     jPanel2.setBorder(BorderFactory.createEtchedBorder());
-    jRadioButton_comma.setText("½°Ç¥");
+    jRadioButton_comma.setText("ì‰¼í‘œ");
     jRadioButton_comma.setFont(new java.awt.Font("Dialog", 0, 12));
-    jRadioButton_space.setText("°ø¹é");
+    jRadioButton_space.setText("ê³µë°±");
     jRadioButton_space.setFont(new java.awt.Font("Dialog", 0, 12));
-    jRadioButton_semi.setText("¼¼¹ÌÄİ·Ğ");
+    jRadioButton_semi.setText("ì„¸ë¯¸ì½œë¡ ");
     jRadioButton_semi.setFont(new java.awt.Font("Dialog", 0, 12));
-    jRadioButton_etc.setText("±âÅ¸");
+    jRadioButton_etc.setText("ê¸°íƒ€");
     jRadioButton_etc.setFont(new java.awt.Font("Dialog", 0, 12));
     jTextField_etcdel.setMinimumSize(new Dimension(30, 22));
     jTextField_etcdel.setPreferredSize(new Dimension(40, 22));
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel1.setText("±¸ºĞÀÚ Á¾·ù");
+    jLabel1.setText("êµ¬ë¶„ì ì¢…ë¥˜");
     jButton_setCName.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton_setCName.setBorder(BorderFactory.createEtchedBorder());
     jButton_setCName.setPreferredSize(new Dimension(40, 22));
-    jButton_setCName.setText("ÁöÁ¤");
+    jButton_setCName.setText("ì§€ì •");
     jButton_setCName.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -189,7 +189,7 @@ public class HeaderSelectPanel extends JPanel {
     jButton_setComment.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton_setComment.setBorder(BorderFactory.createEtchedBorder());
     jButton_setComment.setPreferredSize(new Dimension(120, 22));
-    jButton_setComment.setText("ÁöÁ¤");
+    jButton_setComment.setText("ì§€ì •");
     jButton_setComment.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -197,21 +197,21 @@ public class HeaderSelectPanel extends JPanel {
       }
     });
     jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel4.setText("ÇØ´ç ÁÙÀ» ¼±ÅÃÇÏ¼¼¿ä.");
+    jLabel4.setText("í•´ë‹¹ ì¤„ì„ ì„ íƒí•˜ì„¸ìš”.");
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel6.setText("º¯¼öÀÌ¸§ µ¥ÀÌÅÍ");
+    jLabel6.setText("ë³€ìˆ˜ì´ë¦„ ë°ì´í„°");
     jLabel7.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel7.setText("Ä¿¸àÆ® µ¥ÀÌÅÍ");
+    jLabel7.setText("ì»¤ë©˜íŠ¸ ë°ì´í„°");
     jTextField_comline.setMinimumSize(new Dimension(30, 22));
     jTextField_comline.setPreferredSize(new Dimension(30, 22));
     jTextField_nameline.setMinimumSize(new Dimension(30, 22));
     jTextField_nameline.setPreferredSize(new Dimension(30, 22));
     jLabel8.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel8.setText("ÇØ´ç ÁÙÀ» ¼±ÅÃÇÏ¼¼¿ä.");
+    jLabel8.setText("í•´ë‹¹ ì¤„ì„ ì„ íƒí•˜ì„¸ìš”.");
     jLabel9.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel9.setText("°á°ú ¹Ì¸®º¸±â");
+    jLabel9.setText("ê²°ê³¼ ë¯¸ë¦¬ë³´ê¸°");
     jLabel10.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel10.setText("´ë»ó µ¥ÀÌÅÍ");
+    jLabel10.setText("ëŒ€ìƒ ë°ì´í„°");
     jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel5.setMinimumSize(new Dimension(100, 2));
     jLabel5.setPreferredSize(new Dimension(100, 2));
@@ -290,7 +290,7 @@ public class HeaderSelectPanel extends JPanel {
 
 //    setHeaderSelected(true);
 
-//2000/10/13 ÀÌÃ¢È£ ¼öÁ¤
+//2000/10/13 ì´ì°½í˜¸ ìˆ˜ì •
 //    cardLayout1.addLayoutComponent("LIST", jScrollPane_list);
 //    cardLayout1.addLayoutComponent("TABLE", jScrollPane_table);
     cardLayout1.addLayoutComponent(jScrollPane_list, (Object)(new String("LIST")));
@@ -388,10 +388,10 @@ public class HeaderSelectPanel extends JPanel {
           if ( (info.hdrdata.path != null) && !(jTextField_hdr.getText().equals("")) )  {
               agent.parcing(info.hdrdata);
               tableRepaint();
-          } else CXMDialog.errorDialog(this, "Çì´õÆÄÀÏ ¼±ÅÃ¹öÆ°À» ÀÌ¿ëÇÏ¿© Çì´õÆÄÀÏÀ» ¼±ÅÃÇØ ÁÖ½Ê½Ã¿À.");
+          } else CXMDialog.errorDialog(this, "í—¤ë”íŒŒì¼ ì„ íƒë²„íŠ¼ì„ ì´ìš©í•˜ì—¬ í—¤ë”íŒŒì¼ì„ ì„ íƒí•´ ì£¼ì‹­ì‹œì˜¤.");
       } else  {                                  //if (jRadioButton_del.isSelected())
           delimiter = getColumnDelimiter();
-          if (delimiter.equals(""))  CXMDialog.errorDialog(this, "±¸ºĞÀÚ¸¦ ÀÔ·ÂÇØ ÁÖ½Ê½Ã¿À.");
+          if (delimiter.equals(""))  CXMDialog.errorDialog(this, "êµ¬ë¶„ìë¥¼ ì…ë ¥í•´ ì£¼ì‹­ì‹œì˜¤.");
           else {
               agent.parcing(delimiter, info.columnNameLinePointer, info.ignoreLinePointer);
               tableRepaint();
@@ -404,7 +404,7 @@ public class HeaderSelectPanel extends JPanel {
       System.out.println("tableRepaint is called");
 
       try {
-          // ¼­¹ö¿¡¼­ µ¥ÀÌÆ² °¡Á®¿Í¼­ Å×ÀÏºí¿¡ º¸¿©ÁØ´Ù.
+          // ì„œë²„ì—ì„œ ë°ì´í‹€ ê°€ì ¸ì™€ì„œ í…Œì¼ë¸”ì— ë³´ì—¬ì¤€ë‹¤.
       	  int lineCount = 0;
           if (info.ignoreLinePointer != -1) {
               lineCount = info.ignoreLinePointer;

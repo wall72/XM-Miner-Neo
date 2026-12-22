@@ -2,9 +2,9 @@
 //Title:        C45_Classifier
 //Version:
 //Copyright:    Copyright (c) 1999
-//Author:       ÃÖ´ë¿ì
-//Company:      ÀüºÏ´ëÇĞ±³ »ê¾÷°øÇĞ°ú Áö´ÉÁ¤º¸½Ã½ºÅÛ
-//Description:   data¸¦ ÀÏ°í ÀúÀåÇÏ±â À§ÇÑ Å¬·¡½º C45ÀÇ ÃÖ»óÀ§ Å¬·¡½º
+//Author:       ìµœëŒ€ìš°
+//Company:      ì „ë¶ëŒ€í•™êµ ì‚°ì—…ê³µí•™ê³¼ ì§€ëŠ¥ì •ë³´ì‹œìŠ¤í…œ
+//Description:   dataë¥¼ ì¼ê³  ì €ì¥í•˜ê¸° ìœ„í•œ í´ë˜ìŠ¤ C45ì˜ ìµœìƒìœ„ í´ë˜ìŠ¤
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -22,40 +22,40 @@ import xmminer.xmlib.xmcompute.*;
 
 public class XMCData
 {
-  public final static int    IGNORE1=1;       //Æ¯Á¤ÇÑ Ä®·³À» »ç¿ëÇÏÁö ¾ÊÀ» °æ¿ì
-  public final static int    DISCRETE=2;      //Ä®·³ÀÇ Data TypeÀÌ ¼ıÀÚÀÎÁö ¹®ÀÚÀÎÁö ±¸º°
-  public final static int    CONTINUOUS=3;    //Ä®·³ÀÇ Data TypeÀÌ ¼ıÀÚÀÎÁö ¹®ÀÚÀÎÁö ±¸º°
-  public final static double Unknown= -999;   //data°ªÀ» ¸ğ¸¦ °æ¿ì -999·Î ÇÒ´ç
-  public final static int    LEARN=101;       //data°¡ treeÀ» »ı¼ºÇÏ±â À§ÇÑ dataÀÎ °æ¿ì
-  public final static int    TEST=102;        //data°¡ treeÀ» Å×½ºÆ®ÇÏ±â À§ÇÑ dataÀÎ °æ¿ì
-  public final static int    EXCUTION=103;    //½ÇÇàÀ» À§ÇÑ dataÀÎ °æ¿ì
+  public final static int    IGNORE1=1;       //íŠ¹ì •í•œ ì¹¼ëŸ¼ì„ ì‚¬ìš©í•˜ì§€ ì•Šì„ ê²½ìš°
+  public final static int    DISCRETE=2;      //ì¹¼ëŸ¼ì˜ Data Typeì´ ìˆ«ìì¸ì§€ ë¬¸ìì¸ì§€ êµ¬ë³„
+  public final static int    CONTINUOUS=3;    //ì¹¼ëŸ¼ì˜ Data Typeì´ ìˆ«ìì¸ì§€ ë¬¸ìì¸ì§€ êµ¬ë³„
+  public final static double Unknown= -999;   //dataê°’ì„ ëª¨ë¥¼ ê²½ìš° -999ë¡œ í• ë‹¹
+  public final static int    LEARN=101;       //dataê°€ treeì„ ìƒì„±í•˜ê¸° ìœ„í•œ dataì¸ ê²½ìš°
+  public final static int    TEST=102;        //dataê°€ treeì„ í…ŒìŠ¤íŠ¸í•˜ê¸° ìœ„í•œ dataì¸ ê²½ìš°
+  public final static int    EXCUTION=103;    //ì‹¤í–‰ì„ ìœ„í•œ dataì¸ ê²½ìš°
 
-  public final static int    TREE_BEFORE=1000; //Tree¸¦ »ı¼ºÇÏ±â Àü
-  public final static int    TREE_LEARN=1001;  //Tree°¡ »ı¼ºµÇ°í, ÆÄÀÏ¿¡ ÀúÀåµÈ »óÅÂ
-  public final static int    TREE_LEARN_WITH_PRUNE=1002;  ////Tree°¡ »ı¼ºµÇ°í, pruningµÇ¾î ÆÄÀÏ¿¡ ÀúÀåµÈ »óÅÂ
+  public final static int    TREE_BEFORE=1000; //Treeë¥¼ ìƒì„±í•˜ê¸° ì „
+  public final static int    TREE_LEARN=1001;  //Treeê°€ ìƒì„±ë˜ê³ , íŒŒì¼ì— ì €ì¥ëœ ìƒíƒœ
+  public final static int    TREE_LEARN_WITH_PRUNE=1002;  ////Treeê°€ ìƒì„±ë˜ê³ , pruningë˜ì–´ íŒŒì¼ì— ì €ì¥ëœ ìƒíƒœ
   public final static int    RULE_BEFORE=2000;
   public final static int    RULE_LEARN_MODE=2001;
   public final static int    RULE_LEARN_WITH_PRUNE=2002;
   public static final String NOINPUTDATA                      = new String("NO INPUT DATA");
   public static final String NOOUTPUTDATA                     = new String("NO OUTPUT DATA");
 
-  //meta ÆÄÀÏÀÇ Á¤º¸¸¦ ÀúÀåÇÏ±â À§ÇÑ ºÎºĞ
-  public  int		   MaxAtt,          // input Ä®·³ÀÇ ¼ö¸¦ ÀúÀå
-                   MaxClass,        // output Ä®·³ÀÇ data setÀÇ Å©±â
-                   MaxDiscrVal;     // °¢ Ä®·³ÀÇ °ªÁß¿¡¼­ °¡Àå Å« data set °ª
-                                     // °¡Àå Å« °ªÀ¸·Î ¹è¿­¿¡ ¸Ş¸ğ¸®¸¦ ÇÒ´çÇÏ±â À§ÇØ
-  public  int      MaxAttVal[];      //°¢ Ä®·³ÀÇ data setÀÇ Å©±â¸¦ ÀúÀå
-  public  int		   MaxItem;          //CXMTableÀÇ row number
-  public  int      SpecialStatus[];  //°¢ Ä®·³ÀÇ data type :DISCRETE,CONTINUOUS,IGNORE1
-  public  String   ClassName[];      //OUPUT Ä®·³ÀÇ data set¸¦ ÀúÀå
-  public  String   ClassColName;     //OUPUT Ä®·³ÀÇ ÀÌ¸§À» ÀúÀå
-  public  String   AttName[];        //INPUT Ä®·³ÀÇ ÀÌ¸§À» ÀúÀå
-  public  String   AttValName[][];   //INPUT Ä®·³ÀÇ data set¸¦ ÀúÀå
+  //meta íŒŒì¼ì˜ ì •ë³´ë¥¼ ì €ì¥í•˜ê¸° ìœ„í•œ ë¶€ë¶„
+  public  int		   MaxAtt,          // input ì¹¼ëŸ¼ì˜ ìˆ˜ë¥¼ ì €ì¥
+                   MaxClass,        // output ì¹¼ëŸ¼ì˜ data setì˜ í¬ê¸°
+                   MaxDiscrVal;     // ê° ì¹¼ëŸ¼ì˜ ê°’ì¤‘ì—ì„œ ê°€ì¥ í° data set ê°’
+                                     // ê°€ì¥ í° ê°’ìœ¼ë¡œ ë°°ì—´ì— ë©”ëª¨ë¦¬ë¥¼ í• ë‹¹í•˜ê¸° ìœ„í•´
+  public  int      MaxAttVal[];      //ê° ì¹¼ëŸ¼ì˜ data setì˜ í¬ê¸°ë¥¼ ì €ì¥
+  public  int		   MaxItem;          //CXMTableì˜ row number
+  public  int      SpecialStatus[];  //ê° ì¹¼ëŸ¼ì˜ data type :DISCRETE,CONTINUOUS,IGNORE1
+  public  String   ClassName[];      //OUPUT ì¹¼ëŸ¼ì˜ data setë¥¼ ì €ì¥
+  public  String   ClassColName;     //OUPUT ì¹¼ëŸ¼ì˜ ì´ë¦„ì„ ì €ì¥
+  public  String   AttName[];        //INPUT ì¹¼ëŸ¼ì˜ ì´ë¦„ì„ ì €ì¥
+  public  String   AttValName[][];   //INPUT ì¹¼ëŸ¼ì˜ data setë¥¼ ì €ì¥
 
-  public  int      DataMode=LEARN;           //data°¡ Æ®¸®À» »ı¼ºÇÏ±â À§ÇÑ °ÍÀÎÁö ¾Æ´Ï¸é
-                                             //Å×½ºÆ®¸¦ À§ÇÑ µ¥ÀÌÅÍ ÀÎÁö ¸¦ ÆÇ´Ü
-  public  int      TreeMode=TREE_BEFORE;     //data°¡ Æ®¸®À» »ı¼ºÇÏ±â À§ÇÑ °ÍÀÎÁö ¾Æ´Ï¸é
-                                             //Å×½ºÆ®¸¦ À§ÇÑ µ¥ÀÌÅÍ ÀÎÁö ¸¦ ÆÇ´Ü
+  public  int      DataMode=LEARN;           //dataê°€ íŠ¸ë¦¬ì„ ìƒì„±í•˜ê¸° ìœ„í•œ ê²ƒì¸ì§€ ì•„ë‹ˆë©´
+                                             //í…ŒìŠ¤íŠ¸ë¥¼ ìœ„í•œ ë°ì´í„° ì¸ì§€ ë¥¼ íŒë‹¨
+  public  int      TreeMode=TREE_BEFORE;     //dataê°€ íŠ¸ë¦¬ì„ ìƒì„±í•˜ê¸° ìœ„í•œ ê²ƒì¸ì§€ ì•„ë‹ˆë©´
+                                             //í…ŒìŠ¤íŠ¸ë¥¼ ìœ„í•œ ë°ì´í„° ì¸ì§€ ë¥¼ íŒë‹¨
 
   public String m_sProjectName=new String("testproject1");
   public String m_sModelName=new String("UtitledModel");
@@ -73,7 +73,7 @@ public class XMCData
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// »ı¼ºÀÚ
+// ìƒì„±ì
 // public XMCData()
 // public XMCData(String ProjectName, String Modelname)
 // public XMCData(String ProjectName, String Modelname, String ArcName,String[] ColumnList,boolean test_flag)

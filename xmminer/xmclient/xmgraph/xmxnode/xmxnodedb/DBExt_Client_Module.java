@@ -49,7 +49,7 @@ public class DBExt_Client_Module {
     return pt;
   }
 
-  // sql¹®À» »ı¼ºÇÑ´Ù...
+  // sqlë¬¸ì„ ìƒì„±í•œë‹¤...
   public String sqlGen(Vector a, Vector b){
     try {
       StringWriter sw = new StringWriter();
@@ -103,7 +103,7 @@ public class DBExt_Client_Module {
     }
   }
 
-/*------------------------ / Server Module È£ÃâÇÏ´Â Function ¸ğÀ½ / ------------------------*/
+/*------------------------ / Server Module í˜¸ì¶œí•˜ëŠ” Function ëª¨ìŒ / ------------------------*/
   public String[] getColumnAll(String tab_name){
     return _BND.getColumnAll(tab_name);
   }
@@ -120,12 +120,12 @@ public class DBExt_Client_Module {
     return _BND.ms_sqlGenSection(tabName, rowSet);
   }
 
-  //ÇÑ°³ Å×ÀÌºíÀÇ ¸ğµç ÄÃ·³À» ·Î¿ì ´ÜÀ§·Î ºÎºĞ select ÇÒ¶§ ¾²´Â Æã¼Ç
+  //í•œê°œ í…Œì´ë¸”ì˜ ëª¨ë“  ì»¬ëŸ¼ì„ ë¡œìš° ë‹¨ìœ„ë¡œ ë¶€ë¶„ select í• ë•Œ ì“°ëŠ” í‘ì…˜
   public Object[][] sqlGenView(String rowNum, String tabName, int rowSet){
     return _BND.sqlGenView(rowNum, tabName, rowSet);
   }
 
-  //¼³Á¤µÇ¾î ÀÖ´Â sqlÀ» ·Î¿ì ´ÜÀ§·Î ºÎºĞ select ÇÒ¶§ ¾²´Â Æã¼Ç
+  //ì„¤ì •ë˜ì–´ ìˆëŠ” sqlì„ ë¡œìš° ë‹¨ìœ„ë¡œ ë¶€ë¶„ select í• ë•Œ ì“°ëŠ” í‘ì…˜
   public Object[][] sqlGenPreview(String[] colList, String[] tabList, String sql, int rowSet) throws XNodeDBException{
     return _BND.sqlGenPreview(colList, tabList, sql, rowSet);
   }
@@ -166,11 +166,11 @@ public class DBExt_Client_Module {
 
       while(_vEum.hasMoreElements()){
         val = (String)_vEum.nextElement();
-//        val = val+" ||';'|| "; //ÀÌÃ¢È£ »èÁ¦
-//        if(indexCount == i) pw.print(val.substring(0,val.length() - 9)); //ÀÌÃ¢È£ ¼öÁ¤
+//        val = val+" ||';'|| "; //ì´ì°½í˜¸ ì‚­ì œ
+//        if(indexCount == i) pw.print(val.substring(0,val.length() - 9)); //ì´ì°½í˜¸ ìˆ˜ì •
         if(indexCount == i) pw.print(val);
-//        else if ((i% 30) == 0) pw.print(val+","); //ÀÌÃ¢È£ »èÁ¦
-//        else pw.print(val+"+"); //ÀÌÃ¢È£ ¼öÁ¤
+//        else if ((i% 30) == 0) pw.print(val+","); //ì´ì°½í˜¸ ì‚­ì œ
+//        else pw.print(val+"+"); //ì´ì°½í˜¸ ìˆ˜ì •
         else pw.print(val+",");
         i++;
       }
@@ -223,11 +223,11 @@ public class DBExt_Client_Module {
 
       while(_vEum.hasMoreElements()){
         val = (String)_vEum.nextElement();
-//        val = "CAST("+val+" as varchar)+';'"; //ÀÌÃ¢È£ »èÁ¦
-//        if(indexCount == i) pw.print(val.substring(0,val.length() - 4)); //ÀÌÃ¢È£ ¼öÁ¤
+//        val = "CAST("+val+" as varchar)+';'"; //ì´ì°½í˜¸ ì‚­ì œ
+//        if(indexCount == i) pw.print(val.substring(0,val.length() - 4)); //ì´ì°½í˜¸ ìˆ˜ì •
         if(indexCount == i) pw.print(val);
-//        else if ((i% 30) == 0) pw.print(val+","); //ÀÌÃ¢È£ »èÁ¦
-//        else pw.print(val+"+"); //ÀÌÃ¢È£ ¼öÁ¤
+//        else if ((i% 30) == 0) pw.print(val+","); //ì´ì°½í˜¸ ì‚­ì œ
+//        else pw.print(val+"+"); //ì´ì°½í˜¸ ìˆ˜ì •
         else pw.print(val+","); 
         i++;
       }

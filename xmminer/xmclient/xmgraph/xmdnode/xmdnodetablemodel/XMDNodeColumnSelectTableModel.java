@@ -29,13 +29,13 @@ public class XMDNodeColumnSelectTableModel extends AbstractTableModel
         data[i][6] = max_frequency_value[i];
         data[i][7] = miss_percent[i];
       }
-      table_column[0] = "¼±ÅÃ";
-      table_column[1] = "Ä®·³¸í";
-      table_column[2] = "ÇüÅÂ";
-      table_column[3] = "Æò±Õ°ª";
-      table_column[4] = "ÃÖ´ë°ª";
-      table_column[5] = "ÃÖ¼Ò°ª";
-      table_column[6] = "ÃÖ´Ùºóµµ°ª";
+      table_column[0] = "ì„ íƒ";
+      table_column[1] = "ì¹¼ëŸ¼ëª…";
+      table_column[2] = "í˜•íƒœ";
+      table_column[3] = "í‰ê· ê°’";
+      table_column[4] = "ìµœëŒ€ê°’";
+      table_column[5] = "ìµœì†Œê°’";
+      table_column[6] = "ìµœë‹¤ë¹ˆë„ê°’";
       table_column[7] = "Missing(%)";
   }
 

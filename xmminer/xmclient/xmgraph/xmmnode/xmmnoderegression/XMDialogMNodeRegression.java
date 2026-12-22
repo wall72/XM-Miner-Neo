@@ -68,7 +68,7 @@ public class XMDialogMNodeRegression extends JDialog
   {
     border1 = BorderFactory.createRaisedBevelBorder();
     panelCenter.setLayout(borderLayout3);
-    buttonStop.setText("Ãë¼Ò");
+    buttonStop.setText("ì·¨ì†Œ");
     buttonStop.addActionListener(new XMDialogMNodeRegression_buttonStop_actionAdapter(this));
     this.addWindowListener(new XMDialogMNodeRegression_this_windowAdapter(this));
     panelMain.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
