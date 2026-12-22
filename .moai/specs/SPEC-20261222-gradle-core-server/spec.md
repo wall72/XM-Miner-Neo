@@ -47,7 +47,7 @@ parent: SPEC-20261222-java21-gradle-migration
 - AC-3 (REQ-3, REQ-12): 빌드가 성공하고 클래스 파일이 Java 21(major 65)이다 · verify: `./gradlew --no-daemon :xm-core:build :xm-server:build`가 exit 0, 그리고 `javap -v -cp xm-server/build/classes/java/main xmminer.xmserver.xmlib.XMBCORBATable | grep -c 'major version: 65'` → `1`
 - AC-4 (REQ-4, REQ-5): `xm-core`가 프로젝트 모듈에 의존하지 않는다 · verify: `./gradlew -q --no-daemon :xm-core:dependencies --configuration compileClasspath | grep -c 'project :'` → `0`
 - AC-5 (REQ-6): 서버와 코어에 클라이언트 참조가 없다 · verify: `/usr/bin/grep -rlaE 'xmminer\.xmclient' xm-core/src xm-server/src | wc -l` → `0`
-- AC-6 (REQ-7): 옮긴 파일의 `package` 줄이 바뀌지 않았다 · verify: `git diff -M <기준선커밋>..HEAD -- xm-core xm-server | grep -cE '^[-+]package '` → `0`
+- AC-6 (REQ-7): 옮긴 파일의 `package` 줄이 바뀌지 않았다 · verify: `git diff -M --diff-filter=RM <기준선커밋>..HEAD -- xm-core xm-server xmminer | grep -cE '^[-+]package '`(이동 원본 경로 `xmminer`가 pathspec에 없으면 git이 rename을 못 찾아 새 파일로 셈) → `0`
 - AC-7 (REQ-8, REQ-9, REQ-10): `org.omg` 참조가 없고, 바뀐 타입이 Serializable·Exception이다 · verify: `/usr/bin/grep -rlaE 'org\.omg' xm-core/src xm-server/src | wc -l` → `0`, 그리고 `./gradlew --no-daemon :xm-server:test --tests '*CorbaResidueTest'`
 - AC-8 (REQ-11): 상수 값이 기존 `XMGraphElement`와 같다 · verify: `./gradlew --no-daemon :xm-core:test --tests '*XMGEStatusTest'`
 
