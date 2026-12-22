@@ -113,7 +113,7 @@ public class SeqPattern {
   private void writeItemset(Hashtable map_L1sequence) throws IOException{
     //파일에 mapping_number와 itemset과 support를 저장한다.
     //getL1Sequence()의 pass만큼 호출되어 LS1set.txt를 저장할때만 쓰인다.
-    String fname = projectPath + projectName + "\\" + modelName + "_LS1set.txt";
+    String fname = projectPath + projectName + "/" + modelName + "_LS1set.txt";
     RandomAccessFile litemFile = new RandomAccessFile(fname, "rw");
 
     String temp = new String();    //line을 저장할 임시 변수
@@ -166,7 +166,7 @@ public class SeqPattern {
     //custom transaction File을 L1sequence으로 transform&mapping 한다.
     //nctrans.txt 파일 생성
 
-    String newDBFile = projectPath + projectName + "\\" + modelName + "_nctrans.txt";
+    String newDBFile = projectPath + projectName + "/" + modelName + "_nctrans.txt";
     RandomAccessFile newDb_File = new RandomAccessFile(newDBFile, "rw");
 
     String itemset, trans, transLine;
@@ -297,7 +297,7 @@ public class SeqPattern {
     //Large k-sequence까지의 모든 sequence에서 maximal인 것만 찾아 파일에 저장한다.
 
     //출력할 파일..
-    String ofname = projectPath + projectName + "\\" + modelName + "_maxLS.txt";
+    String ofname = projectPath + projectName + "/" + modelName + "_maxLS.txt";
     RandomAccessFile litemFile = new RandomAccessFile(ofname, "rw");
 
     String sequen = new String();

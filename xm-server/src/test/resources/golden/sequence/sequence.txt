@@ -1,0 +1,75 @@
+## rows sqm_seq_rule (3)
+Beer|Cider|2|0.400|0.500
+Beer|Soju|2|0.400|0.500
+Beer|Wine|2|0.400|0.500
+## tree user (22)
+sha256 prj/data/arc1.data 4a11e2b0e3b261f0242fea70bd7b3fb1a96804fbf01800bdfa825c69eee247d8
+sha256 prj/data/arc1.udat 53fb30969f39dd98a1ab5662787f0ec52f00a65ce37e5926e0c81fcde689a036
+size prj/data/sqm_seq_rule.data 58
+size prj/data/sqm_seq_trans.data 79
+sha256 prj/index/arc1.cidx 750903f53dc41710dc3b563c80a426afa25a10aa291cfd13de33b0ec43b02ed8
+sha256 prj/index/arc1.err e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sha256 prj/index/arc1.nidx 5dfbabeedf318bf33c0927c43d7630f51b82f351740301354fa3d7fc51f0132e
+sha256 prj/index/arc1.ridx b07dfa05098ef0d3d1df73a18868879c8d43332c15151738dcc8fec5fa25620b
+sha256 prj/index/arc1_1.sidx 5843419388739e2cb0820a8dd75b0336a68388ab962ddbb79dd9160c4e529950
+sha256 prj/index/arc1_2_uvrn.idx 40b64c09a3db26e517e56ba11ed61349426998d73d1ed90813ef80985b5b2aa1
+size prj/index/sqm_seq_rule.cidx 30
+sha256 prj/index/sqm_seq_rule.nidx 039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81
+size prj/index/sqm_seq_rule.ridx 15
+size prj/index/sqm_seq_trans.cidx 10
+sha256 prj/index/sqm_seq_trans.nidx 74f81fe167d99b4cb41d6d0ccda82278caee9f3e2f25d5e5a3936ff3dcec60d0
+size prj/index/sqm_seq_trans.ridx 25
+file prj/meta/arc1.meta (12)
+  [COLUMN_DELIMITER],
+  [COLUMN_INDEX]1^2^3
+  [COLUMN_LIST]date^cid^pid
+  [DATA_FILE]arc1
+  [NULL_VALUE]
+  [NUMBER_OF_COLUMNS]3
+  [NUMBER_OF_ROWS]16
+  [PREVIOUS_NODE]XMXNodeFile
+  [ROW_INDEX]arc1
+  [cid]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [date]INTEGER^INFINITE^DISCRETE^CARDINAL^sorted^not_filtered^not_transformed^not_computed
+  [pid]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+file prj/meta/sqm_seq_par.meta (12)
+  [METAFILE_NAME]arc1
+  [MIN_CONF]0.3
+  [MIN_SUP]2
+  [MIN_SUP_TYPE]0
+  [MODEL_NAME]sqm
+  [NUMBER_OF_TRANS]16
+  [PROJECT_NAME]prj
+  [PROJECT_PATH]<minerdir>/xmminer/user/
+  [RULE]true
+  [TARGET_FLD]pid
+  [TIME_FLD]date
+  [TRANSID_FLD]cid
+file prj/meta/sqm_seq_rule.meta (11)
+  [COLUMN_INDEX]1^2^3^4^5
+  [COLUMN_LIST]premise^consequent^support_num^support_per^confidence
+  [DATA_FILE]sqm_seq_rule
+  [NUMBER_OF_COLUMNS]5
+  [NUMBER_OF_ROWS]3
+  [ROW_INDEX]sqm_seq_rule
+  [confidence]REAL^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [consequent]STRING^INFINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [premise]STRING^INFINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [support_num]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [support_per]REAL^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+file prj/meta/sqm_seq_trans.meta (5)
+  [COLUMN_INDEX]1
+  [COLUMN_LIST]trans
+  [NUMBER_OF_COLUMNS]1
+  [NUMBER_OF_ROWS]5
+  [trans]STRING^INFINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+file prj/sqm_maxLS.txt (3)
+  0,1;2
+  0,2;2
+  0,3;2
+file prj/sqm_nctrans.txt (5)
+  0,1
+  0;1
+  0;1,3;2
+  0;2;3
+  2

@@ -1,0 +1,30 @@
+extracted 10
+## meta arc1.meta
+[COLUMN_DELIMITER],
+[COLUMN_INDEX]1^2
+[COLUMN_LIST]x^y
+[DATA_FILE]arc1
+[NULL_VALUE]
+[NUMBER_OF_COLUMNS]2
+[NUMBER_OF_ROWS]10
+[PREVIOUS_NODE]XMXNodeFile
+[ROW_INDEX]arc1
+[x]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+[y]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+## rows arc1 (10)
+1|2
+2|3
+3|4
+4|5
+5|6
+6|7
+7|8
+8|9
+9|10
+10|11
+## raw
+sha256 arc1.data 7074919f4c6b0ba0fccecc5b785c1d84cedaf81fa23e1ca173ba063d95ab2ad4
+sha256 arc1.cidx 7355a49d5ed859c29534bfaa8b5eb9dae04d02555fc1dc7d8fc9d003e3bf13f7
+sha256 arc1.ridx f2a9841d60fdaa9a7c7d69c594e412f59f7658a8d4b00b6c87379b7052be6b0b
+sha256 arc1.nidx c848e1013f9f04a9d63fa43ce7fd4af035152c7c669a4a404b67107cee5f2e4e
+sha256 arc1.err e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

@@ -1,0 +1,73 @@
+## unique "job" (7)
+"housewife"|4
+"independent_businessman"|5
+"inoccupation"|1
+"lawyer"|2
+"medical"|2
+"nurse"|2
+"office_worker"|4
+## unique "age" (11)
+26|3
+27|1
+29|1
+30|3
+32|1
+34|2
+35|3
+40|1
+45|3
+48|1
+56|1
+## tree prj (16)
+sha256 data/arc1.data 1aa3007467741f0ddbc23d02420e9c598c86490a03563468a4c23b72efb97b52
+size data/arc1_2.data 96
+size data/arc1_4.data 33
+sha256 index/arc1.cidx 1a71297b508c3f9ddc642cf13623ea6d9712bf31c7f41a8ca14fa22db14d83a0
+sha256 index/arc1.err e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sha256 index/arc1.nidx e12f08743344c0eab7afaa22bb71e2725f7e13dece6ac2d23711054ee787b6c2
+sha256 index/arc1.ridx a4515146ca3d85ccc4ed5314cb8d1b506db771a41de132224f4953cd4c1b0309
+size index/arc1_2.cidx 28
+sha256 index/arc1_2.nidx 32bbe378a25091502b2baf9f7258c19444e7a43ee4593b08030acd790bd66e6a
+size index/arc1_2.ridx 35
+size index/arc1_4.cidx 44
+sha256 index/arc1_4.nidx d0d63f379006ce2728fb8a4a42a82b205b5e957aedc69557e89cc52235834e70
+size index/arc1_4.ridx 55
+file meta/arc1.meta (20)
+  ["ID"]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["age"]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["children"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["hobby"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["income"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["job"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["marriage"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["rank"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["scholarship"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["sending_mail"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["visit"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [COLUMN_DELIMITER],
+  [COLUMN_INDEX]1^2^3^4^5^6^7^8^9^10^11
+  [COLUMN_LIST]"ID"^"job"^"scholarship"^"age"^"income"^"hobby"^"children"^"marriage"^"visit"^"sending_mail"^"rank"
+  [DATA_FILE]arc1
+  [NULL_VALUE]
+  [NUMBER_OF_COLUMNS]11
+  [NUMBER_OF_ROWS]20
+  [PREVIOUS_NODE]XMXNodeFile
+  [ROW_INDEX]arc1
+file meta/arc1_2.meta (8)
+  [COLUMN_INDEX]1^2
+  [COLUMN_LIST]KEY^COUNT
+  [COUNT]INTEGER
+  [DATA_FILE]arc1_2
+  [KEY]STRING
+  [NUMBER_OF_COLUMNS]2
+  [NUMBER_OF_ROWS]7
+  [ROW_INDEX]arc1_2
+file meta/arc1_4.meta (8)
+  [COLUMN_INDEX]1^2
+  [COLUMN_LIST]KEY^COUNT
+  [COUNT]INTEGER
+  [DATA_FILE]arc1_4
+  [KEY]STRING
+  [NUMBER_OF_COLUMNS]2
+  [NUMBER_OF_ROWS]11
+  [ROW_INDEX]arc1_4

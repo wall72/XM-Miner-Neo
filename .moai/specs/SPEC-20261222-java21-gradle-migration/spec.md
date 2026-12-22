@@ -64,6 +64,7 @@ JDK 1.2.2와 `make.bat`(평범한 `javac`)으로만 빌드되던 XM-Miner(Java �
 11. C13 `db-password-crypto`: 메타 파일 비밀번호를 AES-GCM으로 암호화(C6 뒤)
 12. 후속(기준선 커밋의 보안 리뷰에서 나옴): `xmminer/xmclient/XMMinerFrame.java`가 프로젝트 그래프를 검증 없이 `ObjectInputStream.readObject`로 읽습니다. 허용 클래스만 받는 `ObjectInputFilter`를 C4 또는 C12의 요구사항으로 넣습니다(예전 파일 호환이 필요 없으므로 형식 교체도 가능).
 13. 후속(C2 이동 뒤 보안 리뷰에서 나온 레거시 결함): `CXMORASQL.java`의 SQL 문자열 연결(테이블·제약 이름)은 C6에서 값은 `PreparedStatement` 바인딩, 식별자는 메타데이터 목록 대조로 바꿉니다. `CXMMSSQL.java`는 C6에서 삭제합니다. `CXMDataDBModule.java`가 추출 값·SQL을 표준 출력에 찍는 것은 C6에서 정리합니다. `CXMDataDBModule`·`XMBXNodeFile`이 프로젝트 이름으로 경로를 만드는 것은 C8·C11 REST 전환 때 이름 검증과 경로 포함 검사를 요구사항으로 넣습니다. `gradlew.bat` 줄바꿈(`.gitattributes`의 `*.bat text eol=crlf`)과 client `XMGraphElement` 상수를 `XMGEStatus`로 통일하는 일은 C4에서 합니다.
+14. 후속(C3 특성화에서 나옴): C4.5 규칙이 100개를 넘으면 NPE(`XMCRules.java:327-357`), 연관 규칙 `AssoRule.java:47`의 `\` 경로, DB X노드 미검증(C6·C11에서 목 또는 실제 DB로 확인).
 
 공통 전제: JDK는 PATH에 없으므로 Gradle 명령은 저장소 루트에서 `JAVA_HOME=$HOME/.sdkman/candidates/java/current ./gradlew --no-daemon …`으로 실행합니다.
 
@@ -90,6 +91,7 @@ JDK 1.2.2와 `make.bat`(평범한 `javac`)으로만 빌드되던 XM-Miner(Java �
 - Q12: 메타 파일의 평문 비밀번호는? → A: 간단한 암호화 모듈을 만들어서 처리한다
 - Q13: make.bat은? → A: 삭제한다
 - Q14: 실제 Oracle 19c로 확인할 수 있나? → A: 실제 DB 없음
+- Q15: 순차 규칙 경로 결함(Linux에서 2단계부터 파일을 못 찾음)을 고칠까? → A: 순차규칙 결함은 수정해. (SPEC-20261222-server-characterization에서 수정)
 
 ## Decisions
 

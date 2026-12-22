@@ -1,0 +1,50 @@
+result "age" 35.4|56.0|26.0| |0.0
+result "visit" 20.15|34.0|6.0| |0.0
+result "job"  | | |"independent_businessman"|0.0
+## tree prj (12)
+sha256 data/arc1.data 1aa3007467741f0ddbc23d02420e9c598c86490a03563468a4c23b72efb97b52
+size data/arc1_2.data 96
+sha256 index/arc1.cidx 1a71297b508c3f9ddc642cf13623ea6d9712bf31c7f41a8ca14fa22db14d83a0
+sha256 index/arc1.err e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sha256 index/arc1.nidx e12f08743344c0eab7afaa22bb71e2725f7e13dece6ac2d23711054ee787b6c2
+sha256 index/arc1.ridx a4515146ca3d85ccc4ed5314cb8d1b506db771a41de132224f4953cd4c1b0309
+size index/arc1_2.cidx 28
+sha256 index/arc1_2.nidx 32bbe378a25091502b2baf9f7258c19444e7a43ee4593b08030acd790bd66e6a
+size index/arc1_2.ridx 35
+file meta/arc1.meta (21)
+  ["ID"]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["age"]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^filtered^not_transformed^not_computed
+  ["children"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["hobby"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["income"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["job"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^filtered^not_transformed^not_computed
+  ["marriage"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["rank"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["scholarship"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["sending_mail"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  ["visit"]REAL^INFINITE^CONTINUOUS^CARDINAL^not_sorted^filtered^not_transformed^not_computed
+  [COLUMN_DELIMITER],
+  [COLUMN_INDEX]1^2^3^4^5^6^7^8^9^10^11
+  [COLUMN_LIST]"ID"^"job"^"scholarship"^"age"^"income"^"hobby"^"children"^"marriage"^"visit"^"sending_mail"^"rank"
+  [DATA_FILE]arc1
+  [FILTERING_FILE]arc1_filtering
+  [NULL_VALUE]
+  [NUMBER_OF_COLUMNS]11
+  [NUMBER_OF_ROWS]20
+  [PREVIOUS_NODE]XMXNodeFile
+  [ROW_INDEX]arc1
+file meta/arc1_2.meta (8)
+  [COLUMN_INDEX]1^2
+  [COLUMN_LIST]KEY^COUNT
+  [COUNT]INTEGER
+  [DATA_FILE]arc1_2
+  [KEY]STRING
+  [NUMBER_OF_COLUMNS]2
+  [NUMBER_OF_ROWS]7
+  [ROW_INDEX]arc1_2
+file meta/arc1_filtering.meta (5)
+  ["age"_cal_result]35.4^56.0^26.0^ ^0.0
+  ["job"_cal_result] ^ ^ ^"independent_businessman"^0.0
+  ["job"_unique_value_file]arc1_2
+  ["visit"_cal_result]20.15^34.0^6.0^ ^0.0
+  [filtering_arc]arc1

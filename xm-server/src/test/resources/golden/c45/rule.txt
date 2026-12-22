@@ -1,0 +1,1629 @@
+## rows arc2 (732)
+Self-emp-not-inc|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+?|Female|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+?|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+?|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Federal-gov|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+Self-emp-not-inc|Female|>50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|>50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Self-emp-inc|Female|>50K|<=50K
+?|Female|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Self-emp-not-inc|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Federal-gov|Male|<=50K|<=50K
+Federal-gov|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Federal-gov|Female|<=50K|<=50K
+?|Female|>50K|<=50K
+Private|Female|>50K|<=50K
+?|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+?|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+?|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Federal-gov|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Federal-gov|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-inc|Female|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-inc|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+?|Male|<=50K|<=50K
+Federal-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-inc|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+State-gov|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-inc|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Female|>50K|<=50K
+Private|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Federal-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+?|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Female|>50K|<=50K
+Private|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Federal-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Federal-gov|Male|<=50K|<=50K
+Federal-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Federal-gov|Female|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+State-gov|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Federal-gov|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+?|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|>50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Federal-gov|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Local-gov|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Federal-gov|Female|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Federal-gov|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+State-gov|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|>50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Federal-gov|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Federal-gov|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Male|>50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+## rows arc3 (732)
+Self-emp-not-inc|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+?|Female|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+?|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+?|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Federal-gov|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+Self-emp-not-inc|Female|>50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|>50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Self-emp-inc|Female|>50K|<=50K
+?|Female|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Self-emp-not-inc|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Federal-gov|Male|<=50K|<=50K
+Federal-gov|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Federal-gov|Female|<=50K|<=50K
+?|Female|>50K|<=50K
+Private|Female|>50K|<=50K
+?|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+?|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+?|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Federal-gov|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Federal-gov|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-inc|Female|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-inc|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+?|Male|<=50K|<=50K
+Federal-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-inc|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+State-gov|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-inc|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Female|>50K|<=50K
+Private|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Federal-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+?|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Female|>50K|<=50K
+Private|Female|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Federal-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Federal-gov|Male|<=50K|<=50K
+Federal-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Federal-gov|Female|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+State-gov|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Federal-gov|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+State-gov|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+?|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|>50K|<=50K
+?|Male|<=50K|<=50K
+Private|Female|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Federal-gov|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Local-gov|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Federal-gov|Female|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Federal-gov|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+State-gov|Female|<=50K|<=50K
+?|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|>50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Local-gov|Male|>50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Federal-gov|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Federal-gov|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Private|Male|<=50K|<=50K
+State-gov|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Self-emp-not-inc|Female|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Male|<=50K|<=50K
+Private|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Private|Male|<=50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Male|>50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+Self-emp-inc|Male|>50K|<=50K
+?|Female|<=50K|<=50K
+Private|Female|>50K|<=50K
+Self-emp-not-inc|Male|<=50K|<=50K
+Local-gov|Male|>50K|<=50K
+Private|Male|>50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Private|Female|<=50K|<=50K
+Self-emp-not-inc|Male|>50K|<=50K
+Self-emp-inc|Male|<=50K|<=50K
+Private|Male|>50K|<=50K
+## tree prj (67)
+sha256 data/arc1.data e53d25cfe8cc6b67f32a88284d1f8ac19d0d5e5583d81bf65233b237d3419d8e
+sha256 data/arc1_10.tdat 8e7201a0647a496e82e9da44bee6aa52d089764f88ed3cf34798e782df4dfb6c
+sha256 data/arc1_15.tdat 91f9ee49cbd1a3c58f98b03b8f87f4cd8a9ff413c3040ab0338b0248ea94572e
+sha256 data/arc1_2.tdat 549994a94db227d8289e756fa82c237837f8bd99779b9bf57690086f9a867235
+sha256 data/arc1_c45m_c45_10_uvf.fdat f3b7dfa86c08be5a9ef33c0986ff11d1abfc52ed6044ecd8c652057fa2fd2b96
+sha256 data/arc1_c45m_c45_15_uvf.fdat 7a68698fb01256793dcce50f14245a0ebbb4d2c85255c8bd6d1cedfe830bf3e1
+sha256 data/arc1_c45m_c45_2_uvf.fdat b7e4b4668b3268a00ae7fbd52c2054f58c0c4492247c98b7315a89f30d00d73f
+sha256 data/arc1_c45m_c45_clf.data ae50190d4175b9c2b37f71a63a011241638d9e54104136d56a3181ecc1263f1b
+sha256 data/arc1_c45m_c45_ctf.data ae50190d4175b9c2b37f71a63a011241638d9e54104136d56a3181ecc1263f1b
+sha256 data/arc1_c45m_c45_rlf.data ac625b329773d8a4b01f3350460f8279d5a4ee0183a560ce1118c8b8fa8c3869
+sha256 data/arc1_c45m_c45_rtf.data ac625b329773d8a4b01f3350460f8279d5a4ee0183a560ce1118c8b8fa8c3869
+sha256 data/arc2.data c119781ddb4bb6578577c652e180446d63583a723e6c41408cb94b7a813d6b4f
+sha256 data/arc3.data c119781ddb4bb6578577c652e180446d63583a723e6c41408cb94b7a813d6b4f
+sha256 data/c45m.rule df68ac458596cc795ab091dc9c0bd714fbe87cd8ce8ae32a8a9301c7426a79e0
+sha256 data/c45mLogItemNo_LogFact.data 4eb2f1074a0e433fc5e6ed21a500cdca3a60ed137a532c92cf3092eb590e1bf8
+sha256 data/c45mWeight.data d97742034249a0119766e8728d498655cff4b9741bdd4b3a1a42a81b85b41348
+sha256 data/c45m_CondSatisfiedBy.data 06d97ff9630160d6eb2e069f1b23d133f628b26dfcaffd99e824889489884bc5
+sha256 data/c45m_Covered.data 846cdc0c9661319e23d6dea563577c00595e4f369be0f6ad0f2339e94540c32d
+sha256 data/c45m_Match.data cef44cce67635739fddd11a7912da07d597ac8518dfc2a8e6b36b2928320fee6
+sha256 data/c45m_RLearnC.data 07c0ef8dd104a8cb73284e4192de1dea62a1e7cba212034dbbc870cc18138c1b
+sha256 data/c45m_RTestC.data 07c0ef8dd104a8cb73284e4192de1dea62a1e7cba212034dbbc870cc18138c1b
+sha256 data/c45m_rule.data 76005234608b39206f385a1711c0eb7db5f144494540e3db9b2d8754d5f6f9b8
+sha256 index/arc1.cidx c8db4df7c93a2ed2b6cfccd244a271eff9d082e8a83f2e7794f1486a03c81508
+sha256 index/arc1.err e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sha256 index/arc1.nidx 9edf830da2d8806035273731e1282d471f633ffa33f615125fe3ae26996e347a
+sha256 index/arc1.ridx f9c59542d74b9a4f772f2e31f701fbd8962491e77efc0bd20b7da595da7889fa
+sha256 index/arc1_10.tidx cea7347aed629df2398f82ad8d5d5f34562daf9960481bec1ca2a15e9cf23c03
+sha256 index/arc1_15.tidx 30a5b5b159d4cbbc279fefc8746204af376ef55509b679a11ff1604414a606de
+sha256 index/arc1_2.tidx 370a761fe944eb3e2ce747105de116a42a016cf87c879bb60af60efb6fa381ef
+sha256 index/arc1_c45m_c45_10_uvf.fidx 721629a2ee80bc0ce3ef1ee1850fd561ed88170a494ea6dab45d485c6bb7f693
+sha256 index/arc1_c45m_c45_10_uvf.fval e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sha256 index/arc1_c45m_c45_15_uvf.fidx 15f610b3ef07d88af31e88ad3373242dba6e93c8ac6d4b34cf03ff619be72bae
+sha256 index/arc1_c45m_c45_15_uvf.fval e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sha256 index/arc1_c45m_c45_2_uvf.fidx deceb3940b69c8d1606ced2fe7b7c2a55760bb0b1819d6d0fbd29f1b5d36d178
+sha256 index/arc1_c45m_c45_2_uvf.fval e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sha256 index/arc1_c45m_c45_clf.cidx 436716feb78ff036a9b301b44569197049937ec2991a656fe0c47a8bdb26d5f6
+sha256 index/arc1_c45m_c45_ctf.cidx 436716feb78ff036a9b301b44569197049937ec2991a656fe0c47a8bdb26d5f6
+sha256 index/arc1_c45m_c45_rlf.cidx 87efe7d4829b1b98665785e909a8ded7242479e34fd670f74550090bfbffe262
+sha256 index/arc1_c45m_c45_rtf.cidx 87efe7d4829b1b98665785e909a8ded7242479e34fd670f74550090bfbffe262
+sha256 index/arc2.cidx 0bf6cbde8748bf513cb78632b7019fbdbb058182c870dad459abd655179f7338
+sha256 index/arc2.nidx 9edf830da2d8806035273731e1282d471f633ffa33f615125fe3ae26996e347a
+sha256 index/arc2.ridx fbf31e9e8e5dd231c6e2cfccac861c40457080f9ec193cdd9e06caf1cfd2885d
+sha256 index/arc3.cidx 0bf6cbde8748bf513cb78632b7019fbdbb058182c870dad459abd655179f7338
+sha256 index/arc3.nidx 9edf830da2d8806035273731e1282d471f633ffa33f615125fe3ae26996e347a
+sha256 index/arc3.ridx fbf31e9e8e5dd231c6e2cfccac861c40457080f9ec193cdd9e06caf1cfd2885d
+sha256 index/c45mLogItemNo_LogFact.cidx 2f9dc6454971fa718f4814822726135522102a8eddf93aad353001fcc635c8c6
+sha256 index/c45mWeight.cidx 83a03c81725387caead984e2b3b0d8758cf7ede69274246784823ce8e62acec4
+sha256 index/c45m_CondSatisfiedBy.cidx 436716feb78ff036a9b301b44569197049937ec2991a656fe0c47a8bdb26d5f6
+sha256 index/c45m_Covered.cidx 62dbdb4b3de1a3f756860c8a07838381bdcd627da8f8b16009b2381ae73f695e
+sha256 index/c45m_Match.cidx 436716feb78ff036a9b301b44569197049937ec2991a656fe0c47a8bdb26d5f6
+sha256 index/c45m_RLearnC.cidx 3dabc0afe56229427f6e2b82d0b9960b5d25b695d61f94ba592383bfa679483e
+sha256 index/c45m_RLearnC.nidx a12871fee210fb8619291eaea194581cbd2531e4b23759d225f6806923f63222
+sha256 index/c45m_RLearnC.ridx 802ad0d72788a0927c7dea204ae59979baa1e97a8ea4fc55f2bf37f4c1b4e156
+sha256 index/c45m_RTestC.cidx 3dabc0afe56229427f6e2b82d0b9960b5d25b695d61f94ba592383bfa679483e
+sha256 index/c45m_RTestC.nidx a12871fee210fb8619291eaea194581cbd2531e4b23759d225f6806923f63222
+sha256 index/c45m_RTestC.ridx 802ad0d72788a0927c7dea204ae59979baa1e97a8ea4fc55f2bf37f4c1b4e156
+sha256 index/c45m_rule.cidx baccfd7961a383df0d24c807813669e99f64e6b5c5359c30bb55c13a6373a93f
+sha256 index/c45m_rule.nidx 9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a
+sha256 index/c45m_rule.ridx 03c9e36ce03630e20bfd5f610c66826756cf0362750e92ad67bbf3b34972f27c
+file meta/arc1.meta (24)
+  [COLUMN_DELIMITER],
+  [COLUMN_INDEX]1^2^3^4^5^6^7^8^9^10^11^12^13^14^15
+  [COLUMN_LIST]age^workclass^fnlwgt^education^education-num^marital-status^occupation^relationship^race^sex^capital-gain^capital-loss^hours-per-week^native-country^class
+  [DATA_FILE]arc1
+  [NULL_VALUE]
+  [NUMBER_OF_COLUMNS]15
+  [NUMBER_OF_ROWS]732
+  [PREVIOUS_NODE]XMXNodeFile
+  [ROW_INDEX]arc1
+  [age]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [capital-gain]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [capital-loss]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [class]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [education-num]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [education]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [fnlwgt]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [hours-per-week]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [marital-status]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [native-country]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [occupation]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [race]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [relationship]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [sex]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [workclass]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+file meta/arc1_c45m_c45.meta (3)
+  [COLUMN_LIST]workclass^sex^class
+  [COLUMN_TYPE]STRING^STRING^STRING
+  [TRAINING_COLUMN]class
+file meta/arc2.meta (11)
+  [COLUMN_INDEX]1^2^3^4
+  [COLUMN_LIST]workclass^sex^class^Estimate_Value
+  [DATA_FILE]arc2
+  [Estimate_Value]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [NUMBER_OF_COLUMNS]4
+  [NUMBER_OF_ROWS]732
+  [PREVIOUS_NODE]XMMNODEC45
+  [ROW_INDEX]arc2
+  [class]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [sex]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [workclass]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+file meta/arc3.meta (11)
+  [COLUMN_INDEX]1^2^3^4
+  [COLUMN_LIST]workclass^sex^class^Estimate_Value
+  [DATA_FILE]arc3
+  [Estimate_Value]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [NUMBER_OF_COLUMNS]4
+  [NUMBER_OF_ROWS]732
+  [PREVIOUS_NODE]XMMNODEC45
+  [ROW_INDEX]arc3
+  [class]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [sex]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [workclass]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+file meta/c45m_RLearnC.meta (9)
+  [<=50K]STRING^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [>50K]STRING^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [CLASS NAME]STRING^INFINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [COLUMN_INDEX]1^2^3
+  [COLUMN_LIST]CLASS NAME^<=50K^>50K
+  [DATA_FILE]c45m_RLearnC
+  [NUMBER_OF_COLUMNS]3
+  [NUMBER_OF_ROWS]2
+  [ROW_INDEX]c45m_RLearnC
+file meta/c45m_RTestC.meta (9)
+  [<=50K]STRING^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [>50K]STRING^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [CLASS NAME]STRING^INFINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [COLUMN_INDEX]1^2^3
+  [COLUMN_LIST]CLASS NAME^<=50K^>50K
+  [DATA_FILE]c45m_RTestC
+  [NUMBER_OF_COLUMNS]3
+  [NUMBER_OF_ROWS]2
+  [ROW_INDEX]c45m_RTestC
+file meta/c45m_par.meta (19)
+  [CF]0.25
+  [COLUMN_LIST]workclass^sex^class
+  [COLUMN_TYPE]STRING^STRING^STRING
+  [GAINRATIO]false
+  [LEARNDATA]arc1
+  [LEARNED_ARCNAME]arc1
+  [LEARNRESULT]arc2
+  [METHODLEARN]true
+  [METHODSTATUS]34
+  [METHODTEST]true
+  [MINOBS]2
+  [PROJECT_PASS]<minerdir>/xmminer/user/
+  [REDUNDANCY]1
+  [SIGTEST]false
+  [SIGTHRESH]0.05
+  [SUBSET]false
+  [TESTDATA]arc1
+  [TESTRESULT]arc3
+  [TREEGEN]false
+file meta/c45m_rule.meta (9)
+  [COLUMN_INDEX]1^2^3
+  [COLUMN_LIST]Premise^Consequent^Error
+  [DATA_FILE]c45m_rule
+  [Error]STRING^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [NUMBER_OF_COLUMNS]3
+  [NUMBER_OF_ROWS]4
+  [ROW_INDEX]c45m_rule
+  [consequent]STRING^INFINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [premise]STRING^INFINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed

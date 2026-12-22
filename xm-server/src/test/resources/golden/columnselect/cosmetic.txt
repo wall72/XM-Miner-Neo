@@ -1,0 +1,59 @@
+columns "ID"|"job"|"scholarship"|"age"|"income"|"hobby"|"children"|"marriage"|"visit"|"sending_mail"|"rank"
+types INTEGER|STRING|STRING|INTEGER|STRING|STRING|STRING|STRING|STRING|STRING|STRING
+calDialogOpen true
+## meta arc1.meta
+["ID"]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+["age"]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+["children"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+["hobby"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+["income"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+["job"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+["marriage"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+["rank"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+["scholarship"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+["sending_mail"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+["visit"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+[COLUMN_DELIMITER],
+[COLUMN_INDEX]1^2^3^4^5^6^7^8^9^10^11
+[COLUMN_LIST]"ID"^"job"^"scholarship"^"age"^"income"^"hobby"^"children"^"marriage"^"visit"^"sending_mail"^"rank"
+[DATA_FILE]arc1
+[NEXT_NODE]XMDNodeColumnSelect
+[NULL_VALUE]
+[NUMBER_OF_COLUMNS]11
+[NUMBER_OF_ROWS]20
+[PREVIOUS_NODE]XMXNodeFile
+[ROW_INDEX]arc1
+## meta arc2.meta
+["age"]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+["job"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+["rank"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+[COLUMN_DELIMITER],
+[COLUMN_INDEX]2^4^11
+[COLUMN_LIST]"job"^"age"^"rank"
+[DATA_FILE]arc1
+[NULL_VALUE]
+[NUMBER_OF_COLUMNS]3
+[NUMBER_OF_ROWS]20
+[PREVIOUS_NODE]XMDNodeColumnSelect
+[ROW_INDEX]arc2
+## rows arc2 (20)
+"medical"|30|"A"
+"lawyer"|45|"A"
+"office_worker"|26|"A"
+"independent_businessman"|34|"E"
+"inoccupation"|26|"D"
+"housewife"|45|"F"
+"lawyer"|35|"D"
+"office_worker"|45|"A"
+"independent_businessman"|56|"A"
+"housewife"|40|"F"
+"nurse"|30|"D"
+"office_worker"|29|"B"
+"office_worker"|26|"A"
+"independent_businessman"|27|"A"
+"independent_businessman"|35|"F"
+"housewife"|30|"D"
+"medical"|34|"A"
+"nurse"|32|"D"
+"housewife"|35|"C"
+"independent_businessman"|48|"C"

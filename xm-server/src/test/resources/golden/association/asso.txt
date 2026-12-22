@@ -1,0 +1,84 @@
+## rows asm_asso_rule (24)
+ 01I, 02C| 02E|2|0.333|1.000
+ 01I, 02E| 02C|2|0.333|1.000
+ 01I| 02C, 02E|2|0.333|1.000
+ 01I| 02C|2|0.333|1.000
+ 01I| 02E|2|0.333|1.000
+ 02C, 02E| 01I|2|0.333|1.000
+ 02C| 01I, 02E|2|0.333|1.000
+ 02C| 01I|2|0.333|1.000
+ 02C| 02E|2|0.333|1.000
+ 02E| 01I, 02C|2|0.333|1.000
+ 02E| 01I|2|0.333|1.000
+ 02E| 02C|2|0.333|1.000
+ 07L, 07Q| 09C|2|0.333|1.000
+ 07L, 09C| 07Q|2|0.333|1.000
+ 07L| 07Q, 09C|2|0.333|1.000
+ 07L| 07Q|2|0.333|1.000
+ 07L| 09C|2|0.333|1.000
+ 07Q, 09C| 07L|2|0.333|1.000
+ 07Q| 07L, 09C|2|0.333|0.667
+ 07Q| 07L|2|0.333|0.667
+ 07Q| 09C|2|0.333|0.667
+ 09C| 07L, 07Q|2|0.333|1.000
+ 09C| 07L|2|0.333|1.000
+ 09C| 07Q|2|0.333|1.000
+## tree user (19)
+sha256 prj/data/arc1.data f449176910229e43e7ea2eb1c3153085231fe1ca0ee4d9bbbf704e46f6a5224a
+sha256 prj/data/arc1.udat 06f98f7457da98fa284dd5589bcdc93cdf55816500313e5d5c8d4c919f6dbb50
+size prj/data/asm_asso_rule.data 516
+size prj/data/asm_asso_trans.data 129
+sha256 prj/index/arc1.cidx fb1483885b781b472b19c8f074ccaa998ce931c581d8a51cb220399ecb4eb58c
+sha256 prj/index/arc1.err e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sha256 prj/index/arc1.nidx 09d8e065dbb2f6a77fbf4789be7c308628884acb177da78c8b4da4b8fa8f960c
+sha256 prj/index/arc1.ridx 30b0647e4d2d2c8056f2f15d3825ec3502ffd4028209cb15507db195115c28aa
+sha256 prj/index/arc1_1_uvrn.idx 7a8bf8d07c34fa77a9c77c1b7d4b5c0d8ebad3cff28934a9c4a029e5b9d148bc
+size prj/index/asm_asso_rule.cidx 240
+sha256 prj/index/asm_asso_rule.nidx 91a306446e73d07e7f3b5a28892b7617df94f886a16ee0d6e0aaf8df5980ae94
+size prj/index/asm_asso_rule.ridx 120
+size prj/index/asm_asso_trans.cidx 12
+sha256 prj/index/asm_asso_trans.nidx 7192385c3c0605de55bb9476ce1d90748190ecb32a8eed7f5207b30cf6a1fe89
+size prj/index/asm_asso_trans.ridx 30
+file prj/meta/arc1.meta (11)
+  [COLUMN_DELIMITER],
+  [COLUMN_INDEX]1^2
+  [COLUMN_LIST]TID^Items
+  [DATA_FILE]arc1
+  [Items]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [NULL_VALUE]
+  [NUMBER_OF_COLUMNS]2
+  [NUMBER_OF_ROWS]27
+  [PREVIOUS_NODE]XMXNodeFile
+  [ROW_INDEX]arc1
+  [TID]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+file prj/meta/asm_asso_par.meta (12)
+  [DB_TYPE]2
+  [METAFILE_NAME]arc1
+  [MIN_CONF]0.5
+  [MIN_SUP]2
+  [MIN_SUP_TYPE]0
+  [MODEL_NAME]asm
+  [NUMBER_OF_TRANS]27
+  [PROJECT_NAME]prj
+  [PROJECT_PATH]<minerdir>/xmminer/user/
+  [RULE]true
+  [TARGET_FLD]Items
+  [TRANSID_FLD]TID
+file prj/meta/asm_asso_rule.meta (11)
+  [COLUMN_INDEX]1^2^3^4^5
+  [COLUMN_LIST]premise^consequent^support_num^support_per^confidence
+  [DATA_FILE]asm_asso_rule
+  [NUMBER_OF_COLUMNS]5
+  [NUMBER_OF_ROWS]24
+  [ROW_INDEX]asm_asso_rule
+  [confidence]REAL^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [consequent]STRING^INFINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [premise]STRING^INFINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [support_num]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+  [support_per]REAL^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered^not_transformed^not_computed
+file prj/meta/asm_asso_trans.meta (5)
+  [COLUMN_INDEX]1
+  [COLUMN_LIST]trans
+  [NUMBER_OF_COLUMNS]1
+  [NUMBER_OF_ROWS]6
+  [trans]STRING^INFINITE^DISCRETE^NOMINAL^not_sorted^not_filtered^not_transformed^not_computed
