@@ -63,6 +63,26 @@ class XMAppHomeTest {
         assertEquals(4, p.size());
     }
 
+    // 레거시 판독기(xm-server XMBXNodeFile)는 Properties.load(InputStream), 곧 ISO-8859-1로 읽습니다.
+    // 한글이 든 앱 홈에서도 그 방식 그대로 읽은 DIR0/DIR1이 실제 경로와 같아야 합니다.
+    @Test
+    void legacyInputStreamReaderGetsExactNonAsciiPaths(@TempDir Path tmp) throws Exception {
+        Path home = tmp.resolve("홍길동").resolve(XMAppHome.DEFAULT_DIR);
+        XMAppHome.prepare(home);
+
+        Properties p = new Properties();
+        try (InputStream in = Files.newInputStream(home.resolve(XMAppHome.ENV_FILE))) {
+            p.load(in);
+        }
+        assertEquals("/", p.getProperty("DIRECTORY_DELIMITER"));
+        assertEquals("2", p.getProperty("NUMBER_OF_DIRECTORIES"));
+        assertEquals(slashed(home.resolve(XMAppHome.FILES_DIR)), p.getProperty("DIR0"));
+        assertEquals(slashed(home.resolve(XMAppHome.USER_DIR)), p.getProperty("DIR1"));
+        assertTrue(Files.isDirectory(Paths.get(p.getProperty("DIR0"))));
+        assertTrue(Files.isDirectory(Paths.get(p.getProperty("DIR1"))));
+        assertEquals(4, p.size());
+    }
+
     @Test
     void prepareKeepsExistingFilesAndAddsOnlyMissingOnes(@TempDir Path tmp) throws Exception {
         Path home = tmp.resolve("h");
