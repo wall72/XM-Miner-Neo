@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "profile_digest": "sha256:c226406d024f33790fac34cea8a76e11fb3a25801ec0c514c3182538994e7189",
+  "profile": {
+    "schema_version": 2,
+    "project_id": "xm-miner-neo",
+    "purpose": "이 프로젝트는 Java 1.3 으로 작성된 XM-Miner 를 현대적인 Java 프로젝트로 마이그레이션하는 것을 목표로 한다.",
+    "tools": [
+      "java"
+    ],
+    "development_methods": [
+      "TDD"
+    ],
+    "hosts": [
+      "claude"
+    ],
+    "decisions": [
+      {
+        "id": "purpose",
+        "topic": "purpose",
+        "value": "이 프로젝트는 Java 1.3 으로 작성된 XM-Miner 를 현대적인 Java 프로젝트로 마이그레이션하는 것을 목표로 한다.",
+        "source": "user",
+        "scope": "project"
+      },
+      {
+        "id": "stack",
+        "topic": "stack",
+        "value": "java (detected from code files; no manifest)",
+        "source": "repo",
+        "scope": "project"
+      },
+      {
+        "id": "build_command",
+        "topic": "build_command",
+        "value": "make.bat (README.md:27)",
+        "source": "repo",
+        "scope": "project"
+      },
+      {
+        "id": "run_check",
+        "topic": "run_check",
+        "value": "none",
+        "source": "user",
+        "scope": "project"
+      },
+      {
+        "id": "method",
+        "topic": "method",
+        "value": "TDD",
+        "source": "user",
+        "scope": "project"
+      },
+      {
+        "id": "hosts",
+        "topic": "hosts",
+        "value": "claude",
+        "source": "user",
+        "scope": "project"
+      },
+      {
+        "id": "versioning",
+        "topic": "versioning",
+        "value": "semver",
+        "source": "user",
+        "scope": "project"
+      },
+      {
+        "id": "work_flow",
+        "topic": "work_flow",
+        "value": "github-flow",
+        "source": "user",
+        "scope": "project"
+      },
+      {
+        "id": "protected",
+        "topic": "protected",
+        "value": "secret and key files are never changed or committed",
+        "source": "default",
+        "scope": "project"
+      },
+      {
+        "id": "review_blocks",
+        "topic": "review_blocks",
+        "value": "a secret in code or logs; a change without a test; a change outside the task's scope",
+        "source": "default",
+        "scope": "project"
+      },
+      {
+        "id": "autonomy",
+        "topic": "autonomy",
+        "value": "reads, tests and edits inside the task's scope run without asking; anything hard to undo, or touches money, secrets or deletion, is asked first",
+        "source": "default",
+        "scope": "project"
+      },
+      {
+        "id": "done",
+        "topic": "done",
+        "value": "the project's own tests pass",
+        "source": "default",
+        "scope": "project"
+      }
+    ],
+    "language": {
+      "commit_messages": "ko",
+      "documents": "ko",
+      "instruction_files": "ko",
+      "user_chat": "ko"
+    },
+    "detected": {
+      "project_kind": "existing",
+      "manifests": [],
+      "languages": [
+        "java"
+      ],
+      "lsp": [
+        "jdtls"
+      ],
+      "mcp_servers": [],
+      "databases": []
+    },
+    "versioning": {
+      "scheme": "semver"
+    },
+    "work_flow": {
+      "flow": "github-flow"
+    }
+  }
+}

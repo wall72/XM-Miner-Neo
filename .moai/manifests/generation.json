@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "generator_version": "4.2651.3",
+  "template_version": "rc1",
+  "project_id": "xm-miner-neo",
+  "profile_sha256": "sha256:49770c318076813a963b638420c093065effa6c5be7e3fc488446965e5059b99",
+  "interview_revision": null,
+  "workflow_id": "moai",
+  "workflow_reference": ".moai/workflows/moai/",
+  "source_kind": "generated",
+  "sources": [],
+  "canonical_sha256": null,
+  "projections": [
+    "claude"
+  ],
+  "owned_files": [
+    {
+      "path": ".gitignore",
+      "section_id": "moai-local",
+      "baseline_sha256": "sha256:861746f9343ba8625fd8a11430b287d2fcdc61f87bf53af3c29f8b2a4e6ad930",
+      "kind": "agents:ignore-state"
+    },
+    {
+      "path": "CLAUDE.md",
+      "section_id": "moai-workflow",
+      "baseline_sha256": "sha256:36ad283a22e4ab42b5fc004c6a99933576ae4ec41014597e14416e59868c9462"
+    },
+    {
+      "path": "REVIEW.md",
+      "section_id": "moai-review",
+      "baseline_sha256": "sha256:50dfc3b443dd2f9637c2f93ff1c3efa2ae90783f4e7d08d19211c950b40a25ee"
+    }
+  ],
+  "created_once": [],
+  "activation_status": "pending-validation"
+}
