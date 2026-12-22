@@ -3,9 +3,11 @@ package xmminer.xmclient;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
 
 /**
@@ -70,8 +72,20 @@ public final class XMAppHome {
                 + "DIR1=" + slashed(home.resolve(USER_DIR)) + "\n";
     }
 
+    // @cc:careful 레거시 판독기(xm-server XMBXNodeFile)는 Properties.load(InputStream), 곧 ISO-8859-1로 읽습니다.
+    // ASCII 밖의 문자는 \\uXXXX로 적어야 한글 경로도 그대로 읽힙니다.
     private static String slashed(Path p) {
-        return p.toString().replace('\\', '/');
+        String s = p.toString().replace('\\', '/');
+        StringBuilder out = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c < 0x20 || c > 0x7e) {
+                out.append(String.format("\\u%04X", (int) c));
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
     }
 
     private static Path directory(Path dir) {
@@ -97,11 +111,11 @@ public final class XMAppHome {
     }
 
     private static void writeIfMissing(Path target, String text) {
-        if (Files.exists(target)) {
-            return;
-        }
         try {
-            Files.write(target, text.getBytes(StandardCharsets.UTF_8));
+            Files.write(target, text.getBytes(StandardCharsets.ISO_8859_1), StandardOpenOption.CREATE_NEW,
+                    StandardOpenOption.WRITE);
+        } catch (FileAlreadyExistsException e) {
+            return;
         } catch (IOException e) {
             throw failure(target, e);
         }
