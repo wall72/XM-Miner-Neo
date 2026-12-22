@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261222-server-characterization
 title: "서버 알고리즘 특성화 테스트(골든 파일·불변식)"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-22
 approval: {by: user, at: 2026-12-22, basis: "승인 (Recommended)", digest: "sha256:f33ee1b704a0c033f1c1eb6b6de3b9ffd82318c15c45b913a6d3c7cd0e4206d1"}
