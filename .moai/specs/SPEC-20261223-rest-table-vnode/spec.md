@@ -2,9 +2,9 @@
 id: SPEC-20261223-rest-table-vnode
 title: "REST 전환 1: 내장 서버 시작 연결, 핸들·비동기 실행 프로토콜, 표·F표·V노드"
 status: approved
-revision: 1
+revision: 2
 created: 2026-12-23
-approval: {by: user, at: 2026-12-23, basis: "승인 (Recommended)", digest: "sha256:58c4364ff32472af2811ba692dadf26ba51cf26edbaf0689e5f045d94616b5cb"}
+approval: {by: user, at: 2026-12-23, basis: "Interview Q5: N1~N5 지금 고침 (Recommended)", digest: "sha256:6176b4eff64ae279ea1a2f2f3b061f1d040ee38cdcca5b1f8d88b9c531172df1"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -38,11 +38,11 @@ parent: SPEC-20261222-java21-gradle-migration
 ## Requirements
 
 - REQ-1: When `XMMiner.main`이 앱 홈 준비를 마치면, 클라이언트는 프레임을 만들기 전에 실행 토큰을 만들어 `XmServer.start`로 내장 서버를 띄우고 세션 하나를 열며, JVM이 끝날 때 서버를 멈춰야 한다(shall).
-- REQ-2 (REQ-1): IF 서버를 띄우거나 세션을 열지 못하면, THEN 클라이언트는 프레임을 만들지 않고 토큰과 예외 원문 없이 `XM-Miner could not start its local server.`를 표준 오류와(headless가 아니면) 대화상자에 보인 뒤 종료 코드 1로 끝나야 한다(shall).
+- REQ-2 (REQ-1): IF 서버를 띄우거나 세션을 열지 못하거나 서버를 띄운 뒤 프레임을 만들기 전에 예외가 나면, THEN 클라이언트는 프레임을 만들지 않고 서버를 멈추며 토큰과 예외 원문 없이 `XM-Miner could not start its local server.`를 표준 오류와(headless가 아니면) 대화상자에 보인 뒤 종료 코드 1로 끝나야 한다(shall).
 - REQ-3: When 표·F표·V노드 열기 요청을 받으면, 서버는 프로젝트 이름과 메타 이름을 검증한 뒤 레거시 객체를 만들고 `Initialize`를 exclusive로 불러 핸들 ID와 반환 값을 돌려줘야 한다(shall).
 - REQ-4 (REQ-3): IF 이름이 한 경로 조각이 아니거나(빈 값, `.`, `..`, `/`, `\`, `:`, 제어 문자) 실제 경로가 `<minerdir>/xmminer/user` 밖이면, THEN 서버는 레거시 객체를 만들거나 파일을 만들지 않고 400 `INVALID_PATH` `ErrorResponse`를 돌려줘야 한다(shall).
 - REQ-5: When 열린 핸들에 대한 메서드 요청을 받으면, 서버는 그 레거시 메서드를 exclusive로 불러 결과를 JSON으로 돌려주고, 핸들 닫기 요청이면 `Finalize`를 부른 뒤 핸들을 지워야 한다(shall).
-- REQ-6 (REQ-5): IF 핸들이 없거나 닫혔거나 다른 종류이면, THEN 서버는 레거시 메서드를 부르지 않고 404 `ErrorResponse`를 돌려줘야 한다(shall).
+- REQ-6 (REQ-5): IF 핸들이 없거나 닫혔거나 다른 종류이거나 exclusive 잠금을 D-12의 시간 안에 잡지 못하면, THEN 서버는 그 요청으로 레거시 메서드를 부르지 않고(나중에도) 404 또는 409 `BUSY` `ErrorResponse`를 돌려줘야 한다(shall).
 - REQ-7: When 실행 시작 요청을 받으면, 서버는 레거시 `Run`이 끝나기를 기다리지 않고 202를 돌려주고, 서버 작업 스레드가 exclusive 잠금을 잡은 채 `Run`을 실행하며, 실행 상태·진행 값·중지 요청은 `concurrent`로 처리해야 한다(shall).
 - REQ-8 (REQ-7): IF 그 핸들에서 실행이 이미 진행 중이거나 레거시 `Run`이 예외를 던지면, THEN 서버는 409 `RUN_ACTIVE`를 돌려주거나 상태를 `FAILED`·결과 -1로 두고, 응답과 표준 출력·표준 오류에 예외 메시지를 쓰지 않아야 한다(shall).
 - REQ-9: `XMCORBATable`, `XMCORBAFTable`, `XMDialogVNode`는 `xmminer.xmserver` 클래스를 참조하지 않고 같은 시그니처의 REST 프록시만 불러야 하며, 다른 클라이언트 클래스의 같은 프로세스 안 호출은 바뀌지 않아야 한다(shall).
@@ -61,6 +61,7 @@ parent: SPEC-20261222-java21-gradle-migration
 - AC-5 (REQ-9, REQ-10, REQ-11): 프록시 동등성 · verify: `$G :xm-client:test --tests '*RemoteTableEquivalenceTest' --tests '*RemoteRunTest'` → exit 0(C3 시나리오의 반환 값 덤프가 같은 프로세스 안 경로와 같음, `server_table7.csv` `cmp` 0, F표의 정렬한 고윳값과 표 파일 크기가 같음, V노드 `GetResult`가 같음, 원격 상태가 끝난 뒤에도 프록시 `Run`이 돌아오기 전에는 `IsRunning`이 true; 수정 전 레드 기록)
 - AC-6 (REQ-9): 래퍼만 바뀐다 · verify: `git grep -n -a 'xmminer\.xmserver' HEAD -- xm-client/src/main/java/xmminer/xmclient/xmlib/XMCORBATable.java xm-client/src/main/java/xmminer/xmclient/xmlib/XMCORBAFTable.java xm-client/src/main/java/xmminer/xmclient/xmgraph/XMDialogVNode.java; test $? -eq 1`; `git diff --name-only <base>..HEAD -- xm-client/src/main/java | grep -v -E '/(rest/|XMMiner\.java|xmlib/XMCORBA(F)?Table\.java|xmgraph/XMDialogVNode\.java)' | wc -l` → `0`
 - AC-7 (REQ-1, REQ-9, REQ-11): 전체 빌드와 배포본 · verify: `$G build --rerun-tasks` → exit 0; `git diff --name-only <base>..HEAD -- xm-server/src/test/resources/golden xmfiles xm-core xm-server/src/main/java/xmminer/xmserver/xmlib xm-server/src/main/java/xmminer/xmserver/xmgraph | wc -l` → `0`; `git grep -n -a -E 'ObjectInputStream|x-java-serialized|activateDefaultTyping' HEAD -- xm-api/src/main xm-server/src/main/java/xmminer/xmserver/rest xm-client/src/main/java/xmminer/xmclient/rest; test $? -eq 1`; `$G :xm-client:installDist` 뒤 `env -C <S> JAVA_OPTS=-Dminerdir=<S>/h timeout 15 <repo>/xm-client/build/install/xm-client/bin/xm-client; echo $?` → `124`(DISPLAY가 있는 환경; 실제 출력을 기록); 상위 AC-4 grep → exit 1; `git status --porcelain --untracked-files=all -- . ':(exclude).claude' ':(exclude).moai/manifests/claude-settings.json' | wc -l` → `0`; `moai trailer-check main..HEAD` ok
+- AC-9 (REQ-2, REQ-6, REQ-10): 감사 후속(rev 2) · verify: `$G :xm-client:test --tests '*XmRemoteStartupTest' --tests '*RemoteRunTest'` → exit 0와 `$G :xm-server:test --tests '*RunEndpointTest' --tests '*HandleEndpointTest'` → exit 0(프레임 단계 예외 주입 때 서버 정지·종료 코드 1·포트 닫힘; 실행이 잠금을 잡은 동안 다른 핸들 호출이 D-12 시간 안에 409 `BUSY`이고 실행이 끝난 뒤 그 호출이 서버에서 실행되지 않음; 셧다운이 서버를 먼저 멈춤; 폴링 간격이 백오프하고 0이 아님; F표 닫기 때 `Finalize` 1회; 실행 중 서버가 멈추면 프록시 `IsRunning`이 false가 되고 `Run`이 -1; 수정 전 레드 기록); 배포본을 잘못된 인자로 띄운 `timeout 10 bin/xm-client notanumber; echo $?` → `1`이고 끝난 뒤 java 리스너 없음
 - AC-8 (REQ-1, REQ-9, REQ-11): 사용자가 화면을 확인한다 · verify: `<S>`와 로그 폴더를 먼저 만든 뒤 `$G :xm-client:run -PminerDir=<S>/h`. 파일 X노드로 `cosmetic.csv`를 추출하고 V노드를 이어, 사용자가 다음 항목의 통과 여부를 알려 주고 그 답을 Result에 기록한다 — (1) V노드의 데이터 표와 스크롤, (2) 통계(진행 창 다음 결과), (3) 통계 계산 중 취소, (4) 빈도 차트(진행 창), (5) 표 메뉴의 서버 저장 뒤 `<S>/h/xmminer/user/<prj>/out/server_table<id>.csv`가 생김, (6) C4.5 또는 연관 규칙 결과 표 한 개, (7) 앱을 닫은 뒤 프로세스가 끝나고 `ss -ltnp`에 남은 리스너 없음.
 
 ## Scope
@@ -112,6 +113,9 @@ parent: SPEC-20261222-java21-gradle-migration
 | D-9 | 서버를 띄우지 못하면 영문 오류 창을 보이고 앱을 끝내며 같은 프로세스 안 폴백은 두지 않는다 | 사용자 답(Interview Q4) | 폴백을 둔다 |
 | D-10 | 이름 검증은 실제 경로 포함 검사까지 한다(심볼릭 링크로 빠져나가면 거절) | 리더 결정 | 조각 규칙만 쓴다 |
 | D-11 | 서버 저장 위치는 클라이언트 경로를 쓰지 않고 앱 홈의 `<minerdir>/xmminer/user/<project>/out`이다 | 사용자 답(Interview Q3) | 클라이언트 경로를 검증해 따른다 |
+| D-12 | exclusive 잠금은 2초까지만 기다리고, 못 잡으면 409 `BUSY`(`Server is busy.`)로 답한다 | 사용자 답(Interview Q5), 감사 N2: 실행 중 진행 창을 X로 닫으면 EDT가 30초 멈춤 | 시간 제한 없이 기다린다 |
+| D-13 | 셧다운은 서버를 먼저 멈추고 그다음 클라이언트를 닫는다 | 사용자 답(Interview Q5), 감사 N3 | 클라이언트를 먼저 닫는다 |
+| D-14 | 실행 상태 폴링은 50 ms에서 시작해 500 ms까지 늘리고, 서버에 닿지 않으면 프록시 `Run`이 -1을 돌려주며 `IsRunning`이 false가 된다 | 사용자 답(Interview Q5), 감사 N4·N5 | 50 ms 고정 |
 
 ## Interview
 
@@ -119,6 +123,7 @@ parent: SPEC-20261222-java21-gradle-migration
 - Q2: 오래 걸리는 계산(통계, 빈도표)은 REST에서 어떻게 돌릴까? → A: 시작만 받고 진행 폴링 (Recommended)
 - Q3: "서버에 저장"한 표 파일은 어디에 둘까? → A: 앱 홈 프로젝트 폴더 (Recommended)
 - Q4: 앱을 켤 때 내부 서버를 띄우지 못하면? → A: 오류 창 띄우고 종료 (Recommended)
+- Q5: C8a 감사(PASS, 비차단 8건) 후속으로 무엇을 할까? → A: N1~N5 지금 고침 (Recommended) — 시작 뒤 예외 때 앱 종료, 잠금 대기 시간 제한, 셧다운 순서, 폴링 백오프와 F표 Finalize 테스트, 실행 중 서버가 멈출 때 진행 창 닫힘; N6~N8은 기록만
 
 ## Result
 
