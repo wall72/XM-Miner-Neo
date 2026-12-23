@@ -189,25 +189,31 @@ public class DBLogin_Dialog extends JDialog {
     LoginInfo[1] = jTextField1.getText();
     LoginInfo[2] = jTextField2.getText();
     LoginInfo[3] = new String(jPasswordField1.getPassword());
+    String error = connectAndSave(_DCM, LoginInfo, checkboolean, m_projectname);
+    setCursor(oldCursor);
+    if(error == null) dispose();
+  }
+
+  // 접속하고 성공하면 접속 정보를 메타에 저장합니다. 성공하면 null, 실패하면 오류 문구를 돌려줍니다.
+  // 화면 없이 테스트하는 이음새입니다(SPEC-20261223-oracle19c-only Plan 2, AC-4).
+  static String connectAndSave(DBExt_Client_Module dcm, String[] LoginInfo, boolean checkboolean, String projectname) {
     if(LoginInfo[0] == "Driver를 선택하시오") LoginInfo[0] = "net.sourceforge.jtds.jdbc.Driver";
 
     try{
-      _DCM.dbConnect(LoginInfo[0],LoginInfo[1],LoginInfo[2],LoginInfo[3]);
-      _DCM.XnodeDBMetaDataSave("DB_info",LoginInfo[0], m_projectname);
-      _DCM.XnodeDBMetaDataSave("Login_info",LoginInfo, m_projectname);
+      dcm.dbConnect(LoginInfo[0],LoginInfo[1],LoginInfo[2],LoginInfo[3]);
+      dcm.XnodeDBMetaDataSave("DB_info",LoginInfo[0], projectname);
+      dcm.XnodeDBMetaDataSave("Login_info",LoginInfo, projectname);
 
       if(checkboolean == false){
-        _DCM.XnodeDBMetaDataSave("colList", "nonenull", m_projectname);
-        _DCM.XnodeDBMetaDataSave("colType", "nonenull", m_projectname);
-        _DCM.XnodeDBMetaDataSave("tabList", "nonenull", m_projectname);
-        _DCM.XnodeDBMetaDataSave("treeNode", "2", m_projectname);
-        _DCM.XnodeDBMetaDataSave("sql", "nonenull", m_projectname);
+        dcm.XnodeDBMetaDataSave("colList", "nonenull", projectname);
+        dcm.XnodeDBMetaDataSave("colType", "nonenull", projectname);
+        dcm.XnodeDBMetaDataSave("tabList", "nonenull", projectname);
+        dcm.XnodeDBMetaDataSave("treeNode", "2", projectname);
+        dcm.XnodeDBMetaDataSave("sql", "nonenull", projectname);
       }
-
-      setCursor(oldCursor);
-      dispose();
+      return null;
     }catch(XNodeDBException xe){
-      setCursor(oldCursor);
+      return "";
     }
   }
 

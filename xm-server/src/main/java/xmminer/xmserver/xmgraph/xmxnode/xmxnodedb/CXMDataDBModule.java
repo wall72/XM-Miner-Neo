@@ -41,6 +41,11 @@ public class CXMDataDBModule {
     _DBName = DBName;
   }
 
+  // 이름 대조 자리(SPEC-20261223-oracle19c-only Plan 2·7, REQ-7·8). 테스트 커밋에서는 아무것도 하지 않습니다.
+  void checkTable(String tableName) throws JavaException {}
+
+  void checkColumn(String tableName, String columnName) throws JavaException {}
+
   private void createStmtQuery(String query) throws JavaException{
     try{
       if(_rs != null) _rs.close();

@@ -12,6 +12,24 @@ public class CXMDBConn {
 
   boolean bb = false;
 
+  // 드라이버 적재와 접속을 맡는 이음새(SPEC-20261223-oracle19c-only Plan 2, D-7).
+  // 테스트는 가짜 JDBC 접속기를 넣어 실제 DB와 DriverManager에 접속하지 않습니다.
+  interface Connector {
+    void loadDriver(String driver) throws ClassNotFoundException;
+    Connection connect(String url, java.util.Properties props) throws SQLException;
+  }
+
+  static final Connector DRIVER_MANAGER = new Connector() {
+    public void loadDriver(String driver) throws ClassNotFoundException {
+      Class.forName(driver);
+    }
+    public Connection connect(String url, java.util.Properties props) throws SQLException {
+      return DriverManager.getConnection(url, props);
+    }
+  };
+
+  static Connector connector = DRIVER_MANAGER;
+
   public CXMDBConn() {}
 
   //*--------------------------[dbConnect]---------------------------------
@@ -20,12 +38,12 @@ public class CXMDBConn {
   public boolean dbConnect(String driver, String url, String loginID, String password) throws JavaException{
     try{
       _Driver = driver;
-      Class.forName (driver);
+      connector.loadDriver(driver);
       java.util.Properties props = new java.util.Properties();
 	  props.put("user", loginID);      // 필요하면 설정한다.
 	  props.put("password", password);  // 필요하면 설정한다.
 	  System.out.println(_Driver + ", " + url + ", " + loginID + ", " + password);
-	  _con = DriverManager.getConnection(url, props);
+	  _con = connector.connect(url, props);
       _DBName = "use "+_con.getCatalog();
     }catch(SQLException e){
 		e.printStackTrace();
