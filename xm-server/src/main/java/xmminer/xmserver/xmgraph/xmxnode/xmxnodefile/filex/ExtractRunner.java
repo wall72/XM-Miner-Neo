@@ -123,7 +123,7 @@ public class ExtractRunner
 
     		try {
 					// 원본은 UTF-8 또는 CP949로 판별해 열고 BOM을 건너뜁니다(SPEC-20261223-file-data-encoding REQ-1, REQ-3).
-        			BufferedReader fin = SourceCharset.open(datafilename);
+					BufferedReader fin = SourceCharset.open(datafilename);
 					FileOutputStream fout = new FileOutputStream(outfilepath+"data/"+outputnodename+".data");
 					FileOutputStream foutCidx = new FileOutputStream(outfilepath+"index/"+outputnodename+".cidx");
 					FileOutputStream foutRidx = new FileOutputStream(outfilepath+"index/"+outputnodename+".ridx");
@@ -138,8 +138,8 @@ public class ExtractRunner
         					) {  
 
             				// inBuffer에 한줄을 집어넣는다.
-            				// arc의 .data는 UTF-8로 씁니다(SPEC-20261223-file-data-encoding REQ-5, D-3).
-            				inBuffer = line.getBytes(StandardCharsets.UTF_8);
+							// arc의 .data는 UTF-8로 씁니다(SPEC-20261223-file-data-encoding REQ-5, D-3).
+							inBuffer = line.getBytes(StandardCharsets.UTF_8);
             				int inLength = inBuffer.length;
             				line = null;
             				sindex = slength = 0;
