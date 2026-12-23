@@ -163,3 +163,12 @@ C7에는 화면이 바뀌는 곳이 없어서 사용자 화면 확인 AC를 두�
 - AC-10: met — `build --rerun-tasks` exit 0(core 1, api 0, server 150, client 118, 실패 0), 골든 diff 0, `lib/xm-server.jar`, 실행 확인 124, NOTICE 검사·외부 jar 41개 missing 0·`tomcat-NOTICE.txt` `cmp` 0, `check-attr` 모두 `unset`, `licenses/` 바이트 비교 0(CRLF 2개 유지), 작업 트리 깨끗함, 상위 AC-4 grep rc 1, `moai trailer-check` ok. verify 명령에 `--offline`을 붙여 실행했습니다(의존성은 캐시에 있음).
 - 변이 15개 모두 잡힘(M15 PID 복원 제거는 처음에 살아남아 `419e62a`로 테스트를 고친 뒤 잡힘).
 - 남은 전역 부작용: 서버가 떠 있는 동안 JUL 루트에 SLF4J 브리지가 붙음(stop 뒤 복원), 시작하는 동안에만 catalina.*·PID 등이 잠깐 들어갔다가 복원됨. 측정하지 않은 가설: logback `LoggerContext` 설정이 stop 뒤 남는지, JVM 셧다운 훅, `/tmp/tomcat.0.*` 임시 폴더, Environment를 거치지 않는 System 속성 읽기. 토큰 없이 보낸 잘못된 요청(`%2F`, Host 중복 등)은 필터보다 먼저 Tomcat이 400 `ErrorResponse`로 끝냅니다(요청 값·서버 정보 없음).
+
+개정 4판(증분 감사 `554f0d5` PASS 뒤 비차단 지적, D-15): head `2cf408fd50a1456f117ee16b32dfcbb7f3d8544f`. 커밋: `8ab8929` 실패하는 테스트(테스트 전용 `TestFailingFilter`; 26개 중 4개 어서션 실패), `8b91fb2` `spring.web.resources.add-mappings=false`·`PageNotFound=OFF`, `7206c75` JUL 로거 `org.apache.coyote`·`org.apache.tomcat.util.http`·`org.apache.catalina.core.ContainerBase`와 그 하위를 Boot LoggingSystem과 상관없이 OFF·핸들러 분리·`useParentHandlers=false`(stop 때 복원), `d82a1c1` 시작하는 동안 `org.springframework.boot.logging.LoggingSystem` 시스템 속성을 지우고 되돌림, `7b69ccb`·`2cf408f` 변이가 살아남은 곳과 복원의 테스트.
+
+- AC-2: met — `XmServerLaunchTest` 15개 통과(수정 전 레드: JUL 설정으로 Tomcat 로그를 켜면 토큰 출력, `LoggingSystem=none`에서 coyote 로그 수준이 바뀜). `file:` 설정 위치가 없음은 수정 전에도 맞았고 변이로 고정했습니다.
+- AC-7: met — `ApiErrorHandlerTest` 12개 통과(수정 전 레드: `../../` 경로가 `ResourceHandlerUtils` WARN에, 필터 밖 예외의 메시지·스택이 `StandardWrapperValve` ERROR에). 400·414·417·501·505 고정 JSON과 4xx 대체값 `BAD_REQUEST`는 수정 전에도 맞았고 변이로 고정했습니다.
+- AC-10: met — `build --rerun-tasks` exit 0(core 1, api 0, server 158, client 118, 실패 0), 골든 diff 0, `lib/xm-server.jar`, 실행 확인 124, NOTICE·`cmp`·`check-attr`·`licenses/` 바이트 검사 통과, 작업 트리 깨끗함, 상위 AC-4 grep rc 1, `moai trailer-check` ok.
+- 변이 14개 모두 잡힘(M2 핸들러 유지는 처음에 살아남아 `7b69ccb`로 보강).
+- JVM 밖 확인(배포본 클래스패스, 센티널 토큰, 루프백): 루트 ConsoleHandler + http11 ALL, http11 로거에 핸들러 직접 부착, 루트 Console+File 핸들러, `-Dorg.springframework.boot.logging.LoggingSystem=none` 네 경우 모두 수정 뒤 토큰·요청 값 0(수정 전 토큰 0·5·5·1).
+- 남은 위험: `-Djava.util.logging.config.file`이 첫 요청 때 처음 만들어지는 leaf 로거(예: `org.apache.coyote.http11.Http11InputBuffer`)에 핸들러를 직접 붙이면 토큰이 stderr에 나옵니다(실측 3줄). JVM 옵션을 줄 수 있는 사람만 만들 수 있는 경우라 받아들이고, `XmServer.silenceTomcatLoggers`에 `@cc:careful`로 적었습니다. 그 밖에 `ContainerBase` 전체를 꺼서 컨테이너 수준 진단 로그도 나오지 않고, 시작하는 동안 사용자가 고른 `LoggingSystem` 속성을 무시합니다.
