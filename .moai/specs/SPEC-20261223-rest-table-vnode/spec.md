@@ -2,9 +2,9 @@
 id: SPEC-20261223-rest-table-vnode
 title: "REST 전환 1: 내장 서버 시작 연결, 핸들·비동기 실행 프로토콜, 표·F표·V노드"
 status: approved
-revision: 2
+revision: 3
 created: 2026-12-23
-approval: {by: user, at: 2026-12-23, basis: "Interview Q5: N1~N5 지금 고침 (Recommended)", digest: "sha256:6176b4eff64ae279ea1a2f2f3b061f1d040ee38cdcca5b1f8d88b9c531172df1"}
+approval: {by: user, at: 2026-12-24, basis: "Interview Q6: 승인 (Recommended)", digest: "sha256:6176b4eff64ae279ea1a2f2f3b061f1d040ee38cdcca5b1f8d88b9c531172df1"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -61,7 +61,7 @@ parent: SPEC-20261222-java21-gradle-migration
 - AC-5 (REQ-9, REQ-10, REQ-11): 프록시 동등성 · verify: `$G :xm-client:test --tests '*RemoteTableEquivalenceTest' --tests '*RemoteRunTest'` → exit 0(C3 시나리오의 반환 값 덤프가 같은 프로세스 안 경로와 같음, `server_table7.csv` `cmp` 0, F표의 정렬한 고윳값과 표 파일 크기가 같음, V노드 `GetResult`가 같음, 원격 상태가 끝난 뒤에도 프록시 `Run`이 돌아오기 전에는 `IsRunning`이 true; 수정 전 레드 기록)
 - AC-6 (REQ-9): 래퍼만 바뀐다 · verify: `git grep -n -a 'xmminer\.xmserver' HEAD -- xm-client/src/main/java/xmminer/xmclient/xmlib/XMCORBATable.java xm-client/src/main/java/xmminer/xmclient/xmlib/XMCORBAFTable.java xm-client/src/main/java/xmminer/xmclient/xmgraph/XMDialogVNode.java; test $? -eq 1`; `git diff --name-only <base>..HEAD -- xm-client/src/main/java | grep -v -E '/(rest/|XMMiner\.java|xmlib/XMCORBA(F)?Table\.java|xmgraph/XMDialogVNode\.java)' | wc -l` → `0`
 - AC-7 (REQ-1, REQ-9, REQ-11): 전체 빌드와 배포본 · verify: `$G build --rerun-tasks` → exit 0; `git diff --name-only <base>..HEAD -- xm-server/src/test/resources/golden xmfiles xm-core xm-server/src/main/java/xmminer/xmserver/xmlib xm-server/src/main/java/xmminer/xmserver/xmgraph | wc -l` → `0`; `git grep -n -a -E 'ObjectInputStream|x-java-serialized|activateDefaultTyping' HEAD -- xm-api/src/main xm-server/src/main/java/xmminer/xmserver/rest xm-client/src/main/java/xmminer/xmclient/rest; test $? -eq 1`; `$G :xm-client:installDist` 뒤 `env -C <S> JAVA_OPTS=-Dminerdir=<S>/h timeout 15 <repo>/xm-client/build/install/xm-client/bin/xm-client; echo $?` → `124`(DISPLAY가 있는 환경; 실제 출력을 기록); 상위 AC-4 grep → exit 1; `git status --porcelain --untracked-files=all -- . ':(exclude).claude' ':(exclude).moai/manifests/claude-settings.json' | wc -l` → `0`; `moai trailer-check main..HEAD` ok
-- AC-9 (REQ-2, REQ-6, REQ-10): 감사 후속(rev 2) · verify: `$G :xm-client:test --tests '*XmRemoteStartupTest' --tests '*RemoteRunTest'` → exit 0와 `$G :xm-server:test --tests '*RunEndpointTest' --tests '*HandleEndpointTest'` → exit 0(프레임 단계 예외 주입 때 서버 정지·종료 코드 1·포트 닫힘; 실행이 잠금을 잡은 동안 다른 핸들 호출이 D-12 시간 안에 409 `BUSY`이고 실행이 끝난 뒤 그 호출이 서버에서 실행되지 않음; 셧다운이 서버를 먼저 멈춤; 폴링 간격이 백오프하고 0이 아님; F표 닫기 때 `Finalize` 1회; 실행 중 서버가 멈추면 프록시 `IsRunning`이 false가 되고 `Run`이 -1; 수정 전 레드 기록); 배포본을 잘못된 인자로 띄운 `timeout 10 bin/xm-client notanumber; echo $?` → `1`이고 끝난 뒤 java 리스너 없음
+- AC-9 (REQ-2, REQ-6, REQ-10): 감사 후속(rev 2) · verify: `$G :xm-client:test --tests '*XmRemoteStartupTest' --tests '*RemoteRunTest'` → exit 0와 `$G :xm-server:test --tests '*RunEndpointTest' --tests '*HandleEndpointTest'` → exit 0(프레임 단계 예외 주입 때 서버 정지·종료 코드 1·포트 닫힘; 실행이 잠금을 잡은 동안 다른 핸들 호출이 D-12 시간 안에 409 `BUSY`이고 실행이 끝난 뒤 그 호출이 서버에서 실행되지 않음; 셧다운이 서버를 먼저 멈춤; 폴링 간격이 백오프하고 0이 아님; F표 닫기 때 `Finalize` 1회; 실행 중 서버가 멈추면 프록시 `IsRunning`이 false가 되고 `Run`이 -1; 수정 전 레드 기록); 배포본을 headless로 잘못된 인자와 함께 띄운 `env -C <S> JAVA_OPTS='-Dminerdir=<S>/h -Djava.awt.headless=true' timeout 10 bin/xm-client notanumber; echo $?` → `1`이고 끝난 뒤 java 리스너 없음(디스플레이가 있으면 REQ-2의 대화상자가 닫힐 때까지 프로세스가 남으므로 headless로 확인)
 - AC-8 (REQ-1, REQ-9, REQ-11): 사용자가 화면을 확인한다 · verify: `<S>`와 로그 폴더를 먼저 만든 뒤 `$G :xm-client:run -PminerDir=<S>/h`. 파일 X노드로 `cosmetic.csv`를 추출하고 V노드를 이어, 사용자가 다음 항목의 통과 여부를 알려 주고 그 답을 Result에 기록한다 — (1) V노드의 데이터 표와 스크롤, (2) 통계(진행 창 다음 결과), (3) 통계 계산 중 취소, (4) 빈도 차트(진행 창), (5) 표 메뉴의 서버 저장 뒤 `<S>/h/xmminer/user/<prj>/out/server_table<id>.csv`가 생김, (6) C4.5 또는 연관 규칙 결과 표 한 개, (7) 앱을 닫은 뒤 프로세스가 끝나고 `ss -ltnp`에 남은 리스너 없음.
 
 ## Scope
@@ -124,6 +124,7 @@ parent: SPEC-20261222-java21-gradle-migration
 - Q3: "서버에 저장"한 표 파일은 어디에 둘까? → A: 앱 홈 프로젝트 폴더 (Recommended)
 - Q4: 앱을 켤 때 내부 서버를 띄우지 못하면? → A: 오류 창 띄우고 종료 (Recommended)
 - Q5: C8a 감사(PASS, 비차단 8건) 후속으로 무엇을 할까? → A: N1~N5 지금 고침 (Recommended) — 시작 뒤 예외 때 앱 종료, 잠금 대기 시간 제한, 셧다운 순서, 폴링 백오프와 F표 Finalize 테스트, 실행 중 서버가 멈출 때 진행 창 닫힘; N6~N8은 기록만
+- Q6: AC-9 배포본 확인이 REQ-2의 대화상자와 충돌(디스플레이가 있으면 124) — 문구를 headless 실행으로 고치고 rev 3로 다시 승인할까? → A: 승인 (Recommended)
 
 ## Result
 
