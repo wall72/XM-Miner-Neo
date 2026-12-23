@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261222-client-resources-run
 title: "클라이언트 리소스 클래스패스 이동, 앱 홈, run·installDist, make.bat 삭제, README·라이선스 고지"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-22
 approval: {by: user, at: 2026-12-22, basis: "승인 (Recommended)", digest: "sha256:73fb746541a6050a2a2ed4bad733107169dfd53c48178c7a4b8ad1a5aec4bf29"}
