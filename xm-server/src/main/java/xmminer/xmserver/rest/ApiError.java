@@ -23,4 +23,14 @@ enum ApiError {
         this.status = status;
         this.body = new ErrorResponse(code, message);
     }
+
+    // 상태가 같은 항목, 없으면 4xx는 BAD_REQUEST, 그 밖은 INTERNAL입니다.
+    static ApiError forStatus(int status) {
+        for (ApiError candidate : values()) {
+            if (candidate.status == status) {
+                return candidate;
+            }
+        }
+        return status >= 400 && status < 500 ? BAD_REQUEST : INTERNAL;
+    }
 }

@@ -25,7 +25,7 @@ import tools.jackson.databind.json.JsonMapper;
 import xmminer.xmapi.ApiHeaders;
 
 // Spring MVC보다 먼저 도는 접근 검사(SPEC-20261223-rest-foundation REQ-5, REQ-6, D-5, D-9).
-// 순서: Host(403) → 토큰(401) → Content-Length 한도(413) → Content-Type(415) → chunked 본문 한도(413).
+// 순서: Host(403) → 토큰(401) → TRACE(405) → Content-Length 한도(413) → Content-Type(415) → chunked 본문 한도(413).
 // 거절하면 체인을 부르지 않으므로 컨트롤러와 역직렬화가 돌지 않습니다. 요청 값과 토큰은 기록하지 않습니다.
 @Component
 public class LocalAccessFilter extends OncePerRequestFilter implements Ordered {
@@ -49,12 +49,16 @@ public class LocalAccessFilter extends OncePerRequestFilter implements Ordered {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        if (!hostAllowed(request)) {
-            reject(response, ApiError.FORBIDDEN_HOST);
+        ApiError denied = accessError(token, request.getHeader("Host"), request.getLocalPort(),
+                request.getHeader(ApiHeaders.TOKEN));
+        if (denied != null) {
+            reject(response, denied);
             return;
         }
-        if (!token.matches(request.getHeader(ApiHeaders.TOKEN))) {
-            reject(response, ApiError.UNAUTHORIZED);
+        if ("TRACE".equals(request.getMethod())) {
+            // TomcatHardening이 TRACE를 이 필터까지 보냅니다. 서블릿의 doTrace는 요청 헤더(토큰)를 되돌려 보내므로
+            // 여기서 끝냅니다(개정 3판, REQ-5).
+            reject(response, ApiError.METHOD_NOT_ALLOWED);
             return;
         }
         long length = request.getContentLengthLong();
@@ -81,14 +85,24 @@ public class LocalAccessFilter extends OncePerRequestFilter implements Ordered {
         chain.doFilter(forwarded, response);
     }
 
+    // Host(403) → 토큰(401) 검사입니다. 통과하면 null입니다. TomcatHardening의 * 요청 처리도 이 검사를 씁니다.
+    static ApiError accessError(LaunchToken token, String host, int localPort, String presentedToken) {
+        if (!hostAllowed(host, localPort)) {
+            return ApiError.FORBIDDEN_HOST;
+        }
+        if (!token.matches(presentedToken)) {
+            return ApiError.UNAUTHORIZED;
+        }
+        return null;
+    }
+
     // Host는 루프백 이름과 이 연결이 들어온 서버 포트만 받습니다(DNS 리바인딩 방지).
-    private static boolean hostAllowed(HttpServletRequest request) {
-        String host = request.getHeader("Host");
+    private static boolean hostAllowed(String host, int localPort) {
         if (host == null) {
             return false;
         }
         String h = host.toLowerCase(Locale.ROOT);
-        String port = ":" + request.getLocalPort();
+        String port = ":" + localPort;
         return h.equals(XmServer.LOOPBACK + port) || h.equals("localhost" + port);
     }
 
