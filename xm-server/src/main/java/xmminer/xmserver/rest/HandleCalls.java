@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 import xmminer.xmapi.RunStatus;
 
 // 핸들 컨트롤러가 함께 쓰는 호출 규칙(SPEC-20261223-rest-table-vnode REQ-5, REQ-6, REQ-7, REQ-8).
+// 핸들은 잠금 안에서 찾습니다. 그래서 닫히는 중인 핸들의 레거시 객체를 부르지 않고, 없거나 다른 종류면 레거시 메서드를
+// 부르기 전에 404입니다.
 @Component
 public class HandleCalls {
 
@@ -19,19 +21,22 @@ public class HandleCalls {
         this.registry = registry;
     }
 
+    // factory(레거시 객체 생성과 Initialize)는 exclusive 안에서 돕니다.
     <H> String open(String sessionId, Supplier<H> factory) {
-        return null;
+        return registry.open(sessionId, factory);
     }
 
     <H, R> R exclusive(String sessionId, String handleId, Class<H> type, Function<H, R> call) {
-        return null;
+        return registry.exclusive(sessionId, () -> call.apply(registry.handle(sessionId, handleId, type)));
     }
 
+    // 진행 값·실행 상태·중지 요청입니다. 실행이 exclusive를 잡고 있어도 기다리지 않습니다.
     <H, R> R concurrent(String sessionId, String handleId, Class<H> type, Function<H, R> call) {
-        return null;
+        return registry.concurrent(sessionId, () -> call.apply(registry.handle(sessionId, handleId, type)));
     }
 
     <H> void close(String sessionId, String handleId, Class<H> type, Consumer<H> finalizer) {
+        registry.closeHandle(sessionId, handleId, type, finalizer);
     }
 
     <H> RunStatus startRun(String sessionId, String handleId, Class<H> type, Function<H, RunSlot> slot,
