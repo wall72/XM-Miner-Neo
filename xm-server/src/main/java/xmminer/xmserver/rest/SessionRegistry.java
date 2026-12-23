@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -131,7 +132,32 @@ public class SessionRegistry {
         });
     }
 
+    // 요청 스레드의 exclusive: 잠금을 LOCK_WAIT까지만 기다리고, 못 잡으면 call을 부르지 않고 BusyException(409)입니다
+    // (SPEC-20261223-rest-table-vnode REQ-6, D-12). 시간이 있는 tryLock은 공정 잠금의 대기 순서를 지킵니다.
+    // @cc:careful 시간 제한이 없으면 클라이언트가 30초 뒤 포기한 요청이 잠금이 풀린 뒤에 실행됩니다(감사 N2).
     public <T> T exclusive(String sessionId, Supplier<T> call) {
+        session(sessionId);
+        boolean locked;
+        try {
+            locked = exclusiveLock.tryLock(LOCK_WAIT.toNanos(), TimeUnit.NANOSECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new BusyException();
+        }
+        if (!locked) {
+            throw new BusyException();
+        }
+        try {
+            return call.get();
+        } finally {
+            exclusiveLock.unlock();
+        }
+    }
+
+    // 실행 작업 스레드의 exclusive: 시간 제한 없이 기다립니다(D-12). 작업 스레드는 요청 스레드가 아니라서 포기한
+    // 클라이언트가 없고, 실행은 이미 202로 받아들였으며 클라이언트는 시간 제한 없이 상태를 폴링합니다(레거시 Run과 같음).
+    // 짧은 호출이나 다른 핸들의 실행이 잠금을 잡았다고 받아들인 실행을 FAILED로 끝내지 않습니다.
+    public <T> T exclusiveWaiting(String sessionId, Supplier<T> call) {
         session(sessionId);
         exclusiveLock.lock();
         try {

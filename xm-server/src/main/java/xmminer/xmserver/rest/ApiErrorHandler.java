@@ -34,6 +34,9 @@ public class ApiErrorHandler {
         if (e instanceof RunActiveException) {
             return ApiError.RUN_ACTIVE;
         }
+        if (e instanceof BusyException) {
+            return ApiError.BUSY;
+        }
         // Tomcat 11은 잘못 인코딩된 쿼리·폼 파라미터를 InvalidParameterException으로 던집니다(개정 3판).
         if (e instanceof HttpMessageNotReadableException || e instanceof TypeMismatchException
                 || e instanceof InvalidParameterException) {

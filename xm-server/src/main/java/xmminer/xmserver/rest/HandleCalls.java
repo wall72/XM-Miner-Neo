@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 // 핸들 컨트롤러가 함께 쓰는 호출 규칙(SPEC-20261223-rest-table-vnode REQ-5, REQ-6, REQ-7, REQ-8).
 // 핸들은 잠금 안에서 찾습니다. 그래서 닫히는 중인 핸들의 레거시 객체를 부르지 않고, 없거나 다른 종류면 레거시 메서드를
-// 부르기 전에 404입니다.
+// 부르기 전에 404입니다. 요청 스레드는 잠금을 2초까지만 기다리고(409 BUSY), 실행 작업 스레드만 끝까지 기다립니다(D-12).
 @Component
 public class HandleCalls {
 
@@ -46,7 +46,9 @@ public class HandleCalls {
         slot.begin();
         Thread worker = new Thread(() -> {
             try {
-                slot.finish(exclusive(sessionId, handleId, type, h -> run.applyAsInt(h)));
+                // 작업 스레드는 잠금 대기 시간 없이 기다립니다(SessionRegistry.exclusiveWaiting, D-12).
+                slot.finish(registry.exclusiveWaiting(sessionId,
+                        () -> run.applyAsInt(registry.handle(sessionId, handleId, type))));
             } catch (Throwable e) {
                 slot.fail();
             }
