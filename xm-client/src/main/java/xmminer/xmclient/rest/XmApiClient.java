@@ -1,36 +1,116 @@
 package xmminer.xmclient.rest;
 
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.Duration;
 
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+import xmminer.xmapi.ApiHeaders;
+import xmminer.xmapi.ApiPaths;
+import xmminer.xmapi.ErrorCodes;
+import xmminer.xmapi.ErrorResponse;
 import xmminer.xmapi.HealthResponse;
 import xmminer.xmapi.SessionResponse;
 
 // 내장 REST 서버의 java.net.http 클라이언트(SPEC-20261223-rest-foundation REQ-11, REQ-12, D-12).
-// 골격: 호출은 아직 없습니다.
+// HttpClient 하나를 다시 씁니다. 2xx가 아니면 상태와 ErrorResponse의 code를 담은 XmApiException을,
+// 연결 실패·타임아웃·인터럽트는 UNAVAILABLE(상태 0)을 던집니다. 예외에 토큰과 원인을 싣지 않습니다.
 public final class XmApiClient implements AutoCloseable {
 
     public static final Duration DEFAULT_CONNECT_TIMEOUT = Duration.ofSeconds(2);
     public static final Duration DEFAULT_REQUEST_TIMEOUT = Duration.ofSeconds(30);
+
+    private static final JsonMapper JSON = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
+
+    private final URI base;
+    private final String token;
+    private final Duration requestTimeout;
+    private final HttpClient http;
 
     public XmApiClient(String baseUrl, String token) {
         this(baseUrl, token, DEFAULT_CONNECT_TIMEOUT, DEFAULT_REQUEST_TIMEOUT);
     }
 
     public XmApiClient(String baseUrl, String token, Duration connectTimeout, Duration requestTimeout) {
+        this.base = URI.create(baseUrl);
+        this.token = token;
+        this.requestTimeout = requestTimeout;
+        this.http = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(connectTimeout)
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build();
     }
 
     public HealthResponse health() {
-        return null;
+        return send(request(ApiPaths.HEALTH).GET(), HealthResponse.class);
     }
 
     public SessionResponse createSession() {
-        return null;
+        return send(request(ApiPaths.SESSIONS).POST(HttpRequest.BodyPublishers.noBody()), SessionResponse.class);
     }
 
     public void closeSession(String sessionId) {
+        send(request(ApiPaths.session(sessionId)).DELETE(), null);
+    }
+
+    private HttpRequest.Builder request(String path) {
+        return HttpRequest.newBuilder(base.resolve(path))
+                .timeout(requestTimeout)
+                .header(ApiHeaders.TOKEN, token)
+                .header("Accept", "application/json");
+    }
+
+    private <T> T send(HttpRequest.Builder builder, Class<T> type) {
+        HttpResponse<byte[]> response;
+        try {
+            response = http.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw unavailable();
+        } catch (IOException e) {
+            // 연결 실패, 연결·요청 타임아웃(HttpTimeoutException)입니다.
+            throw unavailable();
+        }
+        int status = response.statusCode();
+        if (status < 200 || status >= 300) {
+            throw new XmApiException(status, errorCode(response.body()), "Request failed with HTTP " + status);
+        }
+        if (type == null) {
+            return null;
+        }
+        try {
+            return JSON.readValue(response.body(), type);
+        } catch (JacksonException e) {
+            throw new XmApiException(status, ErrorCodes.UNEXPECTED_RESPONSE, "Unexpected response body");
+        }
+    }
+
+    private static String errorCode(byte[] body) {
+        try {
+            ErrorResponse error = JSON.readValue(body, ErrorResponse.class);
+            if (error != null && error.code() != null) {
+                return error.code();
+            }
+        } catch (JacksonException e) {
+            // 아래의 고정 code로 대신합니다.
+        }
+        return ErrorCodes.UNEXPECTED_RESPONSE;
+    }
+
+    private static XmApiException unavailable() {
+        return new XmApiException(0, ErrorCodes.UNAVAILABLE, "Server unavailable");
     }
 
     @Override
     public void close() {
+        http.close();
     }
 }
