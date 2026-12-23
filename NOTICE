@@ -30,3 +30,24 @@ Oracle JDBC Driver 23.26.4.0.0
 - File: lib/ojdbc17-23.26.4.0.0.jar, shipped unmodified as published on Maven Central.
 - License text: licenses/FUTC-ojdbc.txt, a byte-for-byte copy of META-INF/license.txt inside
   that jar (Oracle Free Distribution, Hosting, and Use Terms and Conditions).
+
+Apache License 2.0 libraries (embedded REST server)
+---------------------------------------------------
+
+The following libraries are licensed under the Apache License, Version 2.0, and are
+shipped unmodified in lib/ as published on Maven Central.
+
+- Spring Boot 4.2.1 (org.springframework.boot:spring-boot*:4.2.1)
+- Spring Framework 7.1.1 (org.springframework:spring-*:7.1.1)
+- Apache Tomcat 11.0.30 (org.apache.tomcat.embed:tomcat-embed-core, tomcat-embed-el,
+  tomcat-embed-websocket:11.0.30)
+- Jackson 3.1.9 (tools.jackson.core:jackson-core, jackson-databind:3.1.9) and
+  Jackson Annotations 2.21 (com.fasterxml.jackson.core:jackson-annotations:2.21)
+- Also pulled in by Spring Boot: Apache Commons Logging 1.4.0, Apache Log4j API and
+  Log4j to SLF4J Adapter 2.26.1, Micrometer 1.18.1 (micrometer-commons,
+  micrometer-observation), SnakeYAML 2.7, JSpecify 1.0.1.
+- License text: licenses/APACHE-2.0.txt, a byte-for-byte copy of META-INF/LICENSE
+  inside jackson-databind-3.1.9.jar.
+- Apache Tomcat NOTICE: licenses/tomcat-NOTICE.txt, a byte-for-byte copy of
+  META-INF/NOTICE inside tomcat-embed-core-11.0.30.jar. Each jar also keeps its own
+  META-INF/LICENSE and META-INF/NOTICE files.
