@@ -119,4 +119,16 @@ README에 CSV 원본 인코딩 규칙을 적습니다: UTF-8 또는 CP949를 자
 
 ## Result
 
-(구현 전)
+검증 기준: 브랜치 `spec/file-data-encoding-20261223`, head `13e78068b82f7f1e2d459c9504bb37eb398936bd`, 기준선 `6b66219ebf983179eb35f048a3c5fece3d73ee2f`, 2026-12-23 구현 에이전트가 AC-1~AC-9를 실행했습니다. 커밋: `beba673` 실패하는 테스트와 동작이 같은 이음새(`Dialog_HeaderSelect.addOkValues`), `bf9f3ef` `SourceCharset`, `96e9082` `CXMDataFileReader`, `3c3bfd6` 추출, `e319c85` 미리보기(서버·클라이언트), `9c5c6d8` `getRows` 열 수 확인, `f6d5055` 들여쓰기, `d6d0b01` 헤더 선택 패널, `71c0028` 헤더 선택 확인, `13e7806` README.
+
+- AC-1: met — `FileXNodeMultilingualTest` 8개 통과(수정 전 레드 7개: 한글 헤더 3케이스는 `parcing`의 SIOOBE 뒤 `columnInfo` null로 NPE, CP949 데이터 `ȫ�浿`, BOM 첫 열 오류 행 19, 64KB 뒤 CP949, 깨진 바이트; UTF-8 헤더 없음 1개는 특성화로 그린).
+- AC-2: met — `CXMDataFileReaderTest` 4개 통과(수정 전 레드 4개 모두 SIOOBE).
+- AC-3: met — `FileXNodeMultilingualTest` 8개와 `MultilingualDownstreamTest` 2개 통과. 연관·순차 하위 노드 테스트는 수정 전에도 그린이었습니다(예상대로, 하위 노드의 `writeBytes`가 한글을 깨지 않음을 실행으로 확인). `.data`의 UTF-8 바이트 검사는 CP949 케이스에서 수정 전 레드였습니다.
+- AC-4: met — 서버 `PointAccessFileReaderTest` 3개(BOM 미리보기 1개 추가), 클라이언트 2개 통과(수정 전 레드: 서버 UTF-8 깨짐·CP949 `똠` 깨짐·BOM, 클라이언트 Latin-1).
+- AC-5: met — `XMBXNodeFileGetRowsTest` 4개 통과(수정 전 레드 3개: `NegativeArraySizeException`, 열 수 0에서 예외 없음; 열 수 1 경계는 그린). 메시지는 `Select a delimiter or a header file first.`이고 `getMessage()`로 읽힙니다.
+- AC-6: met — `HeaderSelectPanelTest` 4개 통과(수정 전 레드: AIOOBE -1, `doClick()` 뒤 플래그 false 2개).
+- AC-7: met — `DialogHeaderSelectOkTest` 3개 통과(수정 전 레드: `[OK]`, `[OK, OK, DELIMITER, ,]`).
+- AC-8: met — README의 `CP949` 1, `BOM` 1(`README.md:45`).
+- AC-9: met — `build --rerun-tasks` exit 0(테스트: core 1, server 58, client 110, 실패 0), 골든·`xmfiles` diff 0, 작업 트리 깨끗함, `git diff --check` 0.
+- AC-10: pending — 사용자 화면 확인 대기.
+- 참고(AC 아님): 빈 구분자는 문자 단위 루프에서 무한 루프가 되므로 `IllegalArgumentException("Column delimiter is empty.")`를 던집니다(예전에는 AIOOBE, 호출부의 `catch Exception` 처리는 같음). 서버 미리보기의 파일 끝은 NPE 대신 `readLine`의 null로 같은 결과를 냅니다. `moai check affected`는 프로필에 `checks`가 없어 `not_run`입니다.
