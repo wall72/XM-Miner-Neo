@@ -19,9 +19,12 @@ import org.junit.jupiter.api.io.TempDir;
 
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.XMDNodeColumnSelect;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.XMDNodeDataQuery;
+import xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.XMDNodePartitioning;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodesampling.XMDNodeSampling;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.XMMNodeAssociationRule;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.XMMNodeC45;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.XMMNodeNeuralNetwork;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.XMMNodeRegression;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.XMMNodeSequenceRule;
 
 // SPEC-20261223-client-ui-english-dialogs AC-2
@@ -49,6 +52,13 @@ class XMNodeConnectionGuardTest {
     private BiConsumer<JFrame, String> samplingNotice;
     private BiConsumer<JFrame, String> columnSelectNotice;
     private BiConsumer<JFrame, String> dataQueryNotice;
+    private BiConsumer<JFrame, String> partitioningNotice;
+    private BiConsumer<JFrame, String> regressionNotice;
+    private BiConsumer<JFrame, String> c45Notice;
+    private BiConsumer<JFrame, String> vNodeNotice;
+
+    // 샘플링·분할 Run이 연결 안내 뒤 돌려주는 기존 오류 값입니다.
+    private static final int RUN_CONNECTION_ERROR = 1;
 
     @BeforeEach
     void setMinerdir() {
@@ -60,6 +70,10 @@ class XMNodeConnectionGuardTest {
         samplingNotice = XMDNodeSampling.connectionNotice;
         columnSelectNotice = XMDNodeColumnSelect.connectionNotice;
         dataQueryNotice = XMDNodeDataQuery.connectionNotice;
+        partitioningNotice = XMDNodePartitioning.connectionNotice;
+        regressionNotice = XMMNodeRegression.connectionNotice;
+        c45Notice = XMMNodeC45.connectionNotice;
+        vNodeNotice = XMVNode.connectionNotice;
     }
 
     @AfterEach
@@ -70,6 +84,10 @@ class XMNodeConnectionGuardTest {
         XMDNodeSampling.connectionNotice = samplingNotice;
         XMDNodeColumnSelect.connectionNotice = columnSelectNotice;
         XMDNodeDataQuery.connectionNotice = dataQueryNotice;
+        XMDNodePartitioning.connectionNotice = partitioningNotice;
+        XMMNodeRegression.connectionNotice = regressionNotice;
+        XMMNodeC45.connectionNotice = c45Notice;
+        XMVNode.connectionNotice = vNodeNotice;
         if (previousMinerdir == null) {
             System.clearProperty("minerdir");
         } else {
@@ -125,6 +143,95 @@ class XMNodeConnectionGuardTest {
         int result = assertDoesNotThrow(() -> node.Edit(null, g));
         assertEquals(XMGraphElement.XMGESTAT_EDIT_NOCHANGE, result);
         assertEquals(List.of(NO_OUTPUT), notices);
+    }
+
+    // 안내 기록기를 끼운 노드 하나만 있는 그래프의 Run: 입력 안내 한 번과 기존 오류 값이 나와야 합니다.
+    private void assertRunRecordedWithoutInput(XMNode node) {
+        XMGraph g = graph();
+        g.AddNode(node);
+        int result = assertDoesNotThrow(() -> node.Run(null, g));
+        assertEquals(RUN_CONNECTION_ERROR, result);
+        assertEquals(List.of(NO_INPUT), notices);
+    }
+
+    // 안내 기록기를 끼운 노드에 입력만 이어진 그래프의 Run: 출력 안내 한 번과 기존 오류 값이 나와야 합니다.
+    private void assertRunRecordedWithoutOutput(XMNode node) {
+        XMGraph g = graph();
+        XMVNode input = new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL);
+        g.AddNode(input);
+        g.AddNode(node);
+        XMSArc arc = new XMSArc(XMGraphElement.XMGESTAT_SARC_NORMAL);
+        arc.m_fromNode = input;
+        arc.m_toNode = node;
+        g.AddArc(arc);
+        int result = assertDoesNotThrow(() -> node.Run(null, g));
+        assertEquals(RUN_CONNECTION_ERROR, result);
+        assertEquals(List.of(NO_OUTPUT), notices);
+    }
+
+    // 분할 Run은 연결을 보기 전에 분할 설정이 비었는지 먼저 봅니다. 그 검사를 지나도록 설정을 채웁니다.
+    private XMDNodePartitioning configuredPartitioning() {
+        XMDNodePartitioning node = new XMDNodePartitioning(XMGraphElement.XMGESTAT_DNODE_PARTITIONING);
+        node.setTotalDataNumber(10);
+        node.setPartitioningNumberOfTraining(7);
+        node.setPartitioningNumberOfTesting(3);
+        return node;
+    }
+
+    // SPEC-20261223-client-ui-english-dialogs AC-2 (개정 2판): 분할·회귀·C4.5·V노드 Edit
+    @Test
+    void partitioningWithoutInputRecorded() {
+        XMDNodePartitioning.connectionNotice = recorder;
+        assertRecordedWithoutInput(new XMDNodePartitioning(XMGraphElement.XMGESTAT_DNODE_PARTITIONING));
+    }
+
+    @Test
+    void partitioningWithoutOutputRecorded() {
+        XMDNodePartitioning.connectionNotice = recorder;
+        assertRecordedWithoutOutput(new XMDNodePartitioning(XMGraphElement.XMGESTAT_DNODE_PARTITIONING));
+    }
+
+    @Test
+    void regressionWithoutInputRecorded() {
+        XMMNodeRegression.connectionNotice = recorder;
+        assertRecordedWithoutInput(new XMMNodeRegression(XMGraphElement.XMGESTAT_MNODE_REGRESSION));
+    }
+
+    @Test
+    void c45WithoutInputRecorded() {
+        XMMNodeC45.connectionNotice = recorder;
+        assertRecordedWithoutInput(new XMMNodeC45(XMGraphElement.XMGESTAT_MNODE_C45));
+    }
+
+    @Test
+    void vNodeWithoutInputRecorded() {
+        XMVNode.connectionNotice = recorder;
+        assertRecordedWithoutInput(new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL));
+    }
+
+    // SPEC-20261223-client-ui-english-dialogs AC-2 (개정 2판): 샘플링·분할 Run
+    @Test
+    void samplingRunWithoutInputRecorded() {
+        XMDNodeSampling.connectionNotice = recorder;
+        assertRunRecordedWithoutInput(new XMDNodeSampling(XMGraphElement.XMGESTAT_DNODE_SAMPLING));
+    }
+
+    @Test
+    void samplingRunWithoutOutputRecorded() {
+        XMDNodeSampling.connectionNotice = recorder;
+        assertRunRecordedWithoutOutput(new XMDNodeSampling(XMGraphElement.XMGESTAT_DNODE_SAMPLING));
+    }
+
+    @Test
+    void partitioningRunWithoutInputRecorded() {
+        XMDNodePartitioning.connectionNotice = recorder;
+        assertRunRecordedWithoutInput(configuredPartitioning());
+    }
+
+    @Test
+    void partitioningRunWithoutOutputRecorded() {
+        XMDNodePartitioning.connectionNotice = recorder;
+        assertRunRecordedWithoutOutput(configuredPartitioning());
     }
 
     @Test

@@ -43,10 +43,17 @@ class XMNodeGuardCauseTest {
         }
     }
 
+    // 입력 V노드를 이어 둡니다. 입력이 없으면 연결 안내에서 끝나 대화상자 생성까지 가지 않습니다(같은 SPEC REQ-2).
     private String stderrOfEdit(XMNode node) {
         XMGraph g = new XMGraph();
         g.m_file = tmp.resolve("p.xmf").toFile();
+        XMVNode input = new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL);
+        g.AddNode(input);
         g.AddNode(node);
+        XMSArc arc = new XMSArc(XMGraphElement.XMGESTAT_SARC_NORMAL);
+        arc.m_fromNode = input;
+        arc.m_toNode = node;
+        g.AddArc(arc);
         ByteArrayOutputStream err = new ByteArrayOutputStream();
         System.setErr(new PrintStream(err, true, StandardCharsets.UTF_8));
         try {
