@@ -72,7 +72,6 @@ public class XMBXNodeDB{
       // 목록에 없는 테이블 이름은 SQL에 넣지 않습니다(SPEC-20261223-oracle19c-only REQ-7, REQ-8).
       _CDDM.checkTable(tabName);
       int row = _CDDM.getRowCount("select * from "+tabName);
-		System.out.println("XMBXNodeDB.sqlGenView: select * from "+tabName);
       return _CDDM.ora_sqlGenSection(tabName, rowSet, row);
     }catch(JavaException je){
       String[][] ttt = new String[1][1];
@@ -92,7 +91,6 @@ public class XMBXNodeDB{
       int rowCnt = _CDDM.getRowCount(sql);
       return _CDDM.ora_sqlGenSection(colList, tabList, sql, rowSet, rowCnt);
     }catch(JavaException je){
-      System.out.println("OK :"+je.message);
       throw new XNodeDBException(je.getMessage());
     }
   }
@@ -230,7 +228,7 @@ public class XMBXNodeDB{
 
   public int PerformRunning(int index, String projectpath, String projectname){
    	m_pbMin = 1;
-    System.out.println("#[TRACE MSG: XMXNodeDB] PerformRunning ::: "+colsNum);
+    // SQL·값을 출력하지 않습니다(SPEC-20261223-oracle19c-only REQ-5).
     try{
       _CDDM.ora_sqlExeStart(sql, _CCT.str2Int(colsNum), projectpath, projectname);
       _CDDM.ora_sqlExeRun(sql, this);

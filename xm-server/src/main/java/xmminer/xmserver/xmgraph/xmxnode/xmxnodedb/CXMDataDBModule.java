@@ -475,24 +475,26 @@ public class CXMDataDBModule {
 
       cder.extract("temp.txt","arc"+String.valueOf(index),colsNum,devider.getBytes(), System.getProperty("minerdir") + "/xmminer/user/" + projectname + "/");
     }catch(Exception je){
-      System.out.println("ora_sqlExeEnd : ");
-      System.out.println(je.getMessage());
+      // 예외를 삼키지 않고 실행 실패(-1)로 돌려줍니다(SPEC-20261223-oracle19c-only REQ-11).
+      throw new JavaException("Could not write the extracted data (" + je.getClass().getSimpleName() + ").");
     }
 
     return true;
   }
 
+  // 추출한 값과 SQL은 출력하지 않습니다(SPEC-20261223-oracle19c-only REQ-5). NULL 칸은 빈 값으로 쓰고
+  // 다음 행을 계속 읽으며(REQ-10, D-8), 그 밖의 예외는 실패로 돌려줍니다(REQ-11).
+  // 드라이버 오류 문구는 값을 담을 수 있으므로 예외 메시지에는 행 번호와 오류 코드만 넣습니다.
   public boolean ora_sqlExeRun(String sql, XMBXNodeDB xx) throws JavaException{
     xx.SetPBValue(0);
+    int u = 0;
     try{
       if(_rs != null) _rs.close();
 	  if(_stmt != null) _stmt.close();
       _stmt  = _Con.createStatement();
       _rs = _stmt.executeQuery(sql);
-	  System.out.println("CXMDataDBModule.ora_sqlExeRun: " + sql);
       _rsmd = _rs.getMetaData();
       int k = _rsmd.getColumnCount();
-      int u = 0;
       String c = "\n";
       byte[] enter = c.getBytes();
 
@@ -507,8 +509,8 @@ public class CXMDataDBModule {
 // ★ 날짜는 이 부분을 고쳐야 한다 DB의 메타데이터(_rsmd)를 읽어서 datetime형이 있는 경우 이를 변환해서 넣는다
 // ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
 //        if(u!=0) FOS.write(enter);
-          FOS.write(_rs.getString(ii+1).getBytes());
-		  System.out.println("u = " + u + ", Value = " + _rs.getString(ii+1));
+          String value = _rs.getString(ii+1);
+          if(value != null) FOS.write(value.getBytes());
           if(ii != k-1) FOS.write(";".getBytes());
           //xx.SetRunMessage(_rs.getString(ii+1));
         }
@@ -519,8 +521,10 @@ public class CXMDataDBModule {
       _rs.close();
       _stmt.close();
     }catch(SQLException ex){
-      throw new JavaException(ex.getMessage());
-    }catch(Exception e){}
+      throw new JavaException("Extraction failed at row " + (u + 1) + " (error code " + ex.getErrorCode() + ").");
+    }catch(Exception e){
+      throw new JavaException("Extraction failed at row " + (u + 1) + " (" + e.getClass().getSimpleName() + ").");
+    }
     return true;
   }
 
