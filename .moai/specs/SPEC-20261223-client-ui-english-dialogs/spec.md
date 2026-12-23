@@ -125,3 +125,21 @@ README 실행 절에 다음을 적습니다.
 - Q2: 다국어 데이터 인코딩 결함을 어디서 고칠까? → A: C5c로 분리 (Recommended)
 - Q3: 연결되지 않은 노드를 열 때 띄울 안내 문구는? → A: 영문 리터럴 (Recommended)
 - Q4: `HeaderSetPanel`의 임시 파일도 C5b에서 앱 홈 아래로 옮길까? → A: 넣는다 (Recommended)
+
+## Result
+
+검증 기준: 브랜치 `spec/client-ui-english-dialogs-20261223`, head `e62cb390716a9f4dc371fc81c81baf0c73e31449`, 기준선 `64e23ef71223534c3efe1ea96c853ffcaa57fb01`, 2026-12-23 구현 에이전트가 AC-1~AC-11을 실행했습니다. 커밋: `15aedae` SPEC, `1c1fff1` 실패하는 테스트와 동작이 같은 이음새(`languageOf`, `writeProject`), `25282dd` 기본 영문, `d325711` 노드 6개 연결 확인·원인 스택 2곳·`setSize` 5줄 삭제, `860cc90` `ModifyPanel`·`HeaderSetPanel` 임시 파일과 `FileSelectPanel` null 처리, `24057be` `writeProject`, `6c97b26` `XMAppHome` 백슬래시와 `run`의 `rootProject.file`, `e62cb39` README와 `XMMinerLoadTest` 주석.
+
+- AC-1: met — `XMMinerLanguageTest` 4개 통과(수정 전 레드: 인자 없음 → 1).
+- AC-2: met — `XMNodeConnectionGuardTest` 10개 통과(수정 전 레드: NPE, `XMMNodeAssociationRule.java:121` 등 계획과 같은 줄).
+- AC-3: met — `XMNodeGuardCauseTest` 2개 통과(수정 전 레드: stderr에 원인 없음).
+- AC-4: met — 고정 `setSize` 줄 0.
+- AC-5: met — `ModifyPanelTempPathTest` 2개 통과(수정 전 레드: 작업 디렉터리 경로), `git status -- xm-client` 0(AC-12 뒤 다시 확인).
+- AC-6: met — `FileSelectPanelTest` 6개 통과(수정 전 레드: `FileSelectPanel.java:514` NPE).
+- AC-7: met — `XMMinerFrameWriteProjectTest` 3개 통과(수정 전 레드: 실패 때 상태가 돌아오지 않음).
+- AC-8: met — `XMAppHomeTest` 9개 통과, 건너뜀 0(수정 전 레드: `a\b`가 `a/b`로 바뀜; 깨진 심볼릭 링크 케이스 실행됨).
+- AC-9: met — 상대 `build/c5b-rel`이 저장소 루트 아래에 생기고 `xm-client/build/c5b-rel`은 없음, 남은 프로세스 0.
+- AC-10: met — README의 `--args=1` 1, `fonts-nanum` 1, `make.bat` 0.
+- AC-11: met — `build --rerun-tasks` exit 0(테스트 114개: core 1, server 37, client 76, 실패 0), 골든 diff 0, 작업 트리 깨끗함.
+- AC-12: pending — 사용자 화면 확인 대기.
+- 참고(AC 아님): 화면 스모크 `timeout 60 … :xm-client:run` → 124, Exception 0. `FileSelectPanel.java:464` 호출부에 선택이 없으면 상태를 바꾸지 않는 조건을 더했습니다(REQ-7). `moai check affected main..HEAD`는 프로필에 `checks`가 없어 `not_run`입니다. 실제 앱 홈은 만들지 않았습니다.
