@@ -22,6 +22,7 @@ import xmminer.xmapi.NodeOpenRequest;
 import xmminer.xmapi.SessionResponse;
 import xmminer.xmapi.TableOpenRequest;
 import xmminer.xmserver.xmgraph.XMBDialogVNode;
+import xmminer.xmserver.xmlib.XMBCORBAFTable;
 import xmminer.xmserver.xmlib.XMBCORBATable;
 
 // SPEC-20261223-rest-table-vnode AC-3 (REQ-5, REQ-6)
@@ -73,6 +74,16 @@ class HandleEndpointTest {
         public int GetPBValue() {
             calls.incrementAndGet();
             return 5;
+        }
+    }
+
+    // 닫을 때의 Finalize만 세는 F표입니다. 레거시 XMBCORBAFTable.Finalize는 아무것도 하지 않아 결과로는 보이지 않습니다.
+    static final class CountingFTable extends XMBCORBAFTable {
+        final AtomicInteger finalized = new AtomicInteger();
+
+        @Override
+        public void Finalize() {
+            finalized.incrementAndGet();
         }
     }
 
@@ -151,6 +162,20 @@ class HandleEndpointTest {
         assertNotFound(RawHttp.delete(port, ApiPaths.handle(sessionId, ApiPaths.TABLES, h)));
         assertEquals(1, table.calls.get(), "legacy calls after close");
         assertEquals(1, table.finalized.get(), "Finalize calls after a second close");
+    }
+
+    // SPEC-20261223-rest-table-vnode AC-9 (REQ-5): F표 닫기도 레거시 Finalize를 한 번 부릅니다.
+    @Test
+    void fTableCloseCallsFinalizeOnce() throws Exception {
+        CountingFTable fTable = new CountingFTable();
+        TestLegacyFactory.fTables = () -> fTable;
+        String h = open(sessionId, ApiPaths.FTABLES, new NodeOpenRequest("prj", "arc1"));
+        assertEquals(0, fTable.finalized.get(), "Finalize calls before close");
+
+        assertEquals(204, RawHttp.delete(port, ApiPaths.handle(sessionId, ApiPaths.FTABLES, h)).status());
+        assertEquals(1, fTable.finalized.get(), "Finalize calls on close");
+        assertNotFound(RawHttp.delete(port, ApiPaths.handle(sessionId, ApiPaths.FTABLES, h)));
+        assertEquals(1, fTable.finalized.get(), "Finalize calls after a second close");
     }
 
     @Test

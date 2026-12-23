@@ -1,5 +1,6 @@
 package xmminer.xmclient.rest;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -136,6 +137,57 @@ class XmRemoteStartupTest {
         assertEquals("XM-Miner could not start its local server.", XmRemote.START_FAILED_MESSAGE);
         assertNoSecrets(output);
         assertFalse(connected(), "connection after a failed start");
+    }
+
+    // SPEC-20261223-rest-table-vnode AC-9 (REQ-2): 서버를 띄운 뒤 프레임 단계에서 예외가 나면(잘못된 언어 인자,
+    // 프레임 생성자 예외) 서버를 멈추고 같은 영문 메시지로 종료 코드 1입니다. 예외 원문은 쓰지 않습니다.
+    @Test
+    void frameFailureAfterStartStopsTheServerAndExitsWithOne() {
+        AtomicReference<String> url = new AtomicReference<>();
+        XmRemote.Backend backend = new XmRemote.Backend(() -> TOKEN, t -> {
+            url.set(XmServer.start(t));
+            return url.get();
+        }, XmServer::stop);
+
+        String output = assertDoesNotThrow(() -> capture(() -> XmRemote.startThen(backend, exits::add, () -> {
+            frames.incrementAndGet();
+            throw new IllegalStateException(CAUSE + " " + TOKEN);
+        })), "startThen with a failing frame factory");
+
+        assertEquals(List.of(1), exits, "exit codes");
+        assertEquals(1, frames.get(), "frame factory calls");
+        assertTrue(output.contains(XmRemote.START_FAILED_MESSAGE), output);
+        assertNoSecrets(output);
+        assertNotNull(url.get());
+        assertFalse(portOpen(url.get()), "server stopped after the frame failure");
+        assertFalse(connected(), "connection after a frame failure");
+    }
+
+    // SPEC-20261223-rest-table-vnode AC-9 (D-13): 셧다운은 서버를 먼저 멈추고 그다음 클라이언트를 닫습니다.
+    // 서버 정지 함수가 불릴 때 클라이언트가 아직 열려 있어 health를 부를 수 있어야 합니다.
+    @Test
+    void shutdownStopsTheServerBeforeClosingTheClient() {
+        AtomicReference<String> url = new AtomicReference<>();
+        AtomicReference<XmRemote.Connection> conn = new AtomicReference<>();
+        List<String> clientAtStop = new ArrayList<>();
+        XmRemote.Backend backend = new XmRemote.Backend(() -> TOKEN, t -> {
+            url.set(XmServer.start(t));
+            return url.get();
+        }, () -> {
+            try {
+                conn.get().client().health();
+                clientAtStop.add("open");
+            } catch (RuntimeException e) {
+                clientAtStop.add(e instanceof XmApiException x ? x.code() : e.getClass().getSimpleName());
+            }
+            XmServer.stop();
+        });
+        XmRemote.startThen(backend, exits::add, () -> conn.set(XmRemote.connection()));
+        assertEquals(List.of(), exits, "exit codes");
+
+        XmRemote.shutdown();
+        assertEquals(List.of("open"), clientAtStop, "client state when the server stop ran");
+        assertFalse(portOpen(url.get()), "port closed after shutdown");
     }
 
     @Test

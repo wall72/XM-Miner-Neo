@@ -1,5 +1,6 @@
 package xmminer.xmserver.rest;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -144,6 +145,13 @@ class RunEndpointTest {
     static final class RecordingFTable extends XMBCORBAFTable {
         volatile String column;
         volatile RuntimeException failure;
+        final AtomicInteger uniqueCalls = new AtomicInteger();
+
+        @Override
+        public String[][] GetUniqueValueCount(String columnName) {
+            uniqueCalls.incrementAndGet();
+            return new String[][] {{"u", "1"}};
+        }
 
         @Override
         public int Run(String columnName) {
@@ -372,6 +380,89 @@ class RunEndpointTest {
         assertEquals("described",
                 JSON.readValue(post(base + ApiPaths.PB_DESCRIPTION, null).body(), StringValue.class).value());
         assertEquals(204, RawHttp.delete(port, ApiPaths.handle(sessionId, ApiPaths.FTABLES, h)).status());
+    }
+
+    private String openFTable(RecordingFTable f) throws IOException {
+        TestLegacyFactory.fTables = () -> f;
+        RawHttp.Response opened = post(ApiPaths.handles(sessionId, ApiPaths.FTABLES),
+                new NodeOpenRequest("prj", "arc1"));
+        assertEquals(201, opened.status(), opened.body());
+        return JSON.readValue(opened.body(), HandleResponse.class).handle();
+    }
+
+    // 잠금 대기 시간을 넘긴 뒤 응답이 오기까지 허용하는 여유입니다(RawHttp 읽기 타임아웃 5초보다 짧게).
+    private static final long BUSY_MARGIN_MILLIS = 2000;
+
+    // SPEC-20261223-rest-table-vnode AC-9 (REQ-6, D-12)
+    // 실행이 exclusive 잠금을 잡은 동안 다른 핸들의 exclusive 호출은 잠금 대기 시간 뒤 409 BUSY이고, 실행이 끝나 잠금이
+    // 풀려도 그 거절된 호출은 서버에서 실행되지 않습니다. 잠금이 풀린 뒤의 같은 호출은 됩니다.
+    @Test
+    void exclusiveCallWhileARunHoldsTheLockIsBusyAndNeverRunsLater() throws Exception {
+        BlockingVNode v = new BlockingVNode(null);
+        String h = openVNode(v);
+        RecordingFTable f = new RecordingFTable();
+        String unique = ApiPaths.call(sessionId, ApiPaths.FTABLES, openFTable(f), ApiPaths.UNIQUE_VALUE_COUNT);
+        String uniqueBody = JSON.writeValueAsString(new NameRequest("\"job\""));
+        post(vnode(h, ApiPaths.INITIALIZE_RUNNING), null);
+        assertEquals(202, quick(vnode(h, ApiPaths.RUN), null).status());
+        long waitMillis = SessionRegistry.LOCK_WAIT.toMillis();
+        try {
+            assertTrue(v.entered.await(5, TimeUnit.SECONDS), "legacy Run started");
+            long start = System.nanoTime();
+            CompletableFuture<RawHttp.Response> call = CompletableFuture.supplyAsync(() -> {
+                try {
+                    return RawHttp.postJson(port, unique, uniqueBody);
+                } catch (IOException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            RawHttp.Response busy = assertDoesNotThrow(
+                    () -> call.get(waitMillis + BUSY_MARGIN_MILLIS, TimeUnit.MILLISECONDS),
+                    "exclusive call answered within the lock wait while Run held the lock");
+            long millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+            assertEquals(409, busy.status(), busy.body());
+            assertEquals(ErrorCodes.BUSY, busy.error().code());
+            assertEquals("Server is busy.", busy.error().message());
+            assertTrue(millis >= waitMillis - 100, "answered before the lock wait: " + millis + " ms");
+        } finally {
+            v.release.countDown();
+        }
+        assertEquals(RunStates.DONE, awaitEnd(vnode(h, ApiPaths.RUN_STATUS)).state());
+        Thread.sleep(200);
+        assertEquals(0, f.uniqueCalls.get(), "legacy calls of the rejected request after the lock was released");
+
+        RawHttp.Response after = RawHttp.postJson(port, unique, uniqueBody);
+        assertEquals(200, after.status(), after.body());
+        assertEquals(1, f.uniqueCalls.get());
+    }
+
+    // SPEC-20261223-rest-table-vnode AC-9 (REQ-6, REQ-7, D-12)
+    // 실행 작업 스레드는 요청 스레드가 아니라서 잠금 대기 시간이 지나도 잠금을 기다립니다. 다른 핸들의 실행이 잠금을
+    // 오래 잡아도 두 번째 실행은 FAILED가 되지 않고, 잠금이 풀리면 끝까지 돕니다.
+    @Test
+    void runWorkerWaitsForTheLockBeyondTheLockWait() throws Exception {
+        BlockingVNode first = new BlockingVNode(null);
+        String h1 = openVNode(first);
+        BlockingVNode second = new BlockingVNode(null);
+        String h2 = openVNode(second);
+        post(vnode(h1, ApiPaths.INITIALIZE_RUNNING), null);
+        post(vnode(h2, ApiPaths.INITIALIZE_RUNNING), null);
+        assertEquals(202, quick(vnode(h1, ApiPaths.RUN), null).status());
+        try {
+            assertTrue(first.entered.await(5, TimeUnit.SECONDS), "first legacy Run started");
+            assertEquals(202, quick(vnode(h2, ApiPaths.RUN), null).status());
+            Thread.sleep(SessionRegistry.LOCK_WAIT.toMillis() + 500);
+            assertEquals(RunStates.RUNNING, status(vnode(h2, ApiPaths.RUN_STATUS)).state(),
+                    "second run while the first holds the lock past the lock wait");
+            assertEquals(0, second.runs.get(), "second legacy Run before the lock is free");
+        } finally {
+            first.release.countDown();
+            second.release.countDown();
+        }
+        assertEquals(RunStates.DONE, awaitEnd(vnode(h1, ApiPaths.RUN_STATUS)).state());
+        assertEquals(new RunStatus(RunStates.DONE, XMGEStatus.RUN_SUCCESS, false),
+                awaitEnd(vnode(h2, ApiPaths.RUN_STATUS)));
+        assertEquals(1, second.runs.get());
     }
 
     // F표도 실패 뒤 InitializeRunning이 상태를 IDLE로 되돌립니다(지난 FAILED가 새 진행 창을 바로 닫지 않게).
