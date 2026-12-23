@@ -213,6 +213,20 @@ class RemoteRunTest {
         fake = null;
     }
 
+    // SPEC-20261223-rest-table-vnode AC-9 (D-14): Run 전이라도 서버에 닿지 않으면 IsRunning은 예외 없이 false입니다.
+    @Test
+    void isRunningIsFalseWhenTheServerIsUnreachable() throws IOException {
+        connectTo(startFakeServer(n -> RUNNING_STATUS));
+        RemoteDialogVNode v = new RemoteDialogVNode();
+        assertEquals(0, v.Initialize("prj", "arc1"));
+        assertEquals(0, v.InitializeRunning());
+        assertTrue(v.IsRunning(), "IsRunning while the server answers");
+        fake.stop(0);
+        fake = null;
+        assertFalse(assertDoesNotThrow(() -> v.IsRunning(), "IsRunning with the server stopped"),
+                "IsRunning with the server stopped");
+    }
+
     // SPEC-20261223-rest-table-vnode AC-9 (D-14): 폴링 중 인터럽트가 오면 Run은 기다리기를 그만두고 -1을 돌려주며
     // 인터럽트 상태를 되돌립니다. 그 뒤 IsRunning은 false입니다.
     @Test
