@@ -13,6 +13,8 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.NetworkInterface;
 import java.net.Socket;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -244,6 +246,25 @@ class XmServerLaunchTest {
         }
         assertTrue(names.stream().anyMatch(n -> n.contains("class path resource [application.properties]")),
                 names.toString());
+    }
+
+    // 개정 3판(REQ-2): Boot 기본 설정 위치(config/application.properties 등)는 읽지 않습니다. 작업 폴더는 테스트 JVM
+    // 안에서 바꿀 수 없어서, 같은 기본 위치 목록에 드는 classpath:/config/를 임시 폴더로 더해 확인합니다.
+    @Test
+    void defaultConfigLocationsAreNotRead(@TempDir Path dir) throws Exception {
+        Files.createDirectories(dir.resolve("config"));
+        Files.writeString(dir.resolve("config/application.properties"), "xm.server.max-body-bytes=10\n");
+        Thread thread = Thread.currentThread();
+        ClassLoader saved = thread.getContextClassLoader();
+        try (URLClassLoader loader = new URLClassLoader(new URL[] {dir.toUri().toURL()}, saved)) {
+            thread.setContextClassLoader(loader);
+            int port = RawHttp.port(XmServer.start(RawHttp.TOKEN));
+            RawHttp.Response r = RawHttp.postJson(port, TestEndpoints.PROBE, "{\"v\":\"0123456789abcdef\"}");
+            assertEquals(200, r.status(), "body limit changed by config/application.properties");
+        } finally {
+            thread.setContextClassLoader(saved);
+            XmServer.stop();
+        }
     }
 
     static final String HEADLESS = "java.awt.headless";
