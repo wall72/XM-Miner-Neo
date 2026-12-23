@@ -11,7 +11,8 @@ application {
 
 tasks.named<JavaExec>("run") {
     // ./gradlew :xm-client:run -PminerDir=<폴더> 로 앱 홈을 바꿉니다.
-    (findProperty("minerDir") as String?)?.let { systemProperty("minerdir", it) }
+    // 상대 경로는 저장소 루트 기준으로 풉니다(SPEC-20261223-client-ui-english-dialogs REQ-11, D-7).
+    (findProperty("minerDir") as String?)?.let { systemProperty("minerdir", rootProject.file(it).absolutePath) }
 }
 
 distributions {
