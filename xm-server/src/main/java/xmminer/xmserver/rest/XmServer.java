@@ -27,12 +27,16 @@ public final class XmServer {
 
     static final String HEADLESS = "java.awt.headless";
 
+    // Boot가 System.getProperty로 직접 읽는 로깅 시스템 선택입니다. none이면 application.properties의 로그 수준이
+    // 하나도 적용되지 않으므로 시작하는 동안 지워 Boot 기본(logback)을 쓰게 하고, 끝나면 되돌립니다(개정 4판, REQ-2).
+    static final String LOGGING_SYSTEM = "org.springframework.boot.logging.LoggingSystem";
+
     // 시작 중에 Boot와 Tomcat이 JVM 전역에 넣는 시스템 속성입니다. 시작이 끝나면 시작 전 값(없었으면 없음)으로
     // 되돌립니다(개정 3판, REQ-2).
     // @cc:careful 실행 중에 catalina.base·catalina.home을 다시 읽는 Tomcat 기능(JSP, 파일 기반 설정 등)을 켜면
     // 이 복원이 그 기능을 깨뜨릴 수 있습니다. 지금 서버 테스트는 이 속성을 되돌린 상태로 모두 통과합니다.
     private static final List<String> RESTORED_PROPERTIES = List.of(HEADLESS, "catalina.base", "catalina.home",
-            "catalina.useNaming", "PID", "CONSOLE_LOG_CHARSET", "FILE_LOG_CHARSET");
+            "catalina.useNaming", "PID", "CONSOLE_LOG_CHARSET", "FILE_LOG_CHARSET", LOGGING_SYSTEM);
 
     // 요청 줄·헤더·파라미터 값이나 예외 메시지·스택 트레이스를 적는 Tomcat JUL 로거입니다(개정 4판, REQ-6, REQ-10).
     // Tomcat은 내장 모드에서 JULI를 거쳐 JUL에 바로 적으므로 Boot LoggingSystem과 상관없이 JUL 로거를 직접 끕니다.
@@ -77,6 +81,7 @@ public final class XmServer {
         }
         Handler[] savedJul = julRoot().getHandlers();
         ConfigurableApplicationContext ctx;
+        System.clearProperty(LOGGING_SYSTEM);
         try {
             ctx = new SpringApplicationBuilder(XmServerApplication.class)
                     .sources(extraSources)
