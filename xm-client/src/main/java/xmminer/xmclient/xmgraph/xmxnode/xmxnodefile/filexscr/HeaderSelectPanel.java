@@ -104,24 +104,26 @@ public class HeaderSelectPanel extends JPanel {
     jRadioButton_header.setPreferredSize(new Dimension(120, 22));
     jRadioButton_header.setText("헤더파일 있음");
     jRadioButton_header.setFont(new java.awt.Font("Dialog", 0, 12));
-    jRadioButton_header.addMouseListener(new java.awt.event.MouseAdapter()
+    // 마우스·키보드·doClick 어느 방식으로 골라도 선택 플래그를 바꾸도록 ActionListener를 씁니다.
+    // mouseClicked는 누른 채 움직이면 오지 않아 WSLg에서 자주 빠졌습니다(SPEC-20261223-file-data-encoding REQ-10, D-7).
+    jRadioButton_header.addActionListener(new java.awt.event.ActionListener()
     {
 
-      public void mouseClicked(MouseEvent e)
+      public void actionPerformed(ActionEvent e)
       {
-        jRadioButton_header_mouseClicked(e);
+        jRadioButton_header_actionPerformed(e);
       }
     });
     jRadioButton_del.setPreferredSize(new Dimension(120, 22));
     jRadioButton_del.setMaximumSize(new Dimension(120, 26));
     jRadioButton_del.setText("구분자 사용");
     jRadioButton_del.setFont(new java.awt.Font("Dialog", 0, 12));
-    jRadioButton_del.addMouseListener(new java.awt.event.MouseAdapter()
+    jRadioButton_del.addActionListener(new java.awt.event.ActionListener()
     {
 
-      public void mouseClicked(MouseEvent e)
+      public void actionPerformed(ActionEvent e)
       {
-        jRadioButton_del_mouseClicked(e);
+        jRadioButton_del_actionPerformed(e);
       }
     });
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -447,12 +449,12 @@ public class HeaderSelectPanel extends JPanel {
         return line;
   }
 
-  void jRadioButton_del_mouseClicked(MouseEvent e)
+  void jRadioButton_del_actionPerformed(ActionEvent e)
   {
        setHeaderSelected(false);
   }
 
-  void jRadioButton_header_mouseClicked(MouseEvent e)
+  void jRadioButton_header_actionPerformed(ActionEvent e)
   {
        setHeaderSelected(true);
   }
@@ -485,6 +487,8 @@ public class HeaderSelectPanel extends JPanel {
         return;
       }
       int[] index = this.jList_src.getSelectedIndices();
+      // 고른 줄이 없으면 값과 표시 칸을 그대로 둡니다(SPEC-20261223-file-data-encoding REQ-8).
+      if (index.length == 0) return;
       info.ignoreLinePointer = index[index.length-1];
       this.jTextField_comline.setText("1 - " + Integer.toString(info.ignoreLinePointer+1));
   }
