@@ -34,12 +34,6 @@ public class CXMORASQL extends CXMSQLManager{
     return "TNAME";
   }
 
-  //*--------------------------[getCharSet]---------------------------------*//
-  public String getCharSet(){
-    query = "select value$ from sys.props$ where name = 'NLS_CHARACTERSET'";
-    return query;
-  }
-
   //*--------------------------[getPKColumns]---------------------------------*//
   public String getPKColumns(){
     query = "SELECT COLUMN_NAME FROM USER_CONS_COLUMNS A, USER_CONSTRAINTS B " +

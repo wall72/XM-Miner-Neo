@@ -15,7 +15,6 @@ public class CXMDataDBManager {
   Enumeration _vEum;
 
   String[] _Tables;
-  String _charSet = "NOKSC5601";
   String[][] obj;
 
   Statement	_stmt = null ;
@@ -28,25 +27,12 @@ public class CXMDataDBManager {
 
   Connection _Con;
 
+  // 문자 집합 질의(getCharSet)는 없앴습니다(SPEC-20261223-oracle19c-only REQ-9, D-4, D-6).
   public void classInit(CXMDBConn cdc) throws JavaException{
-    try{
-      _CDC = cdc;
-      _DBName = _CDC.getDBName();
-      _Con = cdc._con;
-      _CDDM = new CXMDataDBModule(_CDC, _DBName);
-      this.getCharSet();
-    }catch(JavaException e){
-      System.out.println("classInit"+e.getMessage());
-    }
-  }
-
-  //*--------------------------[getCharSet]---------------------------------*//
-  private void getCharSet() throws JavaException{
-    try{
-      this._charSet = _CDDM.getCharSet();
-    }catch(JavaException e){
-      throw new JavaException(e.getMessage());
-    }
+    _CDC = cdc;
+    _DBName = _CDC.getDBName();
+    _Con = cdc._con;
+    _CDDM = new CXMDataDBModule(_CDC, _DBName);
   }
 
   //*--------------------------[getTableNames]---------------------------------*//

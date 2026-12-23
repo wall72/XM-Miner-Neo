@@ -19,7 +19,6 @@ public class CXMDataDBModule {
 
   String[] _Tables;
   String _Val;
-  String _charSet;
   String[][] obj;
   String _DBName;
 
@@ -160,32 +159,7 @@ public class CXMDataDBModule {
 	return _Tables;
   }
 
-  //*--------------------------[getCharSet]---------------------------------*//
-  public String getCharSet() throws JavaException{
-	try{
-	  String charSetQuery = _CDC.getSQLManager().getCharSet();
-
-   	  if(charSetQuery != null) {
-        this.createStmtQuery(charSetQuery);
-		_rs.next();
-	 	_Val = _rs.getString(1);
-//	  	if(_Val.compareTo("KO16KSC5601") == 0)  _charSet = "KSC5601";
-	  	if(_Val.compareTo("KO16MSWIN949") == 0)  _charSet = "KSC5601"; // 2002.10.11 한글버그수정
-		else _charSet = "NOKSC5601";
-		_rs.close();
-   	  }else{
-		_charSet = "NOKSC5601";
-	  }
-
-	  _stmt.close();
-
-	}catch(SQLException e5){
-      throw new JavaException(e5.getMessage());
-	}catch (Exception e){
-      throw new JavaException(e.getMessage());
-	}
-    return _charSet;
-  }
+  // getCharSet(sys.props$ 질의)은 없앴습니다. 값은 JDBC getString 그대로 씁니다(SPEC-20261223-oracle19c-only REQ-9, D-6).
 
   //*--------------------------[getColumnNames]---------------------------------*//
   //선택되어진 테이블의 컬럼을 리턴한다.
@@ -325,7 +299,6 @@ public class CXMDataDBModule {
       for (int i = 0; i < k; i++) {
         if(_rs.getString(i+1) != null) {
           columnValue = _rs.getString(i+1);
-          columnValue = _CCT.ascii2ksc(columnValue, _charSet);
         }else columnValue = "값이 없어요!!!";
         obj[tt][i] = columnValue;
       }
@@ -387,7 +360,6 @@ public class CXMDataDBModule {
         for(int i = 0; i < k; i++){
           if(_rs.getString(i+1) != null) {
             columnValue = _rs.getString(i+1);
-            columnValue = _CCT.ascii2ksc(columnValue, _charSet);
           }else columnValue = "값이 없어요!!!";
             obj[tt][i] = columnValue;
         }
@@ -439,7 +411,6 @@ public class CXMDataDBModule {
         for(int i = 0; i < k; i++){
           if(_rs.getString(i+1) != null){
             columnValue = _rs.getString(i+1);
-            columnValue = _CCT.ascii2ksc(columnValue, _charSet);
           }else columnValue = "값이 없어요!!!";
           obj[tt][i] = columnValue;
         }
@@ -475,7 +446,6 @@ public class CXMDataDBModule {
       while(_rs.next()){
         if(_rs.getString(1) != null){
           columnValue = _rs.getString(1);
-          columnValue = _CCT.ascii2ksc(columnValue, _charSet);
         }else columnValue = " ";
           _Tables[tt] = columnValue;
           tt++;
@@ -597,7 +567,6 @@ public class CXMDataDBModule {
         for(int i = 0; i < k; i++){
           if(_rs.getString(i+1) != null){
             columnValue = _rs.getString(i+1);
-            columnValue = _CCT.ascii2ksc(columnValue, _charSet);
           }else columnValue = "값이 없어요!!!";
           obj[tt][i] = columnValue;
         }

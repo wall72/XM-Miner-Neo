@@ -14,7 +14,6 @@ public class XMBXNodeDB{
 
   //start member variables declaration
   String[] _Tables;
-  String _charSet = "NOKSC5601";
   String[][] obj;
 
   Statement _stmt = null ;
@@ -38,21 +37,12 @@ public class XMBXNodeDB{
    _CDC = new CXMDBConn();
   }
 
+  // DB 문자 집합을 묻지 않습니다(SPEC-20261223-oracle19c-only REQ-9, D-6).
   public void classInit(){
-    try{
-      _DBName = _CDC.getDBName();
-      _Con = _CDC._con;
-      _CDDM = new CXMDataDBModule(_CDC, _DBName);
-      this.getCharSet();
-      lb_init = true;
-    }catch(JavaException e){
-      System.out.println("classInit"+e.getMessage());
-    }
-  }
-
-  private void getCharSet() throws JavaException {
-    try{ this._charSet = _CDDM.getCharSet(); }
-    catch(JavaException e){ throw new JavaException(e.getMessage()); }
+    _DBName = _CDC.getDBName();
+    _Con = _CDC._con;
+    _CDDM = new CXMDataDBModule(_CDC, _DBName);
+    lb_init = true;
   }
 
   // DB X노드는 Oracle만 지원합니다(SPEC-20261223-oracle19c-only REQ-2). 드라이버 이름 분기는 없앴습니다.
