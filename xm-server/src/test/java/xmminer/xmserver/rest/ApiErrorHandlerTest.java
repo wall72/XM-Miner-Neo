@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -154,5 +158,74 @@ class ApiErrorHandlerTest {
         assertEquals(ApiError.BAD_REQUEST.body, r.error());
         assertFalse(r.body().contains(SENTINEL_REQUEST), "request value in response");
         assertFalse(output.toString().contains(SENTINEL_REQUEST), "request value in stdout/stderr");
+    }
+
+    // 개정 4판(AC-7): Tomcat이 서블릿 전에 끝내는 400·414·417·501·505도 요청 값·서버 정보·HTML 없는 고정 JSON입니다.
+    @Test
+    void tomcatLevelStatusesAreFixedJson(CapturedOutput output) throws Exception {
+        String h = RawHttp.host(port);
+        String t = ApiHeaders.TOKEN + ": " + RawHttp.TOKEN + "\r\n";
+        Map<Integer, String> requests = new LinkedHashMap<>();
+        requests.put(400, "GET " + ApiPaths.BASE + "/" + SENTINEL_REQUEST + "%2Fx HTTP/1.1\r\nHost: " + h + "\r\n" + t);
+        requests.put(414, "GET " + ApiPaths.BASE + "/" + SENTINEL_REQUEST + "a".repeat(20000) + " HTTP/1.1\r\nHost: "
+                + h + "\r\n" + t);
+        requests.put(417, "GET " + ApiPaths.HEALTH + " HTTP/1.1\r\nHost: " + h + "\r\n" + t + "Expect: "
+                + SENTINEL_REQUEST + "\r\n");
+        requests.put(501, "POST " + ApiPaths.HEALTH + " HTTP/1.1\r\nHost: " + h + "\r\n" + t + "Transfer-Encoding: "
+                + SENTINEL_REQUEST + "\r\n");
+        requests.put(505, "GET " + ApiPaths.BASE + "/" + SENTINEL_REQUEST + " HTTP/1.2\r\nHost: " + h + "\r\n" + t);
+        for (Map.Entry<Integer, String> e : requests.entrySet()) {
+            int status = e.getKey();
+            RawHttp.Response r = RawHttp.exchange(port, e.getValue() + "Connection: close\r\n\r\n", null);
+            assertEquals(status, r.status(), "status " + status);
+            assertTrue(String.valueOf(r.header("Content-Type")).startsWith("application/json"),
+                    status + " -> " + r.header("Content-Type"));
+            assertEquals(ApiError.forStatus(status).body, r.error(), "body of " + status);
+            assertFalse(r.body().contains(SENTINEL_REQUEST), "request value in " + status);
+            assertFalse(r.body().contains("Tomcat"), "server name in " + status);
+            assertFalse(r.body().toLowerCase(Locale.ROOT).contains("<html"), "HTML in " + status);
+        }
+        assertFalse(output.toString().contains(SENTINEL_REQUEST), "request value in stdout/stderr");
+        assertNoLeak(output.toString());
+    }
+
+    // 개정 4판(AC-7): 대응 항목이 없는 4xx는 BAD_REQUEST, 그 밖은 INTERNAL입니다.
+    @Test
+    void forStatusFallsBackToBadRequestForUnmapped4xx() {
+        for (int status : new int[] {400, 414, 417, 418, 422, 499}) {
+            assertEquals(ApiError.BAD_REQUEST, ApiError.forStatus(status), "status " + status);
+        }
+        for (int status : new int[] {399, 500, 501, 505}) {
+            assertEquals(ApiError.INTERNAL, ApiError.forStatus(status), "status " + status);
+        }
+        assertEquals(ApiError.NOT_FOUND, ApiError.forStatus(404));
+    }
+
+    // 개정 4판(AC-7): 필터 밖으로 빠진 예외는 고정 500 JSON이고, 메시지와 스택 트레이스가 stdout·stderr에 나오지 않습니다.
+    @Test
+    void exceptionEscapingFilterIsFixedAndNotLogged(CapturedOutput output) throws Exception {
+        RawHttp.Response r = RawHttp.get(port, TestFailingFilter.FAIL_PATH);
+        assertEquals(500, r.status());
+        assertEquals("{\"code\":\"INTERNAL\",\"message\":\"Internal server error\"}", r.body());
+        assertFalse(r.body().contains(TestFailingFilter.SENTINEL_MESSAGE), "exception message in response");
+        // stop이 끝나면 처리 스레드의 로그도 모두 나온 뒤입니다.
+        XmServer.stop();
+        port = RawHttp.port(XmServer.start(RawHttp.TOKEN));
+        String captured = output.toString();
+        assertFalse(captured.contains(TestFailingFilter.SENTINEL_MESSAGE), "exception message in stdout/stderr");
+        assertNoLeak(captured);
+    }
+
+    // 개정 4판(AC-7): 토큰이 있는 비정상 경로(..)의 요청 경로는 stdout·stderr에 나오지 않고 404 ErrorResponse입니다.
+    @Test
+    void dotDotPathIsNotLogged(CapturedOutput output) throws Exception {
+        RawHttp.Response r = RawHttp.get(port, ApiPaths.BASE + "/../../" + SENTINEL_REQUEST);
+        assertEquals(404, r.status());
+        assertEquals(ApiError.NOT_FOUND.body, r.error());
+        assertFalse(r.body().contains(SENTINEL_REQUEST), "request value in response");
+        XmServer.stop();
+        port = RawHttp.port(XmServer.start(RawHttp.TOKEN));
+        assertFalse(output.toString().contains(SENTINEL_REQUEST), "request path in stdout/stderr");
+        assertNoLeak(output.toString());
     }
 }

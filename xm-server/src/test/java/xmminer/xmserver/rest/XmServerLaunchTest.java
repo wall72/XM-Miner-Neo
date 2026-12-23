@@ -277,6 +277,131 @@ class XmServerLaunchTest {
         }
     }
 
+    // 개정 4판(REQ-2, AC-2): 작업 폴더의 application.properties·config/는 spring.config.location의 file: 위치로만 읽힙니다.
+    // 프로세스 작업 폴더에 파일을 둘 수 없어서 실제로 쓰인 위치 목록에 file:이 없음을 고정합니다.
+    @Test
+    void configLocationHasNoFileEntries() {
+        XmServer.start(RawHttp.TOKEN, EnvironmentProbe.class);
+        String location = EnvironmentProbe.configLocation;
+        assertTrue(location != null && !location.isBlank(), "spring.config.location is set");
+        for (String entry : location.split(",")) {
+            assertFalse(entry.trim().contains("file:"), location);
+        }
+        assertNull(EnvironmentProbe.additionalLocation, "spring.config.additional-location");
+    }
+
+    // 테스트 전용 센티널 요청 값(실제 값이 아님).
+    private static final String SENTINEL_REQUEST = "XM_SENTINEL_REQUEST_VALUE_46";
+
+    // 정상 요청, 제어 문자가 든 토큰 헤더, 잘못 인코딩된 쿼리, 비정상 경로(..), 필터 밖으로 빠지는 예외를 보냅니다.
+    // 서버마다 첫 파싱 오류만 INFO로 적히므로 새로 띄운 서버에 보냅니다. stop이 끝나면 처리 스레드의 로그도 모두 나온 뒤입니다.
+    private static void sendRequestsThenStop() throws IOException {
+        int port = RawHttp.port(XmServer.start(RawHttp.TOKEN));
+        try {
+            assertEquals(200, RawHttp.get(port, xmminer.xmapi.ApiPaths.HEALTH).status(), "normal request");
+            RawHttp.Response bad = RawHttp.exchange(port, "GET " + xmminer.xmapi.ApiPaths.HEALTH + " HTTP/1.1\r\nHost: "
+                    + RawHttp.host(port) + "\r\n" + xmminer.xmapi.ApiHeaders.TOKEN + ": " + SENTINEL_REQUEST + "\u0001"
+                    + RawHttp.TOKEN + "\r\nConnection: close\r\n\r\n", null);
+            assertEquals(400, bad.status(), "malformed header");
+            assertEquals(400, RawHttp.get(port, TestEndpoints.PROBE_PARAM + "?v=%zz" + SENTINEL_REQUEST).status(),
+                    "bad query");
+            assertEquals(404, RawHttp.get(port, xmminer.xmapi.ApiPaths.BASE + "/../../" + SENTINEL_REQUEST).status(),
+                    "dot-dot path");
+            assertEquals(500, RawHttp.get(port, TestFailingFilter.FAIL_PATH).status(), "exception escaping a filter");
+        } finally {
+            XmServer.stop();
+        }
+    }
+
+    private static void assertNothingLogged(CapturedOutput output) {
+        String captured = output.toString();
+        assertFalse(captured.contains(RawHttp.TOKEN), "token in stdout/stderr");
+        assertFalse(captured.contains(SENTINEL_REQUEST), "request value in stdout/stderr");
+        assertFalse(captured.contains(TestFailingFilter.SENTINEL_MESSAGE), "exception message in stdout/stderr");
+        assertFalse(captured.contains("at xmminer."), "stack trace in stdout/stderr");
+    }
+
+    // JUL 설정을 바꿔 body를 돌리고, 끝나면 JUL 기본 설정과 시작 전 루트 핸들러로 되돌립니다. config가 null이면
+    // JUL 기본 설정(새 JVM과 같은 상태)에서 돌립니다.
+    private static void withJulConfig(String config, ThrowingRunnable body) throws Exception {
+        java.util.logging.LogManager manager = java.util.logging.LogManager.getLogManager();
+        java.util.logging.Logger root = java.util.logging.Logger.getLogger("");
+        java.util.logging.Handler[] saved = root.getHandlers();
+        try {
+            if (config == null) {
+                manager.readConfiguration();
+            } else {
+                manager.readConfiguration(new java.io.ByteArrayInputStream(
+                        config.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)));
+            }
+            body.run();
+        } finally {
+            XmServer.stop();
+            manager.readConfiguration();
+            for (java.util.logging.Handler h : root.getHandlers()) {
+                root.removeHandler(h);
+            }
+            for (java.util.logging.Handler h : saved) {
+                root.addHandler(h);
+            }
+        }
+    }
+
+    @FunctionalInterface
+    interface ThrowingRunnable {
+        void run() throws Exception;
+    }
+
+    // 개정 4판(REQ-2, REQ-6, AC-2): -Djava.util.logging.config.file로 coyote 등을 ALL, ConsoleHandler를 ALL로 켠 JVM을
+    // 흉내 냅니다(JVM 시작은 다시 할 수 없어서 같은 내용을 LogManager에 읽힘). 루트 핸들러가 둘이면 Boot가 SLF4J 브리지를
+    // 붙이지 않고, 로거에 직접 붙인 핸들러는 Boot가 건드리지 않습니다. 어느 쪽이든 요청 값이 출력되지 않아야 합니다.
+    @Test
+    void julConfigFileEnablingTomcatLoggersDoesNotPrintRequestValues(CapturedOutput output) throws Exception {
+        String levels = "java.util.logging.ConsoleHandler.level=ALL\n"
+                + "org.apache.coyote.level=ALL\n"
+                + "org.apache.coyote.http11.level=ALL\n"
+                + "org.apache.tomcat.util.http.level=ALL\n"
+                + "org.apache.catalina.core.ContainerBase.level=ALL\n";
+        String[] configs = {
+            "handlers=java.util.logging.ConsoleHandler, java.util.logging.StreamHandler\n" + levels,
+            "org.apache.coyote.http11.handlers=java.util.logging.ConsoleHandler\n" + levels,
+        };
+        for (String config : configs) {
+            withJulConfig(config, XmServerLaunchTest::sendRequestsThenStop);
+        }
+        assertNothingLogged(output);
+    }
+
+    // 개정 4판(REQ-2, REQ-6, AC-2): -Dorg.springframework.boot.logging.LoggingSystem=none을 줘도 로그 수준이 바뀌지 않고
+    // 요청 값이 출력되지 않습니다. Boot는 이 값을 System.getProperty로 직접 읽으므로 테스트 JVM 안에서 줘도 같습니다.
+    // 새 JVM처럼 JUL은 기본 설정, logback은 Boot가 설정하기 전 기본 상태로 되돌린 뒤 시작합니다.
+    @Test
+    void loggingSystemNoneDoesNotChangeLevelsOrPrintRequestValues(CapturedOutput output) throws Exception {
+        String key = "org.springframework.boot.logging.LoggingSystem";
+        String saved = System.getProperty(key);
+        try {
+            System.setProperty(key, "none");
+            withJulConfig(null, () -> {
+                ch.qos.logback.classic.LoggerContext logback =
+                        (ch.qos.logback.classic.LoggerContext) LoggerFactory.getILoggerFactory();
+                logback.reset();
+                new ch.qos.logback.classic.util.ContextInitializer(logback).autoConfig();
+                XmServer.start(RawHttp.TOKEN);
+                assertFalse(LoggerFactory.getLogger("org.apache.coyote").isErrorEnabled(), "coyote log level");
+                assertFalse(LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME).isDebugEnabled(),
+                        "root log level");
+                assertEquals(java.util.logging.Level.OFF,
+                        java.util.logging.Logger.getLogger("org.apache.coyote").getLevel(), "JUL coyote level");
+                assertEquals("none", System.getProperty(key), "property kept while running");
+                XmServer.stop();
+                sendRequestsThenStop();
+            });
+        } finally {
+            setOrClear(key, saved);
+        }
+        assertNothingLogged(output);
+    }
+
     static final String HEADLESS = "java.awt.headless";
 
     static void setOrClear(String key, String value) {
@@ -290,11 +415,15 @@ class XmServerLaunchTest {
     // 시작한 서버의 Environment 출처 이름을 적어 두는 테스트 전용 소스입니다.
     static class EnvironmentProbe {
         static List<String> sourceNames = List.of();
+        static String configLocation;
+        static String additionalLocation;
 
         EnvironmentProbe(ConfigurableEnvironment env) {
             List<String> names = new ArrayList<>();
             env.getPropertySources().forEach(s -> names.add(s.getName()));
             sourceNames = names;
+            configLocation = env.getProperty("spring.config.location");
+            additionalLocation = env.getProperty("spring.config.additional-location");
         }
     }
 }
