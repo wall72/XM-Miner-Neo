@@ -1293,12 +1293,22 @@ public class XMMinerFrame extends JFrame{
     }
   }
 
+  // @cc:careful m_bModified는 직렬화되는 필드라서(XMGraph.java:35) 쓰기 전에 false로 두어야 저장본에 수정 안 됨이 남습니다.
+  // 쓰기가 실패하면 저장 전 값으로 되돌리고 예외를 다시 던집니다(SPEC-20261223-client-ui-english-dialogs REQ-8, REQ-9, D-6).
   static void writeProject(XMGraph graph, File file) throws IOException
   {
-    FileOutputStream fout = new FileOutputStream(file);
-    ObjectOutputStream objout = new ObjectOutputStream(fout);
+    boolean previous = graph.GetModified();
     graph.SetModified(false);
-    objout.writeObject(graph);
+    try (FileOutputStream fout = new FileOutputStream(file);
+         ObjectOutputStream objout = new ObjectOutputStream(fout))
+    {
+      objout.writeObject(graph);
+    }
+    catch (IOException | RuntimeException e)
+    {
+      graph.SetModified(previous);
+      throw e;
+    }
   }
 
   void menuFileSaveAs_actionPerformed(ActionEvent e)
