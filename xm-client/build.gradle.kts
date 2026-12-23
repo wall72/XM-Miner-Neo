@@ -32,6 +32,10 @@ dependencies {
     implementation(project(":xm-server"))
     implementation(project(":xm-core"))
     implementation(libs.jfreechart)
+    // REST 클라이언트(SPEC-20261223-rest-foundation REQ-11): 계약 모듈과 Jackson 3, 버전은 Boot BOM이 정합니다.
+    implementation(project(":xm-api"))
+    implementation(platform(libs.spring.boot.bom))
+    implementation(libs.jackson.databind)
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)

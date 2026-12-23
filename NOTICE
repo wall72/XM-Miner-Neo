@@ -30,3 +30,88 @@ Oracle JDBC Driver 23.26.4.0.0
 - File: lib/ojdbc17-23.26.4.0.0.jar, shipped unmodified as published on Maven Central.
 - License text: licenses/FUTC-ojdbc.txt, a byte-for-byte copy of META-INF/license.txt inside
   that jar (Oracle Free Distribution, Hosting, and Use Terms and Conditions).
+
+Apache License 2.0 libraries (embedded REST server)
+---------------------------------------------------
+
+The following libraries are licensed under the Apache License, Version 2.0, and are
+shipped unmodified in lib/ as published on Maven Central.
+
+- Spring Boot 4.2.1 (org.springframework.boot:spring-boot*:4.2.1)
+- Spring Framework 7.1.1 (org.springframework:spring-*:7.1.1)
+- Apache Tomcat 11.0.30 (org.apache.tomcat.embed:tomcat-embed-core, tomcat-embed-el,
+  tomcat-embed-websocket:11.0.30)
+- Jackson 3.1.9 (tools.jackson.core:jackson-core, jackson-databind:3.1.9) and
+  Jackson Annotations 2.21 (com.fasterxml.jackson.core:jackson-annotations:2.21)
+- Also pulled in by Spring Boot: Apache Commons Logging 1.4.0, Apache Log4j API and
+  Log4j to SLF4J Adapter 2.26.1, Micrometer 1.18.1 (micrometer-commons,
+  micrometer-observation), SnakeYAML 2.7, JSpecify 1.0.1.
+- Files in lib/ under this license:
+  commons-logging-1.4.0.jar, jackson-annotations-2.21.jar, jackson-core-3.1.9.jar,
+  jackson-databind-3.1.9.jar, jspecify-1.0.1.jar, log4j-api-2.26.1.jar,
+  log4j-to-slf4j-2.26.1.jar, micrometer-commons-1.18.1.jar,
+  micrometer-observation-1.18.1.jar, snakeyaml-2.7.jar, spring-aop-7.1.1.jar,
+  spring-beans-7.1.1.jar, spring-boot-4.2.1.jar, spring-boot-autoconfigure-4.2.1.jar,
+  spring-boot-http-converter-4.2.1.jar, spring-boot-jackson-4.2.1.jar,
+  spring-boot-servlet-4.2.1.jar, spring-boot-starter-4.2.1.jar,
+  spring-boot-starter-jackson-4.2.1.jar, spring-boot-starter-logging-4.2.1.jar,
+  spring-boot-starter-tomcat-4.2.1.jar, spring-boot-starter-tomcat-runtime-4.2.1.jar,
+  spring-boot-starter-webmvc-4.2.1.jar, spring-boot-tomcat-4.2.1.jar,
+  spring-boot-web-server-4.2.1.jar, spring-boot-webmvc-4.2.1.jar,
+  spring-context-7.1.1.jar, spring-core-7.1.1.jar, spring-expression-7.1.1.jar,
+  spring-web-7.1.1.jar, spring-webmvc-7.1.1.jar, tomcat-embed-core-11.0.30.jar,
+  tomcat-embed-el-11.0.30.jar, tomcat-embed-websocket-11.0.30.jar
+- License text: licenses/APACHE-2.0.txt, a byte-for-byte copy of META-INF/LICENSE
+  inside jackson-databind-3.1.9.jar.
+- Apache Tomcat NOTICE: licenses/tomcat-NOTICE.txt, a byte-for-byte copy of
+  META-INF/NOTICE inside tomcat-embed-core-11.0.30.jar. Most of these jars also keep
+  their own META-INF/LICENSE and META-INF/NOTICE files (jspecify-1.0.1.jar and
+  snakeyaml-2.7.jar contain none).
+
+Logback 1.6.8
+-------------
+
+- Files: lib/logback-classic-1.6.8.jar and lib/logback-core-1.6.8.jar
+  (ch.qos.logback:logback-classic, logback-core:1.6.8), shipped unmodified as
+  published on Maven Central.
+- License: dual-licensed, at the licensee's choice, under the Eclipse Public License
+  v2.0 or the GNU Lesser General Public License version 2.1, as declared in
+  logback-parent-1.6.8.pom ("EPL-2.0", "LGPL-2.1-only") and in the Bundle-License
+  header of both jars. The jars contain no license file.
+- Logback license statement: licenses/logback-LICENSE.txt, a byte-for-byte copy of
+  LICENSE.txt at upstream tag v_1.6.8.
+  Source: https://raw.githubusercontent.com/qos-ch/logback/v_1.6.8/LICENSE.txt, retrieved 2026-12-23
+- License texts:
+  licenses/EPL-2.0.txt, a byte-for-byte copy of the official EPL-2.0 text.
+  Source: https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.txt, retrieved 2026-12-23
+  licenses/LGPL-2.1.txt, a byte-for-byte copy of the official LGPL-2.1 text.
+  Source: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt, retrieved 2026-12-23
+- Source code: https://github.com/qos-ch/logback (tag v_1.6.8).
+- Replacing the library: XM-Miner uses Logback only as separate jars in lib/; you may
+  replace them with another compatible build of Logback 1.6.8.
+
+SLF4J 2.0.20
+------------
+
+- Files: lib/slf4j-api-2.0.20.jar and lib/jul-to-slf4j-2.0.20.jar
+  (org.slf4j:slf4j-api, jul-to-slf4j:2.0.20), shipped unmodified as published on
+  Maven Central.
+- License: MIT License.
+- License texts: licenses/MIT-slf4j-api.txt, a byte-for-byte copy of
+  META-INF/LICENSE.txt inside slf4j-api-2.0.20.jar, and licenses/MIT-jul-to-slf4j.txt,
+  a byte-for-byte copy of META-INF/LICENSE.txt inside jul-to-slf4j-2.0.20.jar.
+
+Jakarta Annotations API 3.0.0
+-----------------------------
+
+- File: lib/jakarta.annotation-api-3.0.0.jar
+  (jakarta.annotation:jakarta.annotation-api:3.0.0), shipped unmodified as published
+  on Maven Central.
+- License: Eclipse Public License v. 2.0, or GNU General Public License version 2 with
+  the Classpath Exception (SPDX: EPL-2.0 OR GPL-2.0-only with
+  Classpath-exception-2.0).
+- License text: licenses/jakarta.annotation-LICENSE.txt, a byte-for-byte copy of
+  META-INF/LICENSE.md inside that jar.
+- Notice: licenses/jakarta.annotation-NOTICE.md, a byte-for-byte copy of
+  META-INF/NOTICE.md inside that jar.
+- Source code: https://github.com/jakartaee/common-annotations-api
