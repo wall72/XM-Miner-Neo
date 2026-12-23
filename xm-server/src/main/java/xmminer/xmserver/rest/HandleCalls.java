@@ -7,8 +7,6 @@ import java.util.function.ToIntFunction;
 
 import org.springframework.stereotype.Component;
 
-import xmminer.xmapi.RunStatus;
-
 // 핸들 컨트롤러가 함께 쓰는 호출 규칙(SPEC-20261223-rest-table-vnode REQ-5, REQ-6, REQ-7, REQ-8).
 // 핸들은 잠금 안에서 찾습니다. 그래서 닫히는 중인 핸들의 레거시 객체를 부르지 않고, 없거나 다른 종류면 레거시 메서드를
 // 부르기 전에 404입니다.
@@ -39,8 +37,21 @@ public class HandleCalls {
         registry.closeHandle(sessionId, handleId, type, finalizer);
     }
 
-    <H> RunStatus startRun(String sessionId, String handleId, Class<H> type, Function<H, RunSlot> slot,
+    // 실행 슬롯을 RUNNING으로 두고(이미 RUNNING이면 409), 데몬 작업 스레드에서 exclusive 잠금을 잡은 채 레거시 Run을
+    // 부른 뒤 바로 돌아옵니다(202, REQ-7, D-2). Run이 던지면 FAILED·-1이고 예외 메시지·스택 트레이스는 응답에도
+    // 표준 출력·오류에도 쓰지 않습니다(REQ-8).
+    <H> void startRun(String sessionId, String handleId, Class<H> type, Function<H, RunSlot> slotOf,
             ToIntFunction<H> run) {
-        return null;
+        RunSlot slot = concurrent(sessionId, handleId, type, slotOf);
+        slot.begin();
+        Thread worker = new Thread(() -> {
+            try {
+                slot.finish(exclusive(sessionId, handleId, type, h -> run.applyAsInt(h)));
+            } catch (Throwable e) {
+                slot.fail();
+            }
+        }, "xm-legacy-run");
+        worker.setDaemon(true);
+        worker.start();
     }
 }
