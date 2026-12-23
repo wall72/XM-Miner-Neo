@@ -1276,10 +1276,7 @@ public class XMMinerFrame extends JFrame{
     {
       try
       {
-        FileOutputStream fout = new FileOutputStream(m_graph.m_file);
-        ObjectOutputStream objout = new ObjectOutputStream(fout);
-        m_graph.SetModified(false);
-        objout.writeObject(m_graph);
+        writeProject(m_graph, m_graph.m_file);
         m_fileChooser.rescanCurrentDirectory();
       }
       catch (Exception ioe)
@@ -1293,6 +1290,24 @@ public class XMMinerFrame extends JFrame{
                                         "XM-Miner", JOptionPane.ERROR_MESSAGE);
         }
       }
+    }
+  }
+
+  // @cc:careful m_bModified는 직렬화되는 필드라서(XMGraph.java:35) 쓰기 전에 false로 두어야 저장본에 수정 안 됨이 남습니다.
+  // 쓰기가 실패하면 저장 전 값으로 되돌리고 예외를 다시 던집니다(SPEC-20261223-client-ui-english-dialogs REQ-8, REQ-9, D-6).
+  static void writeProject(XMGraph graph, File file) throws IOException
+  {
+    boolean previous = graph.GetModified();
+    graph.SetModified(false);
+    try (FileOutputStream fout = new FileOutputStream(file);
+         ObjectOutputStream objout = new ObjectOutputStream(fout))
+    {
+      objout.writeObject(graph);
+    }
+    catch (IOException | RuntimeException e)
+    {
+      graph.SetModified(previous);
+      throw e;
     }
   }
 

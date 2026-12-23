@@ -1,8 +1,11 @@
 package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filexscr;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Point;
@@ -52,12 +55,16 @@ class FileSelectPanelTest {
     }
 
     private static FileSelectPanel panel(Path home) throws Exception {
+        return panel(home, new FilePath(new String[] { "" }, ""));
+    }
+
+    private static FileSelectPanel panel(Path home, FilePath selected) throws Exception {
         XMAppHome.prepare(home);
         Files.writeString(home.resolve(XMAppHome.FILES_DIR).resolve("sample.csv"), "a,b\n1,2\n");
         System.setProperty("minerdir", home.toString());
         XMBXNodeFile server = new XMBXNodeFile();
         server.setProjectInfo(new FilePath(new String[] { home + "/xmminer/user/" }, "test"));
-        return new FileSelectPanel(null, null, new Point(0, 0), new FilePath(new String[] { "" }, ""), server.getDirectoryInfo());
+        return new FileSelectPanel(null, null, new Point(0, 0), selected, server.getDirectoryInfo());
     }
 
     // 모델의 루트에서 이름을 따라 내려가 TreePath를 만듭니다.
@@ -102,6 +109,50 @@ class FileSelectPanelTest {
         assertDoesNotThrow(() -> p.jTree_sdir.setSelectionPath(index));
 
         assertEquals(0, p.jTable_sdir.getRowCount());
+    }
+
+    // SPEC-20261223-client-ui-english-dialogs AC-6
+    // 서버 트리 선택이 지워져도 예외 없이 지금 보이는 폴더 목록을 그대로 둡니다.
+    @Test
+    void clearingTheServerTreeSelectionKeepsTheListing(@TempDir Path tmp) throws Exception {
+        System.setProperty("user.home", tmp.toString());
+        FileSelectPanel p = panel(tmp.resolve("h"));
+        p.jTree_sdir.setSelectionPath(path(p.jTree_sdir, "DIR0"));
+
+        assertDoesNotThrow(() -> p.jTree_sdir.clearSelection());
+
+        assertEquals(1, p.jTable_sdir.getRowCount());
+        assertEquals("sample.csv", ((JLabel) p.jTable_sdir.getValueAt(0, 0)).getText());
+    }
+
+    // SPEC-20261223-client-ui-english-dialogs AC-6
+    // 트리 선택이 없을 때 목록의 파일을 눌러도 예외가 없고, 선택한 서버 파일은 바뀌지 않습니다.
+    @Test
+    void clickingAFileWithoutATreeSelectionKeepsTheSelectedFile(@TempDir Path tmp) throws Exception {
+        System.setProperty("user.home", tmp.toString());
+        FileSelectPanel p = panel(tmp.resolve("h"));
+        p.jTree_sdir.setSelectionPath(path(p.jTree_sdir, "DIR0"));
+        assertDoesNotThrow(() -> p.jTree_sdir.clearSelection());
+        // 트리 선택이 지워지면 목록 모델을 새로 만들어 행 선택도 풀리므로, 그 뒤에 목록의 파일을 고릅니다.
+        p.jTable_sdir.setRowSelectionInterval(0, 0);
+
+        assertDoesNotThrow(() -> p.jTable_sdir_mouseClicked(null));
+
+        assertNull(p.selectedServerFile);
+        assertFalse(p.jButton_preview.isEnabled(), "고른 파일이 없으면 미리보기를 켜지 않습니다");
+    }
+
+    // SPEC-20261223-client-ui-english-dialogs AC-6
+    // 이미 고른 파일로 다시 열면 그 파일이 선택된 채로 뜹니다.
+    @Test
+    void reopeningWithAnExistingFileSelectsIt(@TempDir Path tmp) throws Exception {
+        System.setProperty("user.home", tmp.toString());
+        FileSelectPanel p = panel(tmp.resolve("h"), new FilePath(new String[] { "DIR0" }, "sample.csv"));
+
+        assertNotNull(p.selectedServerFile);
+        assertArrayEquals(new String[] { "DIR0" }, p.selectedServerFile.path);
+        assertEquals("sample.csv", p.selectedServerFile.filename);
+        assertEquals(0, p.jTable_sdir.getSelectedRow());
     }
 
     @Test

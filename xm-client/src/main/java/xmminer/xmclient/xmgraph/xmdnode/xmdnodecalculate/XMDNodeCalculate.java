@@ -207,7 +207,7 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
 
   public JDialog CreateDialog(JFrame frame)
   {
-    return(new DNodeDialogPrgBar(frame, "데이터 계산(Calculate)", true, this));
+    return(new DNodeDialogPrgBar(frame, "Calculating...", true, this));
   }
 
   public class ThreadProgress implements Runnable {

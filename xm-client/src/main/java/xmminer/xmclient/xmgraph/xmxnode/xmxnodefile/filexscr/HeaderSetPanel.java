@@ -81,7 +81,8 @@ public class HeaderSetPanel extends JPanel {
   JRadioButton jRadio_dEdit = new JRadioButton();
   JTextField jTextField_dPattern = new JTextField();
   JLabel jLabel9 = new JLabel();
-  String tmpfilename = "xnodefilehsp.tmp";
+  // 앱 홈의 사용자 폴더에 둡니다(SPEC-20261223-client-ui-english-dialogs REQ-6, D-5).
+  String tmpfilename = ModifyPanel.tempFilePath("xnodefilehsp.tmp");
   Border border1;
 
   public HeaderSetPanel(CorbaAgent a, XMXNodeFileInfo i) {

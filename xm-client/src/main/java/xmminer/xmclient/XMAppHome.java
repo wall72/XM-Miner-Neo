@@ -1,5 +1,6 @@
 package xmminer.xmclient;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -74,12 +75,19 @@ public final class XMAppHome {
 
     // @cc:careful 레거시 판독기(xm-server XMBXNodeFile)는 Properties.load(InputStream), 곧 ISO-8859-1로 읽습니다.
     // ASCII 밖의 문자는 \\uXXXX로 적어야 한글 경로도 그대로 읽힙니다.
+    // \는 Windows에서만 구분자라 /로 바꾸고, POSIX에서는 폴더 이름의 글자이므로 \\로 적어 그대로 읽히게 합니다
+    // (SPEC-20261223-client-ui-english-dialogs REQ-10).
     private static String slashed(Path p) {
-        String s = p.toString().replace('\\', '/');
+        String s = p.toString();
+        if (File.separatorChar == '\\') {
+            s = s.replace('\\', '/');
+        }
         StringBuilder out = new StringBuilder(s.length());
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
-            if (c < 0x20 || c > 0x7e) {
+            if (c == '\\') {
+                out.append("\\\\");
+            } else if (c < 0x20 || c > 0x7e) {
                 out.append(String.format("\\u%04X", (int) c));
             } else {
                 out.append(c);

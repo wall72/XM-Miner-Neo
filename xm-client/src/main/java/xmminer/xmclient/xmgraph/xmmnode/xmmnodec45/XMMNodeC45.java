@@ -259,9 +259,30 @@ public class XMMNodeC45 extends XMMNode implements Serializable
     return m_cGraph;
   }
 
+  // 지운 고정 setSize 값입니다. 대화상자 생성자가 pack() 전에 실패해도 이보다 작게 뜨지 않게 합니다(SPEC-20261223-client-ui-english-dialogs REQ-5).
+  static final int LEGACY_DIALOG_WIDTH = 500;
+  static final int LEGACY_DIALOG_HEIGHT = 420;
+
+  // pack() 크기와 옛 고정 크기 중 큰 쪽을 가로·세로 따로 고릅니다. packed는 바꾸지 않습니다.
+  public static Dimension atLeastLegacyDialogSize(Dimension packed)
+  {
+    return new Dimension(Math.max(packed.width, LEGACY_DIALOG_WIDTH), Math.max(packed.height, LEGACY_DIALOG_HEIGHT));
+  }
+
+  // 연결 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구와 반환값을 확인합니다(SPEC-20261223-client-ui-english-dialogs REQ-3).
+  // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
+  public static java.util.function.BiConsumer<JFrame, String> connectionNotice =
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Initialization Error", JOptionPane.WARNING_MESSAGE);
+
   public int Edit(JFrame frame, XMGraph graph)
   {
-    
+    // 연결되지 않은 노드는 스키마를 읽기 전에 안내하고 끝냅니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
+    if (GetInElement(0, graph) == null)
+    {
+      connectionNotice.accept(frame, "No input node is connected.");
+      return(XMGESTAT_EDIT_NOCHANGE);
+    }
+
     XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
     {
@@ -276,7 +297,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
     m_cGraph=graph;
     
     XMMNodeC45DLG m_pardlg =new XMMNodeC45DLG(frame,"Decision Tree - C45 V1.0",false,this);
-    m_pardlg.setSize(500,420);
+    m_pardlg.setSize(atLeastLegacyDialogSize(m_pardlg.getSize()));
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension dialogSize = m_pardlg.getSize();
     if (dialogSize.height > screenSize.height)
@@ -310,7 +331,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   public JDialog CreateDialog(JFrame frame)
   {
     System.out.println("Prograss Dialog생성");
-    return(new XMDialogGraphElement(frame, this, "C45 진행상황", true));//new XMDialogGraphElement(frame, this, "Graph Element", true)//);
+    return(new XMDialogGraphElement(frame, this, "C45 Learning...", true));//new XMDialogGraphElement(frame, this, "Graph Element", true)//);
   }
 
   // Need Implement

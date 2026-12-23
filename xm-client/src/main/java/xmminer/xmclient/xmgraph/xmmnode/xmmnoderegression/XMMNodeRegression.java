@@ -254,8 +254,30 @@ public class XMMNodeRegression extends XMMNode implements Serializable
 
   transient public boolean m_bEditOK = false;
 
+  // 지운 고정 setSize 값입니다. 대화상자 생성자가 pack() 전에 실패해도 이보다 작게 뜨지 않게 합니다(SPEC-20261223-client-ui-english-dialogs REQ-5).
+  static final int LEGACY_DIALOG_WIDTH = 500;
+  static final int LEGACY_DIALOG_HEIGHT = 400;
+
+  // pack() 크기와 옛 고정 크기 중 큰 쪽을 가로·세로 따로 고릅니다. packed는 바꾸지 않습니다.
+  public static Dimension atLeastLegacyDialogSize(Dimension packed)
+  {
+    return new Dimension(Math.max(packed.width, LEGACY_DIALOG_WIDTH), Math.max(packed.height, LEGACY_DIALOG_HEIGHT));
+  }
+
+  // 연결 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구와 반환값을 확인합니다(SPEC-20261223-client-ui-english-dialogs REQ-3).
+  // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
+  public static java.util.function.BiConsumer<JFrame, String> connectionNotice =
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Initialization Error", JOptionPane.WARNING_MESSAGE);
+
   public int Edit(JFrame frame, XMGraph graph)
   {
+    // 연결되지 않은 노드는 스키마를 읽기 전에 안내하고 끝냅니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
+    // 연결됐지만 앞 노드를 실행하지 않은 경우는 아래 catch의 "Data was not prepared."가 그대로 맡습니다.
+    if (GetInElement(0, graph) == null)
+    {
+      connectionNotice.accept(frame, "No input node is connected.");
+      return(XMGESTAT_EDIT_NOCHANGE);
+    }
     XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
     {
@@ -266,7 +288,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     try
     {
       JDialog dialog = new XMDialogEditMNodeRegression(frame, "Regression V1.0", graph, this, true);
-      dialog.setSize(500, 400);
+      dialog.setSize(atLeastLegacyDialogSize(dialog.getSize()));
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension dialogSize = dialog.getSize();
       if (dialogSize.height > screenSize.height)
@@ -278,6 +300,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     }
     catch (Exception e)
     {
+      e.printStackTrace();
       JOptionPane.showMessageDialog(frame, "Data was not prepared.");
     }
     return(m_bEditOK ? XMGESTAT_EDIT_CRITICALCHANGE : XMGESTAT_EDIT_NOCHANGE);

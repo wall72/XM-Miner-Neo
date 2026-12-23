@@ -9,6 +9,7 @@ import javax.swing.table.TableModel;
 import javax.swing.tree.DefaultMutableTreeNode;
 import java.io.*;
 
+import xmminer.xmclient.XMAppHome;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextable.*;
@@ -20,8 +21,15 @@ public class ModifyPanel extends JPanel {
   JFrame fr = null;
   public CorbaAgent agent = null;
   public XMXNodeFileInfo info = null;
-  final String tmpfilename1 = "xmxnodefile.tmp";
-  final String tmpfilename2 = "xmxnodefile2.tmp";
+  final String tmpfilename1 = tempFilePath("xmxnodefile.tmp");
+  final String tmpfilename2 = tempFilePath("xmxnodefile2.tmp");
+
+  // 임시 파일은 작업 디렉터리가 아니라 앱 홈의 사용자 폴더에 둡니다. 이름은 레거시와 같습니다
+  // (SPEC-20261223-client-ui-english-dialogs REQ-6). minerdir는 프레임보다 먼저 정해집니다(XMAppHome.prepare).
+  static String tempFilePath(String name)
+  {
+      return System.getProperty(XMAppHome.PROPERTY) + "/" + XMAppHome.USER_DIR + "/" + name;
+  }
   public DirectoryType[] serverDirList = null;
 
   private Object[][] data = {{" ", " ", " "},{" ", " ", " "},{" ", " ", " "},{" ", " ", " "},{" ", " ", " "},{" ", " ", " "},{" ", " ", " "}};
