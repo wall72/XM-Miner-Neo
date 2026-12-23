@@ -39,6 +39,12 @@ public class DBLogin_Dialog extends JDialog {
   // Login_info[0]에 남기는 드라이버 이름입니다. 서버는 이 값을 보지 않고 늘 Oracle로 접속합니다(D-3).
   static final String ORACLE_DRIVER = "oracle.jdbc.OracleDriver";
 
+  // New를 누를 때의 URL 틀: 서비스 이름 형식(D-1). SID·기술자 형식도 받습니다.
+  static final String URL_TEMPLATE = "jdbc:oracle:thin:@//127.0.0.1:1521/ORCL";
+
+  // 접속 실패 문구(REQ-4). 드라이버 오류 문구는 URL이나 자격 증명을 담을 수 있어 보이지 않습니다.
+  static final String LOGIN_FAILED = "Could not connect to the database. Check the URL, login ID and password.";
+
   //Constructor
   public DBLogin_Dialog(JFrame frame, String title, boolean modal, DBExt_Client_Module d, String projectname) {
     super(frame, title, modal);
@@ -84,7 +90,7 @@ public class DBLogin_Dialog extends JDialog {
     jTextField1.setMaximumSize(new Dimension(280, 24));
     jTextField1.setMinimumSize(new Dimension(280, 24));
     jTextField1.setPreferredSize(new Dimension(280, 24));
-    jTextField1.setText("");
+    jTextField1.setText(URL_TEMPLATE);
     jLabel3.setBackground(Color.darkGray);
     jLabel3.setFont(new java.awt.Font("Dialog", 1, 12));
     jLabel3.setMaximumSize(new Dimension(69, 18));
@@ -177,6 +183,8 @@ public class DBLogin_Dialog extends JDialog {
     String error = connectAndSave(_DCM, LoginInfo, checkboolean, m_projectname);
     setCursor(oldCursor);
     if(error == null) dispose();
+    // 실패하면 대화상자를 연 채로 영문 오류를 보입니다(SPEC-20261223-oracle19c-only REQ-4).
+    else JOptionPane.showMessageDialog(this, error, "DB Login", JOptionPane.ERROR_MESSAGE);
   }
 
   // 접속하고 성공하면 접속 정보를 메타에 저장합니다. 성공하면 null, 실패하면 오류 문구를 돌려줍니다.
@@ -196,7 +204,7 @@ public class DBLogin_Dialog extends JDialog {
       }
       return null;
     }catch(XNodeDBException xe){
-      return "";
+      return LOGIN_FAILED;
     }
   }
 
@@ -205,7 +213,7 @@ public class DBLogin_Dialog extends JDialog {
   }
 
   void jButton4_actionPerformed(ActionEvent e) {
-    jTextField1.setText("");
+    jTextField1.setText(URL_TEMPLATE);
     jTextField1.setEditable(true);
     jTextField2.setText("");
     jTextField2.setEditable(true);
