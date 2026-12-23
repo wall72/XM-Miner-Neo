@@ -1,11 +1,16 @@
 package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio;
 import java.io.*;
+import java.nio.charset.Charset;
+import java.util.Arrays;
 
+// 미리보기 줄은 원본 판별 결과(UTF-8 또는 CP949)로 풉니다. 예전에는 다음 줄이 KSC5601, 이전 줄이 Latin-1로
+// 고정되어 있었습니다(SPEC-20261223-file-data-encoding REQ-6).
 public class PointAccessFileReader {
 
   RandomAccessFile datafile;
 	FileIndex findex;
 	int numberOfLines;
+	Charset charset;
 
 	public PointAccessFileReader(String datafilename, int numOfLines)
 	{
@@ -13,6 +18,7 @@ public class PointAccessFileReader {
 		  datafile = new RandomAccessFile(datafilename, "r");
       findex = new FileIndex(datafile.getFilePointer());
 		  numberOfLines = numOfLines;
+		  charset = SourceCharset.detect(datafilename);
     } catch (FileNotFoundException e) {}
     catch (IOException e) {}
 	}
@@ -23,9 +29,11 @@ public class PointAccessFileReader {
 		  datafile = new RandomAccessFile(datafilename, "r");
 		  findex = fi;
 		  numberOfLines = numOfLines;
+		  charset = SourceCharset.detect(datafilename);
 
 //      datafile.seek(fi.current);
     } catch (FileNotFoundException e) {}
+    catch (IOException e) {}
 	}
 
 	public String[] readNextLines()
@@ -38,8 +46,10 @@ public class PointAccessFileReader {
               long pos = findex.getLastIndex();
 //              System.out.println("next pos : " + pos);
               datafile.seek(pos);
-		        for (i=0; i<numberOfLines; i++) { 
-                  lines[i] = new String(datafile.readLine().getBytes("8859_1"), "KSC5601");
+		        for (i=0; i<numberOfLines; i++) {
+                  lines[i] = SourceCharset.readLine(datafile, charset);
+                  // 파일 끝: 읽은 줄까지만 돌려줍니다(예전 NullPointerException 처리와 같습니다).
+                  if (lines[i] == null) return Arrays.copyOf(lines, i);
               }
               findex.addNewIndex(datafile.getFilePointer());
           } catch (IOException e) {
@@ -48,21 +58,23 @@ public class PointAccessFileReader {
           		String[] tlines = new String[i];
           		for (int j=0; j<i; j++) tlines[j] = lines[j];
           		return tlines;
-          } 
+          }
       } else {
           try {
               long pos = findex.getNextIndex();
 //              System.out.println("next pos : " + pos);
               datafile.seek(pos);
-		        for (i=0; i<numberOfLines; i++)
-                  lines[i] = new String(datafile.readLine().getBytes("8859_1"), "KSC5601");
+		        for (i=0; i<numberOfLines; i++) {
+                  lines[i] = SourceCharset.readLine(datafile, charset);
+                  if (lines[i] == null) return Arrays.copyOf(lines, i);
+              }
           } catch (IOException e) {
           		System.out.println(e.getMessage());
           } catch (NullPointerException e) {
           		String[] tlines = new String[i];
           		for (int j=0; j<i; j++) tlines[j] = lines[j];
           		return tlines;
-          } 
+          }
       }
 
       return lines;
@@ -76,7 +88,7 @@ public class PointAccessFileReader {
               long pos = findex.getPreviousIndex();
               System.out.println("prev pos : " + pos);
               datafile.seek(pos);
-		          for (int i=0; i<numberOfLines; i++)   lines[i] = datafile.readLine();
+		          for (int i=0; i<numberOfLines; i++)   lines[i] = SourceCharset.readLine(datafile, charset);
           } catch (IOException e) {}
 
 
