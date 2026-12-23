@@ -1,9 +1,16 @@
 package xmminer.xmclient.xmgraph;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.awt.HeadlessException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+import javax.swing.JFrame;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,21 +28,48 @@ import xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.XMMNodeSequenceRule;
 // 입력(출력을 쓰는 노드는 출력도)이 연결되지 않은 노드의 Edit는 NPE 없이 안내 메시지로 갑니다.
 // 테스트 JVM은 headless라서 안내 JOptionPane이 HeadlessException을 던지는 것이 안내 경로에 닿았다는 표시입니다.
 // 앱 홈과 프로젝트 파일은 늘 @TempDir 아래에 둡니다.
+// SPEC-20261223-client-ui-english-dialogs AC-2 REQ-3
+// ...Recorded 테스트는 노드의 connectionNotice를 기록기로 바꿔 끼워 영문 안내 문구와 XMGESTAT_EDIT_NOCHANGE 반환을 직접 확인합니다.
 class XMNodeConnectionGuardTest {
+
+    private static final String NO_INPUT = "No input node is connected.";
+    private static final String NO_OUTPUT = "No output node is connected.";
 
     @TempDir
     Path tmp;
 
     private String previousMinerdir;
 
+    private final List<String> notices = new ArrayList<>();
+    private final BiConsumer<JFrame, String> recorder = (owner, message) -> notices.add(message);
+
+    private BiConsumer<JFrame, String> associationNotice;
+    private BiConsumer<JFrame, String> sequenceNotice;
+    private BiConsumer<JFrame, String> neuralNotice;
+    private BiConsumer<JFrame, String> samplingNotice;
+    private BiConsumer<JFrame, String> columnSelectNotice;
+    private BiConsumer<JFrame, String> dataQueryNotice;
+
     @BeforeEach
     void setMinerdir() {
         previousMinerdir = System.getProperty("minerdir");
         System.setProperty("minerdir", tmp.toString());
+        associationNotice = XMMNodeAssociationRule.connectionNotice;
+        sequenceNotice = XMMNodeSequenceRule.connectionNotice;
+        neuralNotice = XMMNodeNeuralNetwork.connectionNotice;
+        samplingNotice = XMDNodeSampling.connectionNotice;
+        columnSelectNotice = XMDNodeColumnSelect.connectionNotice;
+        dataQueryNotice = XMDNodeDataQuery.connectionNotice;
     }
 
     @AfterEach
     void restoreMinerdir() {
+        XMMNodeAssociationRule.connectionNotice = associationNotice;
+        XMMNodeSequenceRule.connectionNotice = sequenceNotice;
+        XMMNodeNeuralNetwork.connectionNotice = neuralNotice;
+        XMDNodeSampling.connectionNotice = samplingNotice;
+        XMDNodeColumnSelect.connectionNotice = columnSelectNotice;
+        XMDNodeDataQuery.connectionNotice = dataQueryNotice;
         if (previousMinerdir == null) {
             System.clearProperty("minerdir");
         } else {
@@ -67,6 +101,90 @@ class XMNodeConnectionGuardTest {
         arc.m_toNode = node;
         g.AddArc(arc);
         assertThrows(HeadlessException.class, () -> node.Edit(null, g));
+    }
+
+    // 안내 기록기를 끼운 노드 하나만 있는 그래프: 입력 안내 한 번과 변경 없음이 나와야 합니다.
+    private void assertRecordedWithoutInput(XMNode node) {
+        XMGraph g = graph();
+        g.AddNode(node);
+        int result = assertDoesNotThrow(() -> node.Edit(null, g));
+        assertEquals(XMGraphElement.XMGESTAT_EDIT_NOCHANGE, result);
+        assertEquals(List.of(NO_INPUT), notices);
+    }
+
+    // 안내 기록기를 끼운 노드에 입력만 이어진 그래프: 출력 안내 한 번과 변경 없음이 나와야 합니다.
+    private void assertRecordedWithoutOutput(XMNode node) {
+        XMGraph g = graph();
+        XMVNode input = new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL);
+        g.AddNode(input);
+        g.AddNode(node);
+        XMSArc arc = new XMSArc(XMGraphElement.XMGESTAT_SARC_NORMAL);
+        arc.m_fromNode = input;
+        arc.m_toNode = node;
+        g.AddArc(arc);
+        int result = assertDoesNotThrow(() -> node.Edit(null, g));
+        assertEquals(XMGraphElement.XMGESTAT_EDIT_NOCHANGE, result);
+        assertEquals(List.of(NO_OUTPUT), notices);
+    }
+
+    @Test
+    void associationRuleWithoutInputRecorded() {
+        XMMNodeAssociationRule.connectionNotice = recorder;
+        assertRecordedWithoutInput(new XMMNodeAssociationRule(XMGraphElement.XMGESTAT_MNODE_ASSOCIATIONRULE));
+    }
+
+    @Test
+    void sequenceRuleWithoutInputRecorded() {
+        XMMNodeSequenceRule.connectionNotice = recorder;
+        assertRecordedWithoutInput(new XMMNodeSequenceRule(XMGraphElement.XMGESTAT_MNODE_SEQUENCERULE));
+    }
+
+    @Test
+    void neuralNetworkWithoutInputRecorded() {
+        XMMNodeNeuralNetwork.connectionNotice = recorder;
+        assertRecordedWithoutInput(new XMMNodeNeuralNetwork(XMGraphElement.XMGESTAT_MNODE_NEURALNETWORK));
+    }
+
+    @Test
+    void neuralNetworkWithoutOutputRecorded() {
+        XMMNodeNeuralNetwork.connectionNotice = recorder;
+        assertRecordedWithoutOutput(new XMMNodeNeuralNetwork(XMGraphElement.XMGESTAT_MNODE_NEURALNETWORK));
+    }
+
+    @Test
+    void samplingWithoutInputRecorded() {
+        XMDNodeSampling.connectionNotice = recorder;
+        assertRecordedWithoutInput(new XMDNodeSampling(XMGraphElement.XMGESTAT_DNODE_SAMPLING));
+    }
+
+    @Test
+    void samplingWithoutOutputRecorded() {
+        XMDNodeSampling.connectionNotice = recorder;
+        assertRecordedWithoutOutput(new XMDNodeSampling(XMGraphElement.XMGESTAT_DNODE_SAMPLING));
+    }
+
+    @Test
+    void columnSelectWithoutInputRecorded() {
+        XMDNodeColumnSelect.connectionNotice = recorder;
+        assertRecordedWithoutInput(new XMDNodeColumnSelect(XMGraphElement.XMGESTAT_DNODE_COLUMNSELECT));
+    }
+
+    @Test
+    void columnSelectWithoutOutputRecorded() {
+        XMDNodeColumnSelect.connectionNotice = recorder;
+        assertRecordedWithoutOutput(new XMDNodeColumnSelect(XMGraphElement.XMGESTAT_DNODE_COLUMNSELECT));
+    }
+
+    @Test
+    void dataQueryWithoutInputRecorded() {
+        XMDNodeDataQuery.connectionNotice = recorder;
+        assertRecordedWithoutInput(new XMDNodeDataQuery(XMGraphElement.XMGESTAT_DNODE_DATAQUERY));
+    }
+
+    @Test
+    void dataQueryWithoutOutputRecorded() {
+        XMDNodeDataQuery.connectionNotice = recorder;
+        assertRecordedWithoutOutput(new XMDNodeDataQuery(XMGraphElement.XMGESTAT_DNODE_DATAQUERY));
     }
 
     @Test
