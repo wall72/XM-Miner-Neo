@@ -2,9 +2,9 @@
 id: SPEC-20261223-rest-foundation
 title: "REST 기반: xm-api 계약 모듈, Spring Boot 4.2.1 내장 서버 골격, 세션 레지스트리, java.net.http 클라이언트"
 status: approved
-revision: 3
+revision: 4
 created: 2026-12-23
-approval: {by: user, at: 2026-12-23, basis: "개정 3판: 모두 지금 (Recommended)", digest: "sha256:d721922f133f41bc3140f94a79c60a2673aa5f4146bbc2682cf457e37c195800"}
+approval: {by: user, at: 2026-12-23, basis: "개정 4판: 지금 고침 (Recommended)", digest: "sha256:894367238476778459156b573ef5f44eceb51ad442c2627cba4a543aa540cefa"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -58,12 +58,12 @@ C8~C11이 노드를 하나씩 HTTP로 옮길 수 있도록 노드는 하나도 �
 모든 명령은 저장소 루트에서 실행합니다. `$G`는 `JAVA_HOME=$HOME/.sdkman/candidates/java/current ./gradlew --no-daemon`, `<base>`는 `24546399d7bd86bdb4bae3b60218f9de27e52292`, `<S>`는 저장소 밖 스크래치 폴더(먼저 만들어 둠)입니다. 테스트는 루프백 외의 네트워크를 쓰지 않고, 실제 앱 홈을 쓰지 않습니다. 토큰과 예외 메시지 대신 테스트 전용 센티널 문자열을 씁니다.
 
 - AC-1 (REQ-1): `xm-api`가 독립 모듈이다 · verify: `grep -c 'xm-api' settings.gradle.kts` → `1`; `$G :xm-api:dependencies --configuration runtimeClasspath | grep -cE '^[+\\]---'` → `0`; `$G :xm-api:build` → exit 0
-- AC-2 (REQ-2, REQ-3, REQ-6): 내장 서버가 루프백에만 뜬다 · verify: `$G :xm-server:test --tests '*XmServerLaunchTest'` → exit 0(바인딩 주소 `127.0.0.1`, 포트가 0이 아님, 기본 URL 형식, 시작 실패 경로의 영문 예외와 캡처한 stdout·stderr에 토큰 센티널 없음, 31바이트 이하 토큰 거절, 시작 뒤 `java.awt.headless`가 시작 전 값과 같음, 시스템 속성 `server.address=0.0.0.0`·`xm.server.max-body-bytes`·`logging.level.root=TRACE`와 작업 폴더 `application.properties`·`config/application.properties`를 줘도 바인딩·한도·로그 수준이 바뀌지 않고 토큰 센티널이 출력되지 않음; 수정 전 레드 기록)
+- AC-2 (REQ-2, REQ-3, REQ-6): 내장 서버가 루프백에만 뜬다 · verify: `$G :xm-server:test --tests '*XmServerLaunchTest'` → exit 0(바인딩 주소 `127.0.0.1`, 포트가 0이 아님, 기본 URL 형식, 시작 실패 경로의 영문 예외와 캡처한 stdout·stderr에 토큰 센티널 없음, 31바이트 이하 토큰 거절, 시작 뒤 `java.awt.headless`가 시작 전 값과 같음, 시스템 속성 `server.address=0.0.0.0`·`xm.server.max-body-bytes`·`logging.level.root=TRACE`·`java.util.logging.config.file`(coyote를 ALL로 켜는 파일)·`org.springframework.boot.logging.LoggingSystem=none`와 작업 폴더 `application.properties`·`config/application.properties`(`spring.config.location`에 `file:` 위치가 없음을 고정)를 줘도 바인딩·한도·로그 수준이 바뀌지 않고 토큰 센티널이 출력되지 않음; 수정 전 레드 기록)
 - AC-3 (REQ-4, REQ-5, REQ-6): health와 접근 검사 · verify: `$G :xm-server:test --tests '*HealthEndpointTest' --tests '*LocalAccessFilterTest'` → exit 0(200과 JSON, 토큰 없음·틀린 토큰 401, `Host: evil.example`·Host 없음 403, 토큰 없는 `TRACE`·`OPTIONS`·`GET /error`·없는 경로는 401과 `ErrorResponse`, 토큰 있는 `TRACE`는 405 `ErrorResponse`, 거절할 때 컨트롤러 호출 0회, 캡처한 stdout·stderr에 토큰 센티널 없음; 수정 전 레드 기록)
 - AC-4 (REQ-5): 크기와 형식 제한 · verify: `$G :xm-server:test --tests '*RequestLimitTest'` → exit 0(8 MiB+1 본문 413, Content-Length 없는 chunked 초과 본문 413, `text/plain`·`application/x-java-serialized-object`·`application/jsonx` 415(아무 형식이나 받는 테스트 전용 엔드포인트로 필터가 거절함을 확인), 거절할 때 역직렬화 0회); `git grep -n -a -E 'ObjectInputStream|x-java-serialized|activateDefaultTyping' HEAD -- xm-api/src/main xm-server/src/main/java/xmminer/xmserver/rest xm-client/src/main/java/xmminer/xmclient/rest; test $? -eq 1`
 - AC-5 (REQ-7, REQ-8): 세션 · verify: `$G :xm-server:test --tests '*SessionEndpointTest'` → exit 0(ID 22자 이상, ID 1만 개 중복 없음, 알 수 없음·닫힘 404, 한도 초과 429, 거절할 때 공급자 호출 0회; 수정 전 레드 기록)
 - AC-6 (REQ-9): 레지스트리 동시성 · verify: `$G :xm-server:test --tests '*SessionRegistryTest'` → exit 0(스레드 8개 × 200회 `exclusive`의 최대 동시 진입 1, `exclusive`가 막혀 있는 동안 `concurrent`가 1초 안에 끝남; 잠금을 없앤 변이가 잡히는지 기록)
-- AC-7 (REQ-10): 오류 매핑 · verify: `$G :xm-server:test --tests '*ApiErrorHandlerTest'` → exit 0(센티널 메시지 예외의 응답이 `{"code":"INTERNAL","message":"Internal server error"}`, 응답 본문과 캡처한 stdout·stderr에 센티널과 `at xmminer.` 없음, 원시 소켓으로 보낸 잘못된 요청 줄·제어 문자가 든 토큰 헤더의 센티널이 stdout·stderr에 없음; 수정 전 레드 기록)
+- AC-7 (REQ-10): 오류 매핑 · verify: `$G :xm-server:test --tests '*ApiErrorHandlerTest'` → exit 0(센티널 메시지 예외의 응답이 `{"code":"INTERNAL","message":"Internal server error"}`, 응답 본문과 캡처한 stdout·stderr에 센티널과 `at xmminer.` 없음, 원시 소켓으로 보낸 잘못된 요청 줄·제어 문자가 든 토큰 헤더의 센티널이 stdout·stderr에 없음, 필터 밖으로 빠진 예외(테스트 전용 필터)의 센티널 메시지와 `at xmminer.`이 stdout·stderr에 없음, 토큰 있는 `GET /api/v1/../../<센티널>`의 센티널이 stdout·stderr에 없음, Tomcat 수준 400·414·417·501·505가 모두 고정 JSON(`Tomcat`·HTML 없음), `ApiError.forStatus`의 대응 없는 4xx는 `BAD_REQUEST`; 수정 전 레드 기록)
 - AC-8 (REQ-11, REQ-12): 클라이언트 · verify: `$G :xm-client:test --tests '*XmApiClientTest'` → exit 0(내장 서버 health 성공, 401은 `XmApiException(401, "UNAUTHORIZED")`, 응답하지 않는 소켓은 요청 타임아웃 2초 설정에서 10초 안에 `UNAVAILABLE`, 닫힌 포트 `UNAVAILABLE`, 인터럽트 뒤 인터럽트 상태 유지; 수정 전 레드 기록)
 - AC-9 (REQ-2): 의존성 · verify: `$G :xm-server:dependencies --configuration runtimeClasspath | grep -c 'org.springframework.boot:spring-boot-starter-webmvc'` → `1` 이상, 같은 출력의 `grep -c actuator` → `0`, `grep -c '^junit = "6.1.3"' gradle/libs.versions.toml` → `1`, 같은 출력에 `org.junit` 버전 충돌 표시(`->`로 6.1.3이 아닌 값) 없음
 - AC-10 (REQ-1, REQ-2): 전체 빌드와 배포본 · verify: `$G build --rerun-tasks` → exit 0; `git diff --name-only <base>..HEAD -- xm-server/src/test/resources/golden xmfiles xm-core | wc -l` → `0`; `$G :xm-client:installDist` 뒤 `xm-client/build/install/xm-client/lib/xm-server.jar`가 있음(C5 AC-7 유지); `env -C <S> JAVA_OPTS=-Dminerdir=<S>/h timeout 15 <repo>/xm-client/build/install/xm-client/bin/xm-client; echo $?` → `124`; `grep -cF 'Apache License' NOTICE` → `1` 이상, `licenses/APACHE-2.0.txt` 있음, `licenses/tomcat-NOTICE.txt`가 Tomcat jar 안의 `META-INF/NOTICE`와 `cmp` 0; `grep -ciE 'logback' NOTICE`·`grep -ciE 'slf4j' NOTICE`·`grep -ciE 'jakarta.annotation' NOTICE` → 각각 `1` 이상이고, `installDist`의 `lib/`에 있는 외부 jar마다 NOTICE에 이름이 있음(Apache-2.0이 아닌 jar는 `licenses/`의 원문 파일을 가리킴); `git status --porcelain --untracked-files=all -- . ':(exclude).claude' ':(exclude).moai/manifests/claude-settings.json' | wc -l` → `0`; 상위 AC-4 grep → exit 1; `git check-attr text whitespace -- licenses/APACHE-2.0.txt licenses/jakarta.annotation-NOTICE.md`의 값이 모두 `unset`이고, `licenses/`의 모든 파일이 HEAD blob과 작업 파일에서 같은 바이트(`git ls-files licenses | while read f; do git cat-file -p HEAD:$f | cmp -s - $f || echo $f; done | wc -l` → `0`)
@@ -90,9 +90,10 @@ C7에는 화면이 바뀌는 곳이 없어서 사용자 화면 확인 AC를 두�
 9. `ApiErrorHandler`(`@RestControllerAdvice`)와 기본 오류 응답 정리.
 10. `XmApiClient`, `XmApiException`(Jackson 3 `JsonMapper`, 기본 타임아웃 연결 2초·요청 30초).
 11. `NOTICE`와 `licenses/`(Tomcat jar의 `META-INF/NOTICE`는 바꾸지 않고 꺼냄).
-14. (개정 3판, 전체 감사 `35e4542` PASS 뒤 비차단 지적) 실패하는 테스트를 먼저 커밋합니다(AC-2·AC-3·AC-4·AC-7의 새 항목). `XmServer`는 `headless(false)`가 아니라 시작 전 값을 그대로 두고, 외부 설정 출처를 읽지 않으며, Tomcat `coyote` 요청·파싱 로그를 끕니다. `TRACE`·`OPTIONS`·`/error`·없는 경로를 필터와 `ErrorResponse` 형식으로 묶습니다. `.gitattributes`에 `licenses/* -text -whitespace`를 넣습니다.
-13. (개정 2판) logback·slf4j·jakarta.annotation-api의 고지 절과 라이선스 원문을 넣고, `lib/`의 외부 jar 전부가 NOTICE에 나오는지 확인합니다.
 12. AC-1~AC-10을 실행하고 Result를 적습니다. 남은 일은 상위 Plan 18에 적습니다.
+13. (개정 2판) logback·slf4j·jakarta.annotation-api의 고지 절과 라이선스 원문을 넣고, `lib/`의 외부 jar 전부가 NOTICE에 나오는지 확인합니다.
+14. (개정 3판, 전체 감사 `35e4542` PASS 뒤 비차단 지적) 실패하는 테스트를 먼저 커밋합니다(AC-2·AC-3·AC-4·AC-7의 새 항목). `XmServer`는 `headless(false)`가 아니라 시작 전 값을 그대로 두고, 외부 설정 출처를 읽지 않으며, Tomcat `coyote` 요청·파싱 로그를 끕니다. `TRACE`·`OPTIONS`·`/error`·없는 경로를 필터와 `ErrorResponse` 형식으로 묶습니다. `.gitattributes`에 `licenses/* -text -whitespace`를 넣습니다.
+15. (개정 4판, 증분 감사 `554f0d5` PASS 뒤 비차단 지적) 실패하는 테스트를 먼저 커밋합니다. JUL 로거 `org.apache.coyote`(와 하위)에 레벨 OFF를 직접 주고 핸들러를 정리해 Boot LoggingSystem이 없거나 JVM 로깅 옵션을 줘도 요청 줄·헤더가 나가지 않게 합니다. 필터 밖으로 빠진 예외의 Tomcat `StandardWrapperValve` ERROR 로그(메시지·스택)와 Spring 정적 리소스 처리의 요청 경로 WARN 로그를 끕니다. 501·505·414·417 JSON 밸브, `ApiError.forStatus`의 4xx 대체값, 작업 폴더 `file:` 설정 위치를 고정하는 테스트를 더합니다.
 
 ## Risks
 
@@ -123,6 +124,7 @@ C7에는 화면이 바뀌는 곳이 없어서 사용자 화면 확인 AC를 두�
 | D-11 | Apache-2.0 고지를 이번에 `NOTICE`와 `licenses/`에 넣는다 | 사용자 답(Interview Q3) | C12로 미룬다 |
 | D-13 | Apache-2.0이 아닌 배포 라이브러리(logback, slf4j, jakarta.annotation-api)도 C7에서 고지한다 | 사용자 답(Interview Q4) | C12로 미룬다 |
 | D-14 | 전체 감사의 비차단 지적(headless, 외부 설정, Tomcat 로그, 필터 밖 경로, 테스트 공백 3개, 라이선스 줄 끝)을 C7에서 고친다 | 사용자 답(Interview Q5) | 후속 작업으로 미룬다 |
+| D-15 | 증분 감사의 비차단 지적(JVM 로깅 옵션의 coyote 로그, 필터 밖 예외 로그, 정적 리소스 경로 WARN, 테스트 공백 3개, Plan 번호)을 C7에서 고친다 | 사용자 답(Interview Q6) | 후속 작업으로 미룬다 |
 | D-12 | 클라이언트 기본 타임아웃은 연결 2초, 요청 30초로 둔다 | 루프백 전제, 긴 실행은 C8 폴링 | 값을 바꾼다 |
 
 ## Interview
@@ -132,6 +134,7 @@ C7에는 화면이 바뀌는 곳이 없어서 사용자 화면 확인 AC를 두�
 - Q3: Spring·Tomcat·Jackson(Apache-2.0) 고지는? → A: 이번에 넣기 (Recommended)
 - Q4: 배포본의 logback(EPL-1.0/LGPL-2.1)·slf4j(MIT)·jakarta.annotation-api(EPL-2.0/GPL-2.0+CPE) 고지는? → A: C7에서 함께 고지 (Recommended)
 - Q5: 전체 감사의 비차단 지적(headless, 외부 설정, Tomcat 로그, 필터 밖 경로, 테스트 3개, `.gitattributes`)을 머지 전에 고칠까? → A: 모두 지금 (Recommended)
+- Q6: 증분 감사의 비차단 지적 7개(JVM 로깅 옵션의 토큰 로그, 필터 밖 예외 로그, 비정상 경로 WARN, 테스트 3개, Plan 번호)를 머지 전에 고칠까? → A: 지금 고침 (Recommended)
 
 ## Result
 
