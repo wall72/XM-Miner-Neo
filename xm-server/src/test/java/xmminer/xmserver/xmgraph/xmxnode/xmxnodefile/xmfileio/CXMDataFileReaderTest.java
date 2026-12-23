@@ -1,6 +1,7 @@
 package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -59,5 +60,29 @@ class CXMDataFileReaderTest {
     void missingRowsAreFilledWithEmptyValues() throws IOException {
         assertEquals(List.of(List.of("홍길동", "서울"), List.of("", "")),
                 read("홍길동,서울\n", ",", 2, 2));
+    }
+
+    // 마지막 줄 바꿈이 없어도 마지막 줄의 마지막 열까지 나눕니다.
+    @Test
+    void lastLineWithoutNewlineIsSplit() throws IOException {
+        assertEquals(List.of(List.of("이름", "도시"), List.of("홍길동", "서울")),
+                read("이름,도시\n홍길동,서울", ",", 2, 2));
+    }
+
+    // 빈 구분자는 열을 셀 수 없으므로 영문 메시지의 IllegalArgumentException으로 끝납니다(레거시는 AIOOBE).
+    @Test
+    void emptyDelimiterIsRejected() throws IOException {
+        Path file = tmp.resolve("src.csv");
+        Files.write(file, "가,나\n".getBytes(StandardCharsets.UTF_8));
+
+        CXMDataFileReader counting = new CXMDataFileReader(file.toString(), "");
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, counting::calNumberOfColumns);
+        assertEquals("Column delimiter is empty.", e.getMessage());
+
+        CXMDataFileReader reading = new CXMDataFileReader(file.toString(), "");
+        reading.setNumberOfColumns(2);
+        e = assertThrows(IllegalArgumentException.class, () -> reading.readRows(1));
+        assertEquals("Column delimiter is empty.", e.getMessage());
+        reading.close();
     }
 }
