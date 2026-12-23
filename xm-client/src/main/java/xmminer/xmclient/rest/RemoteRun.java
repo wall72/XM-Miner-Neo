@@ -37,9 +37,12 @@ final class RemoteRun {
         boolean interrupted = false;
         try {
             RunStatus s = handle.call(ApiPaths.RUN, body, RunStatus.class, XmRemote.SHORT_CALL);
+            long delay = POLL_START_MILLIS;
             while (RunStates.RUNNING.equals(s.state())) {
                 try {
-                    sleeper.sleep(POLL_START_MILLIS);
+                    sleeper.sleep(delay);
+                    // 실행마다 POLL_START_MILLIS에서 시작해 두 배씩 늘리고 POLL_MAX_MILLIS에서 멈춥니다(D-14, 감사 N4).
+                    delay = Math.min(delay * 2, POLL_MAX_MILLIS);
                 } catch (InterruptedException e) {
                     // 레거시 Run은 인터럽트로 끝나지 않습니다. 끝난 뒤 인터럽트 상태를 되돌립니다.
                     interrupted = true;
