@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261223-oracle19c-only
 title: "DB X노드 Oracle 19c 전용(ojdbc17), MS-SQL 제거, 자격 증명·값 출력 제거, 바인딩과 식별자 대조"
-status: approved
+status: completed
 revision: 2
 created: 2026-12-23
 approval: {by: user, at: 2026-12-23, basis: "개정 2판: 세 가지 모두 지금 (Recommended)", digest: "sha256:01c748c3bdf49daf190aab0d1355fc6c8d9f8231b76fb75856b7b0dfe85f6b3e"}
