@@ -143,7 +143,7 @@ parent: SPEC-20261222-java21-gradle-migration
 - AC-8: met — `DBCharsetPassThroughTest` 3개 통과(수정 전 레드: `???`, `sys.props$` 질의, null).
 - AC-9: met — README `Oracle 19c` 2줄·`MS-SQL|SQL Server` 0줄, NOTICE `ojdbc17` 2줄, `licenses/FUTC-ojdbc.txt`가 jar 안 `META-INF/license.txt`와 `cmp` 0.
 - AC-10: met — `build --rerun-tasks` exit 0(테스트: core 1, server 92, client 112, 실패 0), 골든·`xmfiles`·`xm-core` 리소스 diff 0, 작업 트리 깨끗함, 상위 AC-4 grep rc 1.
-- AC-11: pending — 사용자 화면 확인 대기.
+- AC-11: met — 2026-12-23 사용자 답 "모두 Pass": (1) 드라이버 줄 `Oracle` 고정 표시, (2) New의 URL 틀 `jdbc:oracle:thin:@//127.0.0.1:1521/ORCL`, (3) 닫힌 포트 URL과 테스트용 ID·비밀번호로 영문 오류가 뜨고 대화상자가 남음, (5) 취소하면 닫힘. (4) 실행 로그(2줄)에서 그 테스트 ID·비밀번호·URL과 `jdbc:oracle`의 `grep -c`가 모두 0, 예외 0줄. 남은 한 줄은 새 노드의 메타 파일이 아직 없다는 기존 안내(`CXMMetaDataReader : fileOpen_error=…xnodedb.meta`)입니다. 테이블 목록 이후 단계는 실제 DB가 없어 확인하지 못했습니다.
 
 개정 2판(전체 감사 `268b37f` PASS 뒤 비차단 지적 3개, D-10): head `8aa0936c16c602e75534a8407f43e8473114b2f1`. 커밋: `9c49053` 실패하는 테스트(수정 전 exit 1, 19개 중 11개 어서션 실패: `DBDriverMessageTest` 9/9에서 예외·출력에 센티널 드라이버 메시지, `DBExtractTest` 쓰기 실패 2개 `expected: <-1> but was: <0>`; `fullTableViewBindsRowNumbers`는 이미 맞는 동작을 고정하므로 수정 전에도 통과), `28424a2` runner 쓰기 실패 → -1(`CXMDBExtractRunner`가 -1을 돌려주고 `ora_sqlExeEnd`가 음수면 `JavaException`), `8aa0936` 드라이버 메시지 대신 `DB error (code N, SQLState S)`(`dbError`·`safeMessage`, `createStmtQuery`·`preparedQuery`의 포장과 출력 지점 전부, `CXMDBConn.dbDisConnect`, 호출되지 않는 `CXMDBInfoManager` 포함).
 
