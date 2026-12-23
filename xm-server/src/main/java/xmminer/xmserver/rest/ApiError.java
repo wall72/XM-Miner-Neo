@@ -11,6 +11,7 @@ enum ApiError {
     FORBIDDEN_HOST(403, ErrorCodes.FORBIDDEN_HOST, "Host not allowed"),
     NOT_FOUND(404, ErrorCodes.NOT_FOUND, "Not found"),
     METHOD_NOT_ALLOWED(405, ErrorCodes.METHOD_NOT_ALLOWED, "Method not allowed"),
+    NOT_ACCEPTABLE(406, ErrorCodes.NOT_ACCEPTABLE, "Response must be accepted as application/json"),
     PAYLOAD_TOO_LARGE(413, ErrorCodes.PAYLOAD_TOO_LARGE, "Request body too large"),
     UNSUPPORTED_MEDIA_TYPE(415, ErrorCodes.UNSUPPORTED_MEDIA_TYPE, "Content-Type must be application/json"),
     LIMIT_EXCEEDED(429, ErrorCodes.LIMIT_EXCEEDED, "Session or handle limit reached"),

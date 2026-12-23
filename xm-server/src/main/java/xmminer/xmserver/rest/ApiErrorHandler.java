@@ -1,5 +1,6 @@
 package xmminer.xmserver.rest;
 
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -27,20 +28,14 @@ public class ApiErrorHandler {
         if (e instanceof LimitExceededException) {
             return ApiError.LIMIT_EXCEEDED;
         }
-        if (e instanceof HttpMessageNotReadableException || e instanceof TypeMismatchException) {
+        // Tomcat 11은 잘못 인코딩된 쿼리·폼 파라미터를 InvalidParameterException으로 던집니다(개정 3판).
+        if (e instanceof HttpMessageNotReadableException || e instanceof TypeMismatchException
+                || e instanceof InvalidParameterException) {
             return ApiError.BAD_REQUEST;
         }
         if (e instanceof ErrorResponse spring) {
             // Spring MVC 표준 예외(경로 없음, 메서드 불일치 등)는 상태만 따릅니다.
-            int status = spring.getStatusCode().value();
-            for (ApiError candidate : ApiError.values()) {
-                if (candidate.status == status) {
-                    return candidate;
-                }
-            }
-            if (status >= 400 && status < 500) {
-                return ApiError.BAD_REQUEST;
-            }
+            return ApiError.forStatus(spring.getStatusCode().value());
         }
         return ApiError.INTERNAL;
     }
