@@ -1,15 +1,19 @@
 package xmminer.xmclient.rest;
 
+import java.awt.GraphicsEnvironment;
 import java.time.Duration;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
+import javax.swing.JOptionPane;
+
 import xmminer.xmapi.ErrorCodes;
 import xmminer.xmserver.rest.XmServer;
 
 // 앱 시작 때 내장 서버를 띄우고 세션 하나를 엽니다(SPEC-20261223-rest-table-vnode REQ-1, REQ-2, D-7, D-9).
-// 프록시는 connection()으로 클라이언트와 세션 ID를 얻습니다.
+// 토큰은 메모리로만 넘기고 출력하지 않습니다. 실패하면 토큰·예외 원문 없이 고정 영문 메시지만 보입니다.
+// 프록시는 connection()으로 클라이언트와 세션 ID를 얻습니다. JVM이 끝날 때 셧다운 훅이 서버를 멈춥니다.
 public final class XmRemote {
 
     public static final String START_FAILED_MESSAGE = "XM-Miner could not start its local server.";
@@ -29,6 +33,10 @@ public final class XmRemote {
     public record Connection(XmApiClient client, String sessionId) {
     }
 
+    private static volatile Connection current;
+    private static Runnable stopper;
+    private static boolean hookAdded;
+
     private XmRemote() {
     }
 
@@ -38,13 +46,73 @@ public final class XmRemote {
     }
 
     static void startThen(Backend backend, IntConsumer exit, Runnable openFrame) {
+        if (!connect(backend)) {
+            System.err.println(START_FAILED_MESSAGE);
+            if (!GraphicsEnvironment.isHeadless()) {
+                JOptionPane.showMessageDialog(null, START_FAILED_MESSAGE, "XM-Miner", JOptionPane.ERROR_MESSAGE);
+            }
+            exit.accept(1);
+            return;
+        }
         openFrame.run();
     }
 
-    public static Connection connection() {
-        throw new XmApiException(0, ErrorCodes.UNAVAILABLE, "Server unavailable");
+    private static synchronized boolean connect(Backend backend) {
+        if (current != null) {
+            return true;
+        }
+        String baseUrl = null;
+        XmApiClient client = null;
+        try {
+            String token = backend.newToken().get();
+            baseUrl = backend.start().apply(token);
+            client = new XmApiClient(baseUrl, token);
+            String sessionId = client.createSession().id();
+            if (sessionId == null) {
+                throw new IllegalStateException("no session id");
+            }
+            current = new Connection(client, sessionId);
+            stopper = backend.stop();
+            if (!hookAdded) {
+                Runtime.getRuntime().addShutdownHook(new Thread(XmRemote::shutdown, "xm-server-stop"));
+                hookAdded = true;
+            }
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            // 원인에는 토큰이나 설정 값이 실릴 수 있어 쓰지 않습니다(REQ-2).
+            if (client != null) {
+                client.close();
+            }
+            if (baseUrl != null) {
+                try {
+                    backend.stop().run();
+                } catch (RuntimeException ignored) {
+                    // 시작 실패 보고가 먼저입니다.
+                }
+            }
+            return false;
+        }
     }
 
-    public static void shutdown() {
+    public static Connection connection() {
+        Connection c = current;
+        if (c == null) {
+            throw new XmApiException(0, ErrorCodes.UNAVAILABLE, "Server unavailable");
+        }
+        return c;
+    }
+
+    // 클라이언트를 닫고 서버를 멈춥니다. 여러 번 불러도 됩니다(셧다운 훅과 테스트).
+    public static synchronized void shutdown() {
+        Connection c = current;
+        Runnable stop = stopper;
+        current = null;
+        stopper = null;
+        if (c != null) {
+            c.client().close();
+        }
+        if (stop != null) {
+            stop.run();
+        }
     }
 }

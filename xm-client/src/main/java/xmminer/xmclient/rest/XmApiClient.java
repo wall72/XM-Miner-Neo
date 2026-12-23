@@ -62,16 +62,25 @@ public final class XmApiClient implements AutoCloseable {
     }
 
     // 범용 호출과 호출별 요청 타임아웃(SPEC-20261223-rest-table-vnode REQ-5, D-6).
+    // type이 null이면 응답 본문을 읽지 않습니다.
     public <T> T get(String path, Class<T> type, Duration timeout) {
-        return null;
+        return send(request(path, timeout).GET(), type);
     }
 
-    // body가 null이면 본문 없이 보냅니다.
+    // body가 null이면 본문 없이 보냅니다. 있으면 JSON으로 씁니다(배열은 JSON 배열, null은 null).
     public <T> T post(String path, Object body, Class<T> type, Duration timeout) {
-        return null;
+        HttpRequest.Builder builder = request(path, timeout);
+        if (body == null) {
+            builder.POST(HttpRequest.BodyPublishers.noBody());
+        } else {
+            builder.header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(JSON.writeValueAsBytes(body)));
+        }
+        return send(builder, type);
     }
 
     public void delete(String path, Duration timeout) {
+        send(request(path, timeout).DELETE(), null);
     }
 
     private HttpRequest.Builder request(String path) {
