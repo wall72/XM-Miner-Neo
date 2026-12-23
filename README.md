@@ -42,6 +42,7 @@ XM-Miner는 기존의 Mining Tool 과는 차별화 된 비즈니스 영역별, �
 앱은 프로젝트, 작업 파일, 설정을 앱 홈에 둡니다. 기본 위치는 사용자 홈 아래 `.xmminer` 폴더(`~/.xmminer`)이고, 처음 실행할 때 없는 폴더와 파일만 만듭니다.
 
 + `~/.xmminer/xmfiles`: 분석할 CSV 파일을 여기에 둡니다. 파일 X노드 대화상자가 이 폴더를 보여 줍니다.
+  CSV 인코딩은 UTF-8과 CP949(엑셀 'CSV(쉼표로 분리)') 중 하나를 자동으로 판별하고, 파일 앞의 UTF-8 BOM은 무시합니다.
 + `~/.xmminer/xmminer/user`: 프로젝트와 작업 파일
 + `~/.xmminer/xmminer/xmlib/xmlibmeta`: 라이브러리 메타 파일(앱에 든 파일을 복사)
 + `~/.xmminer/environment.properties`: 위 두 폴더(`DIR0`, `DIR1`) 설정

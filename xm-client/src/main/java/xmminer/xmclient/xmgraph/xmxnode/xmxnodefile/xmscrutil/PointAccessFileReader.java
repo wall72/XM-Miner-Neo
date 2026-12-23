@@ -1,12 +1,18 @@
 package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil;
 
 import java.io.*;
+import java.nio.charset.Charset;
 
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.SourceCharset;
+
+// 서버 판독기의 사본입니다. 미리보기 줄은 서버 도우미 SourceCharset의 판별 결과(UTF-8 또는 CP949)로 풉니다.
+// 예전에는 RandomAccessFile.readLine()의 Latin-1 문자열을 그대로 돌려줬습니다(SPEC-20261223-file-data-encoding REQ-6).
 public class PointAccessFileReader {
 
   RandomAccessFile datafile;
 	FileIndex findex;
 	int numberOfLines;
+	Charset charset;
 
 	public PointAccessFileReader(String datafilename, int numOfLines)
 	{
@@ -14,6 +20,7 @@ public class PointAccessFileReader {
 		  datafile = new RandomAccessFile(datafilename, "r");
       findex = new FileIndex(datafile.getFilePointer());
 		  numberOfLines = numOfLines;
+		  charset = SourceCharset.detect(datafilename);
     } catch (FileNotFoundException e) {}
     catch (IOException e) {}
 	}
@@ -24,9 +31,11 @@ public class PointAccessFileReader {
 		  datafile = new RandomAccessFile(datafilename, "r");
 		  findex = fi;
 		  numberOfLines = numOfLines;
+		  charset = SourceCharset.detect(datafilename);
 
 //      datafile.seek(fi.current);
     } catch (FileNotFoundException e) {}
+    catch (IOException e) {}
 	}
 
 	public String[] readNextLines()
@@ -38,7 +47,7 @@ public class PointAccessFileReader {
               long pos = findex.getLastIndex();
               System.out.println("next pos : " + pos);
               datafile.seek(pos);
-		          for (int i=0; i<numberOfLines; i++)   lines[i] = datafile.readLine();
+		          for (int i=0; i<numberOfLines; i++)   lines[i] = SourceCharset.readLine(datafile, charset);
               findex.addNewIndex(datafile.getFilePointer());
           } catch (IOException e) {}
       } else {
@@ -46,7 +55,7 @@ public class PointAccessFileReader {
               long pos = findex.getNextIndex();
               System.out.println("next pos : " + pos);
               datafile.seek(pos);
-		          for (int i=0; i<numberOfLines; i++)   lines[i] = datafile.readLine();
+		          for (int i=0; i<numberOfLines; i++)   lines[i] = SourceCharset.readLine(datafile, charset);
           } catch (IOException e) {}
       }
 
@@ -62,7 +71,7 @@ public class PointAccessFileReader {
               long pos = findex.getPreviousIndex();
               System.out.println("prev pos : " + pos);
               datafile.seek(pos);
-		          for (int i=0; i<numberOfLines; i++)   lines[i] = datafile.readLine();
+		          for (int i=0; i<numberOfLines; i++)   lines[i] = SourceCharset.readLine(datafile, charset);
           } catch (IOException e) {}
 
 

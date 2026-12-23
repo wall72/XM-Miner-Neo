@@ -4,6 +4,7 @@
 package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.filex;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.Hashtable;
 import java.util.TreeSet;
 import java.util.Set;
@@ -11,6 +12,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.ColumnInfoType;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmutil.CXMMetaDataSaver;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.SourceCharset;
 
 public class ExtractRunner 
 {
@@ -120,8 +122,8 @@ public class ExtractRunner
 
 
     		try {
-					FileReader freader = new FileReader(datafilename);
-        			BufferedReader fin = new  BufferedReader(freader);
+					// 원본은 UTF-8 또는 CP949로 판별해 열고 BOM을 건너뜁니다(SPEC-20261223-file-data-encoding REQ-1, REQ-3).
+					BufferedReader fin = SourceCharset.open(datafilename);
 					FileOutputStream fout = new FileOutputStream(outfilepath+"data/"+outputnodename+".data");
 					FileOutputStream foutCidx = new FileOutputStream(outfilepath+"index/"+outputnodename+".cidx");
 					FileOutputStream foutRidx = new FileOutputStream(outfilepath+"index/"+outputnodename+".ridx");
@@ -136,7 +138,8 @@ public class ExtractRunner
         					) {  
 
             				// inBuffer에 한줄을 집어넣는다.
-            				inBuffer = line.getBytes();
+							// arc의 .data는 UTF-8로 씁니다(SPEC-20261223-file-data-encoding REQ-5, D-3).
+							inBuffer = line.getBytes(StandardCharsets.UTF_8);
             				int inLength = inBuffer.length;
             				line = null;
             				sindex = slength = 0;
