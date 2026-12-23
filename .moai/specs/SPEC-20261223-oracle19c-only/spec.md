@@ -151,5 +151,6 @@ parent: SPEC-20261222-java21-gradle-migration
 - AC-5: met — `DBExtractTest` 5개 통과.
 - AC-6: met — `CXMORASQLBindTest` 5개 통과, 따옴표 연결 grep rc 1. 변이 M1(전체 보기 바인딩을 리터럴로)·M2(`rowSet - 1` → `rowSet`)가 잡힘.
 - AC-10: met — `build --rerun-tasks` exit 0(core 1, server 104, client 112, 실패 0), 골든 diff 0, 작업 트리 깨끗함, `git diff --check` 0, `moai trailer-check main..HEAD` ok.
+- 증분 감사(`268b37f..095782b`)의 비차단 지적, 후속 작업 후보: 0행 추출이 성공이라는 경계 테스트 없음(`CXMDataDBModule.java:521`), `safeMessage`의 일반 예외 분기와 `CXMDBConn.dbDisConnect` 메시지를 고정하는 테스트 없음(`:46`, `CXMDBConn.java:64`), runner 실패 때 부분 파일이 남고 스트림이 닫히지 않음(`CXMDBExtractRunner.java:33-37,94-98`, 원래 있던 문제, 이제 실행 결과는 -1).
 - 변이 7개 모두 잡힘(runner `return 0`, 호출부 검사 제거, `dbError`에 메시지 덧붙임, `createStmtQuery`·`preparedQuery`를 `getMessage()`로 되돌림 포함). 실제 Oracle의 오류 코드·SQLState 값은 가짜 `SQLException`(942, 42000)으로만 확인했습니다.
-- 참고(AC 아님): 소문자나 공백이 든 따옴표 식별자로 만든 테이블·열은 이제 거절됩니다(보안 쪽으로 좁힘). 후속 작업 후보: `ora_sqlVerifyCheck`의 공백 없는 `where` 연결, `XMBXNodeDB.ColumnOnlyOnesqlQuery`의 인자 무시, 범위 밖 `CXMDBExtractRunner`가 예외를 삼키고 0을 돌려줌, 클라이언트 `XMXNodeDB.Run`의 `printStackTrace`(지금은 안전한 영문 메시지만 찍힘). 실제 Oracle 19c에서는 확인하지 못했습니다.
+- 참고(AC 아님): 소문자나 공백이 든 따옴표 식별자로 만든 테이블·열은 이제 거절됩니다(보안 쪽으로 좁힘). 후속 작업 후보: `ora_sqlVerifyCheck`의 공백 없는 `where` 연결, `XMBXNodeDB.ColumnOnlyOnesqlQuery`의 인자 무시, 클라이언트 `XMXNodeDB.Run`의 `printStackTrace`(지금은 안전한 영문 메시지만 찍힘). 실제 Oracle 19c에서는 확인하지 못했습니다.
