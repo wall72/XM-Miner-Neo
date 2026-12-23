@@ -51,6 +51,21 @@ public class CXMDataDBModule {
   	}
   }
 
+  // 값(테이블·제약 이름, 행 번호)은 SQL에 잇지 않고 PreparedStatement로 바인딩합니다(SPEC-20261223-oracle19c-only REQ-6).
+  private void preparedQuery(String query, Object... binds) throws JavaException{
+    try{
+      if(_rs != null) _rs.close();
+      if(_stmt != null) _stmt.close();
+      PreparedStatement ps = _Con.prepareStatement(query);
+      _stmt = ps;
+      for(int i = 0; i < binds.length; i++) ps.setObject(i + 1, binds[i]);
+      _rs = ps.executeQuery();
+      _rsmd = _rs.getMetaData();
+    }catch(SQLException e4){
+      throw new JavaException(e4.getMessage());
+    }
+  }
+
   public void ora_sqlVerifyCheck (String sql) throws JavaException{
     try{
       int idx = sql.indexOf("where");
@@ -212,10 +227,10 @@ public class CXMDataDBModule {
   }
 
   public String[] ora_getPKColumn(String tableNames) throws JavaException{
-    String  query = _CDC.getSQLManager().getPKColumns(tableNames);
+    String  query = _CDC.getSQLManager().getPKColumns();
     try{
       _Tables = null;
-      createStmtQuery(query);
+      preparedQuery(query, tableNames);
  	  String val;
 
 	  while(_rs.next()){
@@ -264,8 +279,8 @@ public class CXMDataDBModule {
       return obj;
     }
 
-    String query = _CDC.getSQLManager().getExeSql(getColumnNames(tabName),tableName,sql,_CCT.int2Str(rowSet - 1), _CCT.int2Str(rowUntil));
-    this.createStmtQuery(query);
+    String query = _CDC.getSQLManager().getExeSql(getColumnNames(tabName),tableName,sql);
+    this.preparedQuery(query, rowSet - 1, rowUntil);
 	int k = _rsmd.getColumnCount();
 
     obj = null;
@@ -325,8 +340,8 @@ public class CXMDataDBModule {
         return obj;
       }
 
-      String query = _CDC.getSQLManager().getExeSql(colList,tabList,sql,_CCT.int2Str(rowSet - 1), _CCT.int2Str(rowUntil));
-      this.createStmtQuery(query);
+      String query = _CDC.getSQLManager().getExeSql(colList,tabList,sql);
+      this.preparedQuery(query, rowSet - 1, rowUntil);
       int k = _rsmd.getColumnCount();
 
       obj = null;
@@ -529,11 +544,12 @@ public class CXMDataDBModule {
   }
 
   public String[][] sqlGenPreview(String[] c, String[] d, String str) throws JavaException{
-    String a = _CDC.getSQLManager().getExeSql(c, d, str, "0", "101");
-    int rowCount = this.getRowCount(a);
+    String a = _CDC.getSQLManager().getExeSql(c, d, str);
+    // 1~100번째 행(num > 0 and num < 101)만 가져오므로 행 수는 원래 질의의 행 수와 100 중 작은 값입니다.
+    int rowCount = Math.min(this.getRowCount(str), 100);
 
     try{
-      this.createStmtQuery(a);
+      this.preparedQuery(a, 0, 101);
 
       int k = _rsmd.getColumnCount();
 
@@ -572,10 +588,10 @@ public class CXMDataDBModule {
   }
 
   public String[] ora_getFKTable(String tab_name) throws JavaException{
-    String query = _CDC.getSQLManager().getFKTable(tab_name);
+    String query = _CDC.getSQLManager().getFKTable();
     String[] value;
     try{
-      this.createStmtQuery(query);
+      this.preparedQuery(query, tab_name);
 	  int i = 0;
 	  String tName = "";
 	  String con = "";

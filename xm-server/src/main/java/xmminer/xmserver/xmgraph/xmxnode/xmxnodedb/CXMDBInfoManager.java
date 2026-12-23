@@ -46,8 +46,9 @@ public class CXMDBInfoManager {
   	}
   }
 
+  // 호출되지 않는 클래스라 컴파일될 만큼만 고칩니다(SPEC-20261223-oracle19c-only D-4). 이 질의는 이제 ? 자리를 담습니다.
   public String[] getFKTable(String tab_name) throws JavaException {
-    String query = _CDC.getSQLManager().getFKTable(tab_name);
+    String query = _CDC.getSQLManager().getFKTable();
     try{
       this.createStmtQuery(query);
  	  int i = 0;
