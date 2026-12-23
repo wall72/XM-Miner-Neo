@@ -460,7 +460,8 @@ public class FileSelectPanel extends JPanel {
 //      System.out.println("jTable_sdir_mouseClicked");
       int selectedIndex = jTable_sdir.getSelectedRow();
 		JLabel label = (JLabel) jTable_sdir.getValueAt(selectedIndex,2);
-      if (label.getText().equals("file")) {
+      // 트리 선택이 없으면 고른 파일을 바꾸지 않습니다(SPEC-20261223-client-ui-english-dialogs REQ-7).
+      if (label.getText().equals("file") && jTree_sdir.getSelectionPath() != null) {
           String index = sDirList[selectedServerDirTreeIndex].childnodeNames[selectedIndex];
           selectedServerFileIndex = new Integer(index).intValue();
           selectedServerFile = getSelectedServerFile();
@@ -511,6 +512,8 @@ public class FileSelectPanel extends JPanel {
       int nextIndex = 0;
       // 선택 리스너 안에서는 lead 경로가 아직 null이므로 선택 경로를 씁니다(SPEC-20261222-client-resources-run AC-12 (3)).
       TreePath tpath = jTree_sdir.getSelectionPath();
+      // 선택이 지워지면 지금 보이는 폴더를 그대로 둡니다(SPEC-20261223-client-ui-english-dialogs REQ-7).
+      if (tpath == null) return selectedServerDirTreeIndex;
       Object[] path = tpath.getPath();
       int currentIndex = 0;
       for (int i=1; i<path.length; i++) {
@@ -573,7 +576,9 @@ public class FileSelectPanel extends JPanel {
 
   private FilePath getSelectedServerFile()
   {
-      TreePath tpath = jTree_sdir.getLeadSelectionPath();
+      // 선택이 없으면 null입니다. 부르는 쪽은 선택한 파일을 그대로 둡니다(SPEC-20261223-client-ui-english-dialogs REQ-7).
+      TreePath tpath = jTree_sdir.getSelectionPath();
+      if (tpath == null) return null;
       Object[] p = tpath.getPath();
       String[] path = new String[p.length-1];
       for (int i=0; i<path.length; i++) {

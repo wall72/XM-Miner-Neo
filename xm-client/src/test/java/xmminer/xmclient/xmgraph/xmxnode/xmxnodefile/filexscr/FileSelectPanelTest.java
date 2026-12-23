@@ -3,6 +3,7 @@ package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filexscr;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -131,12 +132,14 @@ class FileSelectPanelTest {
         System.setProperty("user.home", tmp.toString());
         FileSelectPanel p = panel(tmp.resolve("h"));
         p.jTree_sdir.setSelectionPath(path(p.jTree_sdir, "DIR0"));
-        p.jTable_sdir.setRowSelectionInterval(0, 0);
         assertDoesNotThrow(() -> p.jTree_sdir.clearSelection());
+        // 트리 선택이 지워지면 목록 모델을 새로 만들어 행 선택도 풀리므로, 그 뒤에 목록의 파일을 고릅니다.
+        p.jTable_sdir.setRowSelectionInterval(0, 0);
 
         assertDoesNotThrow(() -> p.jTable_sdir_mouseClicked(null));
 
         assertNull(p.selectedServerFile);
+        assertFalse(p.jButton_preview.isEnabled(), "고른 파일이 없으면 미리보기를 켜지 않습니다");
     }
 
     // SPEC-20261223-client-ui-english-dialogs AC-6
