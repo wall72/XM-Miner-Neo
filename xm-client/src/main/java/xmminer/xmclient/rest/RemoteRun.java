@@ -11,13 +11,21 @@ import xmminer.xmapi.RunStatus;
 // 원격 상태가 FAILED이면 레거시 IsRunning이 true로 남아도 false입니다(D-8: 진행 루프가 끝나지 않는 결함을 피함).
 final class RemoteRun {
 
-    static final long POLL_MILLIS = 50;
+    // 폴링 간격의 시작과 상한(D-14).
+    static final long POLL_START_MILLIS = 50;
+    static final long POLL_MAX_MILLIS = 500;
+
+    // 폴링 사이의 대기입니다. 테스트가 대기 시간을 기록할 때 바꿉니다.
+    interface Sleeper {
+        void sleep(long millis) throws InterruptedException;
+    }
 
     private final RemoteHandle handle;
     private volatile boolean localRunning;
 
     // 테스트 전용 지점: 원격 실행이 끝난 것을 본 뒤, Run이 돌아오기 전에 부릅니다.
     volatile Runnable remoteEnded = () -> { };
+    volatile Sleeper sleeper = Thread::sleep;
 
     RemoteRun(RemoteHandle handle) {
         this.handle = handle;
@@ -31,7 +39,7 @@ final class RemoteRun {
             RunStatus s = handle.call(ApiPaths.RUN, body, RunStatus.class, XmRemote.SHORT_CALL);
             while (RunStates.RUNNING.equals(s.state())) {
                 try {
-                    Thread.sleep(POLL_MILLIS);
+                    sleeper.sleep(POLL_START_MILLIS);
                 } catch (InterruptedException e) {
                     // 레거시 Run은 인터럽트로 끝나지 않습니다. 끝난 뒤 인터럽트 상태를 되돌립니다.
                     interrupted = true;

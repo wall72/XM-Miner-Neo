@@ -15,6 +15,8 @@ public final class ErrorCodes {
     // 프로젝트·표 이름 거절(SPEC-20261223-rest-table-vnode REQ-4)과 실행 중복(REQ-8).
     public static final String INVALID_PATH = "INVALID_PATH";
     public static final String RUN_ACTIVE = "RUN_ACTIVE";
+    // exclusive 잠금을 제한 시간 안에 잡지 못함(SPEC-20261223-rest-table-vnode REQ-6, D-12).
+    public static final String BUSY = "BUSY";
     public static final String INTERNAL = "INTERNAL";
     // 클라이언트 전용: 연결 실패·타임아웃·인터럽트, 해석할 수 없는 응답.
     public static final String UNAVAILABLE = "UNAVAILABLE";

@@ -1,6 +1,7 @@
 package xmminer.xmserver.rest;
 
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -19,6 +20,9 @@ public class SessionRegistry {
 
     public static final int DEFAULT_MAX_SESSIONS = 16;
     public static final int DEFAULT_MAX_HANDLES_PER_SESSION = 1024;
+
+    // 요청 스레드가 exclusive 잠금을 기다리는 최대 시간(SPEC-20261223-rest-table-vnode REQ-6, D-12).
+    public static final Duration LOCK_WAIT = Duration.ofSeconds(2);
 
     // 세션·핸들 ID는 SecureRandom 128비트를 패딩 없는 Base64url로 씁니다(22자).
     private static final int ID_BYTES = 16;
