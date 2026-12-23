@@ -45,16 +45,28 @@ public final class XmRemote {
         startThen(Backend.embedded(), System::exit, openFrame);
     }
 
+    // 서버를 띄운 뒤 프레임 단계(언어 인자, 프레임 생성자)에서 예외가 나도 서버를 멈추고 같은 메시지로 끝냅니다(REQ-2).
+    // 그러지 않으면 Tomcat의 데몬이 아닌 스레드가 남아 프로세스가 끝나지 않고 인증 리스너가 남습니다(감사 N1).
     static void startThen(Backend backend, IntConsumer exit, Runnable openFrame) {
         if (!connect(backend)) {
-            System.err.println(START_FAILED_MESSAGE);
-            if (!GraphicsEnvironment.isHeadless()) {
-                JOptionPane.showMessageDialog(null, START_FAILED_MESSAGE, "XM-Miner", JOptionPane.ERROR_MESSAGE);
-            }
-            exit.accept(1);
+            failStart(exit);
             return;
         }
-        openFrame.run();
+        try {
+            openFrame.run();
+        } catch (RuntimeException | Error e) {
+            // 원인에는 인자나 설정 값이 실릴 수 있어 쓰지 않습니다(REQ-2).
+            shutdown();
+            failStart(exit);
+        }
+    }
+
+    private static void failStart(IntConsumer exit) {
+        System.err.println(START_FAILED_MESSAGE);
+        if (!GraphicsEnvironment.isHeadless()) {
+            JOptionPane.showMessageDialog(null, START_FAILED_MESSAGE, "XM-Miner", JOptionPane.ERROR_MESSAGE);
+        }
+        exit.accept(1);
     }
 
     private static synchronized boolean connect(Backend backend) {

@@ -51,7 +51,7 @@ public class XMMiner{
 		}
 
 		// 내장 서버를 띄우고 세션을 연 뒤에만 프레임을 만듭니다. 실패하면 영문 메시지를 보이고 종료 코드 1로 끝냅니다
-		// (SPEC-20261223-rest-table-vnode REQ-1, REQ-2).
+		// (SPEC-20261223-rest-table-vnode REQ-1, REQ-2). openFrame의 예외(숫자가 아닌 언어 인자 등)도 서버를 멈추고 같은 길로 끝냅니다.
 		xmminer.xmclient.rest.XmRemote.startThen(() -> openFrame(args));
 	}
 
