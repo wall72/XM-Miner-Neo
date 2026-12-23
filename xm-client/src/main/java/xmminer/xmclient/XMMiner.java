@@ -64,11 +64,13 @@ public class XMMiner{
 		new XMMiner(languageOf(args));
 	}
 
+	// 인자가 없으면 영문(0), 1이면 한국어 UI입니다(SPEC-20261223-client-ui-english-dialogs REQ-1, D-1).
+	// 숫자가 아닌 인자는 레거시처럼 NumberFormatException입니다(D-8).
 	static int languageOf(String[] args){
 		if(args.length>0){
 			return Integer.parseInt(args[0]);
 		}else{
-			return 1;
+			return 0;
 		}
 	}
 }
