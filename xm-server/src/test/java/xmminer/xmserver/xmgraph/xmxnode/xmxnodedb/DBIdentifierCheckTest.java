@@ -59,7 +59,8 @@ class DBIdentifierCheckTest {
                 return columns;
             }
             if (upper.contains("COUNT(*)")) {
-                return new FakeJdbc.Result("C").row(0);
+                // 한글 테이블은 행이 있어 테이블 전체 보기가 열 이름으로 SQL을 만드는 데까지 갑니다.
+                return new FakeJdbc.Result("C").row(sql.contains(KOREAN_TABLE) ? 1 : 0);
             }
             if (upper.contains("PROPS$")) {
                 return new FakeJdbc.Result("VALUE$").row("AL32UTF8");

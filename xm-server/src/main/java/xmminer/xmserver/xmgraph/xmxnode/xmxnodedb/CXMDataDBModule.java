@@ -36,7 +36,22 @@ public class CXMDataDBModule {
   // 이름 대조(SPEC-20261223-oracle19c-only REQ-7, REQ-8). SQL에 넣는 테이블·열 이름은 같은 접속의
   // 테이블 목록(USER_TABLES·USER_VIEWS)과 그 테이블의 열 목록(ResultSetMetaData)에 대소문자까지 정확히 있어야 합니다.
   // 목록에 없으면 SQL을 실행하지 않고 이름을 담지 않은 영문 메시지로 거절합니다.
+  // 목록에 있어도 따옴표 없는 Oracle 식별자가 아니면 거절합니다(보안 리뷰: 따옴표 식별자는 공백·따옴표·;·-- 등을
+  // 담을 수 있는데 SQL에는 따옴표 없이 들어갑니다). 첫 글자는 문자, 이어서 문자·숫자·_·$·#만 받습니다.
+  // 한글 같은 비ASCII 문자도 받습니다. 소문자가 있으면 따옴표 없이 쓸 때 다른 이름(대문자)으로 풀리므로 거절합니다.
+  static boolean isPlainIdentifier(String name) {
+    if (name == null || name.isEmpty() || !Character.isLetter(name.codePointAt(0))) return false;
+    for (int i = 0; i < name.length(); ) {
+      int cp = name.codePointAt(i);
+      if (!(Character.isLetterOrDigit(cp) || cp == '_' || cp == '$' || cp == '#')) return false;
+      if (Character.isLowerCase(cp)) return false;
+      i += Character.charCount(cp);
+    }
+    return true;
+  }
+
   void checkTable(String tableName) throws JavaException {
+    if (!isPlainIdentifier(tableName)) throw new JavaException("Table name is not a plain Oracle identifier.");
     String[] tables = getTableNames();
     for (int i = 0; i < tables.length; i++) {
       if (tables[i].equals(tableName)) return;
@@ -45,6 +60,7 @@ public class CXMDataDBModule {
   }
 
   void checkColumn(String tableName, String columnName) throws JavaException {
+    if (!isPlainIdentifier(columnName)) throw new JavaException("Column name is not a plain Oracle identifier.");
     String[] columns = getColumnNames(tableName);
     for (int i = 0; i < columns.length; i++) {
       if (columns[i].equals(columnName)) return;
@@ -110,8 +126,11 @@ public class CXMDataDBModule {
 
   public int getRowCount(String a) throws JavaException{
     int rowCnt = 0;
-    a = a.toUpperCase();
-    int ind = a.indexOf("FROM");
+    // 대문자로 바꾸지 않고 원래 글자 그대로 FROM 뒤를 씁니다. 대조한 이름과 문자열 값이 바뀌지 않게 합니다.
+    int ind = -1;
+    for(int i = 0; i + 4 <= a.length(); i++){
+      if(a.regionMatches(true, i, "FROM", 0, 4)){ ind = i; break; }
+    }
     a = a.substring(ind+4, a.length());
 
     a = _DBName + "select count(*) from "+a;
@@ -261,10 +280,21 @@ public class CXMDataDBModule {
       query = query + col[n]+" ,";
     }
     query = query.substring(0,query.length() - 1);
-    return query.toUpperCase() + " FROM "+tab.toUpperCase();
+    // 대조한 이름을 그대로 씁니다(대문자 변환 없음).
+    return query + " FROM "+tab;
+  }
+
+  // 테이블의 열 이름(메타데이터)을 SQL에 넣기 전에 따옴표 없는 식별자인지 봅니다(REQ-7, REQ-8).
+  private String[] plainColumnNames(String tabName) throws JavaException{
+    String[] columns = getColumnNames(tabName);
+    for(int i = 0; i < columns.length; i++){
+      if(!isPlainIdentifier(columns[i])) throw new JavaException("Column name is not a plain Oracle identifier.");
+    }
+    return columns;
   }
 
   public String[][] ora_sqlGenSection(String tabName, int rowSet ,int rowCnt) throws JavaException{
+    String[] columns = plainColumnNames(tabName);
     if(rowCnt < 1){
       obj = new String[1][1];
       obj[0][0] = "NONE";
@@ -272,7 +302,7 @@ public class CXMDataDBModule {
     }
 
     String[] tableName = {tabName};
-    String sql = sqlMaker(getColumnNames(tabName),tabName)   ;
+    String sql = sqlMaker(columns,tabName)   ;
     int rowUntil = rowSet + 20;
 
 	try{
@@ -283,7 +313,7 @@ public class CXMDataDBModule {
       return obj;
     }
 
-    String query = _CDC.getSQLManager().getExeSql(getColumnNames(tabName),tableName,sql);
+    String query = _CDC.getSQLManager().getExeSql(columns,tableName,sql);
     this.preparedQuery(query, rowSet - 1, rowUntil);
 	int k = _rsmd.getColumnCount();
 
