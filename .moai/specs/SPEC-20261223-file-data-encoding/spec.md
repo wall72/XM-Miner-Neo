@@ -130,6 +130,6 @@ README에 CSV 원본 인코딩 규칙을 적습니다: UTF-8 또는 CP949를 자
 - AC-7: met — `DialogHeaderSelectOkTest` 3개 통과(수정 전 레드: `[OK]`, `[OK, OK, DELIMITER, ,]`).
 - AC-8: met — README의 `CP949` 1, `BOM` 1(`README.md:45`).
 - AC-9: met — `build --rerun-tasks` exit 0(테스트: core 1, server 58, client 110, 실패 0), 골든·`xmfiles` diff 0, 작업 트리 깨끗함, `git diff --check` 0.
-- 감사 뒤 보강(2026-12-23, `f5e0cbd`, 테스트만): 전체 감사 F-2에 따라 판별 버퍼 경계·잘린 UTF-8·빈 파일·BOM만 있는 파일·끝 줄바꿈 없음(`SourceCharsetTest` 5개), 파일 끝 미리보기 2개와 CP949 CRLF 미리보기(`PointAccessFileReaderTest` +3), 끝 줄바꿈 없음과 빈 구분자 `IllegalArgumentException`(`CXMDataFileReaderTest` +2)을 고정했습니다. 변이 8개를 모두 잡았습니다. `build --rerun-tasks` exit 0(core 1, server 68, client 110, 실패 0).
+- 감사 뒤 보강(2026-12-23, `f5e0cbd`, 테스트만): 전체 감사 F-2에 따라 판별 버퍼 경계·잘린 UTF-8·빈 파일·BOM만 있는 파일·끝 줄바꿈 없음(`SourceCharsetTest` 5개), 파일 끝 미리보기 2개와 CP949 CRLF 미리보기(`PointAccessFileReaderTest` +3), 끝 줄바꿈 없음과 빈 구분자 `IllegalArgumentException`(`CXMDataFileReaderTest` +2)을 고정했습니다. 구현 에이전트가 변이 8개를 스크래치 워크트리에서 돌려 모두 잡았다고 보고했습니다(로그는 커밋하지 않음). 증분 감사가 그중 2개(파일 끝 `Arrays.copyOf` 제거, 덩어리별 엄격 디코딩)를 다시 돌려 잡힘을 확인했습니다. `build --rerun-tasks` exit 0(core 1, server 68, client 110, 실패 0).
 - AC-10: pending — 사용자 화면 확인 대기.
 - 참고(AC 아님): 빈 구분자는 문자 단위 루프에서 무한 루프가 되므로 `IllegalArgumentException("Column delimiter is empty.")`를 던집니다(예전에는 AIOOBE, 호출부의 `catch Exception` 처리는 같음). 서버 미리보기의 파일 끝은 NPE 대신 `readLine`의 null로 같은 결과를 냅니다. `moai check affected`는 프로필에 `checks`가 없어 `not_run`입니다.
