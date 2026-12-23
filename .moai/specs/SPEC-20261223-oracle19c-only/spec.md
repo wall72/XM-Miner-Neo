@@ -60,7 +60,7 @@ parent: SPEC-20261222-java21-gradle-migration
 모든 명령은 저장소 루트에서 실행합니다. `$G`는 `JAVA_HOME=$HOME/.sdkman/candidates/java/current ./gradlew --no-daemon`, `<base>`는 `b32ea3cbf8ded70b1d328fb3c21a60b3f383497d`, `<S>`는 저장소 밖 스크래치 폴더입니다. 테스트는 `@TempDir`와 가짜 JDBC만 쓰고, 실제 앱 홈과 실제 DB는 쓰지 않습니다. 자격 증명 대신 테스트 전용 센티널 문자열을 씁니다.
 
 - AC-1 (REQ-1): ojdbc17이 클래스패스와 배포본에 있고 등록된다 · verify: `$G :xm-server:dependencies --configuration runtimeClasspath | grep -c 'com.oracle.database.jdbc:ojdbc17:23.26.4.0.0'` → `1` 이상(`:xm-client`도 같음); `$G :xm-server:test --tests '*OracleDriverRegistrationTest'` → exit 0(`DriverManager.getDriver("jdbc:oracle:thin:@//127.0.0.1:1521/X")`의 클래스가 `oracle.jdbc.`로 시작, 네트워크 접속 없음; 수정 전 레드 `No suitable driver`); `$G :xm-client:installDist` 뒤 `ls xm-client/build/install/xm-client/lib/ | grep -c '^ojdbc17-23.26.4.0.0.jar$'` → `1`
-- AC-2 (REQ-2): MS-SQL 흔적이 없다 · verify: `test ! -e xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodedb/CXMMSSQL.java`; `git grep -n -a -i -E 'jtds|sqlserver|CXMMSSQL|Employee_Cursor|ms_[A-Za-z]+\(|MS-SQL' HEAD -- xm-server/src/main xm-client/src/main README.md; test $? -eq 1`; `git grep -n -a -F 'oracle.jdbc.driver.OracleDriver' HEAD -- xm-server/src/main xm-client/src/main; test $? -eq 1`
+- AC-2 (REQ-2): MS-SQL 흔적이 없다 · verify: `test ! -e xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodedb/CXMMSSQL.java`; `git grep -n -a -i -E 'jtds|sqlserver|CXMMSSQL|Employee_Cursor|(^|[^A-Za-z])ms_[A-Za-z]+\(|MS-SQL' HEAD -- xm-server/src/main xm-client/src/main README.md; test $? -eq 1`; `git grep -n -a -F 'oracle.jdbc.driver.OracleDriver' HEAD -- xm-server/src/main xm-client/src/main; test $? -eq 1`
 - AC-3 (REQ-3, REQ-5): 접속은 Oracle URL만 받고 자격 증명을 찍지 않는다 · verify: `$G :xm-server:test --tests '*DBConnTest'` → exit 0(센티널 ID·비밀번호·URL로 가짜 접속기를 쓸 때와 가짜 `SQLException` 실패 경로에서 캡처한 stdout·stderr에 센티널 없음, 비Oracle URL은 접속 시도 0회와 영문 예외; 수정 전 레드 `CXMDBConn.java:27` 출력 기록); `git grep -n -a -iE 'print.*(password|passwd|loginID|url)' HEAD -- xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodedb xm-client/src/main/java/xmminer/xmclient/xmgraph/xmxnode/xmxnodedb; test $? -eq 1`
 - AC-4 (REQ-4): 로그인 실패가 보인다 · verify: `$G :xm-client:test --tests '*DBLoginActionTest'` → exit 0(동작이 같은 이음새를 테스트 커밋에 넣어, 실패하면 센티널이 없는 영문 메시지를 돌려주고 `Login_info`를 저장하지 않으며, 성공하면 `[Login_info]` 한 줄이 4칸 `^` 형식 그대로; 수정 전 어서션 레드 기록)
 - AC-5 (REQ-5, REQ-10, REQ-11): 추출이 값을 찍지 않고 NULL을 빈 칸으로 쓴다 · verify: `$G :xm-server:test --tests '*DBExtractTest'` → exit 0(가짜 결과 집합에 센티널 값과 NULL; 캡처 출력에 센티널 값·SQL 없음, `.data`에 모든 행, NULL은 빈 칸, NULL이 아닌 예외면 -1; 수정 전 레드 기록)
@@ -127,4 +127,17 @@ parent: SPEC-20261222-java21-gradle-migration
 
 ## Result
 
-(구현 전)
+검증 기준: 브랜치 `spec/oracle19c-only-20261223`, head `de4256e83dcddb00cc29694ac58940ea3f2c238c`, 기준선 `b32ea3cbf8ded70b1d328fb3c21a60b3f383497d`, 2026-12-23 구현 에이전트가 AC-1~AC-10을 실행했습니다. 커밋: `70808fd` 실패하는 테스트와 동작이 같은 이음새(`FakeJdbc`, `CXMDBConn` 접속기, 로그인 접속·저장 정적 메서드), `68b22fa` ojdbc17, `e4fcad4` Oracle 전용과 MS-SQL 제거(Plan 4·5를 합침: `XMBXNodeDB`가 드라이버 이름으로 분기해서 나누면 컴파일되지 않음), `91d9ef3` 바인딩, `2c0e1a4` 이름 대조, `15e064d` KSC5601 재변환 제거, `a3e3ba2` NULL·예외, `a0bf18e`·`057ba91` 보안 리뷰 반영, `6c1569c` 로그인 대화상자, `e903fde` README·NOTICE·FUTC, `de4256e` 주석.
+
+- AC-1: met — runtimeClasspath의 ojdbc17 서버 1·클라이언트 1, `OracleDriverRegistrationTest` 통과(수정 전 레드 `No suitable driver`), `installDist`의 `lib/`에 `ojdbc17-23.26.4.0.0.jar` 1. 전이 의존성 없음(manifest의 `Class-Path: oraclepki.jar`는 지갑용이라 넣지 않음).
+- AC-2: met — `CXMMSSQL.java` 없음, MS-SQL grep rc 1, `oracle.jdbc.driver.OracleDriver` grep rc 1. AC-2 두 번째 grep은 처음에 `ms_[A-Za-z]+\(`로 적어 범위 밖 C4.5의 `Getms_modelname(`·`Setms_modelname(` 6줄(`XMMNodeC45.java:70,75,395`, `XMMNodeC45DLG.java:1284,1774`, `XMBMNodeC45.java:542`)에 오탐으로 걸렸습니다. 리더가 verify 문구를 `(^|[^A-Za-z])ms_[A-Za-z]+\(`로 고쳤습니다(head 0줄, 기준선 29줄로 수정 전 레드 유지). 승인 다이제스트에 들어가는 결정은 바뀌지 않았습니다.
+- AC-3: met — `DBConnTest` 5개 통과(수정 전 레드 4개: `CXMDBConn.java:27` 출력에 센티널, 비Oracle URL에 예외 없음, 저장된 드라이버 이름으로 MS-SQL 선택), 출력 grep rc 1.
+- AC-4: met — `DBLoginActionTest` 2개 통과(수정 전 레드: 실패 메시지 빈 문자열).
+- AC-5: met — `DBExtractTest` 3개 통과(수정 전 레드 3개: 값·SQL 출력, NULL이 아닌 예외에서 0).
+- AC-6: met — `CXMORASQLBindTest` 4개 통과(수정 전 레드: `SELECT * FROM TAB`, 리터럴 `'EMP'`, 행 번호 리터럴), 따옴표 연결 grep rc 1.
+- AC-7: met — `DBIdentifierCheckTest` 8개 통과(수정 전 레드 3개 + 보안 리뷰 레드 3개). 보안 리뷰(목록에 있지만 따옴표 없이 쓰면 안전하지 않은 이름)를 반영해, 목록 대조 전에 따옴표 없는 Oracle 식별자(첫 글자 문자, 뒤는 문자·숫자·`_`·`$`·`#`, 소문자 없음, 한글 허용)만 받고, `sqlMaker`·`getRowCount`의 `toUpperCase`를 없앴습니다. 변이 1개(전체 보기의 열 이름 검사 되돌림)를 잡았습니다.
+- AC-8: met — `DBCharsetPassThroughTest` 3개 통과(수정 전 레드: `???`, `sys.props$` 질의, null).
+- AC-9: met — README `Oracle 19c` 2줄·`MS-SQL|SQL Server` 0줄, NOTICE `ojdbc17` 2줄, `licenses/FUTC-ojdbc.txt`가 jar 안 `META-INF/license.txt`와 `cmp` 0.
+- AC-10: met — `build --rerun-tasks` exit 0(테스트: core 1, server 92, client 112, 실패 0), 골든·`xmfiles`·`xm-core` 리소스 diff 0, 작업 트리 깨끗함, 상위 AC-4 grep rc 1.
+- AC-11: pending — 사용자 화면 확인 대기.
+- 참고(AC 아님): 소문자나 공백이 든 따옴표 식별자로 만든 테이블·열은 이제 거절됩니다(보안 쪽으로 좁힘). 후속 작업 후보: `ora_sqlVerifyCheck`의 공백 없는 `where` 연결, `XMBXNodeDB.ColumnOnlyOnesqlQuery`의 인자 무시, 범위 밖 `CXMDBExtractRunner`가 예외를 삼키고 0을 돌려줌, 클라이언트 `XMXNodeDB.Run`의 `printStackTrace`(지금은 안전한 영문 메시지만 찍힘). 실제 Oracle 19c에서는 확인하지 못했습니다.
