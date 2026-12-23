@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261223-rest-foundation
 title: "REST 기반: xm-api 계약 모듈, Spring Boot 4.2.1 내장 서버 골격, 세션 레지스트리, java.net.http 클라이언트"
-status: approved
+status: completed
 revision: 4
 created: 2026-12-23
 approval: {by: user, at: 2026-12-23, basis: "개정 4판: 지금 고침 (Recommended)", digest: "sha256:894367238476778459156b573ef5f44eceb51ad442c2627cba4a543aa540cefa"}
