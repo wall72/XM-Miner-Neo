@@ -276,26 +276,29 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
   	}
   }
 
+  // 연결 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구와 반환값을 확인합니다(SPEC-20261223-client-ui-english-dialogs REQ-3).
+  // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
+  public static java.util.function.BiConsumer<JFrame, String> connectionNotice =
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Initialization Error", JOptionPane.WARNING_MESSAGE);
+
   // Edit
   public int Edit(JFrame frame, XMGraph graph)
   {
-  	try
-  	{
-  	    previous_index = GetInElement(0, graph).GetUniqueId();
-  	}  catch(NullPointerException ne1)
-  	    {
-  	         showWarningDialog(frame, "입력 Data Node가 없습니다 !", "초기화에러");
-  	         return XMGESTAT_EDIT_NOCHANGE;
-  	    }
-  	try
-  	{
-  	    training_index = GetOutElement(0, graph).GetUniqueId();
-  	    validation_index = GetOutElement(1, graph).GetUniqueId();
-  	} catch (NullPointerException ne2)
-  	   {
-  	         showWarningDialog(frame, "출력 Data Node가 없습니다 !", "초기화에러");
-  	         return XMGESTAT_EDIT_NOCHANGE;
-  	   }
+    // 연결되지 않은 노드는 스키마를 읽기 전에 영문으로 안내하고 끝냅니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
+    // 출력은 학습용과 검증용 두 개가 모두 있어야 합니다.
+    if (GetInElement(0, graph) == null)
+    {
+      connectionNotice.accept(frame, "No input node is connected.");
+      return XMGESTAT_EDIT_NOCHANGE;
+    }
+    if (GetOutElement(0, graph) == null || GetOutElement(1, graph) == null)
+    {
+      connectionNotice.accept(frame, "No output node is connected.");
+      return XMGESTAT_EDIT_NOCHANGE;
+    }
+    previous_index = GetInElement(0, graph).GetUniqueId();
+    training_index = GetOutElement(0, graph).GetUniqueId();
+    validation_index = GetOutElement(1, graph).GetUniqueId();
 
 	XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
@@ -394,26 +397,20 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 			return(1);
 		}
 
-		try
+		// 연결 안내는 Edit와 같은 영문 문구로 띄우고, 반환값은 기존 오류 값 1을 둡니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
+		if (GetInElement(0, graph) == null)
 		{
-			previous_index = GetInElement(0, graph).GetUniqueId();
-		}  
-		catch(NullPointerException ne1)
-		{
-			showWarningDialog(frame, "입력 Data Node가 없습니다 !", "초기화에러");
+			connectionNotice.accept(frame, "No input node is connected.");
 			return(1);
 		}
-
-		try
+		if (GetOutElement(0, graph) == null || GetOutElement(1, graph) == null)
 		{
-			training_index = GetOutElement(0, graph).GetUniqueId();
-			validation_index = GetOutElement(1, graph).GetUniqueId();
-		} 
-		catch (NullPointerException ne2)
-		{
-			showWarningDialog(frame, "출력 Data Node가 없거나 부족합니다 !", "초기화에러");
+			connectionNotice.accept(frame, "No output node is connected.");
 			return(1);
 		}
+		previous_index = GetInElement(0, graph).GetUniqueId();
+		training_index = GetOutElement(0, graph).GetUniqueId();
+		validation_index = GetOutElement(1, graph).GetUniqueId();
 
 		project_name = graph.GetProjectName();
 		setPreviousArc();

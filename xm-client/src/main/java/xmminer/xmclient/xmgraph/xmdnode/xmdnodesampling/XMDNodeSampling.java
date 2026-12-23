@@ -414,25 +414,23 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 // Modified by Sun Jee Hun ------------------------------------------------------//
   public int Run(JFrame frame, XMGraph graph)
   {
+	// 연결 안내는 Edit와 같은 영문 문구로 띄우고, 반환값은 기존 오류 값 1을 둡니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
+	// @cc:careful 이 확인은 아래 try 밖에 둡니다. 안에 두면 finally의 close()가 아직 열지 않은 메타 파일을 닫다가 NPE를 던집니다.
+	if (GetInElement(0, graph) == null)
+	{
+		connectionNotice.accept(frame, "No input node is connected.");
+		return(1);
+	}
+	if (GetOutElement(0, graph) == null)
+	{
+		connectionNotice.accept(frame, "No output node is connected.");
+		return(1);
+	}
 	try{
 
 		SetCORBA();
-		try
-		{
-			previous_index = GetInElement(0, graph).GetUniqueId();
-		}  catch(NullPointerException ne1)
-			{
-				 showWarningInputError(frame, "입력 Data Node가 없습니다!");
-				 return(1);
-			}
-		try
-		{
-			next_index = GetOutElement(0, graph).GetUniqueId();
-		} catch (NullPointerException ne2)
-		   {
-				 showWarningInputError(frame, "출력 Data Node가 없습니다!");
-				 return(1);
-		   }
+		previous_index = GetInElement(0, graph).GetUniqueId();
+		next_index = GetOutElement(0, graph).GetUniqueId();
 
 		project_name = graph.GetProjectName();
 		setPreviousArc();
