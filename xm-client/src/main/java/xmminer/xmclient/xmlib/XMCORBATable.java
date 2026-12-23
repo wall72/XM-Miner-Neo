@@ -47,7 +47,8 @@ public class XMCORBATable
 
   // CORBA
   //transient xmminer.xmvbj.xmlib.XMBCORBATable m_sCORBATable = null;
-  transient xmminer.xmserver.xmlib.XMBCORBATable m_sCORBATable = null;
+  // 내장 서버의 REST 프록시입니다(SPEC-20261223-rest-table-vnode REQ-9).
+  transient xmminer.xmclient.rest.RemoteCorbaTable m_sCORBATable = null;
 
   private void SetCORBA()
   {
@@ -56,7 +57,7 @@ public class XMCORBATable
       // Get the manager Id
       // Locate an account manager. Give the full POA name and the servant ID.
         //m_sCORBATable = xmminer.xmvbj.xmlib.XMBCORBATableHelper.bind(XMMiner.m_orb, "/xmminer_poa", "XMCORBATable".getBytes());
-        m_sCORBATable = new xmminer.xmserver.xmlib.XMBCORBATable();
+        m_sCORBATable = new xmminer.xmclient.rest.RemoteCorbaTable();
     }
   }
 
