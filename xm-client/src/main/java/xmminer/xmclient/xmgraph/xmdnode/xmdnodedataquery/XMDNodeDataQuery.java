@@ -227,11 +227,11 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
   {
     if (trans_status==0)
     {
-      return(new DNodeDialogPrgBar(frame, "데이터 삭제(Data Delete)", true, this));
+      return(new DNodeDialogPrgBar(frame, "Deleting Data...", true, this));
     }
     else
     {
-      return(new DNodeDialogPrgBar(frame, "데이터 저장(Data Save)", true, this));
+      return(new DNodeDialogPrgBar(frame, "Saving Data...", true, this));
     }
   }
 

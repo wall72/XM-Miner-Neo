@@ -340,7 +340,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
     next_index = GetOutElement(0, graph).GetUniqueId();
 	project_name = graph.GetProjectName();
 
-  	XMDialogDNodeSampling dds = new XMDialogDNodeSampling(frame, "데이터 추출(Sampling)",true,m_sDNodeSampling,this);
+    XMDialogDNodeSampling dds = new XMDialogDNodeSampling(frame, "Sampling V1.0",true,m_sDNodeSampling,this);
   	Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension frameSize = dds.getSize();
     if (frameSize.height > screenSize.height)
@@ -374,7 +374,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 
   public JDialog CreateDialog(JFrame frame)
   {
-    return(new DNodeDialogPrgBar(frame, "데이터 추출(Sampling)", true, this));
+    return(new DNodeDialogPrgBar(frame, "Sampling...", true, this));
   }
 
   public class ThreadProgress implements Runnable {

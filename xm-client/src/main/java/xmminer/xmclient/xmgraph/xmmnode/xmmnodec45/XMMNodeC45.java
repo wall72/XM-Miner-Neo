@@ -331,7 +331,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   public JDialog CreateDialog(JFrame frame)
   {
     System.out.println("Prograss Dialog생성");
-    return(new XMDialogGraphElement(frame, this, "C45 진행상황", true));//new XMDialogGraphElement(frame, this, "Graph Element", true)//);
+    return(new XMDialogGraphElement(frame, this, "C45 Learning...", true));//new XMDialogGraphElement(frame, this, "Graph Element", true)//);
   }
 
   // Need Implement

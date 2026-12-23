@@ -344,7 +344,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 
   public JDialog CreateDialog(JFrame frame)
   {
-    return(new DNodeDialogPrgBar(frame, "데이터 분할(Partitioning)", true, this));
+    return(new DNodeDialogPrgBar(frame, "Partitioning...", true, this));
   }
 
   public class ThreadProgress implements Runnable {
