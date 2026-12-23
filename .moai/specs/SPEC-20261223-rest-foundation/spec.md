@@ -26,7 +26,7 @@ C8~C11이 노드를 하나씩 HTTP로 옮길 수 있도록 노드는 하나도 �
 ## Docs
 
 - `NOTICE`에 Spring Boot·Spring Framework·Tomcat·Jackson 3(Apache-2.0) 고지 절을 넣고, `licenses/APACHE-2.0.txt`(Apache License 2.0 전문)와 `licenses/tomcat-NOTICE.txt`(Tomcat jar 안의 `META-INF/NOTICE`를 바꾸지 않은 사본)를 둡니다(Interview Q3).
-- 같은 배포본에 들어오는 Apache-2.0이 아닌 라이브러리도 고지합니다(Interview Q4, D-13): logback 1.6.8(EPL-1.0 / LGPL-2.1 이중 라이선스), slf4j 2.0.20(MIT), jakarta.annotation-api 3.0.0(EPL-2.0 / GPL-2.0 + Classpath Exception). 라이선스 원문은 jar 안의 파일을 바꾸지 않고 꺼내고, jar에 없으면 그 프로젝트의 공식 저장소나 라이선스 공식 원문을 받아 출처를 NOTICE에 적습니다.
+- 같은 배포본에 들어오는 Apache-2.0이 아닌 라이브러리도 고지합니다(Interview Q4, D-13): logback 1.6.8(EPL-2.0 / LGPL-2.1-only 이중 라이선스; 개정 2판 질문 때 EPL-1.0으로 잘못 적었고, POM `<licenses>`·MANIFEST `Bundle-License`·태그 `v_1.6.8`의 LICENSE.txt로 바로잡음), slf4j 2.0.20(MIT), jakarta.annotation-api 3.0.0(EPL-2.0 / GPL-2.0 + Classpath Exception). 라이선스 원문은 jar 안의 파일을 바꾸지 않고 꺼내고, jar에 없으면 그 프로젝트의 공식 저장소나 라이선스 공식 원문을 받아 출처를 NOTICE에 적습니다.
 - README는 바꾸지 않습니다. 앱을 실행하는 방법이 바뀌지 않습니다(D-7).
 
 ## Non-goals
@@ -132,4 +132,18 @@ C7에는 화면이 바뀌는 곳이 없어서 사용자 화면 확인 AC를 두�
 
 ## Result
 
-(구현 전)
+검증 기준: 브랜치 `spec/rest-foundation-20261223`, head `21451b40276a776b9d2581b1a37edd2edd985e34`, 기준선 `24546399d7bd86bdb4bae3b60218f9de27e52292`, 2026-12-23 구현 에이전트가 AC-1~AC-10을 SPEC 문구대로 실행했습니다. 커밋: `3d29d9e` 빌드 골격(xm-api 계약 record를 함께 넣음: 테스트가 컴파일되려면 필요), `08edde0` 실패하는 테스트, `4207bb2` XmServer·토큰, `7ee0e83` LocalAccessFilter, `5c2afb9` health, `b654f93` SessionRegistry·세션 엔드포인트, `a0a4332` ApiErrorHandler, `3e6e56e` XmApiClient, `1c5f0ed` Apache-2.0 고지, `27dc763` 415가 필터에서 나오는지 고정(변이 11이 처음에 살아남아 추가), `21451b4` 개정 2판 고지.
+
+- AC-1: met — `settings.gradle.kts`의 `xm-api` 1, `:xm-api` runtimeClasspath 의존성 0줄("No dependencies"), `:xm-api:build` exit 0.
+- AC-2: met — `XmServerLaunchTest` 5개 통과(수정 전 레드 3개: 31바이트 토큰 허용, 시작 실패가 `BeanCreationException` 원문, `newToken` 길이).
+- AC-3: met — `HealthEndpointTest` 1개·`LocalAccessFilterTest` 4개 통과(수정 전 레드 4개: health 404, 토큰 없음·틀림·Host 불일치가 200).
+- AC-4: met — `RequestLimitTest` 8개 통과(수정 전 레드 3개: Content-Length 초과에 응답 없음, chunked 초과 200, 415 code null), 역직렬화 grep rc 1.
+- AC-5: met — `SessionEndpointTest` 7개 통과(수정 전 7/7 레드).
+- AC-6: met — `SessionRegistryTest` 3개 통과(수정 전 레드: 최대 동시 진입 8), 잠금 제거 변이 잡힘.
+- AC-7: met — `ApiErrorHandlerTest` 4개 통과(수정 전 4/4 레드: Boot 기본 `{"timestamp":…}` 본문). `org.springframework.boot.SpringApplication=OFF`, `…diagnostics=OFF`, `…web.server.servlet.context=ERROR` 로그 설정으로 시작 실패 로그의 예외 원문을 막음.
+- AC-8: met — `XmApiClientTest` 6개 통과(수정 전 6/6 레드), 응답하지 않는 소켓 2.011초.
+- AC-9: met — `spring-boot-starter-webmvc` 2줄, actuator 0, `junit = "6.1.3"` 1, runtimeClasspath에 `org.junit` 0줄, testRuntimeClasspath의 `->`는 모두 6.1.3으로 정렬.
+- AC-10: met — `build --rerun-tasks` exit 0(core 1, api 0, server 136, client 118, 실패 0), 골든 diff 0, `lib/xm-server.jar` 있음, 실행 확인 124, `Apache License` 2, `tomcat-NOTICE.txt` `cmp` 0, NOTICE의 logback 9·slf4j 8·jakarta.annotation 5줄, `lib/` 외부 jar 41개 모두 NOTICE에 이름이 있고 가리키는 `licenses/` 파일이 모두 있음(missing 0), 작업 트리 깨끗함, 상위 AC-4 grep rc 1.
+- 변이 13개 모두 잡힘(잠금 제거, 토큰·Host 검사 건너뜀, 예외 메시지를 응답에, `0.0.0.0` 바인딩, 시작 실패 원인 유지, 로그 OFF 줄 제거, 31바이트 토큰, Content-Length·chunked 한도 제거, Content-Type 검사 제거, 한도 전에 공급자 호출, 인터럽트 복원 제거).
+- 배포본 `lib/`는 jar 5개에서 45개(외부 39개 + `xm-api.jar`)로 늘었습니다. 라이선스 원문: `APACHE-2.0.txt`는 `jackson-databind-3.1.9.jar`의 `META-INF/LICENSE`, `tomcat-NOTICE.txt`는 `tomcat-embed-core-11.0.30.jar`의 `META-INF/NOTICE`, `MIT-slf4j-api.txt`·`MIT-jul-to-slf4j.txt`·`jakarta.annotation-*`는 각 jar 안 파일, `logback-LICENSE.txt`·`EPL-2.0.txt`·`LGPL-2.1.txt`는 공식 원문을 받음(출처 URL은 NOTICE). jakarta의 `LICENSE.md`는 줄 끝 공백 때문에 내용을 바꾸지 않고 `.txt` 이름으로 넣었습니다. slf4j 원문 두 개는 CRLF이고 `core.autocrlf=false`로 바이트 그대로 저장했습니다.
+- 참고(AC 아님): 서버를 띄우면 Tomcat 시작 INFO 로그가 stdout에 나옵니다(토큰 없음). 테스트는 `@LocalServerPort`·MockMvc 대신 `XmServer.start`와 원시 소켓으로 실제 서버를 부릅니다. 오류 code에 `LIMIT_EXCEEDED`(429), `BAD_REQUEST`(400), `METHOD_NOT_ALLOWED`(405), 클라이언트 `UNEXPECTED_RESPONSE`를 더했고 세션 생성 201, 삭제 204입니다. 후속 작업 후보: `.gitattributes`에 `licenses/* -text -whitespace`(CRLF·`.md` 원문 보호), Tomcat INFO 로그 정리.
