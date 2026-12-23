@@ -513,6 +513,12 @@ public class XMBXNodeFile implements Runnable
   {
     	System.out.println("getRows [XMBXNodeFileImpl] is called... filename is " + makeFilePath(file)+ "   delimtier is " + _info.delimiter);
     	String rows[][] = null;
+		// 구분자나 헤더 파일을 고르기 전에는 열 수가 -1입니다. 배열을 만들지 않고 영문 메시지로 알립니다
+		// (SPEC-20261223-file-data-encoding REQ-7, D-5, D-8). 두 인자 생성자라 getMessage()로도 읽힙니다.
+		if (_info.numberOfColumns < 1) {
+			String msg = "Select a delimiter or a header file first.";
+			throw new FaultDataException(msg, msg);
+		}
     	try {
     			CXMDataFileReader data = new CXMDataFileReader(makeFilePath(file),_info.delimiter);
     			data.setNumberOfColumns(_info.numberOfColumns);
