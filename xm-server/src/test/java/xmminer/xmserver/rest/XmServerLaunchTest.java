@@ -163,13 +163,23 @@ class XmServerLaunchTest {
     }
 
     // 개정 3판: Tomcat·Boot가 시작 중에 넣는 시스템 속성(catalina.*, PID, *_LOG_CHARSET)을 되돌립니다.
+    // 목록은 수정 전 시작 전후 비교로 잰 값입니다. 앞선 테스트가 남긴 값에 기대지 않도록 먼저 지웁니다.
     @Test
     void startAndStopLeaveSystemPropertiesAsBefore() {
-        Properties before = (Properties) System.getProperties().clone();
-        XmServer.start(RawHttp.TOKEN);
-        assertEquals(before, System.getProperties(), "after start");
-        XmServer.stop();
-        assertEquals(before, System.getProperties(), "after stop");
+        List<String> setByStart = List.of("catalina.base", "catalina.home", "catalina.useNaming", "PID",
+                "CONSOLE_LOG_CHARSET", "FILE_LOG_CHARSET");
+        Map<String, String> saved = new HashMap<>();
+        setByStart.forEach(k -> saved.put(k, System.getProperty(k)));
+        try {
+            setByStart.forEach(System::clearProperty);
+            Properties before = (Properties) System.getProperties().clone();
+            XmServer.start(RawHttp.TOKEN);
+            assertEquals(before, System.getProperties(), "after start");
+            XmServer.stop();
+            assertEquals(before, System.getProperties(), "after stop");
+        } finally {
+            saved.forEach(XmServerLaunchTest::setOrClear);
+        }
     }
 
     // 개정 3판: Boot는 JUL 루트의 ConsoleHandler 하나를 떼고 SLF4J 브리지를 붙입니다.
