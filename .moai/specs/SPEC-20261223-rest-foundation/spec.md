@@ -2,9 +2,9 @@
 id: SPEC-20261223-rest-foundation
 title: "REST 기반: xm-api 계약 모듈, Spring Boot 4.2.1 내장 서버 골격, 세션 레지스트리, java.net.http 클라이언트"
 status: approved
-revision: 1
+revision: 2
 created: 2026-12-23
-approval: {by: user, at: 2026-12-23, basis: "승인 (Recommended)", digest: "sha256:3c2db97d70766461867b4df7c761b164cd9f83780dc16729cc9b94a92c59c679"}
+approval: {by: user, at: 2026-12-23, basis: "개정 2판: C7에서 함께 고지 (Recommended)", digest: "sha256:d1390821c2ef769e22a55c9d55fbe18b72787c483b41768c4952453ec192161c"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -26,6 +26,7 @@ C8~C11이 노드를 하나씩 HTTP로 옮길 수 있도록 노드는 하나도 �
 ## Docs
 
 - `NOTICE`에 Spring Boot·Spring Framework·Tomcat·Jackson 3(Apache-2.0) 고지 절을 넣고, `licenses/APACHE-2.0.txt`(Apache License 2.0 전문)와 `licenses/tomcat-NOTICE.txt`(Tomcat jar 안의 `META-INF/NOTICE`를 바꾸지 않은 사본)를 둡니다(Interview Q3).
+- 같은 배포본에 들어오는 Apache-2.0이 아닌 라이브러리도 고지합니다(Interview Q4, D-13): logback 1.6.8(EPL-1.0 / LGPL-2.1 이중 라이선스), slf4j 2.0.20(MIT), jakarta.annotation-api 3.0.0(EPL-2.0 / GPL-2.0 + Classpath Exception). 라이선스 원문은 jar 안의 파일을 바꾸지 않고 꺼내고, jar에 없으면 그 프로젝트의 공식 저장소나 라이선스 공식 원문을 받아 출처를 NOTICE에 적습니다.
 - README는 바꾸지 않습니다. 앱을 실행하는 방법이 바뀌지 않습니다(D-7).
 
 ## Non-goals
@@ -65,13 +66,13 @@ C8~C11이 노드를 하나씩 HTTP로 옮길 수 있도록 노드는 하나도 �
 - AC-7 (REQ-10): 오류 매핑 · verify: `$G :xm-server:test --tests '*ApiErrorHandlerTest'` → exit 0(센티널 메시지 예외의 응답이 `{"code":"INTERNAL","message":"Internal server error"}`, 응답 본문과 캡처한 stdout·stderr에 센티널과 `at xmminer.` 없음; 수정 전 레드 기록)
 - AC-8 (REQ-11, REQ-12): 클라이언트 · verify: `$G :xm-client:test --tests '*XmApiClientTest'` → exit 0(내장 서버 health 성공, 401은 `XmApiException(401, "UNAUTHORIZED")`, 응답하지 않는 소켓은 요청 타임아웃 2초 설정에서 10초 안에 `UNAVAILABLE`, 닫힌 포트 `UNAVAILABLE`, 인터럽트 뒤 인터럽트 상태 유지; 수정 전 레드 기록)
 - AC-9 (REQ-2): 의존성 · verify: `$G :xm-server:dependencies --configuration runtimeClasspath | grep -c 'org.springframework.boot:spring-boot-starter-webmvc'` → `1` 이상, 같은 출력의 `grep -c actuator` → `0`, `grep -c '^junit = "6.1.3"' gradle/libs.versions.toml` → `1`, 같은 출력에 `org.junit` 버전 충돌 표시(`->`로 6.1.3이 아닌 값) 없음
-- AC-10 (REQ-1, REQ-2): 전체 빌드와 배포본 · verify: `$G build --rerun-tasks` → exit 0; `git diff --name-only <base>..HEAD -- xm-server/src/test/resources/golden xmfiles xm-core | wc -l` → `0`; `$G :xm-client:installDist` 뒤 `xm-client/build/install/xm-client/lib/xm-server.jar`가 있음(C5 AC-7 유지); `env -C <S> JAVA_OPTS=-Dminerdir=<S>/h timeout 15 <repo>/xm-client/build/install/xm-client/bin/xm-client; echo $?` → `124`; `grep -cF 'Apache License' NOTICE` → `1` 이상, `licenses/APACHE-2.0.txt` 있음, `licenses/tomcat-NOTICE.txt`가 Tomcat jar 안의 `META-INF/NOTICE`와 `cmp` 0; `git status --porcelain --untracked-files=all -- . ':(exclude).claude' ':(exclude).moai/manifests/claude-settings.json' | wc -l` → `0`; 상위 AC-4 grep → exit 1
+- AC-10 (REQ-1, REQ-2): 전체 빌드와 배포본 · verify: `$G build --rerun-tasks` → exit 0; `git diff --name-only <base>..HEAD -- xm-server/src/test/resources/golden xmfiles xm-core | wc -l` → `0`; `$G :xm-client:installDist` 뒤 `xm-client/build/install/xm-client/lib/xm-server.jar`가 있음(C5 AC-7 유지); `env -C <S> JAVA_OPTS=-Dminerdir=<S>/h timeout 15 <repo>/xm-client/build/install/xm-client/bin/xm-client; echo $?` → `124`; `grep -cF 'Apache License' NOTICE` → `1` 이상, `licenses/APACHE-2.0.txt` 있음, `licenses/tomcat-NOTICE.txt`가 Tomcat jar 안의 `META-INF/NOTICE`와 `cmp` 0; `grep -ciE 'logback' NOTICE`·`grep -ciE 'slf4j' NOTICE`·`grep -ciE 'jakarta.annotation' NOTICE` → 각각 `1` 이상이고, `installDist`의 `lib/`에 있는 외부 jar마다 NOTICE에 이름이 있음(Apache-2.0이 아닌 jar는 `licenses/`의 원문 파일을 가리킴); `git status --porcelain --untracked-files=all -- . ':(exclude).claude' ':(exclude).moai/manifests/claude-settings.json' | wc -l` → `0`; 상위 AC-4 grep → exit 1
 
 C7에는 화면이 바뀌는 곳이 없어서 사용자 화면 확인 AC를 두지 않습니다(D-10).
 
 ## Scope
 
-- write: 이 SPEC, 상위 SPEC의 Plan 8·18 줄, `settings.gradle.kts`, `gradle/libs.versions.toml`(spring-boot 버전, BOM, `spring-boot-starter-webmvc`, `spring-boot-starter-webmvc-test`, `tools.jackson.core:jackson-databind`), `xm-api/build.gradle.kts`(새 파일), `xm-api/src/**`, `xm-server/build.gradle.kts`, `xm-server/src/main/java/xmminer/xmserver/rest/**`, `xm-server/src/main/resources/application.properties`(새 파일), `xm-server/src/test/java/xmminer/xmserver/rest/**`, `xm-client/build.gradle.kts`, `xm-client/src/main/java/xmminer/xmclient/rest/**`, `xm-client/src/test/java/xmminer/xmclient/rest/**`, `NOTICE`, `licenses/APACHE-2.0.txt`(새 파일), `licenses/tomcat-NOTICE.txt`(새 파일)
+- write: 이 SPEC, 상위 SPEC의 Plan 8·18 줄, `settings.gradle.kts`, `gradle/libs.versions.toml`(spring-boot 버전, BOM, `spring-boot-starter-webmvc`, `spring-boot-starter-webmvc-test`, `tools.jackson.core:jackson-databind`), `xm-api/build.gradle.kts`(새 파일), `xm-api/src/**`, `xm-server/build.gradle.kts`, `xm-server/src/main/java/xmminer/xmserver/rest/**`, `xm-server/src/main/resources/application.properties`(새 파일), `xm-server/src/test/java/xmminer/xmserver/rest/**`, `xm-client/build.gradle.kts`, `xm-client/src/main/java/xmminer/xmclient/rest/**`, `xm-client/src/test/java/xmminer/xmclient/rest/**`, `NOTICE`, `licenses/APACHE-2.0.txt`(새 파일), `licenses/tomcat-NOTICE.txt`(새 파일), Apache-2.0이 아닌 라이브러리의 라이선스 원문 `licenses/*.txt`·`licenses/*.md`(새 파일)
 - read-only: 루트 `build.gradle.kts`, `xm-core/**`, `rest` 패키지 밖의 `xm-server/src/**`와 `xm-client/src/**`, 골든 파일, `xmfiles/**`, `README.md`
 - forbidden: `gradle/wrapper/**`, `.moai/project.yaml`, `.claude/**`
 - 테스트와 AC는 실제 앱 홈을 쓰지 않습니다. 보고서·로그·SPEC에 실제 토큰 값을 적지 않습니다.
@@ -89,6 +90,7 @@ C7에는 화면이 바뀌는 곳이 없어서 사용자 화면 확인 AC를 두�
 9. `ApiErrorHandler`(`@RestControllerAdvice`)와 기본 오류 응답 정리.
 10. `XmApiClient`, `XmApiException`(Jackson 3 `JsonMapper`, 기본 타임아웃 연결 2초·요청 30초).
 11. `NOTICE`와 `licenses/`(Tomcat jar의 `META-INF/NOTICE`는 바꾸지 않고 꺼냄).
+13. (개정 2판) logback·slf4j·jakarta.annotation-api의 고지 절과 라이선스 원문을 넣고, `lib/`의 외부 jar 전부가 NOTICE에 나오는지 확인합니다.
 12. AC-1~AC-10을 실행하고 Result를 적습니다. 남은 일은 상위 Plan 18에 적습니다.
 
 ## Risks
@@ -118,6 +120,7 @@ C7에는 화면이 바뀌는 곳이 없어서 사용자 화면 확인 AC를 두�
 | D-9 | 실행마다 무작위 토큰을 만들어 메모리로만 넘기고 `X-XM-Token`으로 받으며, Host와 Content-Type도 검사한다. 상위 D-4(인증 없음)를 이 범위에서 보정한다(루프백 바인딩은 그대로) | 사용자 답(Interview Q2): 같은 PC의 다른 프로그램과 웹 페이지(DNS 리바인딩·단순 요청 CSRF)를 막음 | 토큰 검사를 끈다 |
 | D-10 | 화면이 바뀌지 않으므로 사용자 화면 확인 AC를 두지 않는다 | 리더 결정 | 화면 확인 AC를 추가한다 |
 | D-11 | Apache-2.0 고지를 이번에 `NOTICE`와 `licenses/`에 넣는다 | 사용자 답(Interview Q3) | C12로 미룬다 |
+| D-13 | Apache-2.0이 아닌 배포 라이브러리(logback, slf4j, jakarta.annotation-api)도 C7에서 고지한다 | 사용자 답(Interview Q4) | C12로 미룬다 |
 | D-12 | 클라이언트 기본 타임아웃은 연결 2초, 요청 30초로 둔다 | 루프백 전제, 긴 실행은 C8 폴링 | 값을 바꾼다 |
 
 ## Interview
@@ -125,6 +128,7 @@ C7에는 화면이 바뀌는 곳이 없어서 사용자 화면 확인 AC를 두�
 - Q1: C7~C11 동안 REST 서버를 어떻게 띄울까? → A: 앱 안에서 함께 (Recommended)
 - Q2: 같은 PC의 다른 프로그램이나 웹 페이지가 로컬 서버를 부르지 못하게 할까? → A: 실행마다 무작위 토큰 (Recommended)
 - Q3: Spring·Tomcat·Jackson(Apache-2.0) 고지는? → A: 이번에 넣기 (Recommended)
+- Q4: 배포본의 logback(EPL-1.0/LGPL-2.1)·slf4j(MIT)·jakarta.annotation-api(EPL-2.0/GPL-2.0+CPE) 고지는? → A: C7에서 함께 고지 (Recommended)
 
 ## Result
 
