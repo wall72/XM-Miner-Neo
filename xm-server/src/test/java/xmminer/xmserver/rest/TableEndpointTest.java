@@ -119,7 +119,7 @@ class TableEndpointTest {
         try (XmTestProject p = project(tmp)) {
             Files.createSymbolicLink(p.userDir().resolve("evil"), outside);
             List<Path> before = tree(tmp);
-            String[] bad = {"..", "a/b", "a\\b", "", "\u0000", "a\u0000b", "C:x", "evil", null};
+            String[] bad = {"..", "a/b", "a\\b", "", "\u0000", "a\u0000b", "C:x", null};
             for (String name : bad) {
                 String label = String.valueOf(name).replace('\u0000', '0');
                 List<RawHttp.Response> responses = List.of(
@@ -135,6 +135,15 @@ class TableEndpointTest {
                     assertEquals(400, r.status(), label + " " + r.body());
                     assertEquals(INVALID, r.error(), label);
                 }
+            }
+            // 밖을 가리키는 심볼릭 링크는 프로젝트 이름 자리에서 거절합니다(메타 이름 자리의 evil은 평범한 이름).
+            for (RawHttp.Response r : List.of(
+                    post(ApiPaths.handles(sessionId, ApiPaths.TABLES),
+                            new TableOpenRequest(p.userDir() + "/", "evil", "arc1", 7)),
+                    post(ApiPaths.handles(sessionId, ApiPaths.FTABLES), new NodeOpenRequest("evil", "arc1")),
+                    post(ApiPaths.handles(sessionId, ApiPaths.VNODES), new NodeOpenRequest("evil", "arc1")))) {
+                assertEquals(400, r.status(), "evil " + r.body());
+                assertEquals(INVALID, r.error(), "evil");
             }
             assertEquals(0, TestLegacyFactory.CREATED.get(), "legacy objects created for rejected names");
             assertEquals(before, tree(tmp), "files created under the temporary app home");
