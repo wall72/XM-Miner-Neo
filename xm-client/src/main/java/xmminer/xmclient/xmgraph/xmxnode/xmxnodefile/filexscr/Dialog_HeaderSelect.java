@@ -84,17 +84,18 @@ public class Dialog_HeaderSelect extends JDialog {
   }// end of button_ok_actionPerformed
 
   // 확인 결과를 결과 목록에 넣고, 입력 검사를 통과했는지 돌려줍니다(SPEC-20261223-file-data-encoding REQ-9).
-  // 대화상자 없이 테스트하려고 정적 메서드로 뺐습니다.
+  // 대화상자 없이 테스트하려고 정적 메서드로 뺐습니다. OK는 검사를 통과한 뒤에만 넣습니다.
+  // 예전에는 검사 전에 넣어서, 거부 뒤 취소하면 [OK, CANCEL]이 남고 ModifyPanel이 get(2)에서 죽었습니다.
   static boolean addOkValues(java.util.List values, boolean hdrfileExist, boolean delimiterSelect,
           Object headerFile, String delimiter)
   {
-      values.add(new String("OK"));
-
       if (hdrfileExist) {
+          values.add(new String("OK"));
           values.add(new String("HEADERFILE"));
           values.add(headerFile);
           return true;
       } else if (delimiterSelect) {
+          values.add(new String("OK"));
           values.add(new String("DELIMITER"));
           values.add(delimiter);
           return true;
