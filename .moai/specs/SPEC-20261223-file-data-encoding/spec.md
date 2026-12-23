@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261223-file-data-encoding
 title: "파일 X노드 다국어 데이터 인코딩(UTF-8·CP949 자동 판별, BOM)과 파일 설정 화면 예외 3개"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-23
 approval: {by: user, at: 2026-12-23, basis: "승인 (Recommended)", digest: "sha256:db93d093ba2e905df8562b9cc286258879d3ccf887ba6791b5e30c63dc84f59b"}
