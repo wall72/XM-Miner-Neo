@@ -2,9 +2,9 @@
 id: SPEC-20261223-client-ui-english-dialogs
 title: "기본 UI 영문, 노드 대화상자 연결 확인과 크기, 임시 파일·저장·경로 후속 수정, 화면 확인"
 status: approved
-revision: 1
+revision: 2
 created: 2026-12-23
-approval: {by: user, at: 2026-12-23, basis: "승인 (Recommended)", digest: "sha256:91a71e319f9ea0de6fe7beef4ce608a6b4bfc399062f384634f20db5f191ee33"}
+approval: {by: user, at: 2026-12-23, basis: "개정 2판: 범위 추가 승인 (Recommended), 문구 수정 승인 (Recommended)", digest: "sha256:92c009de57960fa5a5e1b01699efee8bf3dc66b9aff648952c09088281173cef"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -15,7 +15,7 @@ parent: SPEC-20261222-java21-gradle-migration
 C5 화면 확인에서 남은 문제를 고칩니다.
 
 - 앱을 인자 없이 실행하면 한국어 모드로 뜹니다. 레거시 스크린샷처럼 영문으로 뜨게 합니다.
-- 앞 노드와 연결되지 않은 노드 6개는 대화상자를 열 때 NPE가 납니다. 예외는 콘솔에만 찍혀서 화면에는 아무것도 뜨지 않습니다.
+- 앞 노드와 연결되지 않은 노드 6개는 대화상자를 열 때 NPE가 납니다. 예외는 콘솔에만 찍혀서 화면에는 아무것도 뜨지 않습니다. 1차 화면 확인 뒤 분할·회귀·C4.5·V노드와 샘플링·분할 실행의 연결 안내도 같은 영문 문구로 맞춥니다(Interview Q5).
 - 대화상자 5개는 고정 크기가 `pack()`으로 정한 크기를 덮어써서 내용이 잘립니다.
 
 C5 재감사에서 나온 작은 후속 작업도 함께 고칩니다.
@@ -43,14 +43,16 @@ README 실행 절에 다음을 적습니다.
 - WSLg에서 창이 왼쪽 위에 뜨는 문제: 창 관리자 동작이므로 Windows에서 판정합니다.
 - 메뉴로 언어를 바꿔도 이미 만든 메뉴 글자는 그대로인 레거시 동작, `XMDialogVNode.java:1303`의 static 영문 번들
 - `.moai/project.yaml`의 `build_command`: 별도 `/moai project` 단계에서 갱신합니다.
+- 파일 X노드 설정 화면의 예외 3개(`HeaderSelectPanel.java:488` 선택 없음 index -1, `ModifyPanel.java:468` 배열 범위 초과, `CXMDataFileReader.java:53` 줄 수 0의 음수 배열): C5c에서 다룹니다(Interview Q7).
+- 연결 규칙(파일 X노드 → V노드 → 처리·모델 노드, `XMGraph.java:350`): 레거시 설계이므로 바꾸지 않습니다.
 
 ## Requirements
 
 - REQ-1: `XMMiner.main`은 인자가 없거나 `0`이면 영문, `1`이면 한국어 UI로 시작해야 한다(shall).
-- REQ-2: When 사용자가 연관·순차·신경망·샘플링·열 선택·질의 노드의 대화상자를 열면, 그 노드는 스키마를 읽기 전에 입력 노드와(출력을 쓰는 노드는 출력 노드도) 연결되어 있는지 확인해야 한다(shall).
-- REQ-3 (REQ-2): IF 필요한 연결이 없으면, THEN 노드는 예외 없이 영문 안내 메시지를 띄우고 변경 없음 상태를 돌려줘야 한다(shall).
+- REQ-2: When 사용자가 연관·순차·신경망·회귀·C4.5·샘플링·분할·열 선택·질의 노드나 V노드의 대화상자를 열거나 샘플링·분할 노드를 실행하면, 그 노드는 스키마를 읽기 전에 입력 노드와(출력을 쓰는 노드는 출력 노드도) 연결되어 있는지 확인해야 한다(shall).
+- REQ-3 (REQ-2): IF 필요한 연결이 없으면, THEN 노드는 예외 없이 영문 안내 `No input node is connected.`(출력이면 `No output node is connected.`)를 띄우고 변경 없음 상태(실행이면 기존 오류 반환값)를 돌려줘야 한다(shall).
 - REQ-4: When V노드나 회귀 노드가 대화상자를 만들지 못하면, 그 노드는 기존 안내 메시지에 더해 원인 예외의 스택을 stderr에 남겨야 한다(shall) · failure: none — 이 요구 자체가 실패 경로다.
-- REQ-5: C4.5·연관·순차·신경망·회귀 대화상자는 고정 크기 대신 내용에 맞춘 `pack()` 크기로 떠야 한다(shall).
+- REQ-5: C4.5·연관·순차·신경망·회귀 대화상자는 옛 고정 크기 이상으로 뜨고, 내용에 맞춘 `pack()` 크기가 더 크면 그 크기로 떠야 한다(shall).
 - REQ-6: `ModifyPanel`과 `HeaderSetPanel`은 임시 파일을 작업 디렉터리가 아니라 앱 홈의 `xmminer/user` 아래에 써야 한다(shall).
 - REQ-7: When 파일 X노드의 서버 트리 선택이 비거나 지워지면, `FileSelectPanel`은 예외 없이 현재 상태를 유지해야 한다(shall) · failure: none — 이 요구 자체가 실패 경로다.
 - REQ-8: When 프로젝트를 저장하면, `XMMinerFrame`은 저장 파일에 수정 안 됨 상태를 남기고 출력 스트림을 닫아야 한다(shall).
@@ -64,9 +66,9 @@ README 실행 절에 다음을 적습니다.
 모든 명령은 저장소 루트에서 실행합니다. `$G`는 `JAVA_HOME=$HOME/.sdkman/candidates/java/current ./gradlew --no-daemon`, `<base>`는 `64e23ef71223534c3efe1ea96c853ffcaa57fb01`, `<S>`는 저장소 밖 스크래치 폴더입니다.
 
 - AC-1 (REQ-1): 인자에 따라 언어가 정해진다 · verify: `$G :xm-client:test --tests '*XMMinerLanguageTest'` → exit 0(수정 전 레드 기록, 인자 없음 → 0, `1` → 1, `0` → 0)
-- AC-2 (REQ-2, REQ-3): 연결되지 않은 노드 6개가 NPE 없이 안내 경로로 간다 · verify: `$G :xm-client:test --tests '*XMNodeConnectionGuardTest'` → exit 0, 실행된 테스트 6개 이상(수정 전 NPE 레드 기록)
+- AC-2 (REQ-2, REQ-3): 연결되지 않은 노드 10개의 대화상자 열기와 샘플링·분할 실행이 NPE 없이 영문 안내 경로로 간다 · verify: `$G :xm-client:test --tests '*XMNodeConnectionGuardTest'` → exit 0, 실행된 테스트 12개 이상이고 각 테스트가 안내 문구와 반환값을 고정(개정 2판에 추가한 노드 4개와 실행 2개의 수정 전 레드 기록); `/usr/bin/grep -naE '(입력|출력) Data Node가 없'`로 `XMDNodeSampling.java`·`XMDNodePartitioning.java`를 셈 → `0`
 - AC-3 (REQ-4): 원인 스택이 stderr에 남는다 · verify: `$G :xm-client:test --tests '*XMNodeGuardCauseTest'` → exit 0(수정 전 레드 기록)
-- AC-4 (REQ-5): 고정 크기 줄이 없다 · verify: `/usr/bin/grep -naE 'setSize\(500 *, *4[0-9]0\)'`로 `XMMNodeC45.java`·`XMMNodeAssociationRule.java`·`XMMNodeSequenceRule.java`·`XMMNodeNeuralNetwork.java`·`XMMNodeRegression.java`를 셈 → `0`, 화면에서는 AC-12 (5)
+- AC-4 (REQ-5): 고정 크기 줄이 없고, 크기 하한은 `atLeastLegacyDialogSize` 테스트가 고정한다 · verify: `/usr/bin/grep -naE 'setSize\(500 *, *4[0-9]0\)'`로 `XMMNodeC45.java`·`XMMNodeAssociationRule.java`·`XMMNodeSequenceRule.java`·`XMMNodeNeuralNetwork.java`·`XMMNodeRegression.java`를 셈 → `0`, 화면에서는 AC-12 (5)
 - AC-5 (REQ-6): 임시 파일이 앱 홈 아래에 생긴다 · verify: `$G :xm-client:test --tests '*ModifyPanelTempPathTest'` → exit 0(수정 전 레드 기록), AC-12 확인 뒤 `git status --porcelain --untracked-files=all -- xm-client | wc -l` → `0`
 - AC-6 (REQ-7): 선택이 지워져도 예외가 없다 · verify: `$G :xm-client:test --tests '*FileSelectPanelTest'` → exit 0(clearSelection 케이스의 수정 전 레드 기록)
 - AC-7 (REQ-8, REQ-9): 저장본은 수정 안 됨 상태이고, 실패하면 상태가 돌아온다 · verify: `$G :xm-client:test --tests '*XMMinerFrameWriteProjectTest'` → exit 0(수정 전 레드 기록), 스트림 닫힘은 감사에서 try-with-resources를 읽어 확인
@@ -74,11 +76,11 @@ README 실행 절에 다음을 적습니다.
 - AC-9 (REQ-11): 상대 경로가 저장소 루트 기준이다 · verify: `env -u DISPLAY -u WAYLAND_DISPLAY timeout 180 $G -q :xm-client:run -PminerDir=build/c5b-rel` 뒤(화면이 없어 프레임 단계에서 끝나는 것은 무시) `test -f build/c5b-rel/environment.properties && test ! -e xm-client/build/c5b-rel; echo $?` → `0`, `pgrep -f xmminer.xmclient.XMMiner | wc -l` → `0`
 - AC-10 (REQ-12): README가 실행 규칙을 적는다 · verify: `README.md`에서 `--args=1`, `fonts-nanum` 각각 `grep -cF` → `1` 이상, `grep -c 'make.bat' README.md` → `0`
 - AC-11 (REQ-1, REQ-5, REQ-6, REQ-8, REQ-10): 전체 빌드가 통과하고 골든 파일이 그대로다 · verify: `$G build --rerun-tasks` → exit 0, `git diff --name-only <base>..HEAD -- xm-server/src/test/resources/golden | wc -l` → `0`, `git status --porcelain --untracked-files=all -- . ':(exclude).claude' ':(exclude).moai/manifests/claude-settings.json' | wc -l` → `0`
-- AC-12 (REQ-1, REQ-3, REQ-5): 사용자가 화면을 확인한다 · verify: 사용자가 `$G :xm-client:run -PminerDir=<S>/check`로 앱을 띄워 다음 항목의 통과 여부를 알려 주고, 그 답을 Result에 기록한다 — (1) 인자 없이 띄우면 메뉴와 툴팁이 영문, (2) `--args=1`이면 메뉴가 한국어이고 한글이 깨지지 않음, (3) 연결하지 않은 연관·순차·신경망·샘플링·열 선택·질의 노드를 열면 영문 안내가 뜨고, 분할은 기존 안내, (4) `xmfiles`의 CSV로 파일 X노드 → V노드 → 각 노드를 연결·설정하면 노드 대화상자 10개가 모두 뜨고 배너와 C4.5 트리 아이콘이 보임, (5) C4.5·연관·순차·신경망·회귀 대화상자가 잘리지 않음, (6) V노드의 차트 9종(PLOT, SCATTER_PLOT, BAR, STACKING_BAR, AREA, HILO, HILO_OPEN_CLOSE, CANDLE, PIE)이 예외 없이 그려짐(STACKING_BAR의 같은 X, 계열 이름 중복 포함)
+- AC-12 (REQ-1, REQ-3, REQ-5): 사용자가 화면을 확인한다 · verify: 사용자가 `$G :xm-client:run -PminerDir=<S>/check`로 앱을 띄워 다음 항목의 통과 여부를 알려 주고, 그 답을 Result에 기록한다 — (1) 인자 없이 띄우면 메뉴와 툴팁이 영문, (2) `--args=1`이면 메뉴가 한국어이고 한글이 깨지지 않음, (3) 연결하지 않은 연관·순차·신경망·회귀·C4.5·샘플링·분할·열 선택·질의 노드와 V노드를 열면 영어 모드에서도 `No input node is connected.`가 뜨고 대화상자는 뜨지 않음, (4) `xmfiles`의 CSV로 파일 X노드 → V노드 → 각 노드 순서로 연결·설정하면(파일 X노드를 처리·모델 노드에 바로 잇는 것은 레거시 규칙상 거부됨) 노드 대화상자 10개가 모두 뜨고 배너와 C4.5 트리 아이콘이 보임, (5) C4.5·연관·순차·신경망·회귀 대화상자가 잘리지 않음, (6) V노드의 차트 9종(PLOT, SCATTER_PLOT, BAR, STACKING_BAR, AREA, HILO, HILO_OPEN_CLOSE, CANDLE, PIE)이 예외 없이 그려짐(STACKING_BAR의 같은 X, 계열 이름 중복 포함)
 
 ## Scope
 
-- write: 이 SPEC, 상위 SPEC의 Plan 후속 작업 줄, `README.md`, `xm-client/build.gradle.kts`(`run` 블록), `xm-client/src/main/java/xmminer/xmclient/` 아래의 `{XMMiner,XMMinerFrame,XMAppHome}.java`, `xmgraph/XMVNode.java`, `xmgraph/xmmnode/{xmmnodeassociationrule/XMMNodeAssociationRule,xmmnodesequencerule/XMMNodeSequenceRule,xmmnodeneuralnetwork/XMMNodeNeuralNetwork,xmmnoderegression/XMMNodeRegression,xmmnodec45/XMMNodeC45}.java`, `xmgraph/xmdnode/{xmdnodesampling/XMDNodeSampling,xmdnodecolumnselect/XMDNodeColumnSelect,xmdnodedataquery/XMDNodeDataQuery}.java`, `xmgraph/xmxnode/xmxnodefile/filexscr/{ModifyPanel,HeaderSetPanel,FileSelectPanel}.java`, `xm-client/src/test/java/xmminer/xmclient/**`
+- write: 이 SPEC, 상위 SPEC의 Plan 후속 작업 줄, `README.md`, `xm-client/build.gradle.kts`(`run` 블록), `xm-client/src/main/java/xmminer/xmclient/` 아래의 `{XMMiner,XMMinerFrame,XMAppHome}.java`, `xmgraph/XMVNode.java`, `xmgraph/xmmnode/{xmmnodeassociationrule/XMMNodeAssociationRule,xmmnodesequencerule/XMMNodeSequenceRule,xmmnodeneuralnetwork/XMMNodeNeuralNetwork,xmmnoderegression/XMMNodeRegression,xmmnodec45/XMMNodeC45}.java`, `xmgraph/xmdnode/{xmdnodesampling/XMDNodeSampling,xmdnodepartitioning/XMDNodePartitioning,xmdnodecolumnselect/XMDNodeColumnSelect,xmdnodedataquery/XMDNodeDataQuery}.java`, `xmgraph/xmxnode/xmxnodefile/filexscr/{ModifyPanel,HeaderSetPanel,FileSelectPanel}.java`, `xm-client/src/test/java/xmminer/xmclient/**`
 - read-only: `xm-server/**`, `xm-core/**`, 골든 파일, `xmfiles/**`
 - forbidden: 루트 `build.gradle.kts`, `settings.gradle.kts`, `gradle/**`, `.moai/project.yaml`, `.claude/**`
 - 테스트와 AC는 사용자의 실제 앱 홈을 건드리지 않고 스크래치 경로만 씁니다.
@@ -98,6 +100,9 @@ README 실행 절에 다음을 적습니다.
 11. `xm-client/build.gradle.kts`의 `run`: `rootProject.file(it).absolutePath`
 12. README와 `XMMinerLoadTest.java:15`의 낡은 주석을 고칩니다.
 13. AC-1~AC-11을 실행하고 Result를 적은 뒤, 사용자에게 AC-12 체크리스트를 드립니다.
+14. (개정 2판, 1차 화면 확인 뒤) `XMNodeConnectionGuardTest`에 분할·회귀·C4.5·V노드의 `Edit`와 샘플링·분할의 `Run` 케이스를 먼저 레드로 커밋합니다.
+15. 같은 `connectionNotice` 이음새로 연결 확인을 넣습니다: `XMDNodePartitioning.java:287,296`(Edit)과 `:403,414`(Run), `XMDNodeSampling.java:425,433`(Run), `XMMNodeRegression.java:265` `GetSchema` 앞, `XMMNodeC45.java:276` `GetSchema` 앞, `XMVNode.java:177` 대화상자 생성 앞. 연결은 됐지만 앞 노드를 실행하지 않은 경우의 `Data was not prepared.`는 그대로 둡니다.
+16. AC-2·AC-11을 다시 실행하고 Result를 고친 뒤, 사용자에게 AC-12 (3)~(5)를 다시 확인받습니다.
 
 ## Risks
 
@@ -118,6 +123,9 @@ README 실행 절에 다음을 적습니다.
 | D-6 | `SetModified(false)`는 쓰기 전에 두고, 실패하면 되돌린다 | 리더 결정: `m_bModified`가 직렬화되어 저장본에 남음(`XMGraph.java:35`) | 쓰기 뒤로 옮긴다 |
 | D-7 | 상대 `-PminerDir`는 저장소 루트 기준이다 | 리더 결정: 셸 작업 폴더는 Gradle에서 믿을 수 있게 얻을 수 없음 | xm-client 기준으로 되돌린다 |
 | D-8 | 숫자가 아닌 실행 인자는 지금처럼 예외로 둔다 | 리더 결정: 레거시 동작 유지 | 0으로 보고 경고한다 |
+| D-9 | 연결이 없을 때만 `No input node is connected.`를 띄우고, 연결됐지만 데이터가 없으면 `Data was not prepared.`를 둔다 | 사용자 답(Interview Q5): 두 경우는 사용자가 할 일이 다름 | 모두 한 문구로 합친다 |
+| D-10 | REQ-5를 "옛 고정 크기 이상, `pack()`이 더 크면 그 크기"로 고친다 | 사용자 답(Interview Q6), 감사 지적 N-B | 문구를 되돌린다 |
+| D-11 | 파일 X노드 설정 화면 예외 3개는 C5c로 넘긴다 | 사용자 답(Interview Q7) | C5b에 넣는다 |
 
 ## Interview
 
@@ -125,6 +133,9 @@ README 실행 절에 다음을 적습니다.
 - Q2: 다국어 데이터 인코딩 결함을 어디서 고칠까? → A: C5c로 분리 (Recommended)
 - Q3: 연결되지 않은 노드를 열 때 띄울 안내 문구는? → A: 영문 리터럴 (Recommended)
 - Q4: `HeaderSetPanel`의 임시 파일도 C5b에서 앱 홈 아래로 옮길까? → A: 넣는다 (Recommended)
+- Q5: 분할·회귀·C4.5·V노드와 샘플링 실행의 연결 안내 통일을 C5b 범위에 넣을까? → A: 범위 추가 승인 (Recommended)
+- Q6: REQ-5 문구를 실제 동작에 맞게 고칠까? → A: 문구 수정 승인 (Recommended)
+- Q7: 로그에서 찾은 파일 X노드 설정 화면 예외 3개는 어디서 고칠까? → A: C5c에서 (Recommended)
 
 ## Result
 
@@ -141,5 +152,5 @@ README 실행 절에 다음을 적습니다.
 - AC-9: met — 상대 `build/c5b-rel`이 저장소 루트 아래에 생기고 `xm-client/build/c5b-rel`은 없음, 남은 프로세스 0.
 - AC-10: met — README의 `--args=1` 1, `fonts-nanum` 1, `make.bat` 0.
 - AC-11: met — `build --rerun-tasks` exit 0(테스트 114개: core 1, server 37, client 76, 실패 0), 골든 diff 0, 작업 트리 깨끗함.
-- AC-12: pending — 사용자 화면 확인 대기.
+- AC-12: pending — 1차 확인(2026-12-23, head `2bf4ceb`): (1) pass, (2) pass, (3) fail — 분할은 한글 `입력 Data Node가 없습니다 !`, 회귀·V노드는 `Data was not prepared.`, C4.5는 대화상자가 그대로 뜸(개정 2판 Plan 14-15), (4) partial — V노드만 연결됨, 나머지는 `Can't create the edge`(파일 X노드를 처리·모델 노드에 바로 이으면 레거시 규칙 `XMGraph.java:350`이 거부함, V노드를 거쳐 다시 확인), (5) partial — C4.5만 확인(잘리지 않음), 나머지는 (4) 때문에 못 봄, (6) pass. 창이 왼쪽 위에 뜨는 것은 Non-goals대로 판정하지 않음.
 - 참고(AC 아님): 화면 스모크 `timeout 60 … :xm-client:run` → 124, Exception 0. `FileSelectPanel.java:464` 호출부에 선택이 없으면 상태를 바꾸지 않는 조건을 더했습니다(REQ-7). `moai check affected main..HEAD`는 프로필에 `checks`가 없어 `not_run`입니다. 실제 앱 홈은 만들지 않았습니다.
