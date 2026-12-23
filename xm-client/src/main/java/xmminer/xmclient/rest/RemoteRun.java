@@ -1,6 +1,7 @@
 package xmminer.xmclient.rest;
 
 import xmminer.xmapi.ApiPaths;
+import xmminer.xmapi.ErrorCodes;
 import xmminer.xmapi.RunStates;
 import xmminer.xmapi.RunStatus;
 
@@ -22,6 +23,8 @@ final class RemoteRun {
 
     private final RemoteHandle handle;
     private volatile boolean localRunning;
+    // 마지막 Run이 원격 끝 상태를 보지 못하고 -1로 돌아왔습니다(서버에 닿지 않음 또는 인터럽트).
+    private volatile boolean abandoned;
 
     // 테스트 전용 지점: 원격 실행이 끝난 것을 본 뒤, Run이 돌아오기 전에 부릅니다.
     volatile Runnable remoteEnded = () -> { };
@@ -31,39 +34,56 @@ final class RemoteRun {
         this.handle = handle;
     }
 
-    // body는 실행 인자(F표의 열 이름), 없으면 null입니다. 레거시처럼 끝날 때까지 기다리고 시간 제한은 없습니다.
+    // body는 실행 인자(F표의 열 이름), 없으면 null입니다. 원격 실행이 끝날 때까지 기다리고 시간 제한은 없습니다.
+    // 서버에 닿지 않거나(UNAVAILABLE: 실행 중 서버가 멈춤) 폴링 대기 중 인터럽트가 오면 기다리기를 그만두고 -1을
+    // 돌려줍니다(D-14, 감사 N5·N6). 인터럽트이면 인터럽트 상태를 되돌립니다. 그 뒤 IsRunning은 false라서 레거시
+    // 진행 스레드가 창을 닫습니다. 다른 XmApiException(404 등)은 전처럼 던집니다.
     int run(Object body) {
         localRunning = true;
-        boolean interrupted = false;
+        abandoned = false;
         try {
             RunStatus s = handle.call(ApiPaths.RUN, body, RunStatus.class, XmRemote.SHORT_CALL);
             long delay = POLL_START_MILLIS;
             while (RunStates.RUNNING.equals(s.state())) {
-                try {
-                    sleeper.sleep(delay);
-                    // 실행마다 POLL_START_MILLIS에서 시작해 두 배씩 늘리고 POLL_MAX_MILLIS에서 멈춥니다(D-14, 감사 N4).
-                    delay = Math.min(delay * 2, POLL_MAX_MILLIS);
-                } catch (InterruptedException e) {
-                    // 레거시 Run은 인터럽트로 끝나지 않습니다. 끝난 뒤 인터럽트 상태를 되돌립니다.
-                    interrupted = true;
-                }
+                sleeper.sleep(delay);
+                // 실행마다 POLL_START_MILLIS에서 시작해 두 배씩 늘리고 POLL_MAX_MILLIS에서 멈춥니다(D-14, 감사 N4).
+                delay = Math.min(delay * 2, POLL_MAX_MILLIS);
                 s = handle.call(ApiPaths.RUN_STATUS, null, RunStatus.class, XmRemote.SHORT_CALL);
             }
             remoteEnded.run();
             return RunStates.DONE.equals(s.state()) ? s.result() : RunStates.FAILED_RESULT;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            abandoned = true;
+            return RunStates.FAILED_RESULT;
+        } catch (XmApiException e) {
+            if (!ErrorCodes.UNAVAILABLE.equals(e.code())) {
+                throw e;
+            }
+            abandoned = true;
+            return RunStates.FAILED_RESULT;
         } finally {
             localRunning = false;
-            if (interrupted) {
-                Thread.currentThread().interrupt();
-            }
         }
     }
 
+    // Run이 기다리기를 그만둔 뒤와 서버에 닿지 않을 때는 예외 없이 false입니다(D-14, 감사 N5).
     boolean isRunning() {
         if (localRunning) {
             return true;
         }
-        RunStatus s = handle.call(ApiPaths.RUN_STATUS, null, RunStatus.class, XmRemote.SHORT_CALL);
+        if (abandoned) {
+            return false;
+        }
+        RunStatus s;
+        try {
+            s = handle.call(ApiPaths.RUN_STATUS, null, RunStatus.class, XmRemote.SHORT_CALL);
+        } catch (XmApiException e) {
+            if (!ErrorCodes.UNAVAILABLE.equals(e.code())) {
+                throw e;
+            }
+            return false;
+        }
         return s.running() && !RunStates.FAILED.equals(s.state());
     }
 }
