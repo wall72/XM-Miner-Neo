@@ -122,4 +122,17 @@ parent: SPEC-20261222-java21-gradle-migration
 
 ## Result
 
-(구현 전)
+검증 기준: 브랜치 `spec/rest-table-vnode-20261223`, head `6daa8f8`, 기준선 `1b996dfe9ebe9bf38b8c967c3134c8332e536d56`, 2026-12-23 구현 에이전트가 AC-1~AC-7을 SPEC 문구대로 실행했습니다(`gradlew -p <repo> --offline`). 커밋: `b775866` 골격, `d144fe8` 실패하는 테스트, `e63c8f4` 핸들 종류 검사·닫기와 `INVALID_PATH`·`RUN_ACTIVE`, `498e536` `ProjectNamePolicy`, `c269829` 표 컨트롤러, `85a1854` 실행 슬롯·F표·V노드 컨트롤러, `9a8cc09` 테스트 보정(심볼릭 링크 이름을 프로젝트 자리에서만 거절), `905395d` `XmApiClient` 범용 호출·타임아웃과 `XmRemote`, `ee91a09` 프록시 3개, `efdd709` 래퍼 3개, `756b694` `XMMiner.main` 연결, `6daa8f8` 살아남은 변이를 잡는 테스트.
+
+- AC-1: met — `XmRemoteStartupTest` 3개 통과(수정 전 3/3 레드: 연결 없음, 종료 코드 없음).
+- AC-2: met — `ProjectNamePolicyTest` 6개·`TableEndpointTest` 3개 통과(수정 전 9개 중 7개 레드; 허용 방향 2개는 수정 전에도 통과).
+- AC-3: met — `SessionRegistryTest` 7개·`HandleEndpointTest` 3개 통과(수정 전 10개 중 7개 레드).
+- AC-4: met — `RunEndpointTest` 7개 통과(수정 전 6/6 레드), exclusive→concurrent 변이 잡힘.
+- AC-5: met — `RemoteTableEquivalenceTest` 5개·`RemoteRunTest` 3개 통과(수정 전 8/8 어서션 레드). 표 C3 시나리오 덤프 같음, `server_table7.csv` 바이트 같음, F표 정렬 고윳값과 고윳값 표 파일 8개 크기 같음, V노드 `GetResult` 같음, 원격 실행이 끝난 뒤에도 프록시 `Run`이 돌아오기 전에는 `IsRunning` true.
+- AC-6: met — 래퍼 3개의 `xmminer.xmserver` grep rc 1, 그 밖의 클라이언트 main 변경 0.
+- AC-7: met — `build --rerun-tasks` exit 0(core 1, api 0, server 181, client 129, 실패 0), 골든·`xmfiles`·`xm-core`·서버 `xmlib`·`xmgraph` diff 0, 역직렬화 grep rc 1, 실행 확인 124(stdout에 Tomcat INFO 7줄·종료 2줄, 토큰 없음, 끝난 뒤 리스너 없음), 상위 AC-4 grep rc 1, 작업 트리 깨끗함, `moai trailer-check` ok.
+- AC-8: pending — 사용자 화면 확인 대기.
+- 변이 17개 모두 잡힘(M16 F표 `InitializeRunning` 초기화 제거는 처음에 살아남아 `6daa8f8`로 보강).
+- 설계 메모: 메서드 호출은 모두 POST(열기 201, 반환값 없음 204, 실행 시작 202), `IsRunning`은 `run-status`로 합침. REQ-10과 D-8이 겹치면 프록시 `Run`이 돌아오기 전에는 FAILED라도 true, 돌아온 뒤에는 false. `FinalizeRunning`은 concurrent(`XMCORBARun.Run`이 실행 중에 부르므로 exclusive면 EDT가 막힘). `InitializeRunning`은 RUNNING이 아닌 슬롯을 IDLE로 되돌림. 이름 정책은 프로젝트 폴더와 `meta/<이름>.meta`만 실제 경로로 검사합니다(프로젝트 안 data·index·out 링크는 보지 않음, `@cc:careful`).
+- Jackson 3 `StreamReadConstraints` 기본값: 깊이 500, 문서 길이 제한 없음, 문자열 100,000,000. 가장 큰 C3 샘플(`adult.csv` 91,784바이트)보다 훨씬 큽니다.
+- 남은 위험: 30초 타임아웃 호출(표 스크롤)이 긴 통계 실행 뒤에 줄을 서면 `XmApiException`이 날 수 있음, `XMCORBATable:30`의 레거시 println이 클라이언트 projectPath를 찍음, 시작 실패 대화상자 경로는 headless 테스트라 확인하지 못함.
