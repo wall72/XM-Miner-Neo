@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class TestEndpoints {
 
     static final String PROBE = "/api/v1/test/probe";
+    static final String PROBE_RAW = "/api/v1/test/probe-raw";
     static final String FAIL = "/api/v1/test/fail";
 
     // 테스트 전용 센티널 예외 메시지(실제 값이 아님).
@@ -44,6 +45,13 @@ public class TestEndpoints {
     public Map<String, Integer> probeBody(@RequestBody(required = false) ProbeBody body) {
         CALLS.incrementAndGet();
         return Map.of("length", body == null || body.v() == null ? 0 : body.v().length());
+    }
+
+    // 어떤 Content-Type이든 받는 엔드포인트입니다. 415가 Spring이 아니라 필터에서 나오는지 가립니다.
+    @PostMapping(PROBE_RAW)
+    public Map<String, Integer> probeRaw(@RequestBody(required = false) byte[] body) {
+        CALLS.incrementAndGet();
+        return Map.of("length", body == null ? 0 : body.length);
     }
 
     @GetMapping(FAIL)

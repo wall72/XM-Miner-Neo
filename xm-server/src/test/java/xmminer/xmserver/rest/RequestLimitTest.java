@@ -49,8 +49,11 @@ class RequestLimitTest {
     }
 
     private static RawHttp.Response post(RawHttp.BodyWriter body, String... headers) throws Exception {
-        return RawHttp.exchange(port, RawHttp.head("POST", TestEndpoints.PROBE, RawHttp.host(port), RawHttp.TOKEN,
-                headers), body);
+        return postTo(TestEndpoints.PROBE, body, headers);
+    }
+
+    private static RawHttp.Response postTo(String path, RawHttp.BodyWriter body, String... headers) throws Exception {
+        return RawHttp.exchange(port, RawHttp.head("POST", path, RawHttp.host(port), RawHttp.TOKEN, headers), body);
     }
 
     private static void assertRejected(RawHttp.Response r, int status, String code) {
@@ -111,6 +114,22 @@ class RequestLimitTest {
                 415, ErrorCodes.UNSUPPORTED_MEDIA_TYPE);
         assertRejected(post(RawHttp.chunked(body), "Content-Type: text/plain", "Transfer-Encoding: chunked"),
                 415, ErrorCodes.UNSUPPORTED_MEDIA_TYPE);
+    }
+
+    // 아무 형식이나 받는 엔드포인트에서도 415여야 합니다. Spring MVC가 아니라 필터가 거절한다는 뜻입니다.
+    @Test
+    void nonJsonBodiesAre415BeforeAnyController() throws Exception {
+        byte[] body = "XM_SENTINEL_RAW_BODY".getBytes(StandardCharsets.US_ASCII);
+        for (String type : new String[] {"text/plain", "application/x-java-serialized-object",
+                "application/octet-stream"}) {
+            assertRejected(postTo(TestEndpoints.PROBE_RAW, out -> out.write(body), "Content-Type: " + type,
+                    "Content-Length: " + body.length), 415, ErrorCodes.UNSUPPORTED_MEDIA_TYPE);
+        }
+        // 같은 엔드포인트가 JSON은 받습니다.
+        RawHttp.Response ok = postTo(TestEndpoints.PROBE_RAW, out -> out.write(body),
+                "Content-Type: application/json", "Content-Length: " + body.length);
+        assertEquals(200, ok.status());
+        assertEquals(1, TestEndpoints.CALLS.get());
     }
 
     @Test
