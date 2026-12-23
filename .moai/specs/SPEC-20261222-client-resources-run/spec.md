@@ -55,7 +55,7 @@ README를 Gradle 기준으로 다시 씁니다: JDK 21, `./gradlew build`·`test
 - AC-9 (REQ-10): `make.bat`과 레거시 파일 5개가 없고, `make.bat` 삭제 커밋은 그 파일 하나만 지운다 · verify: `git ls-files make.bat environment.properties '*Thumbs.db' '*descript.ion' '*test.kwx' 'xmminer/user/*' | wc -l` → `0`, `git show --name-status --format= <make.bat 삭제커밋>` → `D	make.bat` 한 줄, `git grep -n 'make\.bat' HEAD -- . ':!.moai'; test $? -eq 1`
 - AC-10 (REQ-11): README가 Gradle 기준이다 · verify: `README.md`에서 `JDK 21`, `./gradlew build`, `:xm-client:run`, `:xm-client:installDist`, `.xmminer`, `LGPL` 각각 `grep -cF` → `1` 이상, `grep -c 'make.bat' README.md` → `0`
 - AC-11 (REQ-12): 전체 빌드가 통과하고 골든이 그대로다 · verify: `./gradlew --no-daemon build --rerun-tasks` → exit 0, `git diff --name-only <base>..HEAD -- xm-server/src/test/resources/golden | wc -l` → `0`, 직후 `git status --porcelain --untracked-files=all -- . ':(exclude).claude' ':(exclude).moai/manifests/claude-settings.json' | wc -l` → `0`
-- AC-12 (REQ-2, REQ-3, REQ-7): 사용자가 화면 체크리스트를 확인한다 · verify: 사용자가 `./gradlew :xm-client:run -PminerDir=<S>/check`로 앱을 띄워 다음 8항목의 통과 여부를 알려 주고, 그 답을 Result에 기록한다 — (1) 스플래시와 메뉴·툴바 아이콘, (2) 파일 X노드를 추가하면 노드 아이콘, (3) 파일 X노드 대화상자의 폴더·문서 아이콘, `xmfiles`에 둔 CSV 목록, 미리보기 아이콘, (4) 회귀·연관·순차·C4.5·신경망 대화상자의 배너와 C4.5 트리 아이콘, (5) 차트 9종(STACKING_BAR의 같은 X, 계열 이름 중복 포함), (6) 프로젝트 저장 뒤 다시 열기, (7) Help > About 이미지, (8) `-PminerDir`를 일반 파일 경로로 주고 실행하면 경로가 든 오류 대화상자가 뜨고, 닫으면 앱이 끝남
+- AC-12 (REQ-2, REQ-3, REQ-7): 사용자가 화면 체크리스트를 확인한다 · verify: 사용자가 `./gradlew :xm-client:run -PminerDir=<S>/check`로 앱을 띄워 다음 항목의 통과 여부를 알려 주고, 그 답을 Result에 기록한다 — (1) 스플래시와 메뉴·툴바 아이콘, (2) 파일 X노드를 추가하면 노드 아이콘, (3) 파일 X노드 대화상자의 폴더·문서 아이콘, `xmfiles`에 둔 CSV 목록, 미리보기 아이콘, (6) 프로젝트 저장 뒤 다시 열기, (7) Help > About 이미지, (8) `-PminerDir`를 일반 파일 경로로 주고 실행하면 경로가 든 오류 대화상자가 뜨고, 닫으면 앱이 끝남. 원래의 (4) 노드 대화상자 배너·C4.5 트리 아이콘과 (5) 차트 9종은 UI 영문화 SPEC(C5b)의 화면 확인으로 옮김(Interview Q7)
 
 ## Scope
 
@@ -105,11 +105,12 @@ README를 Gradle 기준으로 다시 씁니다: JDK 21, `./gradlew build`·`test
 - Q3: 화면 체크리스트 확인을 C5 완료 조건에 넣을까? → A: 넣는다 (Recommended)
 - Q4: 샘플 CSV 12개를 배포본에 넣을까? → A: 넣지 않음 (Recommended)
 - Q6: AC-12 결함 수정을 위해 XMMinerFrame·XMXNodeFile과 FileSelectPanel·DirectoryTableModel의 다른 줄을 범위에 넣을까? → A: 범위 추가 승인 (Recommended)
+- Q7: 화면 재확인에서 (4)·(5)는 한글이 깨져 노드를 설정할 수 없어 확인하지 못했고 About 등 창 위치는 WSLg 배치 탓으로 보인다. 어떻게 진행할까? → A: C5 머지, 나머지는 C5b에서 (Recommended)
 - Q5: 승인 뒤 고친 AC-2·AC-4 검사 명령, 범위(`.gitattributes`), AC-12 문구(8항목)를 승인할까? → A: 수정 승인 (Recommended)
 
 ## Result
 
-검증 기준: 브랜치 `spec/client-resources-run-20261222`, head `69ce3cd860adfc9899c0bc2fa8cc054e41881739`, 기준선 `2b33be5b33fe543d64029cb43897ab570a90c960`, 2026-12-22 구현 에이전트가 `2b034e0`에서 AC-1~AC-11을 실행하고, 상위 세션이 `69ce3cd`에서 AC-4(화면 없는 형태), `moai check affected main..HEAD`(diff_check 0; 프로필에 `checks`가 없어 결과는 `not_run`, Java 테스트는 Gradle로 따로 실행), `moai trailer-check`(커밋 13개)를 다시 실행했습니다. 커밋: `f0b54f5` SPEC, `3c3fb86` AC-2 verify가 주석 줄을 세지 않게 보정, `82e1c4c` 실패하는 테스트, `22eba2e` 레거시 파일 5개 삭제, `81ed23e` `git mv` 116개(R100)와 xm-server libmeta 경로 한 줄(`<이동커밋>`), `21b72eb` 이미지 경로 62줄·스플래시·`XMAppHome`·`XMMiner.main`, `0360c80` `XMBXNodeFile`의 env 위치와 `XmTestProject` 주석, `fd21260` 고친 줄의 들여쓰기만 정리, `f36e501` application 플러그인·`run`·`installDist`, `5b01e94` `NOTICE`와 LGPL 원문(sha256 `a190dc9c8043755d90f8b0a75fa66b9e42d4af4c980bf5ddc633f0124db3cee7`), `235b808` `make.bat` 삭제, `2b034e0` README, `69ce3cd` `.gitattributes`의 `licenses/*.txt -whitespace`와 AC-4 verify를 화면 없이 실행하도록 보정.
+검증 기준: 브랜치 `spec/client-resources-run-20261222`, head `6d8bad7827eeedfc53ed8a8cdd4a95020754231f`(AC-1~AC-11은 `2b034e0`·`69ce3cd`에서 측정, Plan 11 뒤 재감사에서 전체 빌드 88개 통과와 AC-2 grep을 다시 확인), 기준선 `2b33be5b33fe543d64029cb43897ab570a90c960`, 2026-12-22 구현 에이전트가 `2b034e0`에서 AC-1~AC-11을 실행하고, 상위 세션이 `69ce3cd`에서 AC-4(화면 없는 형태), `moai check affected main..HEAD`(diff_check 0; 프로필에 `checks`가 없어 결과는 `not_run`, Java 테스트는 Gradle로 따로 실행), `moai trailer-check`(커밋 13개)를 다시 실행했습니다. 커밋: `f0b54f5` SPEC, `3c3fb86` AC-2 verify가 주석 줄을 세지 않게 보정, `82e1c4c` 실패하는 테스트, `22eba2e` 레거시 파일 5개 삭제, `81ed23e` `git mv` 116개(R100)와 xm-server libmeta 경로 한 줄(`<이동커밋>`), `21b72eb` 이미지 경로 62줄·스플래시·`XMAppHome`·`XMMiner.main`, `0360c80` `XMBXNodeFile`의 env 위치와 `XmTestProject` 주석, `fd21260` 고친 줄의 들여쓰기만 정리, `f36e501` application 플러그인·`run`·`installDist`, `5b01e94` `NOTICE`와 LGPL 원문(sha256 `a190dc9c8043755d90f8b0a75fa66b9e42d4af4c980bf5ddc633f0124db3cee7`), `235b808` `make.bat` 삭제, `2b034e0` README, `69ce3cd` `.gitattributes`의 `licenses/*.txt -whitespace`와 AC-4 verify를 화면 없이 실행하도록 보정.
 
 - AC-1: met — R100 `116`개, `git ls-files xmminer` `0`개
 - AC-2: met — `BundledResourceTest` 테스트 4개 통과(수정 전 레드: `..`·`./` 이름), 주석이 아닌 줄의 grep `0`개, jar의 이미지 항목 `114`개
@@ -122,7 +123,7 @@ README를 Gradle 기준으로 다시 씁니다: JDK 21, `./gradlew build`·`test
 - AC-9: met — `make.bat`과 레거시 파일 5개 없음, `make.bat` 삭제 커밋은 `D	make.bat` 한 줄만 담음, `.moai` 밖에 `make.bat` 언급 없음
 - AC-10: met — README에서 `JDK 21` `1`개, `./gradlew build` `1`개, `:xm-client:run` `2`개, `:xm-client:installDist` `2`개, `.xmminer` `5`개, `LGPL` `1`개, `make.bat` `0`개
 - AC-11: met — `build --rerun-tasks` exit 0, 테스트 74개, 실패·오류·건너뜀 `0`개, 골든 diff `0`개, 작업 트리 깨끗함
-- AC-12: not met — 2026-12-22 사용자 화면 확인(head `6abc1cc`, `:xm-client:run`): (1) 통과, (2) 통과, (3) 실패 — 파일 X노드에서 파일을 불러올 수 없음(브라우징 안 됨), (4)·(5) 미확인 — (3) 때문에 실행 불가, (6) 실패 — `*.xmf`로 저장되지 않음(`xmminer/user/test` 폴더만 생김), (7) 실패 — About 창이 왼쪽 위에 뜸(가운데 필요), (8) 통과. 추가로 화면의 한글이 모두 깨져 보임: 이 WSL에 한글 폰트가 0개(`fc-list :lang=ko`)이고 코드는 논리 폰트 `SansSerif`·`Dialog`만 씀. 원인 조사와 수정은 C5 안에서 이어 갑니다.
+- AC-12: met — 2026-12-23 사용자 재확인(head `6d8bad7`, `:xm-client:run`): (1) 통과, (2) 통과, (3) 통과 — 서버 폴더를 클릭하면 CSV 목록이 나옴(한글이 보이지 않아 노드 설정을 끝까지 하지는 못함), (6) 통과 — `test`로 저장하면 `test.xmf`가 생기고 다시 열림, (7) About 이미지 표시(창은 왼쪽 위에 뜨며, 모든 메시지 창과 대화상자가 그렇게 떠서 WSLg 창 배치 탓으로 봄), (8) 통과. 1차 확인(head `6abc1cc`)에서는 (3)·(6)·(7 위치)가 실패해 Plan 11로 고쳤습니다(`70cf35f`~`6d8bad7`, 재감사 PASS). (4)·(5)는 C5b로 옮겼습니다: 2차 확인에서 회귀·데이터 노드는 'Data was not prepared', 분할 노드는 'Data Node' 메시지가 나오고, 연관·순차·신경망·샘플링·열 선택·질의 대화상자는 뜨지 않았으며, C4.5는 레이아웃이 깨졌습니다. 앞 노드를 설정하지 못한 탓인지 예외인지는 C5b에서 확인합니다.
 - 참고(AC 아님): TDD 레드를 기록했습니다. `BundledResourceTest`와 `XMBXNodeFileProjectInfoTest`는 EXPECTED_RED, `XMAppHomeTest`는 컴파일 레드입니다.
 - 참고(AC 아님): LGPL 원문은 업스트림에서부터 줄 끝 공백과 빈 마지막 줄이 있습니다. 파일이 바이트 단위로 같아야 하므로 `.gitattributes`에서 `licenses/*.txt`의 공백 검사를 껐습니다.
 - 참고(AC 아님): 작업 중에 실제 사용자 홈의 `.xmminer`는 만들어지지 않았습니다(작업 전후로 확인).
