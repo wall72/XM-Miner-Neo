@@ -79,6 +79,8 @@ public class XMBXNodeDB{
 
   public String[][] sqlGenView(String rowNum, String tabName, int rowSet){
     try{
+      // 목록에 없는 테이블 이름은 SQL에 넣지 않습니다(SPEC-20261223-oracle19c-only REQ-7, REQ-8).
+      _CDDM.checkTable(tabName);
       int row = _CDDM.getRowCount("select * from "+tabName);
 		System.out.println("XMBXNodeDB.sqlGenView: select * from "+tabName);
       return _CDDM.ora_sqlGenSection(tabName, rowSet, row);
@@ -94,6 +96,8 @@ public class XMBXNodeDB{
 //sql는 실제 sql문을   rowSet은 가지고 오는 로우의 시작점을 의미한다.
   public String[][] sqlGenPreview(String[] colList, String[] tabList, String sql, int rowSet) throws XNodeDBException {
     try{
+      // 열·테이블 이름을 목록과 대조한 뒤에만 클라이언트 SQL을 실행합니다(REQ-7, REQ-8, D-5).
+      _CDDM.checkColumns(colList, tabList);
       _CDDM.ora_sqlVerifyCheck(sql);
       int rowCnt = _CDDM.getRowCount(sql);
       return _CDDM.ora_sqlGenSection(colList, tabList, sql, rowSet, rowCnt);
@@ -106,6 +110,8 @@ public class XMBXNodeDB{
   public String[][] sqlQuery(String sql){
     try{
       String[][] str2Arr;
+      this.classInit();
+      _CDDM.checkTable(sql); // 여기서 sql은 테이블 이름입니다(REQ-7, REQ-8).
       sql = "select * from "+sql +" where rownum < 21";
       int rcnt = this.getRowCount(sql);
       if (rcnt > 20) rcnt = 20;

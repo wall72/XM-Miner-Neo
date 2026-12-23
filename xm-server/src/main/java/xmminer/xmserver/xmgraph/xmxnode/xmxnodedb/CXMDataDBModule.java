@@ -34,10 +34,38 @@ public class CXMDataDBModule {
     _DBName = DBName;
   }
 
-  // 이름 대조 자리(SPEC-20261223-oracle19c-only Plan 2·7, REQ-7·8). 테스트 커밋에서는 아무것도 하지 않습니다.
-  void checkTable(String tableName) throws JavaException {}
+  // 이름 대조(SPEC-20261223-oracle19c-only REQ-7, REQ-8). SQL에 넣는 테이블·열 이름은 같은 접속의
+  // 테이블 목록(USER_TABLES·USER_VIEWS)과 그 테이블의 열 목록(ResultSetMetaData)에 대소문자까지 정확히 있어야 합니다.
+  // 목록에 없으면 SQL을 실행하지 않고 이름을 담지 않은 영문 메시지로 거절합니다.
+  void checkTable(String tableName) throws JavaException {
+    String[] tables = getTableNames();
+    for (int i = 0; i < tables.length; i++) {
+      if (tables[i].equals(tableName)) return;
+    }
+    throw new JavaException("Table name is not in the table list of this connection.");
+  }
 
-  void checkColumn(String tableName, String columnName) throws JavaException {}
+  void checkColumn(String tableName, String columnName) throws JavaException {
+    String[] columns = getColumnNames(tableName);
+    for (int i = 0; i < columns.length; i++) {
+      if (columns[i].equals(columnName)) return;
+    }
+    throw new JavaException("Column name is not in the column list of its table.");
+  }
+
+  // colList의 "테이블.열" 이름은 tabList에 든 테이블의 열이어야 합니다.
+  void checkColumns(String[] colList, String[] tabList) throws JavaException {
+    if (colList == null || tabList == null) throw new JavaException("Column and table lists are required.");
+    java.util.List tables = java.util.Arrays.asList(tabList);
+    for (int i = 0; i < tabList.length; i++) checkTable(tabList[i]);
+    for (int i = 0; i < colList.length; i++) {
+      int dot = colList[i] == null ? -1 : colList[i].indexOf(".");
+      if (dot < 0 || !tables.contains(colList[i].substring(0, dot))) {
+        throw new JavaException("Column name must be qualified with a table of this query.");
+      }
+      checkColumn(colList[i].substring(0, dot), colList[i].substring(dot + 1));
+    }
+  }
 
   private void createStmtQuery(String query) throws JavaException{
     try{
@@ -164,6 +192,7 @@ public class CXMDataDBModule {
   //리턴값으로 성공하면 true, 실패하면 false를 리턴 한다.
   public String[] getColumnAll(String tableNames) throws JavaException{
 	int         columnNum;
+	checkTable(tableNames);
 	_VEC.removeAllElements();
 	try{
 	  String query = _CDC.getSQLManager().getColumnName(tableNames);
@@ -204,6 +233,7 @@ public class CXMDataDBModule {
   //리턴값으로 성공하면 true, 실패하면 false를 리턴 한다.
   public String[] getColumnNames(String tableNames) throws JavaException{
 	int         columnNum;
+	checkTable(tableNames);
 	_VEC.removeAllElements();
 	try{
 	  String query = _CDC.getSQLManager().getColumnName(tableNames);
@@ -324,6 +354,7 @@ public class CXMDataDBModule {
   }
 
   public String[][] ora_sqlGenSection(String[] colList, String[] tabList, String sql, int rowSet ,int rowCnt) throws JavaException{
+    checkColumns(colList, tabList);
     if(rowCnt < 1){
       obj = new String[1][1];
       obj[0][0] = "NONE";
@@ -544,6 +575,7 @@ public class CXMDataDBModule {
   }
 
   public String[][] sqlGenPreview(String[] c, String[] d, String str) throws JavaException{
+    checkColumns(c, d);
     String a = _CDC.getSQLManager().getExeSql(c, d, str);
     // 1~100번째 행(num > 0 and num < 101)만 가져오므로 행 수는 원래 질의의 행 수와 100 중 작은 값입니다.
     int rowCount = Math.min(this.getRowCount(str), 100);
@@ -588,6 +620,7 @@ public class CXMDataDBModule {
   }
 
   public String[] ora_getFKTable(String tab_name) throws JavaException{
+    checkTable(tab_name);
     String query = _CDC.getSQLManager().getFKTable();
     String[] value;
     try{
