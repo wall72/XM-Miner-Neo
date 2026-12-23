@@ -50,6 +50,12 @@ public class XMMiner{
 			System.exit(1);
 		}
 
+		// 내장 서버를 띄우고 세션을 연 뒤에만 프레임을 만듭니다. 실패하면 영문 메시지를 보이고 종료 코드 1로 끝냅니다
+		// (SPEC-20261223-rest-table-vnode REQ-1, REQ-2).
+		xmminer.xmclient.rest.XmRemote.startThen(() -> openFrame(args));
+	}
+
+	private static void openFrame(String[] args){
 		try{
 			//UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
 			UIManager.setLookAndFeel("javax.swing.plaf.metal.MetalLookAndFeel");
