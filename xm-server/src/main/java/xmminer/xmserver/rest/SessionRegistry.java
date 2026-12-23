@@ -5,6 +5,7 @@ import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import org.springframework.stereotype.Component;
@@ -100,6 +101,16 @@ public class SessionRegistry {
             throw new UnknownSessionException();
         }
         return h;
+    }
+
+    // 종류까지 맞는 핸들을 돌려줍니다(SPEC-20261223-rest-table-vnode REQ-6).
+    @SuppressWarnings("unchecked")
+    public <T> T handle(String sessionId, String handleId, Class<T> type) {
+        return (T) handle(sessionId, handleId);
+    }
+
+    // 핸들을 exclusive 잠금 안에서 닫습니다(SPEC-20261223-rest-table-vnode REQ-5, REQ-6).
+    public <T> void closeHandle(String sessionId, String handleId, Class<T> type, Consumer<? super T> finalizer) {
     }
 
     public <T> T exclusive(String sessionId, Supplier<T> call) {

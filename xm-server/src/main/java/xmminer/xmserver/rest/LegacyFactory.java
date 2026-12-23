@@ -1,0 +1,25 @@
+package xmminer.xmserver.rest;
+
+import org.springframework.stereotype.Component;
+
+import xmminer.xmserver.xmgraph.XMBDialogVNode;
+import xmminer.xmserver.xmlib.XMBCORBAFTable;
+import xmminer.xmserver.xmlib.XMBCORBATable;
+
+// 레거시 서버 객체를 만듭니다(SPEC-20261223-rest-table-vnode REQ-3).
+// 테스트는 XmServer.start의 추가 소스로 @Primary 하위 클래스를 넣어 호출을 세거나 실행을 막습니다.
+@Component
+public class LegacyFactory {
+
+    public XMBCORBATable newTable() {
+        return new XMBCORBATable();
+    }
+
+    public XMBCORBAFTable newFTable() {
+        return new XMBCORBAFTable();
+    }
+
+    public XMBDialogVNode newVNode() {
+        return new XMBDialogVNode();
+    }
+}

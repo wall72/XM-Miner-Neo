@@ -46,4 +46,11 @@ tasks.test {
     systemProperty("java.awt.headless", "true")
     // BundledResourceTest가 소스의 이미지 이름을 훑습니다(SPEC-20261222-client-resources-run AC-2).
     systemProperty("xm.client.src.dir", file("src/main/java").absolutePath)
+    // REST 프록시 동등성 테스트가 C3 특성화 테스트와 같은 샘플과 lib 메타를 씁니다(SPEC-20261223-rest-table-vnode AC-5).
+    val samplesDir = rootProject.file("xmfiles")
+    val libmetaDir = rootProject.file("xm-core/src/main/resources/xmminer/xmlib/xmlibmeta")
+    inputs.dir(samplesDir).withPropertyName("xmSamples")
+    inputs.dir(libmetaDir).withPropertyName("xmLibmeta")
+    systemProperty("xm.samples.dir", samplesDir.absolutePath)
+    systemProperty("xm.libmeta.dir", libmetaDir.absolutePath)
 }
