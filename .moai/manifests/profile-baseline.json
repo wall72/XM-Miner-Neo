@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "profile_digest": "sha256:c226406d024f33790fac34cea8a76e11fb3a25801ec0c514c3182538994e7189",
+  "profile_digest": "sha256:b31323267aa14e6d993e97195c03f6e590a33fe6e67d74d3dc66bfe00fbb166c",
   "profile": {
     "schema_version": 2,
     "project_id": "xm-miner-neo",
@@ -25,14 +25,14 @@
       {
         "id": "stack",
         "topic": "stack",
-        "value": "java (detected from code files; no manifest)",
+        "value": "java 21, Gradle 9 멀티 모듈(xm-core, xm-server, xm-client; build.gradle.kts)",
         "source": "repo",
         "scope": "project"
       },
       {
         "id": "build_command",
         "topic": "build_command",
-        "value": "make.bat (README.md:27)",
+        "value": "./gradlew build (JDK 21, README.md 실행 절)",
         "source": "repo",
         "scope": "project"
       },
@@ -108,12 +108,19 @@
     },
     "detected": {
       "project_kind": "existing",
-      "manifests": [],
+      "manifests": [
+        "build.gradle.kts",
+        "xm-client/build.gradle.kts",
+        "xm-core/build.gradle.kts",
+        "xm-server/build.gradle.kts"
+      ],
       "languages": [
-        "java"
+        "java",
+        "kotlin"
       ],
       "lsp": [
-        "jdtls"
+        "jdtls",
+        "kotlin-lsp"
       ],
       "mcp_servers": [],
       "databases": []
@@ -123,6 +130,9 @@
     },
     "work_flow": {
       "flow": "github-flow"
+    },
+    "lane_run": {
+      "default": "single"
     }
   }
 }
