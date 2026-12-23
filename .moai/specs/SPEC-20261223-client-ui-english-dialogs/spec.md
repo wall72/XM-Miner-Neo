@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261223-client-ui-english-dialogs
 title: "기본 UI 영문, 노드 대화상자 연결 확인과 크기, 임시 파일·저장·경로 후속 수정, 화면 확인"
-status: approved
+status: completed
 revision: 3
 created: 2026-12-23
 approval: {by: user, at: 2026-12-23, basis: "개정 3판: 창 제목 7줄 모두 (Recommended), 보류 유지, 4번 통과 (Recommended)", digest: "sha256:bf93d2d4ad8ac9a496ef6baffd033385ecb051e160e2d435b78855e7a2ca0ee2"}
