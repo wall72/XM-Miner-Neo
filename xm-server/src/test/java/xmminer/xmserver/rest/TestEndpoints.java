@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 // 테스트 전용 컨트롤러(SPEC-20261223-rest-foundation AC-3, AC-4, AC-7). 테스트 클래스패스에서만 컴포넌트 스캔에 잡힙니다.
@@ -15,6 +16,7 @@ public class TestEndpoints {
 
     static final String PROBE = "/api/v1/test/probe";
     static final String PROBE_RAW = "/api/v1/test/probe-raw";
+    static final String PROBE_PARAM = "/api/v1/test/probe-param";
     static final String FAIL = "/api/v1/test/fail";
 
     // 테스트 전용 센티널 예외 메시지(실제 값이 아님).
@@ -52,6 +54,13 @@ public class TestEndpoints {
     public Map<String, Integer> probeRaw(@RequestBody(required = false) byte[] body) {
         CALLS.incrementAndGet();
         return Map.of("length", body == null ? 0 : body.length);
+    }
+
+    // 쿼리 파라미터를 읽는 엔드포인트입니다. Tomcat의 파라미터 해석 오류 로그를 일으킵니다(개정 3판, REQ-10).
+    @GetMapping(PROBE_PARAM)
+    public Map<String, Integer> probeParam(@RequestParam(name = "v", required = false) String v) {
+        CALLS.incrementAndGet();
+        return Map.of("length", v == null ? 0 : v.length());
     }
 
     @GetMapping(FAIL)

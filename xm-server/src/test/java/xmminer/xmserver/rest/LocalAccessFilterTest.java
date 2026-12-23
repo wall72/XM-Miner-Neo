@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
+import xmminer.xmapi.ApiHeaders;
 import xmminer.xmapi.ApiPaths;
 import xmminer.xmapi.ErrorCodes;
 
@@ -74,6 +75,69 @@ class LocalAccessFilterTest {
                 403, ErrorCodes.FORBIDDEN_HOST);
         assertRejected(probe("localhost.evil.example:" + port, RawHttp.TOKEN), 403, ErrorCodes.FORBIDDEN_HOST);
         assertFalse(output.toString().contains(RawHttp.TOKEN));
+    }
+
+    // 개정 3판(REQ-5): 경로·메서드와 상관없이 토큰이 없으면 401 ErrorResponse입니다.
+    @Test
+    void missingTokenIs401OnAnyMethodAndPath(CapturedOutput output) throws Exception {
+        String[][] requests = {
+            {"TRACE", ApiPaths.HEALTH},
+            {"TRACE", TestEndpoints.PROBE},
+            {"OPTIONS", ApiPaths.HEALTH},
+            {"OPTIONS", "*"},
+            {"GET", "*"},
+            {"GET", "/error"},
+            {"GET", ApiPaths.BASE + "/no-such-path"},
+            {"GET", "/no-such-path"},
+        };
+        for (String[] m : requests) {
+            RawHttp.Response r = RawHttp.exchange(port, RawHttp.head(m[0], m[1], RawHttp.host(port), null), null);
+            assertEquals(401, r.status(), m[0] + " " + m[1]);
+            assertEquals(ErrorCodes.UNAUTHORIZED, r.error().code(), m[0] + " " + m[1]);
+            assertEquals(0, TestEndpoints.CALLS.get(), "controller called");
+        }
+        assertFalse(output.toString().contains(RawHttp.TOKEN));
+    }
+
+    // 개정 3판(REQ-5): 토큰이 있어도 TRACE는 405 ErrorResponse이고 요청(토큰 헤더)을 되돌려 보내지 않습니다.
+    @Test
+    void traceWithTokenIs405WithoutEcho() throws Exception {
+        for (String path : new String[] {ApiPaths.HEALTH, TestEndpoints.PROBE, "/no-such-path"}) {
+            RawHttp.Response r = RawHttp.exchange(port, RawHttp.head("TRACE", path, RawHttp.host(port), RawHttp.TOKEN),
+                    null);
+            assertEquals(405, r.status(), path);
+            assertEquals(ApiError.METHOD_NOT_ALLOWED.body, r.error(), path);
+            assertFalse(r.body().contains(RawHttp.TOKEN), "request echoed");
+        }
+        assertEquals(0, TestEndpoints.CALLS.get(), "controller called");
+    }
+
+    // 개정 3판(REQ-5, REQ-10): 토큰이 있는 GET /error와 OPTIONS·GET * 도 고정 ErrorResponse입니다.
+    @Test
+    void errorPathAndAsteriskWithTokenAreErrorResponses() throws Exception {
+        RawHttp.Response error = RawHttp.get(port, "/error");
+        assertEquals(404, error.status());
+        assertEquals(ApiError.NOT_FOUND.body, error.error());
+        for (String method : new String[] {"OPTIONS", "GET"}) {
+            RawHttp.Response r = RawHttp.exchange(port, RawHttp.head(method, "*", RawHttp.host(port), RawHttp.TOKEN),
+                    null);
+            assertEquals(400, r.status(), method + " *");
+            assertEquals(ApiError.BAD_REQUEST.body, r.error(), method + " *");
+        }
+        // 루프백이 아닌 Host는 * 에서도 403입니다.
+        RawHttp.Response foreign = RawHttp.exchange(port, RawHttp.head("OPTIONS", "*", "evil.example", RawHttp.TOKEN),
+                null);
+        assertEquals(403, foreign.status());
+        assertEquals(ErrorCodes.FORBIDDEN_HOST, foreign.error().code());
+    }
+
+    // 개정 3판(REQ-5): Host 헤더가 없는 HTTP/1.0 요청은 토큰이 맞아도 403입니다.
+    @Test
+    void missingHostIs403EvenWithToken() throws Exception {
+        RawHttp.Response r = RawHttp.exchange(port,
+                "GET " + TestEndpoints.PROBE + " HTTP/1.0\r\n" + ApiHeaders.TOKEN + ": " + RawHttp.TOKEN + "\r\n\r\n",
+                null);
+        assertRejected(r, 403, ErrorCodes.FORBIDDEN_HOST);
     }
 
     @Test

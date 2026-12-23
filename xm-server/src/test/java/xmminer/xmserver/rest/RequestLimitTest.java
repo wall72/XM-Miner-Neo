@@ -120,8 +120,9 @@ class RequestLimitTest {
     @Test
     void nonJsonBodiesAre415BeforeAnyController() throws Exception {
         byte[] body = "XM_SENTINEL_RAW_BODY".getBytes(StandardCharsets.US_ASCII);
+        // application/jsonx는 접두어만 같은 형식입니다(개정 3판, 접두어 비교 변이를 잡음).
         for (String type : new String[] {"text/plain", "application/x-java-serialized-object",
-                "application/octet-stream"}) {
+                "application/octet-stream", "application/jsonx"}) {
             assertRejected(postTo(TestEndpoints.PROBE_RAW, out -> out.write(body), "Content-Type: " + type,
                     "Content-Length: " + body.length), 415, ErrorCodes.UNSUPPORTED_MEDIA_TYPE);
         }
