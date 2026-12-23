@@ -367,7 +367,26 @@ class XmServerLaunchTest {
             "org.apache.coyote.http11.handlers=java.util.logging.ConsoleHandler\n" + levels,
         };
         for (String config : configs) {
-            withJulConfig(config, XmServerLaunchTest::sendRequestsThenStop);
+            withJulConfig(config, () -> {
+                // 새 JVM에서는 설정 파일의 org.apache.coyote.http11.handlers가 로거를 만들 때 붙습니다. 테스트 JVM에는
+                // 로거가 이미 있을 수 있어서 같은 핸들러를 직접 붙입니다.
+                java.util.logging.Logger http11 = java.util.logging.Logger.getLogger("org.apache.coyote.http11");
+                java.util.logging.Handler direct = new java.util.logging.ConsoleHandler();
+                direct.setLevel(java.util.logging.Level.ALL);
+                if (config.contains("http11.handlers")) {
+                    http11.addHandler(direct);
+                }
+                sendRequestsThenStop();
+                // 새 JVM에서 첫 요청 때 처음 로드되는 Tomcat 클래스의 로거(Http11InputBuffer 등)는 서버 시작 뒤에
+                // 만들어지고 설정 파일의 레벨(ALL)을 받습니다. 테스트 JVM에서는 이미 있으므로 새 하위 로거로 흉내 냅니다.
+                XmServer.start(RawHttp.TOKEN);
+                java.util.logging.Logger late =
+                        java.util.logging.Logger.getLogger("org.apache.coyote.http11.XmLateLoggerProbe");
+                late.setLevel(java.util.logging.Level.ALL);
+                late.info("late logger " + SENTINEL_REQUEST);
+                XmServer.stop();
+                http11.removeHandler(direct);
+            });
         }
         assertNothingLogged(output);
     }
