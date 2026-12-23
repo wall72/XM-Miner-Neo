@@ -2,9 +2,9 @@
 id: SPEC-20261223-client-ui-english-dialogs
 title: "기본 UI 영문, 노드 대화상자 연결 확인과 크기, 임시 파일·저장·경로 후속 수정, 화면 확인"
 status: approved
-revision: 2
+revision: 3
 created: 2026-12-23
-approval: {by: user, at: 2026-12-23, basis: "개정 2판: 범위 추가 승인 (Recommended), 문구 수정 승인 (Recommended)", digest: "sha256:92c009de57960fa5a5e1b01699efee8bf3dc66b9aff648952c09088281173cef"}
+approval: {by: user, at: 2026-12-23, basis: "개정 3판: 창 제목 7줄 모두 (Recommended), 보류 유지, 4번 통과 (Recommended)", digest: "sha256:bf93d2d4ad8ac9a496ef6baffd033385ecb051e160e2d435b78855e7a2ca0ee2"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -48,7 +48,7 @@ README 실행 절에 다음을 적습니다.
 
 ## Requirements
 
-- REQ-1: `XMMiner.main`은 인자가 없거나 `0`이면 영문, `1`이면 한국어 UI로 시작해야 한다(shall).
+- REQ-1: `XMMiner.main`은 인자가 없거나 `0`이면 영문, `1`이면 한국어 UI로 시작하고, 노드 편집 대화상자와 실행 진행 창의 제목은 언어와 상관없이 영문으로 띄워야 한다(shall).
 - REQ-2: When 사용자가 연관·순차·신경망·회귀·C4.5·샘플링·분할·열 선택·질의 노드나 V노드의 대화상자를 열거나 샘플링·분할 노드를 실행하면, 그 노드는 스키마를 읽기 전에 입력 노드와(출력을 쓰는 노드는 출력 노드도) 연결되어 있는지 확인해야 한다(shall).
 - REQ-3 (REQ-2): IF 필요한 연결이 없으면, THEN 노드는 예외 없이 영문 안내 `No input node is connected.`(출력이면 `No output node is connected.`)를 띄우고 변경 없음 상태(실행이면 기존 오류 반환값)를 돌려줘야 한다(shall).
 - REQ-4: When V노드나 회귀 노드가 대화상자를 만들지 못하면, 그 노드는 기존 안내 메시지에 더해 원인 예외의 스택을 stderr에 남겨야 한다(shall) · failure: none — 이 요구 자체가 실패 경로다.
@@ -65,7 +65,7 @@ README 실행 절에 다음을 적습니다.
 
 모든 명령은 저장소 루트에서 실행합니다. `$G`는 `JAVA_HOME=$HOME/.sdkman/candidates/java/current ./gradlew --no-daemon`, `<base>`는 `64e23ef71223534c3efe1ea96c853ffcaa57fb01`, `<S>`는 저장소 밖 스크래치 폴더입니다.
 
-- AC-1 (REQ-1): 인자에 따라 언어가 정해진다 · verify: `$G :xm-client:test --tests '*XMMinerLanguageTest'` → exit 0(수정 전 레드 기록, 인자 없음 → 0, `1` → 1, `0` → 0)
+- AC-1 (REQ-1): 인자에 따라 언어가 정해지고 창 제목은 영문이다 · verify: `$G :xm-client:test --tests '*XMMinerLanguageTest'` → exit 0(수정 전 레드 기록, 인자 없음 → 0, `1` → 1, `0` → 0); `/usr/bin/grep -naE '"데이터 (추출|계산|분할|삭제|저장)\(|"C45 진행상황"'`로 `XMDNodeSampling.java`·`XMDNodeCalculate.java`·`XMDNodePartitioning.java`·`XMDNodeDataQuery.java`·`XMMNodeC45.java`의 주석이 아닌 줄을 셈 → `0`(수정 전 7)
 - AC-2 (REQ-2, REQ-3): 연결되지 않은 노드 10개의 대화상자 열기와 샘플링·분할 실행이 NPE 없이 영문 안내 경로로 간다 · verify: `$G :xm-client:test --tests '*XMNodeConnectionGuardTest'` → exit 0, 실행된 테스트 12개 이상이고 각 테스트가 안내 문구와 반환값을 고정(개정 2판에 추가한 노드 4개와 실행 2개의 수정 전 레드 기록); `/usr/bin/grep -naE '(입력|출력) Data Node가 없'`로 `XMDNodeSampling.java`·`XMDNodePartitioning.java`를 셈 → `0`
 - AC-3 (REQ-4): 원인 스택이 stderr에 남는다 · verify: `$G :xm-client:test --tests '*XMNodeGuardCauseTest'` → exit 0(수정 전 레드 기록)
 - AC-4 (REQ-5): 고정 크기 줄이 없고, 크기 하한은 `atLeastLegacyDialogSize` 테스트가 고정한다 · verify: `/usr/bin/grep -naE 'setSize\(500 *, *4[0-9]0\)'`로 `XMMNodeC45.java`·`XMMNodeAssociationRule.java`·`XMMNodeSequenceRule.java`·`XMMNodeNeuralNetwork.java`·`XMMNodeRegression.java`를 셈 → `0`, 화면에서는 AC-12 (5)
@@ -80,7 +80,7 @@ README 실행 절에 다음을 적습니다.
 
 ## Scope
 
-- write: 이 SPEC, 상위 SPEC의 Plan 후속 작업 줄, `README.md`, `xm-client/build.gradle.kts`(`run` 블록), `xm-client/src/main/java/xmminer/xmclient/` 아래의 `{XMMiner,XMMinerFrame,XMAppHome}.java`, `xmgraph/XMVNode.java`, `xmgraph/xmmnode/{xmmnodeassociationrule/XMMNodeAssociationRule,xmmnodesequencerule/XMMNodeSequenceRule,xmmnodeneuralnetwork/XMMNodeNeuralNetwork,xmmnoderegression/XMMNodeRegression,xmmnodec45/XMMNodeC45}.java`, `xmgraph/xmdnode/{xmdnodesampling/XMDNodeSampling,xmdnodepartitioning/XMDNodePartitioning,xmdnodecolumnselect/XMDNodeColumnSelect,xmdnodedataquery/XMDNodeDataQuery}.java`, `xmgraph/xmxnode/xmxnodefile/filexscr/{ModifyPanel,HeaderSetPanel,FileSelectPanel}.java`, `xm-client/src/test/java/xmminer/xmclient/**`
+- write: 이 SPEC, 상위 SPEC의 Plan 후속 작업 줄, `README.md`, `xm-client/build.gradle.kts`(`run` 블록), `xm-client/src/main/java/xmminer/xmclient/` 아래의 `{XMMiner,XMMinerFrame,XMAppHome}.java`, `xmgraph/XMVNode.java`, `xmgraph/xmmnode/{xmmnodeassociationrule/XMMNodeAssociationRule,xmmnodesequencerule/XMMNodeSequenceRule,xmmnodeneuralnetwork/XMMNodeNeuralNetwork,xmmnoderegression/XMMNodeRegression,xmmnodec45/XMMNodeC45}.java`, `xmgraph/xmdnode/{xmdnodesampling/XMDNodeSampling,xmdnodecalculate/XMDNodeCalculate,xmdnodepartitioning/XMDNodePartitioning,xmdnodecolumnselect/XMDNodeColumnSelect,xmdnodedataquery/XMDNodeDataQuery}.java`, `xmgraph/xmxnode/xmxnodefile/filexscr/{ModifyPanel,HeaderSetPanel,FileSelectPanel}.java`, `xm-client/src/test/java/xmminer/xmclient/**`
 - read-only: `xm-server/**`, `xm-core/**`, 골든 파일, `xmfiles/**`
 - forbidden: 루트 `build.gradle.kts`, `settings.gradle.kts`, `gradle/**`, `.moai/project.yaml`, `.claude/**`
 - 테스트와 AC는 사용자의 실제 앱 홈을 건드리지 않고 스크래치 경로만 씁니다.
@@ -103,6 +103,7 @@ README 실행 절에 다음을 적습니다.
 14. (개정 2판, 1차 화면 확인 뒤) `XMNodeConnectionGuardTest`에 분할·회귀·C4.5·V노드의 `Edit`와 샘플링·분할의 `Run` 케이스를 먼저 레드로 커밋합니다.
 15. 같은 `connectionNotice` 이음새로 연결 확인을 넣습니다: `XMDNodePartitioning.java:287,296`(Edit)과 `:403,414`(Run), `XMDNodeSampling.java:425,433`(Run), `XMMNodeRegression.java:265` `GetSchema` 앞, `XMMNodeC45.java:276` `GetSchema` 앞, `XMVNode.java:177` 대화상자 생성 앞. 연결은 됐지만 앞 노드를 실행하지 않은 경우의 `Data was not prepared.`는 그대로 둡니다.
 16. AC-2·AC-11을 다시 실행하고 Result를 고친 뒤, 사용자에게 AC-12 (3)~(5)를 다시 확인받습니다.
+17. (개정 3판, 2차 화면 확인 뒤) 한글 창 제목 7줄을 다른 노드와 같은 형식의 영문으로 바꿉니다: `XMDNodeSampling.java:343` → `Sampling V1.0`, 진행 창 `XMDNodeSampling.java:377` → `Sampling...`, `XMDNodePartitioning.java:347` → `Partitioning...`, `XMDNodeCalculate.java:210` → `Calculating...`, `XMDNodeDataQuery.java:230,234` → `Deleting Data...`, `Saving Data...`, `XMMNodeC45.java:334` → `C45 Learning...`. 주석 줄은 그대로 둡니다. AC-1·AC-11을 다시 실행합니다.
 
 ## Risks
 
@@ -126,6 +127,8 @@ README 실행 절에 다음을 적습니다.
 | D-9 | 연결이 없을 때만 `No input node is connected.`를 띄우고, 연결됐지만 데이터가 없으면 `Data was not prepared.`를 둔다 | 사용자 답(Interview Q5): 두 경우는 사용자가 할 일이 다름 | 모두 한 문구로 합친다 |
 | D-10 | REQ-5를 "옛 고정 크기 이상, `pack()`이 더 크면 그 크기"로 고친다 | 사용자 답(Interview Q6), 감사 지적 N-B | 문구를 되돌린다 |
 | D-11 | 파일 X노드 설정 화면 예외 3개는 C5c로 넘긴다 | 사용자 답(Interview Q7) | C5b에 넣는다 |
+| D-12 | 창 제목 7줄은 영문으로 바꾼다. 제목 표시줄은 WSLg 창 관리자가 그려서 Java 폰트로는 한글이 보이지 않는다 | 사용자 답(Interview Q8) | 한글 제목으로 되돌린다 |
+| D-13 | 대화상자 안의 한글 문구는 보류(D-2)대로 두고, 대화상자가 열리면 AC-12 (4)를 통과로 본다 | 사용자 답(Interview Q9) | 영문화 SPEC을 만든다 |
 
 ## Interview
 
@@ -136,6 +139,8 @@ README 실행 절에 다음을 적습니다.
 - Q5: 분할·회귀·C4.5·V노드와 샘플링 실행의 연결 안내 통일을 C5b 범위에 넣을까? → A: 범위 추가 승인 (Recommended)
 - Q6: REQ-5 문구를 실제 동작에 맞게 고칠까? → A: 문구 수정 승인 (Recommended)
 - Q7: 로그에서 찾은 파일 X노드 설정 화면 예외 3개는 어디서 고칠까? → A: C5c에서 (Recommended)
+- Q8: WSLg 제목 표시줄에서 깨지는 한글 창 제목은 어디까지 영문으로 바꿀까? → A: 창 제목 7줄 모두 (Recommended)
+- Q9: 대화상자 안 한글 문구는 보류대로 두고, 제목을 고친 뒤 AC-12 (4)를 통과로 볼까? → A: 보류 유지, 4번 통과 (Recommended)
 
 ## Result
 
@@ -153,5 +158,5 @@ README 실행 절에 다음을 적습니다.
 - AC-10: met — README의 `--args=1` 1, `fonts-nanum` 1, `make.bat` 0.
 - AC-11: met — `build --rerun-tasks` exit 0(테스트 114개: core 1, server 37, client 76, 실패 0), 골든 diff 0, 작업 트리 깨끗함.
 - 개정 2판(2026-12-23, head `ca6f843`): `715b0c1` 실패하는 테스트, `ca6f843` 분할·회귀·C4.5·V노드 연결 확인과 샘플링·분할 실행 안내. AC-2 다시 met — `XMNodeConnectionGuardTest` 29개 통과(테스트 커밋 `715b0c1`은 `connectionNotice`가 없어 컴파일에서 실패함; 구현 에이전트가 커밋하지 않은 이음새만 넣은 상태에서 어서션 레드 9개를 봤다고 보고함 — HeadlessException 7개, 연결 없는 샘플링 Run이 finally `XMDNodeSampling.java:514`에서 던진 NPE 2개 — 그 실행 로그는 커밋에 없고, 감사가 변이 M1·M2·M4로 같은 종류의 레드를 다시 확인함), 두 파일의 한글 연결 문구 0줄. AC-11 다시 met — `build --rerun-tasks` exit 0(core 1, server 37, client 101, 실패 0), 골든 diff 0, 작업 트리 깨끗함. `XMNodeGuardCauseTest`는 입력 V노드를 이어 대화상자 생성 실패 경로를 그대로 검사합니다.
-- AC-12: pending — 1차 확인(2026-12-23, head `2bf4ceb`): (1) pass, (2) pass, (3) fail — 분할은 한글 `입력 Data Node가 없습니다 !`, 회귀·V노드는 `Data was not prepared.`, C4.5는 연결 안내 없이 대화상자가 뜨고 영문 모드인데 한글이 보임(개정 2판 Plan 14-15), (4) partial — V노드만 연결됨, 나머지는 `Can't create the edge`(파일 X노드를 처리·모델 노드에 바로 이으면 레거시 규칙 `XMGraph.java:350`이 거부함, V노드를 거쳐 다시 확인), (5) partial — C4.5만 확인(잘리지 않음), 나머지는 (4) 때문에 못 봄, (6) pass. 창이 왼쪽 위에 뜨는 것은 Non-goals대로 판정하지 않음.
+- AC-12: pending — 2차 확인(2026-12-23, head `bb5e905`): (3) pass, (4) partial — 대화상자 10개가 열렸지만 회귀·V노드 밖에는 내용이 한글(D-13에 따라 보류 대상), Sampling 제목이 깨지고 다른 노드와 형식이 다름(Plan 17), (5) pass. 1차 확인(2026-12-23, head `2bf4ceb`): (1) pass, (2) pass, (3) fail — 분할은 한글 `입력 Data Node가 없습니다 !`, 회귀·V노드는 `Data was not prepared.`, C4.5는 연결 안내 없이 대화상자가 뜨고 영문 모드인데 한글이 보임(개정 2판 Plan 14-15), (4) partial — V노드만 연결됨, 나머지는 `Can't create the edge`(파일 X노드를 처리·모델 노드에 바로 이으면 레거시 규칙 `XMGraph.java:350`이 거부함, V노드를 거쳐 다시 확인), (5) partial — C4.5만 확인(잘리지 않음), 나머지는 (4) 때문에 못 봄, (6) pass. 창이 왼쪽 위에 뜨는 것은 Non-goals대로 판정하지 않음.
 - 참고(AC 아님): 화면 스모크 `timeout 60 … :xm-client:run` → 124, Exception 0. `FileSelectPanel.java:464` 호출부에 선택이 없으면 상태를 바꾸지 않는 조건을 더했습니다(REQ-7). `moai check affected main..HEAD`는 프로필에 `checks`가 없어 `not_run`입니다. 실제 앱 홈은 만들지 않았습니다.
