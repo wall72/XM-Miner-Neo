@@ -28,6 +28,12 @@ public class ApiErrorHandler {
         if (e instanceof LimitExceededException) {
             return ApiError.LIMIT_EXCEEDED;
         }
+        if (e instanceof InvalidNameException) {
+            return ApiError.INVALID_PATH;
+        }
+        if (e instanceof RunActiveException) {
+            return ApiError.RUN_ACTIVE;
+        }
         // Tomcat 11은 잘못 인코딩된 쿼리·폼 파라미터를 InvalidParameterException으로 던집니다(개정 3판).
         if (e instanceof HttpMessageNotReadableException || e instanceof TypeMismatchException
                 || e instanceof InvalidParameterException) {

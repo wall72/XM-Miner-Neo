@@ -103,14 +103,28 @@ public class SessionRegistry {
         return h;
     }
 
-    // 종류까지 맞는 핸들을 돌려줍니다(SPEC-20261223-rest-table-vnode REQ-6).
-    @SuppressWarnings("unchecked")
+    // 종류까지 맞는 핸들을 돌려줍니다. 종류가 다르면 없는 핸들과 같게 404입니다(SPEC-20261223-rest-table-vnode REQ-6).
     public <T> T handle(String sessionId, String handleId, Class<T> type) {
-        return (T) handle(sessionId, handleId);
+        Object h = handle(sessionId, handleId);
+        if (!type.isInstance(h)) {
+            throw new UnknownSessionException();
+        }
+        return type.cast(h);
     }
 
-    // 핸들을 exclusive 잠금 안에서 닫습니다(SPEC-20261223-rest-table-vnode REQ-5, REQ-6).
+    // 핸들을 exclusive 잠금 안에서 찾아 finalizer(레거시 Finalize)를 부른 뒤 지웁니다. finalizer가 던져도 지웁니다
+    // (SPEC-20261223-rest-table-vnode REQ-5, REQ-6).
     public <T> void closeHandle(String sessionId, String handleId, Class<T> type, Consumer<? super T> finalizer) {
+        exclusive(sessionId, () -> {
+            Session s = session(sessionId);
+            T h = handle(sessionId, handleId, type);
+            try {
+                finalizer.accept(h);
+            } finally {
+                s.handles.remove(handleId, h);
+            }
+            return null;
+        });
     }
 
     public <T> T exclusive(String sessionId, Supplier<T> call) {
