@@ -1,7 +1,14 @@
 package xmminer.xmclient.rest;
 
+import xmminer.xmapi.ApiPaths;
+import xmminer.xmapi.RunStates;
+import xmminer.xmapi.RunStatus;
+
 // 레거시 블로킹 Run()을 흉내 내는 실행 프로토콜(SPEC-20261223-rest-table-vnode REQ-7, REQ-10, D-2, D-8).
 // 실행 시작(202) 뒤 상태를 폴링해 DONE이면 결과를, FAILED이면 -1을 돌려줍니다.
+// 레거시 진행 스레드는 IsRunning()이 false가 되면 창을 닫고, 그 뒤 주 스레드가 Run의 반환 값(m_retRun)을 읽습니다.
+// 그래서 이 프록시의 Run이 아직 돌아오지 않았으면 원격 실행이 끝났어도 IsRunning은 true입니다(REQ-10).
+// 원격 상태가 FAILED이면 레거시 IsRunning이 true로 남아도 false입니다(D-8: 진행 루프가 끝나지 않는 결함을 피함).
 final class RemoteRun {
 
     static final long POLL_MILLIS = 50;
@@ -16,11 +23,36 @@ final class RemoteRun {
         this.handle = handle;
     }
 
+    // body는 실행 인자(F표의 열 이름), 없으면 null입니다. 레거시처럼 끝날 때까지 기다리고 시간 제한은 없습니다.
     int run(Object body) {
-        return 0;
+        localRunning = true;
+        boolean interrupted = false;
+        try {
+            RunStatus s = handle.call(ApiPaths.RUN, body, RunStatus.class, XmRemote.SHORT_CALL);
+            while (RunStates.RUNNING.equals(s.state())) {
+                try {
+                    Thread.sleep(POLL_MILLIS);
+                } catch (InterruptedException e) {
+                    // 레거시 Run은 인터럽트로 끝나지 않습니다. 끝난 뒤 인터럽트 상태를 되돌립니다.
+                    interrupted = true;
+                }
+                s = handle.call(ApiPaths.RUN_STATUS, null, RunStatus.class, XmRemote.SHORT_CALL);
+            }
+            remoteEnded.run();
+            return RunStates.DONE.equals(s.state()) ? s.result() : RunStates.FAILED_RESULT;
+        } finally {
+            localRunning = false;
+            if (interrupted) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 
     boolean isRunning() {
-        return false;
+        if (localRunning) {
+            return true;
+        }
+        RunStatus s = handle.call(ApiPaths.RUN_STATUS, null, RunStatus.class, XmRemote.SHORT_CALL);
+        return s.running() && !RunStates.FAILED.equals(s.state());
     }
 }
