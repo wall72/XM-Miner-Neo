@@ -503,7 +503,11 @@ public class CXMDataDBModule {
       CXMDBExtractRunner cder = new CXMDBExtractRunner();
       String devider = ";";
 
-      cder.extract("temp.txt","arc"+String.valueOf(index),colsNum,devider.getBytes(), System.getProperty("minerdir") + "/xmminer/user/" + projectname + "/");
+      long rows = cder.extract("temp.txt","arc"+String.valueOf(index),colsNum,devider.getBytes(), System.getProperty("minerdir") + "/xmminer/user/" + projectname + "/");
+      // runner의 데이터·인덱스 쓰기 실패(-1)도 실행 실패로 돌려줍니다(SPEC-20261223-oracle19c-only REQ-11).
+      if(rows < 0) throw new JavaException("Could not write the extracted data or index files.");
+    }catch(JavaException je){
+      throw je;
     }catch(Exception je){
       // 예외를 삼키지 않고 실행 실패(-1)로 돌려줍니다(SPEC-20261223-oracle19c-only REQ-11).
       throw new JavaException("Could not write the extracted data (" + je.getClass().getSimpleName() + ").");
