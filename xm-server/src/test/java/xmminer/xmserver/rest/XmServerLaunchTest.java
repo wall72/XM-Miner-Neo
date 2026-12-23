@@ -391,6 +391,37 @@ class XmServerLaunchTest {
         assertNothingLogged(output);
     }
 
+    // 개정 4판(AC-2): 서버가 떠 있는 동안 끈 Tomcat JUL 로거의 핸들러와 부모 핸들러 사용 여부는 stop 뒤에 되돌아옵니다.
+    // 레벨은 Boot 레벨 전파기도 바꾸므로 여기서는 보지 않습니다.
+    @Test
+    void stopRestoresSilencedTomcatLoggers() {
+        java.util.logging.Logger coyote = java.util.logging.Logger.getLogger("org.apache.coyote");
+        java.util.logging.Handler[] savedHandlers = coyote.getHandlers();
+        boolean savedUseParent = coyote.getUseParentHandlers();
+        java.util.logging.Handler mine = new java.util.logging.StreamHandler();
+        try {
+            for (java.util.logging.Handler h : savedHandlers) {
+                coyote.removeHandler(h);
+            }
+            coyote.addHandler(mine);
+            coyote.setUseParentHandlers(true);
+            XmServer.start(RawHttp.TOKEN);
+            assertEquals(List.of(), List.of(coyote.getHandlers()), "handlers while running");
+            assertFalse(coyote.getUseParentHandlers(), "useParentHandlers while running");
+            assertEquals(java.util.logging.Level.OFF, coyote.getLevel(), "level while running");
+            XmServer.stop();
+            assertEquals(List.of(mine), List.of(coyote.getHandlers()), "handlers after stop");
+            assertTrue(coyote.getUseParentHandlers(), "useParentHandlers after stop");
+        } finally {
+            XmServer.stop();
+            coyote.removeHandler(mine);
+            for (java.util.logging.Handler h : savedHandlers) {
+                coyote.addHandler(h);
+            }
+            coyote.setUseParentHandlers(savedUseParent);
+        }
+    }
+
     // 개정 4판(REQ-2, REQ-6, AC-2): -Dorg.springframework.boot.logging.LoggingSystem=none을 줘도 로그 수준이 바뀌지 않고
     // 요청 값이 출력되지 않습니다. Boot는 이 값을 System.getProperty로 직접 읽으므로 테스트 JVM 안에서 줘도 같습니다.
     // 새 JVM처럼 JUL은 기본 설정, logback은 Boot가 설정하기 전 기본 상태로 되돌린 뒤 시작합니다.
