@@ -12,7 +12,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 // SPEC-20261222-client-build-jfreechart AC-4
-// 클래스를 초기화하지 않고 읽기만 합니다. XMMinerFrame은 이미지 리소스가 없어 생성할 수 없으므로(C5) 만들지 않습니다.
+// 클래스를 초기화하지 않고 읽기만 합니다. 테스트 JVM은 headless라서 JFrame인 XMMinerFrame은 만들 수 없으므로 만들지 않습니다.
 class XMMinerLoadTest {
 
     @Test

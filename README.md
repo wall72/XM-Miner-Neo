@@ -34,6 +34,10 @@ XM-Miner는 기존의 Mining Tool 과는 차별화 된 비즈니스 영역별, �
 
 `:xm-client:installDist`는 `xm-client/build/install/xm-client/`에 배포본을 만듭니다. `bin/xm-client`(Windows는 `bin/xm-client.bat`)로 앱을 띄웁니다.
 
++ 화면 언어: 기본은 영문입니다. 한국어 메뉴로 띄우려면 `./gradlew :xm-client:run --args=1`처럼 인자 `1`을 넘깁니다(배포본은 `bin/xm-client 1`).
++ Linux에서 한국어로 띄우려면 한글 폰트가 있어야 합니다(예: Debian·Ubuntu의 `fonts-nanum` 패키지). 없으면 한글이 네모로 보입니다.
++ `-PminerDir`에 상대 경로를 주면 셸의 작업 폴더가 아니라 저장소 루트를 기준으로 풉니다.
+
 ### 1.4 앱 홈(사용자 데이터 폴더)
 앱은 프로젝트, 작업 파일, 설정을 앱 홈에 둡니다. 기본 위치는 사용자 홈 아래 `.xmminer` 폴더(`~/.xmminer`)이고, 처음 실행할 때 없는 폴더와 파일만 만듭니다.
 
