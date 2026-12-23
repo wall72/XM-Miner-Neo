@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     }
 }
 
-include("xm-core", "xm-server", "xm-client")
+include("xm-core", "xm-api", "xm-server", "xm-client")

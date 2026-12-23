@@ -7,9 +7,20 @@ dependencies {
     // DB X노드의 Oracle 19c Thin 드라이버(SPEC-20261223-oracle19c-only REQ-1, 상위 D-6). 클라이언트에는 이 모듈 의존으로 따라갑니다.
     runtimeOnly(libs.ojdbc17)
 
+    // 내장 REST 서버(SPEC-20261223-rest-foundation REQ-2, D-1, D-2). Boot Gradle 플러그인 없이 BOM만 씁니다.
+    implementation(project(":xm-api"))
+    implementation(platform(libs.spring.boot.bom))
+    implementation(libs.spring.boot.starter.webmvc)
+
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
+    testImplementation(libs.spring.boot.starter.webmvc.test)
     testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+// Boot 플러그인이 하던 -parameters를 직접 넣습니다. 빠지면 경로 변수 이름 해석이 런타임에 실패합니다(SPEC-20261223-rest-foundation D-2).
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.add("-parameters")
 }
 
 tasks.test {
