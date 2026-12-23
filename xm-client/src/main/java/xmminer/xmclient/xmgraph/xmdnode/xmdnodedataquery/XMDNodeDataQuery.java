@@ -167,18 +167,23 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
     return(0);      
   }   
 
+  // 연결 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구와 반환값을 확인합니다(SPEC-20261223-client-ui-english-dialogs REQ-3).
+  // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
+  public static java.util.function.BiConsumer<JFrame, String> connectionNotice =
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Initialization Error", JOptionPane.WARNING_MESSAGE);
+
   // Edit
   public int Edit(JFrame frame, XMGraph graph)
   {
     // 연결되지 않은 노드는 스키마를 읽기 전에 안내하고 끝냅니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
     if (GetInElement(0, graph) == null)
     {
-      JOptionPane.showMessageDialog(frame, "No input node is connected.", "Initialization Error", JOptionPane.WARNING_MESSAGE);
+      connectionNotice.accept(frame, "No input node is connected.");
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     if (GetOutElement(0, graph) == null)
     {
-      JOptionPane.showMessageDialog(frame, "No output node is connected.", "Initialization Error", JOptionPane.WARNING_MESSAGE);
+      connectionNotice.accept(frame, "No output node is connected.");
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     XMNode errNode;

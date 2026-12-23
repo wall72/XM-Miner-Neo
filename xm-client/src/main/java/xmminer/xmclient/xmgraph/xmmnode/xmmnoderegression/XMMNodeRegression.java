@@ -254,6 +254,16 @@ public class XMMNodeRegression extends XMMNode implements Serializable
 
   transient public boolean m_bEditOK = false;
 
+  // 지운 고정 setSize 값입니다. 대화상자 생성자가 pack() 전에 실패해도 이보다 작게 뜨지 않게 합니다(SPEC-20261223-client-ui-english-dialogs REQ-5).
+  static final int LEGACY_DIALOG_WIDTH = 500;
+  static final int LEGACY_DIALOG_HEIGHT = 400;
+
+  // pack() 크기와 옛 고정 크기 중 큰 쪽을 가로·세로 따로 고릅니다. packed는 바꾸지 않습니다.
+  public static Dimension atLeastLegacyDialogSize(Dimension packed)
+  {
+    return new Dimension(Math.max(packed.width, LEGACY_DIALOG_WIDTH), Math.max(packed.height, LEGACY_DIALOG_HEIGHT));
+  }
+
   public int Edit(JFrame frame, XMGraph graph)
   {
     XMNode errNode;
@@ -266,6 +276,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     try
     {
       JDialog dialog = new XMDialogEditMNodeRegression(frame, "Regression V1.0", graph, this, true);
+      dialog.setSize(atLeastLegacyDialogSize(dialog.getSize()));
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension dialogSize = dialog.getSize();
       if (dialogSize.height > screenSize.height)
