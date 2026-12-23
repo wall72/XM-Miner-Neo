@@ -80,6 +80,16 @@ class CXMORASQLBindTest {
         assertEquals(List.of(20, 41), e.binds);
     }
 
+    @Test
+    void fullTableViewBindsRowNumbers() throws Exception {
+        // 개정 2판: 테이블 전체 보기(ora_sqlGenSection(테이블, ...))도 21번째 행부터 20개를 바인딩으로 넘깁니다.
+        module.ora_sqlGenSection("EMP", 21, 100);
+        FakeJdbc.Execution e = fake.last("ROWNUM NUM");
+        assertTrue(e.sql.contains("?"), e.sql);
+        assertFalse(e.sql.contains("20") || e.sql.contains("41"), "행 번호가 SQL에 들어 있습니다: " + e.sql);
+        assertEquals(List.of(20, 41), e.binds);
+    }
+
     private static void assertBoundName(FakeJdbc.Execution e, String name) {
         assertTrue(e.sql.contains("?"), e.sql);
         assertFalse(e.sql.contains(name), "이름이 SQL에 들어 있습니다: " + e.sql);

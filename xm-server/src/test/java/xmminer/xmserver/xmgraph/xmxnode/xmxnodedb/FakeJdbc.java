@@ -49,6 +49,14 @@ final class FakeJdbc {
             rows.add(values);
             return this;
         }
+
+        /** 읽기 실패: 설정하면 next()와 메타데이터의 열 수·열 이름을 읽을 때 이 예외를 던집니다(개정 2판 REQ-5). */
+        SQLException readFailure;
+
+        Result failOnRead(SQLException failure) {
+            readFailure = failure;
+            return this;
+        }
     }
 
     interface Responder {
@@ -203,6 +211,9 @@ final class FakeJdbc {
         return proxy(ResultSet.class, (p, m, a) -> {
             switch (m.getName()) {
                 case "next":
+                    if (r.readFailure != null) {
+                        throw r.readFailure;
+                    }
                     cursor[0]++;
                     return cursor[0] < r.rows.size();
                 case "getString":
@@ -261,6 +272,10 @@ final class FakeJdbc {
 
     private static ResultSetMetaData metaData(Result r) {
         return proxy(ResultSetMetaData.class, (p, m, a) -> {
+            if (r.readFailure != null
+                    && (m.getName().equals("getColumnCount") || m.getName().equals("getColumnLabel"))) {
+                throw r.readFailure;
+            }
             switch (m.getName()) {
                 case "getColumnCount":
                     return r.labels.length;

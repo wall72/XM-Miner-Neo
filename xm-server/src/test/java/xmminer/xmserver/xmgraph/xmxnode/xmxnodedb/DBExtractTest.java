@@ -132,6 +132,26 @@ class DBExtractTest {
         assertFalse(out[0].contains("SENTINEL"), "출력에 값이 있습니다: " + out[0]);
     }
 
+    // 개정 2판 REQ-11: CXMDBExtractRunner가 .data나 인덱스 파일을 쓰지 못하면 Run은 -1입니다.
+    // 쓸 파일 자리에 폴더를 두어 FileOutputStream이 실패하게 합니다(권한을 바꾸지 않으므로 root에서도 같습니다).
+    @Test
+    void dataWriteFailureFailsTheRun() throws Exception {
+        assertWriteFailureFailsTheRun("data/arc" + ARC + ".data");
+    }
+
+    @Test
+    void indexWriteFailureFailsTheRun() throws Exception {
+        assertWriteFailureFailsTheRun("index/arc" + ARC + ".cidx");
+    }
+
+    private void assertWriteFailureFailsTheRun(String blocked) throws Exception {
+        rows = new FakeJdbc.Result("ENAME", "JOB", "SAL").row("SENTINEL-VAL-A1", "SENTINEL-VAL-B1", "1");
+        Files.createDirectories(projectDir().resolve(blocked));
+        String[] out = new String[1];
+        assertEquals(-1, run(out));
+        assertFalse(out[0].contains("SENTINEL"), "출력에 값이 있습니다: " + out[0]);
+    }
+
     /** arc.data와 arc.cidx(열마다 행 안 누적 끝 위치 2바이트, 7비트씩)로 행을 나눕니다. */
     private List<List<String>> readRows(int columns) throws Exception {
         byte[] data = Files.readAllBytes(projectDir().resolve("data/arc" + ARC + ".data"));
