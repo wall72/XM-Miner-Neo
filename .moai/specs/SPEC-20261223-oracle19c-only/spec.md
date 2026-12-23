@@ -2,9 +2,9 @@
 id: SPEC-20261223-oracle19c-only
 title: "DB X노드 Oracle 19c 전용(ojdbc17), MS-SQL 제거, 자격 증명·값 출력 제거, 바인딩과 식별자 대조"
 status: approved
-revision: 1
+revision: 2
 created: 2026-12-23
-approval: {by: user, at: 2026-12-23, basis: "승인 (Recommended)", digest: "sha256:27696b0862cd08812168bad35ac1656ad46bda91a46ab275a2bdad4061242f24"}
+approval: {by: user, at: 2026-12-23, basis: "개정 2판: 세 가지 모두 지금 (Recommended)", digest: "sha256:01c748c3bdf49daf190aab0d1355fc6c8d9f8231b76fb75856b7b0dfe85f6b3e"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -46,13 +46,13 @@ parent: SPEC-20261222-java21-gradle-migration
 - REQ-2: DB X노드는 MS-SQL 클래스·분기·드라이버 이름·URL 형식·UI 항목 없이 Oracle 드라이버로만 접속해야 한다(shall).
 - REQ-3 (REQ-2): IF 접속 URL이 `jdbc:oracle:thin:@`로 시작하지 않으면, THEN `CXMDBConn`은 접속을 시도하지 않고 영문 메시지 예외를 던져야 한다(shall).
 - REQ-4: When DB 로그인 대화상자의 접속이 실패하면, 대화상자는 열린 채로 자격 증명과 URL이 없는 영문 오류 메시지를 보여야 한다(shall) · failure: none — 이 요구 자체가 실패 경로다.
-- REQ-5: DB X노드는 로그인 ID, 비밀번호, 접속 URL, 추출한 값, SQL 문을 표준 출력·표준 오류에 쓰지 않아야 한다(shall).
+- REQ-5: DB X노드는 로그인 ID, 비밀번호, 접속 URL, 추출한 값, SQL 문, JDBC 드라이버 예외 메시지를 표준 출력·표준 오류에 쓰지 않아야 한다(shall). 드라이버 오류는 오류 코드와 SQLState만 남긴다.
 - REQ-6: `CXMORASQL`의 데이터 사전 질의는 테이블·제약 이름과 행 번호를 `PreparedStatement` 바인딩으로 넘기고, 테이블 목록은 `USER_TABLES`·`USER_VIEWS`에서 읽어야 한다(shall).
 - REQ-7: When 서버 DB 모듈이 이름을 직접 받는 메서드(`getColumnAll`, `getColumnList`, `getFKTable`, `sqlGenView`, `sqlQuery`, `sqlGenPreview`)가 테이블·열 이름을 SQL에 넣으면, 그 이름은 같은 접속의 메타데이터 목록에 정확히 있어야 한다(shall).
 - REQ-8 (REQ-7): IF 이름이 목록에 없으면, THEN 서버 DB 모듈은 SQL을 실행하지 않고 영문 메시지 예외를 던져야 한다(shall).
 - REQ-9: DB X노드의 미리보기와 추출은 JDBC `getString` 값을 문자 집합 변환 없이 써야 한다(shall).
 - REQ-10: When 추출 중 NULL 열 값을 만나면, DB X노드는 그 칸을 빈 값으로 쓰고 다음 행을 계속 추출해야 한다(shall).
-- REQ-11 (REQ-10): IF 추출 중 NULL이 아닌 다른 예외가 나면, THEN DB X노드의 실행은 성공을 돌려주지 않고 실패(-1)를 돌려줘야 한다(shall).
+- REQ-11 (REQ-10): IF 추출 중 NULL이 아닌 다른 예외가 나거나 `CXMDBExtractRunner`의 데이터·인덱스 쓰기가 실패하면, THEN DB X노드의 실행은 성공을 돌려주지 않고 실패(-1)를 돌려줘야 한다(shall).
 - REQ-12: `README.md`는 DB 지원을 Oracle 19c(ojdbc17)로 적고 MS-SQL을 언급하지 않아야 하며, `NOTICE`와 `licenses/`는 ojdbc17 라이선스 고지를 담아야 한다(shall).
 
 ## Acceptance
@@ -61,10 +61,10 @@ parent: SPEC-20261222-java21-gradle-migration
 
 - AC-1 (REQ-1): ojdbc17이 클래스패스와 배포본에 있고 등록된다 · verify: `$G :xm-server:dependencies --configuration runtimeClasspath | grep -c 'com.oracle.database.jdbc:ojdbc17:23.26.4.0.0'` → `1` 이상(`:xm-client`도 같음); `$G :xm-server:test --tests '*OracleDriverRegistrationTest'` → exit 0(`DriverManager.getDriver("jdbc:oracle:thin:@//127.0.0.1:1521/X")`의 클래스가 `oracle.jdbc.`로 시작, 네트워크 접속 없음; 수정 전 레드 `No suitable driver`); `$G :xm-client:installDist` 뒤 `ls xm-client/build/install/xm-client/lib/ | grep -c '^ojdbc17-23.26.4.0.0.jar$'` → `1`
 - AC-2 (REQ-2): MS-SQL 흔적이 없다 · verify: `test ! -e xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodedb/CXMMSSQL.java`; `git grep -n -a -i -E 'jtds|sqlserver|CXMMSSQL|Employee_Cursor|(^|[^A-Za-z])ms_[A-Za-z]+\(|MS-SQL' HEAD -- xm-server/src/main xm-client/src/main README.md; test $? -eq 1`; `git grep -n -a -F 'oracle.jdbc.driver.OracleDriver' HEAD -- xm-server/src/main xm-client/src/main; test $? -eq 1`
-- AC-3 (REQ-3, REQ-5): 접속은 Oracle URL만 받고 자격 증명을 찍지 않는다 · verify: `$G :xm-server:test --tests '*DBConnTest'` → exit 0(센티널 ID·비밀번호·URL로 가짜 접속기를 쓸 때와 가짜 `SQLException` 실패 경로에서 캡처한 stdout·stderr에 센티널 없음, 비Oracle URL은 접속 시도 0회와 영문 예외; 수정 전 레드 `CXMDBConn.java:27` 출력 기록); `git grep -n -a -iE 'print.*(password|passwd|loginID|url)' HEAD -- xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodedb xm-client/src/main/java/xmminer/xmclient/xmgraph/xmxnode/xmxnodedb; test $? -eq 1`
+- AC-3 (REQ-3, REQ-5): 접속은 Oracle URL만 받고 자격 증명을 찍지 않는다 · verify: `$G :xm-server:test --tests '*DBConnTest' --tests '*DBDriverMessageTest'` → exit 0(가짜 `SQLException` 메시지에 센티널을 넣은 실패 경로에서 캡처한 stdout·stderr에 그 메시지가 없고 오류 코드는 남음, 개정 2판 수정 전 레드 기록; 센티널 ID·비밀번호·URL로 가짜 접속기를 쓸 때와 가짜 `SQLException` 실패 경로에서 캡처한 stdout·stderr에 센티널 없음, 비Oracle URL은 접속 시도 0회와 영문 예외; 수정 전 레드 `CXMDBConn.java:27` 출력 기록); `git grep -n -a -iE 'print.*(password|passwd|loginID|url)' HEAD -- xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodedb xm-client/src/main/java/xmminer/xmclient/xmgraph/xmxnode/xmxnodedb; test $? -eq 1`
 - AC-4 (REQ-4): 로그인 실패가 보인다 · verify: `$G :xm-client:test --tests '*DBLoginActionTest'` → exit 0(동작이 같은 이음새를 테스트 커밋에 넣어, 실패하면 센티널이 없는 영문 메시지를 돌려주고 `Login_info`를 저장하지 않으며, 성공하면 `[Login_info]` 한 줄이 4칸 `^` 형식 그대로; 수정 전 어서션 레드 기록)
-- AC-5 (REQ-5, REQ-10, REQ-11): 추출이 값을 찍지 않고 NULL을 빈 칸으로 쓴다 · verify: `$G :xm-server:test --tests '*DBExtractTest'` → exit 0(가짜 결과 집합에 센티널 값과 NULL; 캡처 출력에 센티널 값·SQL 없음, `.data`에 모든 행, NULL은 빈 칸, NULL이 아닌 예외면 -1; 수정 전 레드 기록)
-- AC-6 (REQ-6): 사전 질의가 바인딩을 쓴다 · verify: `$G :xm-server:test --tests '*CXMORASQLBindTest'` → exit 0(실행 SQL에 `?`가 있고 리터럴 이름이 없으며 바인딩 값이 기대와 같음, 테이블 목록 SQL이 `USER_TABLES`·`USER_VIEWS`; 수정 전 레드 기록); `git grep -n -a -E "'\"\s*\+|\+\s*\"'" HEAD -- xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodedb/CXMORASQL.java; test $? -eq 1`
+- AC-5 (REQ-5, REQ-10, REQ-11): 추출이 값을 찍지 않고 NULL을 빈 칸으로 쓴다 · verify: `$G :xm-server:test --tests '*DBExtractTest'` → exit 0(가짜 결과 집합에 센티널 값과 NULL; 캡처 출력에 센티널 값·SQL 없음, `.data`에 모든 행, NULL은 빈 칸, NULL이 아닌 예외면 -1, `CXMDBExtractRunner`의 쓰기 실패면 -1; 개정 2판 케이스의 수정 전 레드 기록)
+- AC-6 (REQ-6): 사전 질의가 바인딩을 쓴다 · verify: `$G :xm-server:test --tests '*CXMORASQLBindTest'` → exit 0(실행 SQL에 `?`가 있고 리터럴 이름이 없으며 바인딩 값이 기대와 같음, 테이블 목록 SQL이 `USER_TABLES`·`USER_VIEWS`, 테이블 전체 보기(`ora_sqlGenSection`)의 행 번호가 바인딩 값; 수정 전 레드 기록); `git grep -n -a -E "'\"\s*\+|\+\s*\"'" HEAD -- xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodedb/CXMORASQL.java; test $? -eq 1`
 - AC-7 (REQ-7, REQ-8): 목록에 없는 이름은 실행되지 않는다 · verify: `$G :xm-server:test --tests '*DBIdentifierCheckTest'` → exit 0(작은따옴표를 넣은 이름, `;`를 넣은 이름, 대소문자만 다른 이름은 SQL 실행 0회와 영문 예외, 목록에 있는 이름은 통과; 수정 전 레드 기록)
 - AC-8 (REQ-9): 값을 다시 변환하지 않는다 · verify: `$G :xm-server:test --tests '*DBCharsetPassThroughTest'` → exit 0(`NLS_CHARACTERSET`이 AL32UTF8일 때, KO16MSWIN949일 때, 질의가 실패할 때 모두 미리보기 값이 `홍길동`; 수정 전 레드 기록)
 - AC-9 (REQ-12): 문서와 고지 · verify: `grep -cF 'Oracle 19c' README.md` → `1` 이상, `grep -ciE 'MS-SQL|SQL Server' README.md` → `0`, `grep -cF 'ojdbc17' NOTICE` → `1` 이상, `licenses/FUTC-ojdbc.txt`가 jar 안 `META-INF/license.txt`와 바이트가 같음(`unzip -p <ojdbc17 jar> META-INF/license.txt | cmp - licenses/FUTC-ojdbc.txt` → exit 0), `NOTICE`가 이 파일을 가리킴
@@ -73,7 +73,7 @@ parent: SPEC-20261222-java21-gradle-migration
 
 ## Scope
 
-- write: 이 SPEC, 상위 SPEC의 Plan 7·13·14·18 줄, `gradle/libs.versions.toml`(ojdbc 버전과 라이브러리 줄), `xm-server/build.gradle.kts`(`runtimeOnly` 한 줄), `xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodedb/{CXMDBConn,CXMSQLManager,CXMORASQL,CXMMSSQL,CXMDataDBModule,XMBXNodeDB,CXMConvertType,CXMDataDBManager,CXMDBInfoManager}.java`(`CXMMSSQL`은 삭제), `xm-client/src/main/java/xmminer/xmclient/xmgraph/xmxnode/xmxnodedb/{DBLogin_Dialog,DBExt_Client_Module,XMDialogXNodeDB,p_Tree}.java`, `README.md`, `NOTICE`, `licenses/FUTC-ojdbc.txt`(새 파일), `xm-server/src/test/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodedb/**`, `xm-client/src/test/java/xmminer/xmclient/xmgraph/xmxnode/xmxnodedb/**`
+- write: 이 SPEC, 상위 SPEC의 Plan 7·13·14·18 줄, `gradle/libs.versions.toml`(ojdbc 버전과 라이브러리 줄), `xm-server/build.gradle.kts`(`runtimeOnly` 한 줄), `xm-server/src/main/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodedb/{CXMDBExtractRunner,CXMDBConn,CXMSQLManager,CXMORASQL,CXMMSSQL,CXMDataDBModule,XMBXNodeDB,CXMConvertType,CXMDataDBManager,CXMDBInfoManager}.java`(`CXMMSSQL`은 삭제), `xm-client/src/main/java/xmminer/xmclient/xmgraph/xmxnode/xmxnodedb/{DBLogin_Dialog,DBExt_Client_Module,XMDialogXNodeDB,p_Tree}.java`, `README.md`, `NOTICE`, `licenses/FUTC-ojdbc.txt`(새 파일), `xm-server/src/test/java/xmminer/xmserver/xmgraph/xmxnode/xmxnodedb/**`, `xm-client/src/test/java/xmminer/xmclient/xmgraph/xmxnode/xmxnodedb/**`
 - read-only: `xm-core/**`, `XMXNodeDB.java`, `XMXNode.java`, `XMMinerFrame.java`, `XmTestProject.java`, 골든 파일, `xmfiles/**`, 루트 `build.gradle.kts`, `xm-client/build.gradle.kts`
 - forbidden: `settings.gradle.kts`, `xm-core/build.gradle.kts`, `gradle/wrapper/**`, `.moai/project.yaml`, `.claude/**`
 - 테스트와 AC는 실제 앱 홈과 실제 DB를 쓰지 않습니다. 보고서·로그·SPEC에 자격 증명 값을 적지 않습니다.
@@ -92,6 +92,8 @@ parent: SPEC-20261222-java21-gradle-migration
 10. 로그인 대화상자: 드라이버 줄을 `Oracle` 고정 표시로, New의 URL 틀을 서비스 이름 형식으로, 실패는 영문 `JOptionPane`으로 보입니다.
 11. README를 고치고, `NOTICE`에 `Oracle JDBC Driver (com.oracle.database.jdbc:ojdbc17:23.26.4.0.0), unmodified — Oracle Free Use Terms and Conditions; see licenses/FUTC-ojdbc.txt` 줄을 넣고, `licenses/FUTC-ojdbc.txt`는 Gradle 캐시의 jar에서 `META-INF/license.txt`를 그대로 꺼내 둡니다.
 12. AC-1~AC-10을 실행하고 Result를 적은 뒤, 사용자에게 AC-11 체크리스트를 드립니다. 남은 후속 작업은 상위 Plan 18에 적습니다.
+13. (개정 2판, 전체 감사 뒤) 실패하는 테스트를 먼저 커밋합니다: `DBDriverMessageTest`(드라이버 예외 메시지가 출력되지 않음), `DBExtractTest`에 `CXMDBExtractRunner` 쓰기 실패 → -1, `CXMORASQLBindTest`에 테이블 전체 보기의 행 번호 바인딩.
+14. `CXMDataDBModule`·`XMBXNodeDB`의 드라이버 `getMessage()` 출력(약 20곳)을 오류 코드·SQLState만 남기게 바꾸고, 클라이언트로 가는 `JavaException`에도 드라이버 메시지를 넣지 않습니다. `CXMDBExtractRunner.java:94-97`은 예외를 삼키지 않고 실패를 돌려주며, `CXMDataDBModule.java:506`이 그 값을 확인합니다.
 
 ## Risks
 
@@ -116,6 +118,7 @@ parent: SPEC-20261222-java21-gradle-migration
 | D-6 | KSC5601 재변환과 `sys.props$` 질의를 없앤다 | 리더 결정: Thin 드라이버가 유니코드를 돌려줌 | 변환을 되살린다 |
 | D-7 | 테스트는 JDK `Proxy` 가짜 JDBC로 한다 | 리더 결정: Docker 없음, 새 테스트 의존성 없음, 오프라인 실행 | H2를 넣는다 |
 | D-8 | NULL은 빈 칸으로 쓰고 계속하며, 그 밖의 예외는 실패로 돌려준다 | 사용자 답(Interview Q4) | 문자열 `NULL`로 쓴다 |
+| D-10 | 전체 감사의 비차단 지적 3개(runner 반환값, 드라이버 메시지 출력, 전체 보기 페이징 테스트)를 C6에서 고친다 | 사용자 답(Interview Q5) | 후속 작업으로 미룬다 |
 | D-9 | ojdbc17은 배포본에 넣고, jar 안 FUTC v1.0 전문을 `licenses/FUTC-ojdbc.txt`로 함께 배포한다 | 사용자 답(Interview Q1), 조사 결과(POM `<licenses>`가 FUTC, jar `META-INF/license.txt`가 "redistributing unmodified Programs"를 허용하고 "include a copy of this license"를 요구, 2026-12-23 확인) | 배포본에서 빼고 README에 직접 두는 방법을 적는다 |
 
 ## Interview
@@ -124,6 +127,7 @@ parent: SPEC-20261222-java21-gradle-migration
 - Q2: DB 로그인이 받을 접속 URL 형식은? → A: 모두 받고 기본은 서비스 이름 (Recommended)
 - Q3: MS-SQL을 없앤 뒤 로그인 대화상자의 드라이버 줄은? → A: Oracle 고정 표시 (Recommended)
 - Q4: 추출 중 NULL 값은? → A: 빈 값으로 쓰고 계속 (Recommended)
+- Q5: 전체 감사 지적 3개(runner 반환값, 드라이버 메시지 출력, 전체 보기 페이징 테스트)를 머지 전에 고칠까? → A: 세 가지 모두 지금 (Recommended)
 
 ## Result
 
