@@ -1,0 +1,121 @@
+package xmminer.xmclient.xmgraph;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.awt.HeadlessException;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.XMDNodeColumnSelect;
+import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.XMDNodeDataQuery;
+import xmminer.xmclient.xmgraph.xmdnode.xmdnodesampling.XMDNodeSampling;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.XMMNodeAssociationRule;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.XMMNodeNeuralNetwork;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.XMMNodeSequenceRule;
+
+// SPEC-20261223-client-ui-english-dialogs AC-2
+// 입력(출력을 쓰는 노드는 출력도)이 연결되지 않은 노드의 Edit는 NPE 없이 안내 메시지로 갑니다.
+// 테스트 JVM은 headless라서 안내 JOptionPane이 HeadlessException을 던지는 것이 안내 경로에 닿았다는 표시입니다.
+// 앱 홈과 프로젝트 파일은 늘 @TempDir 아래에 둡니다.
+class XMNodeConnectionGuardTest {
+
+    @TempDir
+    Path tmp;
+
+    private String previousMinerdir;
+
+    @BeforeEach
+    void setMinerdir() {
+        previousMinerdir = System.getProperty("minerdir");
+        System.setProperty("minerdir", tmp.toString());
+    }
+
+    @AfterEach
+    void restoreMinerdir() {
+        if (previousMinerdir == null) {
+            System.clearProperty("minerdir");
+        } else {
+            System.setProperty("minerdir", previousMinerdir);
+        }
+    }
+
+    private XMGraph graph() {
+        XMGraph g = new XMGraph();
+        g.m_file = tmp.resolve("p.xmf").toFile();
+        return g;
+    }
+
+    // 노드 하나만 있는 그래프: 입력도 출력도 없습니다.
+    private void assertNoticeWithoutInput(XMNode node) {
+        XMGraph g = graph();
+        g.AddNode(node);
+        assertThrows(HeadlessException.class, () -> node.Edit(null, g));
+    }
+
+    // V노드 하나가 입력으로만 이어진 그래프: 출력이 없습니다.
+    private void assertNoticeWithoutOutput(XMNode node) {
+        XMGraph g = graph();
+        XMVNode input = new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL);
+        g.AddNode(input);
+        g.AddNode(node);
+        XMSArc arc = new XMSArc(XMGraphElement.XMGESTAT_SARC_NORMAL);
+        arc.m_fromNode = input;
+        arc.m_toNode = node;
+        g.AddArc(arc);
+        assertThrows(HeadlessException.class, () -> node.Edit(null, g));
+    }
+
+    @Test
+    void associationRuleWithoutInput() {
+        assertNoticeWithoutInput(new XMMNodeAssociationRule(XMGraphElement.XMGESTAT_MNODE_ASSOCIATIONRULE));
+    }
+
+    @Test
+    void sequenceRuleWithoutInput() {
+        assertNoticeWithoutInput(new XMMNodeSequenceRule(XMGraphElement.XMGESTAT_MNODE_SEQUENCERULE));
+    }
+
+    @Test
+    void neuralNetworkWithoutInput() {
+        assertNoticeWithoutInput(new XMMNodeNeuralNetwork(XMGraphElement.XMGESTAT_MNODE_NEURALNETWORK));
+    }
+
+    @Test
+    void neuralNetworkWithoutOutput() {
+        assertNoticeWithoutOutput(new XMMNodeNeuralNetwork(XMGraphElement.XMGESTAT_MNODE_NEURALNETWORK));
+    }
+
+    @Test
+    void samplingWithoutInput() {
+        assertNoticeWithoutInput(new XMDNodeSampling(XMGraphElement.XMGESTAT_DNODE_SAMPLING));
+    }
+
+    @Test
+    void samplingWithoutOutput() {
+        assertNoticeWithoutOutput(new XMDNodeSampling(XMGraphElement.XMGESTAT_DNODE_SAMPLING));
+    }
+
+    @Test
+    void columnSelectWithoutInput() {
+        assertNoticeWithoutInput(new XMDNodeColumnSelect(XMGraphElement.XMGESTAT_DNODE_COLUMNSELECT));
+    }
+
+    @Test
+    void columnSelectWithoutOutput() {
+        assertNoticeWithoutOutput(new XMDNodeColumnSelect(XMGraphElement.XMGESTAT_DNODE_COLUMNSELECT));
+    }
+
+    @Test
+    void dataQueryWithoutInput() {
+        assertNoticeWithoutInput(new XMDNodeDataQuery(XMGraphElement.XMGESTAT_DNODE_DATAQUERY));
+    }
+
+    @Test
+    void dataQueryWithoutOutput() {
+        assertNoticeWithoutOutput(new XMDNodeDataQuery(XMGraphElement.XMGESTAT_DNODE_DATAQUERY));
+    }
+}

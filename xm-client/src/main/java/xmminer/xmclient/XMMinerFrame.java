@@ -1276,10 +1276,7 @@ public class XMMinerFrame extends JFrame{
     {
       try
       {
-        FileOutputStream fout = new FileOutputStream(m_graph.m_file);
-        ObjectOutputStream objout = new ObjectOutputStream(fout);
-        m_graph.SetModified(false);
-        objout.writeObject(m_graph);
+        writeProject(m_graph, m_graph.m_file);
         m_fileChooser.rescanCurrentDirectory();
       }
       catch (Exception ioe)
@@ -1294,6 +1291,14 @@ public class XMMinerFrame extends JFrame{
         }
       }
     }
+  }
+
+  static void writeProject(XMGraph graph, File file) throws IOException
+  {
+    FileOutputStream fout = new FileOutputStream(file);
+    ObjectOutputStream objout = new ObjectOutputStream(fout);
+    graph.SetModified(false);
+    objout.writeObject(graph);
   }
 
   void menuFileSaveAs_actionPerformed(ActionEvent e)

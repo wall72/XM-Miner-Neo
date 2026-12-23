@@ -5,12 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Properties;
@@ -37,8 +40,55 @@ class XMAppHomeTest {
         return p;
     }
 
+    // Windows에서만 구분자 \를 /로 바꿉니다. POSIX에서 \는 폴더 이름의 한 글자입니다(SPEC-20261223-client-ui-english-dialogs REQ-10).
     static String slashed(Path p) {
-        return p.toAbsolutePath().toString().replace('\\', '/');
+        String s = p.toAbsolutePath().toString();
+        return File.separatorChar == '\\' ? s.replace('\\', '/') : s;
+    }
+
+    static Properties legacyEnv(Path home) throws IOException {
+        Properties p = new Properties();
+        try (InputStream in = Files.newInputStream(home.resolve(XMAppHome.ENV_FILE))) {
+            p.load(in);
+        }
+        return p;
+    }
+
+    // SPEC-20261223-client-ui-english-dialogs AC-8
+    // POSIX 폴더 이름의 \는 구분자가 아니므로 그대로 남고, 레거시 판독기가 같은 경로를 읽어야 합니다.
+    @Test
+    void backslashInAPosixFolderNameRoundTrips(@TempDir Path tmp) throws Exception {
+        assumeTrue(File.separatorChar == '/', "POSIX 전용: Windows에서는 \\가 구분자입니다");
+        Path home = tmp.resolve("a\\b").resolve(XMAppHome.DEFAULT_DIR);
+        XMAppHome.prepare(home);
+
+        Properties p = legacyEnv(home);
+        assertEquals(home.resolve(XMAppHome.FILES_DIR).toAbsolutePath().toString(), p.getProperty("DIR0"));
+        assertEquals(home.resolve(XMAppHome.USER_DIR).toAbsolutePath().toString(), p.getProperty("DIR1"));
+        assertTrue(Files.isDirectory(Paths.get(p.getProperty("DIR0"))));
+        assertTrue(Files.isDirectory(Paths.get(p.getProperty("DIR1"))));
+        assertEquals(4, p.size());
+    }
+
+    // SPEC-20261223-client-ui-english-dialogs AC-8
+    // environment.properties가 깨진 심볼릭 링크면 그 링크를 따라가 대상을 만들지 않습니다(CREATE_NEW).
+    // exists()로 확인한 뒤 CREATE로 쓰는 구현은 링크 대상을 만들어 이 테스트에 걸립니다.
+    @Test
+    void brokenSymlinkEnvironmentFileIsNotFollowed(@TempDir Path tmp) throws Exception {
+        Path home = Files.createDirectories(tmp.resolve("h"));
+        Path target = tmp.resolve("elsewhere.properties");
+        Path link = home.resolve(XMAppHome.ENV_FILE);
+        try {
+            Files.createSymbolicLink(link, target);
+        } catch (UnsupportedOperationException | IOException | SecurityException e) {
+            assumeTrue(false, "심볼릭 링크를 만들 수 없는 환경: " + e);
+        }
+
+        XMAppHome.prepare(home);
+
+        assertTrue(Files.isSymbolicLink(link));
+        assertFalse(Files.exists(target, LinkOption.NOFOLLOW_LINKS));
+        assertTrue(Files.isDirectory(home.resolve(XMAppHome.USER_DIR)));
     }
 
     @Test

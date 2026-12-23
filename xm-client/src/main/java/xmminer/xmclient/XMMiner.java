@@ -61,10 +61,14 @@ public class XMMiner{
 		long total = rt.totalMemory();
 		System.out.println("Total Memory: " + String.valueOf(total));
 
+		new XMMiner(languageOf(args));
+	}
+
+	static int languageOf(String[] args){
 		if(args.length>0){
-			new XMMiner(Integer.parseInt(args[0]));
+			return Integer.parseInt(args[0]);
 		}else{
-			new XMMiner(1);
+			return 1;
 		}
 	}
 }
