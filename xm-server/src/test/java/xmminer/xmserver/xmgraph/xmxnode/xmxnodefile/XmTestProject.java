@@ -16,7 +16,7 @@ import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.filex.Keeper;
  *
  * <p>노드 객체가 필드 초기화 때 {@code minerdir}를 읽으므로, 이 객체를 만든 뒤에 노드를 만들어야 합니다.
  * {@link #close()}가 원래 값을 되돌립니다. 파일 X노드의 package-private 필드를 쓰려고 이 패키지에 둡니다.
- * {@code setProjectInfo}는 작업 디렉터리의 environment.properties를 읽으므로 부르지 않습니다.
+ * {@code setProjectInfo}는 부르지 않고 그 안의 단계({@code dir_init}, 필드 설정)를 직접 밟습니다. env 읽기는 XMBXNodeFileProjectInfoTest가 봅니다.
  */
 public final class XmTestProject implements AutoCloseable {
 

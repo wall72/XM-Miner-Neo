@@ -14,14 +14,16 @@ public class DirectoryTableModel extends AbstractTableModel
 {
     Object[][] data = null;
     String[] columnNames = { "이름", "크기", "형식", "수정한 날짜" };
-  	 ImageIcon textIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/document.gif"); 
-  	 ImageIcon folderIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/cf.gif"); 
+    ImageIcon textIcon = new ImageIcon(DirectoryTableModel.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/document.gif"));
+    ImageIcon folderIcon = new ImageIcon(DirectoryTableModel.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/cf.gif"));
 
     // case for client directory
     public DirectoryTableModel(String selectedFilename)
     {
         GregorianCalendar calendar = new GregorianCalendar();
         File[] flist = new File(selectedFilename).listFiles();
+        // 목록을 읽을 수 없는 경로는 빈 표로 보입니다(SPEC-20261222-client-resources-run AC-12 (3)).
+        if (flist == null) flist = new File[0];
 		  JLabel label = null;
         data = new Object[flist.length][4];
         for (int i=0; i<flist.length; i++) {
@@ -41,7 +43,12 @@ public class DirectoryTableModel extends AbstractTableModel
     // case for server directory
     public DirectoryTableModel(DirectoryType[] dirList, int selectedIndex) throws NumberFormatException
     {
-        if (dirList[selectedIndex].childnodeNames[0].equals("NONE")) return;
+        // 빈 폴더(자식 0개)와 NONE은 빈 표입니다(SPEC-20261222-client-resources-run AC-12 (3)).
+        String[] children = dirList[selectedIndex].childnodeNames;
+        if (children.length == 0 || children[0].equals("NONE")) {
+            data = new Object[0][4];
+            return;
+        }
         int size = dirList[selectedIndex].childnodeNames.length;
         data = new Object[size][4];
 

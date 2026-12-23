@@ -14,7 +14,7 @@ tasks.test {
     // 특성화 테스트 JVM 설정(SPEC-20261222-server-characterization REQ-2, REQ-3).
     // 노드가 정적 상태와 전역 minerdir 속성을 쓰므로 병렬 실행은 켜지 않습니다.
     val samplesDir = rootProject.file("xmfiles")
-    val libmetaDir = rootProject.file("xmminer/xmlib/xmlibmeta")
+    val libmetaDir = rootProject.file("xm-core/src/main/resources/xmminer/xmlib/xmlibmeta")
     val goldenDir = (findProperty("goldenDir") as String?)?.let { file(it) }
         ?: file("src/test/resources/golden")
     val updateGolden = (findProperty("updateGolden") as String?) ?: "false"

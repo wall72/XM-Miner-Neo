@@ -218,7 +218,7 @@ public class XMMNodeC45DLG extends JDialog
 
 
   //jPanel_north
-  ImageIcon imageBanner = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.XMMNodeC45DLG.class.getResource("../../../images/c45_banner.jpg"));
+  ImageIcon imageBanner = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.XMMNodeC45DLG.class.getResource("/xmminer/xmclient/images/c45_banner.jpg"));
   JLabel jLabelC45 = new JLabel(imageBanner);
 
   //jPanel_south OK AND CANCEL

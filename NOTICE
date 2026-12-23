@@ -1,0 +1,24 @@
+XM-Miner
+========
+
+XM-Miner itself is distributed under the MIT License; see the LICENSE file.
+
+This distribution also contains the following third-party library.
+
+JFreeChart 1.5.6
+----------------
+
+- File: lib/jfreechart-1.5.6.jar, shipped unmodified as published on Maven Central
+  (org.jfree:jfreechart:1.5.6).
+- License, as declared in its POM (jfreechart-1.5.6.pom):
+  name "GNU Lesser General Public Licence", url http://www.gnu.org/licenses/lgpl.txt
+- The upstream README of tag v1.5.6 states: "The library is licensed under the terms
+  of the GNU Lesser General Public License (LGPL) version 2.1 or later."
+- License text: licenses/jfreechart-licence-LGPL.txt, a byte-for-byte copy of
+  licence-LGPL.txt at upstream tag v1.5.6.
+- Source code: https://github.com/jfree/jfreechart (tag v1.5.6).
+- Replacing the library: XM-Miner uses JFreeChart only as a separate jar. You may
+  replace lib/jfreechart-1.5.6.jar with another build of JFreeChart that is
+  compatible with version 1.5.6 (for example one you built yourself from the source
+  above), keeping the file name or editing the CLASSPATH line in bin/xm-client and
+  bin/xm-client.bat.

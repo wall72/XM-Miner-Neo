@@ -26,8 +26,8 @@ public class Dialog_Preview extends JDialog {
   JScrollPane jScrollPane1 = new JScrollPane();
   JList jList_preview = new JList();
 
-  Icon previous = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/Rewind16.gif");
-  Icon next = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/FastForward16.gif");
+  Icon previous = new ImageIcon(Dialog_Preview.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/Rewind16.gif"));
+  Icon next = new ImageIcon(Dialog_Preview.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/FastForward16.gif"));
 
   boolean existClient = true;
   FilePath file = null;

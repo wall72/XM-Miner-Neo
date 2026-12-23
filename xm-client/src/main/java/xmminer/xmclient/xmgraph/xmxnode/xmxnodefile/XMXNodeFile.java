@@ -98,6 +98,15 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 			}
   }// end of SetCorba
 
+  // 편집을 취소하면 되돌릴 info를 잠시 두는 파일입니다. 작업 디렉터리가 아니라 앱 홈의 사용자 폴더에 둡니다
+  // (SPEC-20261222-client-resources-run AC-12).
+  static final String TEMP_FILE = "xmxnodefile.tmp";
+
+  static String tempFilePath()
+  {
+      return System.getProperty("minerdir") + "/xmminer/user/" + TEMP_FILE;
+  }
+
   private void save(String filename)
   {
       try {
@@ -150,7 +159,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     		agent = new CorbaAgent(m_sXNodeFile, graph.GetProjectName());
     		System.out.println("corbaAgent create is OK");
 
-    		save("xmxnodefile.tmp");
+			save(tempFilePath());
     		agent.setAllInfo(info);
 
     		InputFrame frame1 = new InputFrame();
@@ -166,12 +175,12 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     		String s = (String)frame1.inputValues.get(0);
     		if (s.equals("OK")) {
         			info = (XMXNodeFileInfo)frame1.inputValues.get(1);
-        			delete("xmxnodefile.tmp");
+					delete(tempFilePath());
     		                SetSchema(graph);
     		                m_sXNodeFile.disconnect();
     		                return XMGESTAT_EDIT_CRITICALCHANGE;
     		} else if (s.equals("CANCEL")) {
-    				restore("xmxnodefile.tmp");
+					restore(tempFilePath());
 //    		                SetSchema(graph);
     		                m_sXNodeFile.disconnect();
                             return XMGESTAT_EDIT_NOCHANGE;

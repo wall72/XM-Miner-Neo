@@ -28,7 +28,7 @@ public class XMMiner{
 		if (frameSize.width > screenSize.width) frameSize.width = screenSize.width;
 		frame.setLocation((screenSize.width - frameSize.width) / 2, (screenSize.height - frameSize.height) / 2);
 
-		new XMSplash(frame, "xmminer/xmclient/images/title.gif");
+		new XMSplash(frame, "/xmminer/xmclient/images/title.gif");
 		for(int i = 0; i < 3; i++){
 			try{
 				Thread.sleep(1000);
@@ -39,6 +39,17 @@ public class XMMiner{
 	}
 
 	public static void main(String[] args){
+		// 앱 홈을 먼저 준비합니다. 실패하면 프레임을 만들지 않고 끝냅니다(SPEC-20261222-client-resources-run REQ-3, REQ-4).
+		try{
+			XMAppHome.prepare();
+		}catch(IllegalStateException e){
+			System.err.println("XM-Miner: " + e.getMessage());
+			if(!GraphicsEnvironment.isHeadless()){
+				javax.swing.JOptionPane.showMessageDialog(null, e.getMessage(), "XM-Miner", javax.swing.JOptionPane.ERROR_MESSAGE);
+			}
+			System.exit(1);
+		}
+
 		try{
 			//UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
 			UIManager.setLookAndFeel("javax.swing.plaf.metal.MetalLookAndFeel");

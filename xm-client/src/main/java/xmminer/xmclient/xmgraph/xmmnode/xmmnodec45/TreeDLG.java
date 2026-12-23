@@ -8,9 +8,9 @@ import javax.swing.border.*;
 
 public class TreeDLG extends JDialog{
   DefaultTreeCellRenderer TreeRenderer;
-  ImageIcon iconClosedBranch = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.TreeDLG.class.getResource("../../../images/closedbranch.gif"));
-  ImageIcon iconOpenBranch = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.TreeDLG.class.getResource("../../../images/openbranch.gif"));
-  ImageIcon iconLeaf = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.TreeDLG.class.getResource("../../../images/leaf.gif"));
+  ImageIcon iconClosedBranch = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.TreeDLG.class.getResource("/xmminer/xmclient/images/closedbranch.gif"));
+  ImageIcon iconOpenBranch = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.TreeDLG.class.getResource("/xmminer/xmclient/images/openbranch.gif"));
+  ImageIcon iconLeaf = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.TreeDLG.class.getResource("/xmminer/xmclient/images/leaf.gif"));
   JMenu jMenu1 = new JMenu();
   JMenuItem jMenuItem1 = new JMenuItem();
   JMenuItem jMenuItem2 = new JMenuItem();

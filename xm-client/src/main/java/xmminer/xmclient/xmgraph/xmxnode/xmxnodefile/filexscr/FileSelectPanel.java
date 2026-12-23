@@ -40,9 +40,9 @@ public class FileSelectPanel extends JPanel {
   JPanel jPanel5 = new JPanel();
 
  // ImageIcon up = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/gnicup.gif");
-    ImageIcon folderIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/cf.gif");
+    ImageIcon folderIcon = new ImageIcon(FileSelectPanel.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/cf.gif"));
 //  Icon folderIcon = UIManager.getIcon("Tree.closedIcon");
-    ImageIcon openfolderIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/of.gif");
+    ImageIcon openfolderIcon = new ImageIcon(FileSelectPanel.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/of.gif"));
 //  Icon openfolderIcon = UIManager.getIcon("Tree.openIcon");
 //  ImageIcon plusIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/plus.gif");
 //  ImageIcon minusIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/minus.gif");
@@ -403,7 +403,8 @@ public class FileSelectPanel extends JPanel {
           this.jButton_preview.setEnabled(false);
           this.jButton_upload.setEnabled(false);
     }// end of if else
-    this.selectedClientDirTreeNode = "C:";
+    // 내 컴퓨터 창은 어느 OS에나 있는 사용자 홈에서 시작합니다(SPEC-20261222-client-resources-run AC-12 (3)).
+    this.selectedClientDirTreeNode = System.getProperty("user.home");
     this.jTree_cdir.setSelectionPath(this.jTree_cdir.getPathForRow(2));
     refreshClientTable(selectedClientDirTreeNode);
   }// end of fillContents
@@ -508,7 +509,8 @@ public class FileSelectPanel extends JPanel {
   int catchSelectedDirectory() throws NumberFormatException
   {
       int nextIndex = 0;
-      TreePath tpath = jTree_sdir.getLeadSelectionPath();
+      // 선택 리스너 안에서는 lead 경로가 아직 null이므로 선택 경로를 씁니다(SPEC-20261222-client-resources-run AC-12 (3)).
+      TreePath tpath = jTree_sdir.getSelectionPath();
       Object[] path = tpath.getPath();
       int currentIndex = 0;
       for (int i=1; i<path.length; i++) {
