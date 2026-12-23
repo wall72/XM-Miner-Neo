@@ -22,7 +22,9 @@ public final class XmServer {
     static final String HEADLESS = "java.awt.headless";
 
     // 시작 중에 Boot와 Tomcat이 JVM 전역에 넣는 시스템 속성입니다. 시작이 끝나면 시작 전 값(없었으면 없음)으로
-    // 되돌립니다(개정 3판, REQ-2). 이 값들은 시작할 때만 읽히고 실행 중에는 쓰이지 않습니다.
+    // 되돌립니다(개정 3판, REQ-2).
+    // @cc:careful 실행 중에 catalina.base·catalina.home을 다시 읽는 Tomcat 기능(JSP, 파일 기반 설정 등)을 켜면
+    // 이 복원이 그 기능을 깨뜨릴 수 있습니다. 지금 서버 테스트는 이 속성을 되돌린 상태로 모두 통과합니다.
     private static final List<String> RESTORED_PROPERTIES = List.of(HEADLESS, "catalina.base", "catalina.home",
             "catalina.useNaming", "PID", "CONSOLE_LOG_CHARSET", "FILE_LOG_CHARSET");
 
