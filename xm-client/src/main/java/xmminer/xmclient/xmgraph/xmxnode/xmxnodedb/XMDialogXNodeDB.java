@@ -352,10 +352,8 @@ public class XMDialogXNodeDB extends JDialog {
       DCM.XnodeDBMetaDataSave("colList",vec2Str(_vec), _XND.m_projectname);
       DCM.XnodeDBMetaDataSave("colnum",int2Str(_vec.size()), _XND.m_projectname);
       DCM.XnodeDBMetaDataSave("colType",vec2Str(_vec3), _XND.m_projectname);
-      String sql = "";
-      if(DCM.XnodeDBMetaDataRead("DB_info", _XND.m_projectname).compareTo("oracle.jdbc.driver.OracleDriver") == 0)
-         sql = DCM.ora_realSqlGen(_vec, _vec2);
-      else sql = DCM.ms_realSqlGen(_vec, _vec2);
+      // DB X노드는 Oracle만 지원합니다(SPEC-20261223-oracle19c-only REQ-2).
+      String sql = DCM.ora_realSqlGen(_vec, _vec2);
       DCM.XnodeDBMetaDataSave("sql",sql, _XND.m_projectname);
       DCM.MetaDataCreate(vec2Str(_vec), vec2Str(_vec3), _XND.m_index, _XND.m_projectname);
     }else{
@@ -382,9 +380,7 @@ public class XMDialogXNodeDB extends JDialog {
       DCM.XnodeDBMetaDataSave("colList",vec2Str(_vec), _XND.m_projectname);
       DCM.XnodeDBMetaDataSave("colnum",int2Str(_vec.size()), _XND.m_projectname);
       DCM.XnodeDBMetaDataSave("colType",vec2Str(_vec3), _XND.m_projectname);
-      String sql = "";
-      if(DCM.XnodeDBMetaDataRead("DB_info", _XND.m_projectname).compareTo("oracle.jdbc.driver.OracleDriver") == 0) sql = DCM.ora_realSqlGen(_vec, _vec2);
-      else sql = DCM.ms_realSqlGen(_vec, _vec2);
+      String sql = DCM.ora_realSqlGen(_vec, _vec2);
         DCM.XnodeDBMetaDataSave("sql",sql, _XND.m_projectname);
         DCM.MetaDataCreate(vec2Str(_vec), vec2Str(_vec3), _XND.m_index, _XND.m_projectname);
     }else{

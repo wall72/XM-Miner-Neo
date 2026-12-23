@@ -55,10 +55,10 @@ public class XMBXNodeDB{
     catch(JavaException e){ throw new JavaException(e.getMessage()); }
   }
 
+  // DB X노드는 Oracle만 지원합니다(SPEC-20261223-oracle19c-only REQ-2). 드라이버 이름 분기는 없앴습니다.
   public String[] getFKTable(String tabName){
     try{
-      if(_CDC.getDriverName().compareTo("oracle.jdbc.driver.OracleDriver") == 0) return _CDDM.ora_getFKTable(tabName);
-      else return _CDDM.getFKTable(tabName);
+      return _CDDM.ora_getFKTable(tabName);
     }catch(JavaException je){
       return null;
     }
@@ -77,20 +77,11 @@ public class XMBXNodeDB{
     catch(JavaException je){ return null; }
   }
 
-  public String[][] ms_sqlGenSection(String sql, int row){
-    try{ return _CDDM.ms_sqlGenSection(sql,row); }
-    catch(JavaException je){ return null; }
-  }
-
   public String[][] sqlGenView(String rowNum, String tabName, int rowSet){
     try{
-      if(_CDC.getDriverName().compareTo("oracle.jdbc.driver.OracleDriver") == 0){
-        int row = _CDDM.getRowCount("select * from "+tabName);
+      int row = _CDDM.getRowCount("select * from "+tabName);
 		System.out.println("XMBXNodeDB.sqlGenView: select * from "+tabName);
-        return _CDDM.ora_sqlGenSection(tabName, rowSet, row);
-      }else{
-        return _CDDM.ms_sqlGenSection("select top "+rowNum+" * from "+tabName, rowSet);
-      }
+      return _CDDM.ora_sqlGenSection(tabName, rowSet, row);
     }catch(JavaException je){
       String[][] ttt = new String[1][1];
       ttt[0][0] = "none";
@@ -103,14 +94,9 @@ public class XMBXNodeDB{
 //sql는 실제 sql문을   rowSet은 가지고 오는 로우의 시작점을 의미한다.
   public String[][] sqlGenPreview(String[] colList, String[] tabList, String sql, int rowSet) throws XNodeDBException {
     try{
-      if(_CDC.getDriverName().compareTo("oracle.jdbc.driver.OracleDriver") == 0){
-        _CDDM.ora_sqlVerifyCheck(sql);
-        int rowCnt = _CDDM.getRowCount(sql);
-        return _CDDM.ora_sqlGenSection(colList, tabList, sql, rowSet, rowCnt);
-      }else{
-        _CDDM.ms_sqlVerifyCheck(sql);
-        return _CDDM.ms_sqlGenSection(sql,rowSet);
-      }
+      _CDDM.ora_sqlVerifyCheck(sql);
+      int rowCnt = _CDDM.getRowCount(sql);
+      return _CDDM.ora_sqlGenSection(colList, tabList, sql, rowSet, rowCnt);
     }catch(JavaException je){
       System.out.println("OK :"+je.message);
       throw new XNodeDBException(je.getMessage());
@@ -120,17 +106,10 @@ public class XMBXNodeDB{
   public String[][] sqlQuery(String sql){
     try{
       String[][] str2Arr;
-      if(_CDC.getDriverName().compareTo("oracle.jdbc.driver.OracleDriver") == 0){
-        sql = "select * from "+sql +" where rownum < 21";
-        int rcnt = this.getRowCount(sql);
-        if (rcnt > 20) rcnt = 20;
-        str2Arr = _CDDM.ora_sqlQuery(sql, rcnt);
-      }else{
-        int rcnt = this.getRowCount("select * from "+sql);
-        if (rcnt > 20) rcnt = 20;
-        sql = "select top 20 * from "+sql ;
-        str2Arr = _CDDM.ms_sqlQuery(_DBName+sql, rcnt);
-      }
+      sql = "select * from "+sql +" where rownum < 21";
+      int rcnt = this.getRowCount(sql);
+      if (rcnt > 20) rcnt = 20;
+      str2Arr = _CDDM.ora_sqlQuery(sql, rcnt);
       return str2Arr;
     }catch(JavaException je){
        return null;
@@ -154,13 +133,8 @@ public class XMBXNodeDB{
   public String[] ColumnOnlyOnesqlQuery(String query){ // throws JavaException {
     try{
       String[] str2Arr;
-      if(_CDC.getDriverName().compareTo("oracle.jdbc.driver.OracleDriver") == 0){
-        int rcnt = this.getRowCount(sql);
-        str2Arr = _CDDM.ora_ColumnOnlyOnesqlQuery(sql, rcnt);
-      }else{
-        int rcnt = this.getRowCount(sql);
-        str2Arr = _CDDM.ms_ColumnOnlyOnesqlQuery(_DBName,sql, rcnt);
-      }
+      int rcnt = this.getRowCount(sql);
+      str2Arr = _CDDM.ora_ColumnOnlyOnesqlQuery(sql, rcnt);
       return str2Arr;
     }catch(JavaException je){
       return null;
@@ -261,30 +235,14 @@ public class XMBXNodeDB{
   public int PerformRunning(int index, String projectpath, String projectname){
    	m_pbMin = 1;
     System.out.println("#[TRACE MSG: XMXNodeDB] PerformRunning ::: "+colsNum);
-    if(_CDC.getDriverName().compareTo("oracle.jdbc.driver.OracleDriver") == 0){
-      try{
-        _CDDM.ora_sqlExeStart(sql, _CCT.str2Int(colsNum), projectpath, projectname);
-        _CDDM.ora_sqlExeRun(sql, this);
-        _CDDM.ora_sqlExeEnd(_CCT.str2Int(colsNum), projectpath, projectname,index);
-       	return(0);
-      }catch(JavaException je){
-        System.out.println("JavaException : "+je.getMessage());
-        return -1;
-      }
-    }else{
-      try{
-        _CDDM.ms_sqlExeStart(sql, _CCT.str2Int(colsNum), projectpath, projectname);
-        int y=0;
-        for(int x = m_pbMin; KeepRunning() && x <  m_pbMax; x++,y++){
-          m_pbValue = x;
-          _CDDM.ms_sqlExeRun(y);
-        }
-        _CDDM.ms_sqlExeEnd(_CCT.str2Int(colsNum), projectpath, projectname, index);
-       	return(0);
-      }catch(JavaException je){
-        System.out.println("JavaException : "+je.getMessage());
-        return -1;
-      }
+    try{
+      _CDDM.ora_sqlExeStart(sql, _CCT.str2Int(colsNum), projectpath, projectname);
+      _CDDM.ora_sqlExeRun(sql, this);
+      _CDDM.ora_sqlExeEnd(_CCT.str2Int(colsNum), projectpath, projectname,index);
+      return(0);
+    }catch(JavaException je){
+      System.out.println("JavaException : "+je.getMessage());
+      return -1;
     }
   }
 
