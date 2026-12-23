@@ -7,7 +7,7 @@ import java.util.Vector;
 public class CXMORASQL extends CXMSQLManager{
 
   // 테이블·제약 이름과 행 번호는 SQL에 잇지 않고 ? 자리로 두어 바인딩합니다(SPEC-20261223-oracle19c-only REQ-6).
-  // 제약 이름을 받던 getFKColumn·getFKRKColumn은 호출하던 MS-SQL 경로와 함께 없앴습니다.
+  // 제약 이름을 받던 getFKColumn·getFKRKColumn은 호출하던 다른 DBMS 경로와 함께 없앴습니다.
 
   //*--------------------------[getTableSQL]---------------------------------*//
   //전체 테이블 리스트를 가지고 오는 SQL문 생성
