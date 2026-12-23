@@ -1,0 +1,131 @@
+---
+id: SPEC-20261223-rest-foundation
+title: "REST 기반: xm-api 계약 모듈, Spring Boot 4.2.1 내장 서버 골격, 세션 레지스트리, java.net.http 클라이언트"
+status: approved
+revision: 1
+created: 2026-12-23
+approval: {by: user, at: 2026-12-23, basis: "승인 (Recommended)", digest: "sha256:3c2db97d70766461867b4df7c761b164cd9f83780dc16729cc9b94a92c59c679"}
+parent: SPEC-20261222-java21-gradle-migration
+---
+
+# REST 기반: xm-api 계약 모듈, Spring Boot 4.2.1 내장 서버 골격, 세션 레지스트리, java.net.http 클라이언트
+
+## Intent
+
+상위 SPEC Plan 8(C7)입니다. VisiBroker(CORBA)는 이름과 주석에만 남아 있습니다(`XMCORBATable`, `corbautil/CorbaAgent`, 주석 처리된 `...Helper.bind(XMMiner.m_orb, ...)`; `org.omg`·`visibroker`가 주석이 아닌 줄에 나오는 곳 0개). 실제 호출은 클라이언트 42개 파일에서 서버 객체를 같은 프로세스 안에서 직접 만들고 부르는 약 490곳입니다(예: `XMGraphElement.java:291-292`, `XMXNodeFile.java:96-97`, `XMMNodeC45.java:203-204`). 상위 D-2가 말한 순환(상수 3개, 인터페이스 1개)은 C2에서 이미 풀렸습니다(`XMGEStatus.java:9-11`, `XMProgress.java:11`).
+
+C8~C11이 노드를 하나씩 HTTP로 옮길 수 있도록 노드는 하나도 바꾸지 않고 기반만 만듭니다.
+
+- 의존성 없는 계약 모듈 `xm-api`(record와 상수)
+- `xm-server` 안의 Spring Boot 4.2.1 서버 골격: health, 세션·핸들 레지스트리, 오류 매핑, 루프백 바인딩, 실행 토큰·Host·크기·Content-Type 검사
+- 클라이언트가 같은 JVM 안에서 띄우는 내장 서버 런처(`XmServer`)
+- `java.net.http.HttpClient` 기반 클라이언트(`XmApiClient`)
+
+레거시 서버 객체는 스레드 안전하지 않고 정적 상태를 공유합니다(`CXMDataDBModule.java:25` `_VEC`, `XMBMNodeNeuralNetwork.java:81` `pbValue`, `CXMMetaDataManager.java:15`). 실행은 두 스레드로 돕니다. 한 스레드가 `Run()`을 블로킹 호출하는 동안 다른 스레드가 진행 값을 폴링하고 중지를 부릅니다(`XMGraphElement.java:330-385`). 그래서 레지스트리는 일반 호출을 서버 전체에서 하나씩 실행하되, 진행 조회·중지 경로는 그 잠금을 기다리지 않게 합니다.
+
+## Docs
+
+- `NOTICE`에 Spring Boot·Spring Framework·Tomcat·Jackson 3(Apache-2.0) 고지 절을 넣고, `licenses/APACHE-2.0.txt`(Apache License 2.0 전문)와 `licenses/tomcat-NOTICE.txt`(Tomcat jar 안의 `META-INF/NOTICE`를 바꾸지 않은 사본)를 둡니다(Interview Q3).
+- README는 바꾸지 않습니다. 앱을 실행하는 방법이 바뀌지 않습니다(D-7).
+
+## Non-goals
+
+- 노드를 REST로 바꾸는 일(C8~C11)과 비동기 실행(작업 ID·폴링) 형식(C8)
+- 클라이언트가 서버 모듈 없이 HTTP로만 통신하는 전환(C12)과 별도 서버 실행 파일, Boot Gradle 플러그인, `bootJar`·`bootRun`(C12)
+- `XMMiner.main`에서 서버를 띄우는 연결(C8, D-7)
+- 프로젝트 경로·이름 검증(C8·C11), DB 비밀번호 암호화(C13), 역직렬화 허용 목록(C12)
+- TLS, 원격 접속, 여러 사용자, Actuator
+- 서버를 별도 프로세스로 띄우는 방식(Interview Q1)
+
+## Requirements
+
+- REQ-1: `settings.gradle.kts`는 `xm-api` 모듈을 포함해야 하며, `xm-api`의 런타임 클래스패스는 외부 라이브러리와 다른 모듈을 담지 않아야 한다(shall).
+- REQ-2: When 클라이언트가 `XmServer.start(token)`을 부르면, 서버는 같은 JVM 안에서 `127.0.0.1`의 빈 포트에만 바인딩하고 `http://127.0.0.1:<port>` 기본 URL을 돌려줘야 한다(shall).
+- REQ-3 (REQ-2): IF 서버를 시작하지 못하면, THEN `XmServer.start`는 토큰과 예외 원문 없이 영문 메시지 예외를 던져야 한다(shall).
+- REQ-4: When 올바른 실행 토큰으로 `GET /api/v1/health`를 받으면, 서버는 200과 `{"status":"UP","apiVersion":"1"}` JSON을 돌려줘야 한다(shall).
+- REQ-5 (REQ-4): IF 요청의 `X-XM-Token`이 없거나 실행 토큰과 다르거나, Host가 루프백 주소와 서버 포트가 아니거나, 본문이 한도(기본 8 MiB)를 넘거나, 본문 있는 요청의 Content-Type이 `application/json`이 아니면, THEN 서버는 컨트롤러를 실행하거나 본문을 역직렬화하지 않고 401·403·413·415 중 해당 상태와 `ErrorResponse`를 돌려줘야 한다(shall).
+- REQ-6: 서버는 실행 토큰을 SecureRandom 32바이트 이상으로 받고 상수 시간 비교로 대조해야 하며, 토큰을 파일·명령줄 인자·표준 출력·표준 오류에 쓰지 않아야 한다(shall).
+- REQ-7: When `POST /api/v1/sessions`를 받으면, 서버는 SecureRandom 128비트 이상의 세션 ID를 만들어 돌려줘야 한다(shall).
+- REQ-8 (REQ-7): IF 알 수 없거나 닫힌 세션 ID로 요청이 오거나 세션(기본 16개)·세션당 핸들(기본 1024개) 한도를 넘으면, THEN 서버는 레거시 객체를 만들거나 부르지 않고 404 또는 429 `ErrorResponse`를 돌려줘야 한다(shall).
+- REQ-9: `SessionRegistry`는 `exclusive` 호출을 서버 전체에서 한 번에 하나만 실행하고, `concurrent` 호출은 그 잠금을 기다리지 않고 실행해야 한다(shall).
+- REQ-10: When 요청 처리 중 예외가 나면, 서버는 고정된 영문 code와 message만 담은 `ErrorResponse`를 돌려주고 예외 메시지, 스택 트레이스, 요청 값을 응답과 표준 출력·표준 오류에 쓰지 않아야 한다(shall) · failure: none — 이 요구 자체가 실패 경로다.
+- REQ-11: When `XmApiClient`가 호출하고 2xx 응답을 받으면, 클라이언트는 설정한 연결·요청 타임아웃 안에서 JSON 본문을 `xm-api` 타입으로 돌려줘야 한다(shall).
+- REQ-12 (REQ-11): IF 응답이 2xx가 아니거나 연결 실패·타임아웃·인터럽트가 나면, THEN 클라이언트는 상태 코드와 `ErrorResponse`의 code(연결 문제는 `UNAVAILABLE`)를 담은 `XmApiException`을 던지고 인터럽트 상태를 복원해야 한다(shall).
+
+## Acceptance
+
+모든 명령은 저장소 루트에서 실행합니다. `$G`는 `JAVA_HOME=$HOME/.sdkman/candidates/java/current ./gradlew --no-daemon`, `<base>`는 `24546399d7bd86bdb4bae3b60218f9de27e52292`, `<S>`는 저장소 밖 스크래치 폴더(먼저 만들어 둠)입니다. 테스트는 루프백 외의 네트워크를 쓰지 않고, 실제 앱 홈을 쓰지 않습니다. 토큰과 예외 메시지 대신 테스트 전용 센티널 문자열을 씁니다.
+
+- AC-1 (REQ-1): `xm-api`가 독립 모듈이다 · verify: `grep -c 'xm-api' settings.gradle.kts` → `1`; `$G :xm-api:dependencies --configuration runtimeClasspath | grep -cE '^[+\\]---'` → `0`; `$G :xm-api:build` → exit 0
+- AC-2 (REQ-2, REQ-3, REQ-6): 내장 서버가 루프백에만 뜬다 · verify: `$G :xm-server:test --tests '*XmServerLaunchTest'` → exit 0(바인딩 주소 `127.0.0.1`, 포트가 0이 아님, 기본 URL 형식, 시작 실패 경로의 영문 예외와 캡처한 stdout·stderr에 토큰 센티널 없음, 31바이트 이하 토큰 거절; 수정 전 레드 기록)
+- AC-3 (REQ-4, REQ-5, REQ-6): health와 접근 검사 · verify: `$G :xm-server:test --tests '*HealthEndpointTest' --tests '*LocalAccessFilterTest'` → exit 0(200과 JSON, 토큰 없음·틀린 토큰 401, `Host: evil.example` 403, 거절할 때 컨트롤러 호출 0회, 캡처한 stdout·stderr에 토큰 센티널 없음; 수정 전 레드 기록)
+- AC-4 (REQ-5): 크기와 형식 제한 · verify: `$G :xm-server:test --tests '*RequestLimitTest'` → exit 0(8 MiB+1 본문 413, Content-Length 없는 chunked 초과 본문 413, `text/plain`·`application/x-java-serialized-object` 415, 거절할 때 역직렬화 0회); `git grep -n -a -E 'ObjectInputStream|x-java-serialized|activateDefaultTyping' HEAD -- xm-api/src/main xm-server/src/main/java/xmminer/xmserver/rest xm-client/src/main/java/xmminer/xmclient/rest; test $? -eq 1`
+- AC-5 (REQ-7, REQ-8): 세션 · verify: `$G :xm-server:test --tests '*SessionEndpointTest'` → exit 0(ID 22자 이상, ID 1만 개 중복 없음, 알 수 없음·닫힘 404, 한도 초과 429, 거절할 때 공급자 호출 0회; 수정 전 레드 기록)
+- AC-6 (REQ-9): 레지스트리 동시성 · verify: `$G :xm-server:test --tests '*SessionRegistryTest'` → exit 0(스레드 8개 × 200회 `exclusive`의 최대 동시 진입 1, `exclusive`가 막혀 있는 동안 `concurrent`가 1초 안에 끝남; 잠금을 없앤 변이가 잡히는지 기록)
+- AC-7 (REQ-10): 오류 매핑 · verify: `$G :xm-server:test --tests '*ApiErrorHandlerTest'` → exit 0(센티널 메시지 예외의 응답이 `{"code":"INTERNAL","message":"Internal server error"}`, 응답 본문과 캡처한 stdout·stderr에 센티널과 `at xmminer.` 없음; 수정 전 레드 기록)
+- AC-8 (REQ-11, REQ-12): 클라이언트 · verify: `$G :xm-client:test --tests '*XmApiClientTest'` → exit 0(내장 서버 health 성공, 401은 `XmApiException(401, "UNAUTHORIZED")`, 응답하지 않는 소켓은 요청 타임아웃 2초 설정에서 10초 안에 `UNAVAILABLE`, 닫힌 포트 `UNAVAILABLE`, 인터럽트 뒤 인터럽트 상태 유지; 수정 전 레드 기록)
+- AC-9 (REQ-2): 의존성 · verify: `$G :xm-server:dependencies --configuration runtimeClasspath | grep -c 'org.springframework.boot:spring-boot-starter-webmvc'` → `1` 이상, 같은 출력의 `grep -c actuator` → `0`, `grep -c '^junit = "6.1.3"' gradle/libs.versions.toml` → `1`, 같은 출력에 `org.junit` 버전 충돌 표시(`->`로 6.1.3이 아닌 값) 없음
+- AC-10 (REQ-1, REQ-2): 전체 빌드와 배포본 · verify: `$G build --rerun-tasks` → exit 0; `git diff --name-only <base>..HEAD -- xm-server/src/test/resources/golden xmfiles xm-core | wc -l` → `0`; `$G :xm-client:installDist` 뒤 `xm-client/build/install/xm-client/lib/xm-server.jar`가 있음(C5 AC-7 유지); `env -C <S> JAVA_OPTS=-Dminerdir=<S>/h timeout 15 <repo>/xm-client/build/install/xm-client/bin/xm-client; echo $?` → `124`; `grep -cF 'Apache License' NOTICE` → `1` 이상, `licenses/APACHE-2.0.txt` 있음, `licenses/tomcat-NOTICE.txt`가 Tomcat jar 안의 `META-INF/NOTICE`와 `cmp` 0; `git status --porcelain --untracked-files=all -- . ':(exclude).claude' ':(exclude).moai/manifests/claude-settings.json' | wc -l` → `0`; 상위 AC-4 grep → exit 1
+
+C7에는 화면이 바뀌는 곳이 없어서 사용자 화면 확인 AC를 두지 않습니다(D-10).
+
+## Scope
+
+- write: 이 SPEC, 상위 SPEC의 Plan 8·18 줄, `settings.gradle.kts`, `gradle/libs.versions.toml`(spring-boot 버전, BOM, `spring-boot-starter-webmvc`, `spring-boot-starter-webmvc-test`, `tools.jackson.core:jackson-databind`), `xm-api/build.gradle.kts`(새 파일), `xm-api/src/**`, `xm-server/build.gradle.kts`, `xm-server/src/main/java/xmminer/xmserver/rest/**`, `xm-server/src/main/resources/application.properties`(새 파일), `xm-server/src/test/java/xmminer/xmserver/rest/**`, `xm-client/build.gradle.kts`, `xm-client/src/main/java/xmminer/xmclient/rest/**`, `xm-client/src/test/java/xmminer/xmclient/rest/**`, `NOTICE`, `licenses/APACHE-2.0.txt`(새 파일), `licenses/tomcat-NOTICE.txt`(새 파일)
+- read-only: 루트 `build.gradle.kts`, `xm-core/**`, `rest` 패키지 밖의 `xm-server/src/**`와 `xm-client/src/**`, 골든 파일, `xmfiles/**`, `README.md`
+- forbidden: `gradle/wrapper/**`, `.moai/project.yaml`, `.claude/**`
+- 테스트와 AC는 실제 앱 홈을 쓰지 않습니다. 보고서·로그·SPEC에 실제 토큰 값을 적지 않습니다.
+
+## Plan
+
+1. 이 SPEC과 상위 Plan 8 보정을 문서 커밋으로 넣습니다.
+2. 빌드: 카탈로그에 Boot 4.2.1 BOM과 라이브러리 줄, `settings.gradle.kts`에 `xm-api`, `xm-api/build.gradle.kts`(`java-library`), `xm-server`·`xm-client`의 의존성(`platform(BOM)`, starter, test starter, `xm-api`, 클라이언트 `jackson-databind`)과 `-parameters` 컴파일 인자. 컴파일만 되는 빈 골격을 함께 넣습니다. Maven Central에서 받아야 합니다.
+3. AC-2~AC-8의 실패하는 테스트를 커밋하고 레드를 기록합니다(컴파일 오류가 아닌 어서션 실패).
+4. `xm-api`: `ApiPaths`, `ApiHeaders`(`X-XM-Token`), `HealthResponse`, `SessionResponse`, `ErrorResponse` record와 상수.
+5. `XmServerApplication`, `application.properties`(`server.address=127.0.0.1`, `server.port=0`, `spring.web.error.include-stacktrace=never`, `include-message=never`, 배너 끔), `XmServer.start(token)`·`stop()`.
+6. `LocalAccessFilter`: 토큰(상수 시간 비교), Host, 크기, Content-Type 검사.
+7. `HealthController`.
+8. `SessionRegistry`(공정 `ReentrantLock` 하나, `exclusive`·`concurrent`·`open`·`close`, 한도)와 `SessionController`.
+9. `ApiErrorHandler`(`@RestControllerAdvice`)와 기본 오류 응답 정리.
+10. `XmApiClient`, `XmApiException`(Jackson 3 `JsonMapper`, 기본 타임아웃 연결 2초·요청 30초).
+11. `NOTICE`와 `licenses/`(Tomcat jar의 `META-INF/NOTICE`는 바꾸지 않고 꺼냄).
+12. AC-1~AC-10을 실행하고 Result를 적습니다. 남은 일은 상위 Plan 18에 적습니다.
+
+## Risks
+
+- Spring·Tomcat·Jackson이 클라이언트 런타임 클래스패스와 `installDist`에 들어가서 배포본이 커집니다(`xm-client`가 `xm-server`에 의존). C12에서 다시 나눕니다.
+- 서버 정적 상태 때문에 잠금을 서버 전체에 하나 둡니다. 여러 세션을 동시에 처리하지 못하지만 같은 PC 단일 사용자 전제(상위 Q11)에서는 받아들일 수 있습니다.
+- `concurrent` 경로는 레거시처럼 동기화 없이 진행 값을 읽어 오래된 값을 볼 수 있습니다. 지금 동작과 같습니다.
+- Boot Gradle 플러그인을 쓰지 않으므로 `-parameters`를 빠뜨리면 경로 변수 이름 해석이 런타임에 실패합니다. AC-5가 잡습니다.
+- 첫 빌드에는 네트워크가 필요합니다. Boot를 올리면 JUnit 버전 정렬(지금 6.1.3 = 6.1.3)이 깨질 수 있어 AC-9가 고정합니다.
+- Logback이 클라이언트 클래스패스에 들어옵니다. 기존 `System.out` 출력에는 영향이 없지만 로그 형식이 섞일 수 있습니다.
+- 토큰이 있어도 같은 사용자 권한의 로컬 프로세스는 JVM 메모리에서 토큰을 읽을 수 있습니다(상위 D-5와 같은 한계).
+- 응답하지 않는 소켓 타임아웃 테스트는 WSL에서 시간이 흔들릴 수 있어 여유(10초)를 둡니다.
+- Boot 4.2.1에서 `@LocalServerPort` 등 테스트 API의 패키지는 구현 때 컴파일로 확인합니다(Context7 문서는 4.2 색인이 없어 최신 문서를 봄).
+
+## Decisions
+
+| Id | Decision | Basis | Undo |
+| --- | --- | --- | --- |
+| D-1 | 서버 골격은 새 모듈이 아니라 `xm-server`의 `rest` 패키지에 둔다 | 상위 D-2 | `xm-server-app` 모듈로 옮긴다 |
+| D-2 | Boot Gradle 플러그인 없이 `platform(org.springframework.boot:spring-boot-dependencies:4.2.1)`을 쓰고 `-parameters`를 직접 넣는다 | 플러그인은 `jar` 분류자를 `plain`으로 바꿔 `lib/xm-server.jar`(C5 AC-7)가 깨짐; 공식 문서의 Gradle 네이티브 BOM 방식(2026-12-23 확인, Maven Central `<release>4.2.1`) | 플러그인을 넣고 `jar` 분류자를 `""`로 둔다 |
+| D-3 | `xm-api`는 의존성 없는 record와 상수만 담는다 | Jackson 3가 record를 애너테이션 없이 다룸, 계약을 Spring과 분리 | Jackson 애너테이션을 넣는다 |
+| D-4 | 레지스트리는 서버 전체 잠금 하나(`exclusive`)와 잠금 없는 `concurrent`를 둔다 | 정적 공유 상태와 두 스레드 실행 프로토콜(Intent) | 세션 단위 잠금으로 바꾼다 |
+| D-5 | 세션 16개, 세션당 핸들 1024개, 본문 8 MiB로 제한한다 | 자원 고갈 방지 | 설정값을 바꾼다 |
+| D-6 | Actuator를 넣지 않고 자체 health만 둔다 | 노출 면 최소화 | 의존성을 넣고 health만 노출한다 |
+| D-7 | C7은 `XMMiner.main`에 서버 시작을 연결하지 않는다 | 바꾼 노드가 없어 시작 비용만 생김 | C7에서 시작 시 띄운다 |
+| D-8 | 서버는 같은 JVM 안에서 `127.0.0.1`의 빈 포트에 띄운다 | 사용자 답(Interview Q1): 바꾸지 않은 노드와 정적 상태·`minerdir`를 한 벌로 공유 | 자식 프로세스 방식 SPEC을 쓴다 |
+| D-9 | 실행마다 무작위 토큰을 만들어 메모리로만 넘기고 `X-XM-Token`으로 받으며, Host와 Content-Type도 검사한다. 상위 D-4(인증 없음)를 이 범위에서 보정한다(루프백 바인딩은 그대로) | 사용자 답(Interview Q2): 같은 PC의 다른 프로그램과 웹 페이지(DNS 리바인딩·단순 요청 CSRF)를 막음 | 토큰 검사를 끈다 |
+| D-10 | 화면이 바뀌지 않으므로 사용자 화면 확인 AC를 두지 않는다 | 리더 결정 | 화면 확인 AC를 추가한다 |
+| D-11 | Apache-2.0 고지를 이번에 `NOTICE`와 `licenses/`에 넣는다 | 사용자 답(Interview Q3) | C12로 미룬다 |
+| D-12 | 클라이언트 기본 타임아웃은 연결 2초, 요청 30초로 둔다 | 루프백 전제, 긴 실행은 C8 폴링 | 값을 바꾼다 |
+
+## Interview
+
+- Q1: C7~C11 동안 REST 서버를 어떻게 띄울까? → A: 앱 안에서 함께 (Recommended)
+- Q2: 같은 PC의 다른 프로그램이나 웹 페이지가 로컬 서버를 부르지 못하게 할까? → A: 실행마다 무작위 토큰 (Recommended)
+- Q3: Spring·Tomcat·Jackson(Apache-2.0) 고지는? → A: 이번에 넣기 (Recommended)
+
+## Result
+
+(구현 전)

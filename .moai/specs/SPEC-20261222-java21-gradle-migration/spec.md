@@ -58,7 +58,7 @@ JDK 1.2.2와 `make.bat`(평범한 `javac`)으로만 빌드되던 XM-Miner(Java �
 5. C4 `client-build-jfreechart`: `xm-client` 모듈, JCChart → JFreeChart 1.5.6(C2 뒤)
 6. C5 `client-resources-run`: 이미지·메타 리소스 클래스패스 이동, `run`/`installDist`, `make.bat` 삭제, README(C4 뒤)
 7. C6 `oracle19c-only`: `ojdbc17`, MS-SQL 제거, 자격 증명 로그 출력 제거(C3, C4 뒤)
-8. C7 `rest-foundation`: `xm-api` 모듈, Spring Boot 4.2 서버 골격, 세션 레지스트리, `HttpClient` 기반(C3, C4 뒤)
+8. C7 `rest-foundation`: `xm-api` 모듈, Spring Boot 4.2 서버 골격, 세션 레지스트리, `HttpClient` 기반(C3, C4 뒤) — `SPEC-20261223-rest-foundation`: 순환은 C2에서 이미 풀림, Boot 4.2.1을 Gradle 플러그인 없이 BOM으로, 서버는 같은 JVM 안의 `127.0.0.1` 빈 포트, 실행마다 무작위 토큰(상위 D-4를 이 범위에서 보정, 루프백 바인딩은 유지)
 9. C8~C11 REST 전환: 표·파일·그래프 / 데이터 노드 / C4.5·신경망 / 회귀·연관·순차 / DB 노드(C7 뒤, C11은 C6 뒤)
 10. C12 `rest-cutover`: 클라이언트가 서버 모듈 없이 HTTP로만 통신(C5, C8~C11 뒤)
 11. C13 `db-password-crypto`: 메타 파일 비밀번호를 AES-GCM으로 암호화(C6 뒤)
