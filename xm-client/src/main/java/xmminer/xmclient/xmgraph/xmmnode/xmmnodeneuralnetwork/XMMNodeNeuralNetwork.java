@@ -248,6 +248,17 @@ public int getOutArcList(XMGraph graph)
 
  public int Edit(JFrame frame, XMGraph graph)
  {
+    // 연결되지 않은 노드는 스키마를 읽기 전에 안내하고 끝냅니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
+    if (GetInElement(0, graph) == null)
+    {
+      JOptionPane.showMessageDialog(frame, "No input node is connected.", "Initialization Error", JOptionPane.WARNING_MESSAGE);
+      return(XMGESTAT_EDIT_NOCHANGE);
+    }
+    if (GetOutElement(0, graph) == null)
+    {
+      JOptionPane.showMessageDialog(frame, "No output node is connected.", "Initialization Error", JOptionPane.WARNING_MESSAGE);
+      return(XMGESTAT_EDIT_NOCHANGE);
+    }
 
     XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
@@ -266,7 +277,6 @@ public int getOutArcList(XMGraph graph)
 
 		SetCORBA();
 		XMMNodeNeuralDialog inputdlg = new XMMNodeNeuralDialog(frame,"Neural Network V1.0",true,this);
-        inputdlg.setSize(500,460); 
 	    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         Dimension dialogSize = inputdlg.getSize();
 		

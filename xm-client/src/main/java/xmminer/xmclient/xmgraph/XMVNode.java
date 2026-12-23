@@ -189,6 +189,7 @@ public class XMVNode extends XMNode implements Serializable
     }
     catch (Exception e)
     {
+      e.printStackTrace();
       JOptionPane.showMessageDialog(frame, "Data was not prepared.");
     }
     return(XMGESTAT_EDIT_NOCHANGE);

@@ -276,7 +276,6 @@ public class XMMNodeC45 extends XMMNode implements Serializable
     m_cGraph=graph;
     
     XMMNodeC45DLG m_pardlg =new XMMNodeC45DLG(frame,"Decision Tree - C45 V1.0",false,this);
-    m_pardlg.setSize(500,420);
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension dialogSize = m_pardlg.getSize();
     if (dialogSize.height > screenSize.height)

@@ -266,7 +266,6 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     try
     {
       JDialog dialog = new XMDialogEditMNodeRegression(frame, "Regression V1.0", graph, this, true);
-      dialog.setSize(500, 400);
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension dialogSize = dialog.getSize();
       if (dialogSize.height > screenSize.height)
@@ -278,6 +277,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     }
     catch (Exception e)
     {
+      e.printStackTrace();
       JOptionPane.showMessageDialog(frame, "Data was not prepared.");
     }
     return(m_bEditOK ? XMGESTAT_EDIT_CRITICALCHANGE : XMGESTAT_EDIT_NOCHANGE);
