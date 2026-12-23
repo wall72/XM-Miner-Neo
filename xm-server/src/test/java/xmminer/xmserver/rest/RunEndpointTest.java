@@ -140,13 +140,17 @@ class RunEndpointTest {
         }
     }
 
-    // 열 이름을 받아 두고 바로 끝나는 F표입니다.
+    // 열 이름을 받아 두고 바로 끝나는 F표입니다. failure가 있으면 그 예외를 던집니다.
     static final class RecordingFTable extends XMBCORBAFTable {
         volatile String column;
+        volatile RuntimeException failure;
 
         @Override
         public int Run(String columnName) {
             column = columnName;
+            if (failure != null) {
+                throw failure;
+            }
             return XMGEStatus.RUN_SUCCESS;
         }
 
@@ -368,5 +372,27 @@ class RunEndpointTest {
         assertEquals("described",
                 JSON.readValue(post(base + ApiPaths.PB_DESCRIPTION, null).body(), StringValue.class).value());
         assertEquals(204, RawHttp.delete(port, ApiPaths.handle(sessionId, ApiPaths.FTABLES, h)).status());
+    }
+
+    // F표도 실패 뒤 InitializeRunning이 상태를 IDLE로 되돌립니다(지난 FAILED가 새 진행 창을 바로 닫지 않게).
+    @Test
+    void fTableFailedRunIsResetByInitializeRunning(CapturedOutput output) throws Exception {
+        RecordingFTable f = new RecordingFTable();
+        f.failure = new IllegalStateException(SENTINEL);
+        TestLegacyFactory.fTables = () -> f;
+        RawHttp.Response opened = post(ApiPaths.handles(sessionId, ApiPaths.FTABLES),
+                new NodeOpenRequest("prj", "arc1"));
+        assertEquals(201, opened.status(), opened.body());
+        String base = ApiPaths.handle(sessionId, ApiPaths.FTABLES,
+                JSON.readValue(opened.body(), HandleResponse.class).handle()) + "/";
+
+        assertEquals(200, post(base + ApiPaths.INITIALIZE_RUNNING, null).status());
+        assertEquals(202, quick(base + ApiPaths.RUN, new NameRequest("\"job\"")).status());
+        RunStatus failed = awaitEnd(base + ApiPaths.RUN_STATUS);
+        assertEquals(RunStates.FAILED, failed.state());
+        assertEquals(RunStates.FAILED_RESULT, failed.result());
+        assertEquals(200, post(base + ApiPaths.INITIALIZE_RUNNING, null).status());
+        assertEquals(RunStates.IDLE, status(base + ApiPaths.RUN_STATUS).state());
+        assertFalse((String.join("\n", bodies) + "\n" + output).contains(SENTINEL), "exception message written");
     }
 }
