@@ -114,17 +114,21 @@ public final class XmRemote {
         return c;
     }
 
-    // 클라이언트를 닫고 서버를 멈춥니다. 여러 번 불러도 됩니다(셧다운 훅과 테스트).
+    // 서버를 먼저 멈추고 그다음 클라이언트를 닫습니다(D-13, 감사 N3). 여러 번 불러도 됩니다(셧다운 훅과 테스트).
+    // 서버 정지가 던져도 클라이언트는 닫습니다.
     public static synchronized void shutdown() {
         Connection c = current;
         Runnable stop = stopper;
         current = null;
         stopper = null;
-        if (c != null) {
-            c.client().close();
-        }
-        if (stop != null) {
-            stop.run();
+        try {
+            if (stop != null) {
+                stop.run();
+            }
+        } finally {
+            if (c != null) {
+                c.client().close();
+            }
         }
     }
 }
