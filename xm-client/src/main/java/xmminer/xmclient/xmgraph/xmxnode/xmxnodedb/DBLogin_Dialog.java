@@ -26,7 +26,8 @@ public class DBLogin_Dialog extends JDialog {
   JPanel jPanel5 = new JPanel();
   JPanel jPanel6 = new JPanel();
   JLabel jLabel1 = new JLabel();
-  JComboBox jComboBox1 = new JComboBox();
+  // 드라이버 줄은 Oracle 고정 표시입니다(SPEC-20261223-oracle19c-only REQ-2, D-2).
+  JLabel jLabelDriver = new JLabel("Oracle");
   JLabel jLabel2 = new JLabel();
   JTextField jTextField1 = new JTextField();
   JLabel jLabel3 = new JLabel();
@@ -34,6 +35,15 @@ public class DBLogin_Dialog extends JDialog {
   JLabel jLabel4 = new JLabel();
   JPasswordField jPasswordField1 = new JPasswordField();
   JButton jButton4 = new JButton();
+
+  // Login_info[0]에 남기는 드라이버 이름입니다. 서버는 이 값을 보지 않고 늘 Oracle로 접속합니다(D-3).
+  static final String ORACLE_DRIVER = "oracle.jdbc.OracleDriver";
+
+  // New를 누를 때의 URL 틀: 서비스 이름 형식(D-1). SID·기술자 형식도 받습니다.
+  static final String URL_TEMPLATE = "jdbc:oracle:thin:@//127.0.0.1:1521/ORCL";
+
+  // 접속 실패 문구(REQ-4). 드라이버 오류 문구는 URL이나 자격 증명을 담을 수 있어 보이지 않습니다.
+  static final String LOGIN_FAILED = "Could not connect to the database. Check the URL, login ID and password.";
 
   //Constructor
   public DBLogin_Dialog(JFrame frame, String title, boolean modal, DBExt_Client_Module d, String projectname) {
@@ -80,7 +90,7 @@ public class DBLogin_Dialog extends JDialog {
     jTextField1.setMaximumSize(new Dimension(280, 24));
     jTextField1.setMinimumSize(new Dimension(280, 24));
     jTextField1.setPreferredSize(new Dimension(280, 24));
-    jTextField1.setText("jdbc:jtds:sqlserver://127.0.0.1:1433");
+    jTextField1.setText(URL_TEMPLATE);
     jLabel3.setBackground(Color.darkGray);
     jLabel3.setFont(new java.awt.Font("Dialog", 1, 12));
     jLabel3.setMaximumSize(new Dimension(69, 18));
@@ -107,15 +117,10 @@ public class DBLogin_Dialog extends JDialog {
     jPasswordField1.setMaximumSize(new Dimension(280, 24));
     jPasswordField1.setBorder(BorderFactory.createLoweredBevelBorder());
     jPasswordField1.setMinimumSize(new Dimension(280, 24));
-    jComboBox1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jComboBox1.setMaximumSize(new Dimension(280, 24));
-    jComboBox1.setMinimumSize(new Dimension(280, 24));
-    jComboBox1.setPreferredSize(new Dimension(240, 24));
-    jComboBox1.addItemListener(new java.awt.event.ItemListener(){
-      public void itemStateChanged(ItemEvent e) {
-        jComboBox1_itemStateChanged(e);
-      }
-    });
+    jLabelDriver.setFont(new java.awt.Font("Dialog", 0, 12));
+    jLabelDriver.setMaximumSize(new Dimension(280, 24));
+    jLabelDriver.setMinimumSize(new Dimension(280, 24));
+    jLabelDriver.setPreferredSize(new Dimension(240, 24));
     jPanel1.setBorder(BorderFactory.createEtchedBorder());
     jPanel2.setBackground(SystemColor.activeCaptionBorder);
     panel1.setMaximumSize(new Dimension(400, 200));
@@ -131,7 +136,7 @@ public class DBLogin_Dialog extends JDialog {
     panel1.add(jPanel1, BorderLayout.CENTER);
     jPanel1.add(jPanel3, null);
     jPanel3.add(jLabel1, null);
-    jPanel3.add(jComboBox1, null);
+    jPanel3.add(jLabelDriver, null);
     jPanel3.add(jButton4, null);
     jPanel1.add(jPanel6, null);
     jPanel6.add(jLabel2, null);
@@ -145,27 +150,14 @@ public class DBLogin_Dialog extends JDialog {
     panel1.add(jPanel2, BorderLayout.SOUTH);
     jPanel2.add(jButton2, null);
     jPanel2.add(jButton1, null);
-    jComboBox1.addItem("Driver를 선택하시오");
-    jComboBox1.addItem("net.sourceforge.jtds.jdbc.Driver");
-    jComboBox1.addItem("oracle.jdbc.driver.OracleDriver");
 
     setResizable(false);
 
-    //meta data 가 없을때 호출하도록 해야함...
-	_DCM.XnodeDBMetaDataSave("Mdriver", "net.sourceforge.jtds.jdbc.Driver", m_projectname);
-    _DCM.XnodeDBMetaDataSave("Murl", "jdbc:jtds:sqlserver://127.0.0.1:1433", m_projectname);
-    _DCM.XnodeDBMetaDataSave("Mlog", "", m_projectname);
-    _DCM.XnodeDBMetaDataSave("Mps", "", m_projectname);
-    _DCM.XnodeDBMetaDataSave("Odriver", "oracle.jdbc.driver.OracleDriver", m_projectname);
-    _DCM.XnodeDBMetaDataSave("Ourl", "jdbc:oracle:thin:@127.0.0.1:1521:ORCL", m_projectname);
-    _DCM.XnodeDBMetaDataSave("Olog", "", m_projectname);
-    _DCM.XnodeDBMetaDataSave("Ops", "", m_projectname);
-
+    // 드라이버 콤보와 드라이버별 기본값(M*·O*) 저장 줄은 없앴습니다(SPEC-20261223-oracle19c-only REQ-2, D-2).
+    // 저장된 Login_info의 드라이버 이름은 보지 않습니다(D-3).
     try{
 	  String[] LoginInfo = _DCM.XnodeDBMetaDataReads("Login_info", m_projectname);
       if(LoginInfo[0] != null){
-        jComboBox1.setSelectedItem(LoginInfo[0]);
-        jComboBox1.setEnabled(false);
         jTextField1.setText(LoginInfo[1]);
         jTextField1.setEditable(false);
         jTextField2.setText(LoginInfo[2]);
@@ -174,7 +166,6 @@ public class DBLogin_Dialog extends JDialog {
       }
 	}catch(Exception e){}
 
-    jComboBox1.setEnabled(false);
     jTextField1.setEditable(false);
     jTextField2.setEditable(false);
   }
@@ -185,29 +176,35 @@ public class DBLogin_Dialog extends JDialog {
     _DCM.dbDisConnect();
 
     String[] LoginInfo = new String[4];
-    LoginInfo[0] = (String)jComboBox1.getSelectedItem();
+    LoginInfo[0] = ORACLE_DRIVER;
     LoginInfo[1] = jTextField1.getText();
     LoginInfo[2] = jTextField2.getText();
     LoginInfo[3] = new String(jPasswordField1.getPassword());
-    if(LoginInfo[0] == "Driver를 선택하시오") LoginInfo[0] = "net.sourceforge.jtds.jdbc.Driver";
+    String error = connectAndSave(_DCM, LoginInfo, checkboolean, m_projectname);
+    setCursor(oldCursor);
+    if(error == null) dispose();
+    // 실패하면 대화상자를 연 채로 영문 오류를 보입니다(SPEC-20261223-oracle19c-only REQ-4).
+    else JOptionPane.showMessageDialog(this, error, "DB Login", JOptionPane.ERROR_MESSAGE);
+  }
 
+  // 접속하고 성공하면 접속 정보를 메타에 저장합니다. 성공하면 null, 실패하면 오류 문구를 돌려줍니다.
+  // 화면 없이 테스트하는 이음새입니다(SPEC-20261223-oracle19c-only Plan 2, AC-4).
+  static String connectAndSave(DBExt_Client_Module dcm, String[] LoginInfo, boolean checkboolean, String projectname) {
     try{
-      _DCM.dbConnect(LoginInfo[0],LoginInfo[1],LoginInfo[2],LoginInfo[3]);
-      _DCM.XnodeDBMetaDataSave("DB_info",LoginInfo[0], m_projectname);
-      _DCM.XnodeDBMetaDataSave("Login_info",LoginInfo, m_projectname);
+      dcm.dbConnect(LoginInfo[0],LoginInfo[1],LoginInfo[2],LoginInfo[3]);
+      dcm.XnodeDBMetaDataSave("DB_info",LoginInfo[0], projectname);
+      dcm.XnodeDBMetaDataSave("Login_info",LoginInfo, projectname);
 
       if(checkboolean == false){
-        _DCM.XnodeDBMetaDataSave("colList", "nonenull", m_projectname);
-        _DCM.XnodeDBMetaDataSave("colType", "nonenull", m_projectname);
-        _DCM.XnodeDBMetaDataSave("tabList", "nonenull", m_projectname);
-        _DCM.XnodeDBMetaDataSave("treeNode", "2", m_projectname);
-        _DCM.XnodeDBMetaDataSave("sql", "nonenull", m_projectname);
+        dcm.XnodeDBMetaDataSave("colList", "nonenull", projectname);
+        dcm.XnodeDBMetaDataSave("colType", "nonenull", projectname);
+        dcm.XnodeDBMetaDataSave("tabList", "nonenull", projectname);
+        dcm.XnodeDBMetaDataSave("treeNode", "2", projectname);
+        dcm.XnodeDBMetaDataSave("sql", "nonenull", projectname);
       }
-
-      setCursor(oldCursor);
-      dispose();
+      return null;
     }catch(XNodeDBException xe){
-      setCursor(oldCursor);
+      return LOGIN_FAILED;
     }
   }
 
@@ -215,29 +212,8 @@ public class DBLogin_Dialog extends JDialog {
     dispose();
   }
 
-  void jComboBox1_itemStateChanged(ItemEvent e) {
-    String ttt = (String)jComboBox1.getSelectedItem();
-    if(ttt.compareTo("oracle.jdbc.driver.OracleDriver") == 0){
-      ttt = _DCM.XnodeDBMetaDataRead("Ourl", m_projectname);
-      jTextField1.setText(ttt);
-      ttt = _DCM.XnodeDBMetaDataRead("Olog", m_projectname);
-      jTextField2.setText(ttt);
-      ttt = _DCM.XnodeDBMetaDataRead("Ops", m_projectname);
-      jPasswordField1.setText(ttt);
-    }else if(ttt.compareTo("net.sourceforge.jtds.jdbc.Driver") == 0){
-      ttt = _DCM.XnodeDBMetaDataRead("Murl", m_projectname);
-      jTextField1.setText(ttt);
-      ttt = _DCM.XnodeDBMetaDataRead("Mlog", m_projectname);
-      jTextField2.setText(ttt);
-      ttt = _DCM.XnodeDBMetaDataRead("Mps", m_projectname);
-      jPasswordField1.setText(ttt);
-    }
-  }
-
   void jButton4_actionPerformed(ActionEvent e) {
-    jComboBox1.setSelectedIndex(0);
-    jComboBox1.setEnabled(true);
-    jTextField1.setText("");
+    jTextField1.setText(URL_TEMPLATE);
     jTextField1.setEditable(true);
     jTextField2.setText("");
     jTextField2.setEditable(true);

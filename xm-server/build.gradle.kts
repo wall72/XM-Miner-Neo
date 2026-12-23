@@ -4,6 +4,8 @@ plugins {
 
 dependencies {
     implementation(project(":xm-core"))
+    // DB X노드의 Oracle 19c Thin 드라이버(SPEC-20261223-oracle19c-only REQ-1, 상위 D-6). 클라이언트에는 이 모듈 의존으로 따라갑니다.
+    runtimeOnly(libs.ojdbc17)
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)

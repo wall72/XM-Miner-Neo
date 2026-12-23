@@ -92,8 +92,9 @@ public class CXMDBExtractRunner {
 	  return lineCount;
 
     }catch(Exception e){
-	   e.printStackTrace();
-       return 0;
+       // 읽기·쓰기 실패를 삼키지 않고 -1로 알립니다. 0은 추출한 행이 없다는 뜻이라 실패와 구별합니다
+       // (SPEC-20261223-oracle19c-only REQ-11). 호출하는 쪽(CXMDataDBModule.ora_sqlExeEnd)이 값을 확인합니다.
+       return -1;
     }// end of catch
   }// end of extract
 

@@ -3,7 +3,7 @@ XM-Miner
 
 XM-Miner itself is distributed under the MIT License; see the LICENSE file.
 
-This distribution also contains the following third-party library.
+This distribution also contains the following third-party libraries.
 
 JFreeChart 1.5.6
 ----------------
@@ -22,3 +22,11 @@ JFreeChart 1.5.6
   compatible with version 1.5.6 (for example one you built yourself from the source
   above), keeping the file name or editing the CLASSPATH line in bin/xm-client and
   bin/xm-client.bat.
+
+Oracle JDBC Driver 23.26.4.0.0
+------------------------------
+
+- Oracle JDBC Driver (com.oracle.database.jdbc:ojdbc17:23.26.4.0.0), unmodified — Oracle Free Use Terms and Conditions; see licenses/FUTC-ojdbc.txt
+- File: lib/ojdbc17-23.26.4.0.0.jar, shipped unmodified as published on Maven Central.
+- License text: licenses/FUTC-ojdbc.txt, a byte-for-byte copy of META-INF/license.txt inside
+  that jar (Oracle Free Distribution, Hosting, and Use Terms and Conditions).

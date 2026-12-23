@@ -57,35 +57,8 @@ public class CXMConvertType{
     return str;
   }
 
-  public String ascii2ksc(String str, String charSet){
-    String result = null;
-
-    if(charSet.compareTo("KSC5601") == 0) {
-      result = str;
-    }else{
-      try{
-        result = new String(str.getBytes("8859_1"), "KSC5601");
-      }catch(java.io.UnsupportedEncodingException e){
-        System.err.println(e.toString());
-      }
-    }
-    return  result;
-  }
-
-  public char[] ascii2ksc(char[] cha, String charSet){
-    String result = null;
-    String str = cha.toString();
-
-    if(charSet.compareTo("KSC5601") == 0) result = str;
-    else{
-      try{
-        result = new String(str.getBytes("8859_1"), "KSC5601");
-      }catch(java.io.UnsupportedEncodingException e){
-        System.err.println(e.toString());
-      }
-    }
-    return  result.toCharArray();
-  }
+  // KSC5601 재변환(ascii2ksc)은 없앴습니다. Thin 드라이버가 이미 유니코드 문자열을 돌려줍니다
+  // (SPEC-20261223-oracle19c-only REQ-9, D-6).
 
   public char[] Int2CharArray(int n){
     int nLength = calLengthLength(n);

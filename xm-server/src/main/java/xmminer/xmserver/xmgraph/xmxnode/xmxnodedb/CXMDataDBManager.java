@@ -15,7 +15,6 @@ public class CXMDataDBManager {
   Enumeration _vEum;
 
   String[] _Tables;
-  String _charSet = "NOKSC5601";
   String[][] obj;
 
   Statement	_stmt = null ;
@@ -28,25 +27,12 @@ public class CXMDataDBManager {
 
   Connection _Con;
 
+  // 문자 집합 질의(getCharSet)는 없앴습니다(SPEC-20261223-oracle19c-only REQ-9, D-4, D-6).
   public void classInit(CXMDBConn cdc) throws JavaException{
-    try{
-      _CDC = cdc;
-      _DBName = _CDC.getDBName();
-      _Con = cdc._con;
-      _CDDM = new CXMDataDBModule(_CDC, _DBName);
-      this.getCharSet();
-    }catch(JavaException e){
-      System.out.println("classInit"+e.getMessage());
-    }
-  }
-
-  //*--------------------------[getCharSet]---------------------------------*//
-  private void getCharSet() throws JavaException{
-    try{
-      this._charSet = _CDDM.getCharSet();
-    }catch(JavaException e){
-      throw new JavaException(e.getMessage());
-    }
+    _CDC = cdc;
+    _DBName = _CDC.getDBName();
+    _Con = cdc._con;
+    _CDDM = new CXMDataDBModule(_CDC, _DBName);
   }
 
   //*--------------------------[getTableNames]---------------------------------*//
@@ -76,10 +62,9 @@ public class CXMDataDBManager {
 
   //*--------------------------[getPrimaryKeyColumn]---------------------------------*//
   //선택되어진 테이블의조瓚見疸?키를 스트링 어레이로 리턴한다.
+  // 호출되지 않는 클래스라 컴파일될 만큼만 고칩니다(SPEC-20261223-oracle19c-only D-4). Oracle만 남깁니다.
   public String[] getPKColumn(String tableName) throws JavaException{
-    if(_CDC.getDriverName().compareTo("oracle.jdbc.driver.OracleDriver") == 0){
-      return _CDDM.ora_getPKColumn(tableName);
-    }else return _CDDM.ms_getPKColumn(tableName);
+    return _CDDM.ora_getPKColumn(tableName);
   }
 
   public String[][] sqlGenPreview(String[] c, String[] d, String str) throws JavaException{
@@ -90,42 +75,22 @@ public class CXMDataDBManager {
   //선택된 테이블의 외부키가 걸려 있는 것을 가지고 온다.
   //리턴값으로 성공하면 String[] 를 넘기고 실패하면 SQLException 처리한다.
   public String[]  getFKTable(String tableName)  throws JavaException{
-    return _CDDM.getFKTable(tableName);
+    return _CDDM.ora_getFKTable(tableName);
   }
 
   public String[][] sqlQuery(String sql) throws JavaException{
-    String[][] str2Arr;
-    if(_CDC.getDriverName().compareTo("oracle.jdbc.driver.OracleDriver") == 0){
-      int rcnt = this.getRowCount(sql);
-      str2Arr = _CDDM.ora_sqlQuery(sql, rcnt);
-    }else{
-      int rcnt = this.getRowCount(sql);
-      str2Arr = _CDDM.ms_sqlQuery(_DBName+sql, rcnt);
-    }
-    return str2Arr;
+    int rcnt = this.getRowCount(sql);
+    return _CDDM.ora_sqlQuery(sql, rcnt);
   }
 
   public String[][] sqlQuery(String sql, int rcnt) throws JavaException{
-    String[][] str2Arr;
-    if(_CDC.getDriverName().compareTo("oracle.jdbc.driver.OracleDriver") == 0){
-      rcnt = this.getRowCount(sql);
-      str2Arr = _CDDM.ora_sqlQuery(sql, rcnt);
-    }else{
-      str2Arr = _CDDM.ms_sqlQuery(_DBName+sql, rcnt);
-    }
-    return str2Arr;
+    rcnt = this.getRowCount(sql);
+    return _CDDM.ora_sqlQuery(sql, rcnt);
   }
 
   public String[] ColumnOnlyOnesqlQuery(String sql) throws JavaException{
-    String[] str2Arr;
-    if(_CDC.getDriverName().compareTo("oracle.jdbc.driver.OracleDriver") == 0){
-      int rcnt = this.getRowCount(sql);
-      str2Arr = _CDDM.ora_ColumnOnlyOnesqlQuery(sql, rcnt);
-    }else{
-      int rcnt = this.getRowCount(sql);
-      str2Arr = _CDDM.ms_ColumnOnlyOnesqlQuery(_DBName,sql, rcnt);
-    }
-    return str2Arr;
+    int rcnt = this.getRowCount(sql);
+    return _CDDM.ora_ColumnOnlyOnesqlQuery(sql, rcnt);
   }
 
   public String[][] getTableDataView(String tableName,String[] test1) throws JavaException{
@@ -143,10 +108,6 @@ public class CXMDataDBManager {
 
   public String[] getColumnList(String tableName) throws JavaException{
     return _CDDM.getColumnList(tableName);
-  }
-
-  public String[][]  ms_sqlGenSection(String sql, int row) throws JavaException{
-    return _CDDM.ms_sqlGenSection(sql, row);
   }
 
 }

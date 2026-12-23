@@ -116,10 +116,6 @@ public class DBExt_Client_Module {
     return _BND.getColumnList(tabName);
   }
 
-  public Object[][] ms_sqlGenSection(String tabName, int rowSet){
-    return _BND.ms_sqlGenSection(tabName, rowSet);
-  }
-
   //한개 테이블의 모든 컬럼을 로우 단위로 부분 select 할때 쓰는 펑션
   public Object[][] sqlGenView(String rowNum, String tabName, int rowSet){
     return _BND.sqlGenView(rowNum, tabName, rowSet);
@@ -206,65 +202,6 @@ public class DBExt_Client_Module {
       if(forign2.compareTo("") != 0) pw.print("where "+forign2.substring(0, forign2.length() - 5) );
       return sw.toString();
     }catch(Exception e){ return "error";}
-  }
-
-  public String  ms_realSqlGen(Vector a, Vector b){
-    try{
-      StringWriter sw = new StringWriter();
-      PrintWriter pw = new PrintWriter(sw);
-      pw.print("SELECT ");
-      _vEum = a.elements();
-      String val = "";
-      String data_length = "";
-
-      int indexCount = a.size();
-      int indexCnt = b.size();
-      int i = 1;
-
-      while(_vEum.hasMoreElements()){
-        val = (String)_vEum.nextElement();
-//        val = "CAST("+val+" as varchar)+';'"; //이창호 삭제
-//        if(indexCount == i) pw.print(val.substring(0,val.length() - 4)); //이창호 수정
-        if(indexCount == i) pw.print(val);
-//        else if ((i% 30) == 0) pw.print(val+","); //이창호 삭제
-//        else pw.print(val+"+"); //이창호 수정
-        else pw.print(val+","); 
-        i++;
-      }
-
-      pw.print(" FROM ");
-      _vEum = b.elements();
-      String         value = "";
-      String forign = "";
-      String forign2 = "";
-      String[] forignList = null;
-      i = 1;
-
-      while(_vEum.hasMoreElements()) {
-        value = (String)_vEum.nextElement();
-        forignList = _BND.getFKTable(value);
-        pw.print('\t');
-        if(indexCnt == i)    pw.print(value+" ");
-        else pw.print(value+",");
-        if(forignList[0].compareTo("none") != 0){
-          for(int num = 0; num < forignList.length;num++){
-            String values = forignList[num].substring(0,forignList[num].indexOf("."));
-            if(b.contains(values)){
-              if(num == forignList.length - 1){
-                forign2 = forign2 + forignList[num]+" and "+" ";
-              }else forign2 = forign2 + forignList[num]+" and "+" ";
-            }
-          }
-        }else forign2 = "";
-
-        i++;
-      }
-
-      if(forign2.compareTo("") != 0)  pw.print("where "+forign2.substring(0, forign2.length() - 5) );
-      return sw.toString();
-    }catch(Exception e){
-      return "error";
-    }
   }
 
   public String[] ColumnOnlyOneSQLQuery(String tab, String col){

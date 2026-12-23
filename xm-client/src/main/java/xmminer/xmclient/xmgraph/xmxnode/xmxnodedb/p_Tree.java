@@ -54,7 +54,7 @@ public class p_Tree extends JPanel {
 
   private void jbInit() throws Exception {
     DMT = new DefaultMutableTreeNode("Database Extract");
-    String val = "net.sourceforge.jtds.jdbc.Driver";
+    String val = "Oracle"; // SPEC-20261223-oracle19c-only REQ-2
     DBList = new  DefaultMutableTreeNode(val)  ;
 
     jLabel1.setBorder(BorderFactory.createLoweredBevelBorder());

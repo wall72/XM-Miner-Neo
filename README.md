@@ -12,7 +12,7 @@ XM-Miner는 기존의 Mining Tool 과는 차별화 된 비즈니스 영역별, �
 + JDK 21 (Gradle 툴체인이 Java 21을 씁니다)
 + 화면: Swing 데스크톱 앱이라 그래픽 화면이 있어야 합니다
 + Chart: JFreeChart 1.5.6 (Gradle이 Maven Central에서 받습니다)
-+ JDBC drivers: Oracle, MS-SQL
++ DB: Oracle 19c만 지원합니다. JDBC 드라이버 ojdbc17 23.26.4.0.0을 Gradle이 Maven Central에서 받고, 배포본 `lib/`에 함께 들어갑니다. 접속 URL은 `jdbc:oracle:thin:@`로 시작해야 합니다(예: `jdbc:oracle:thin:@//127.0.0.1:1521/ORCL`)
 
 + 폴더구조  
 ![folder tree](https://github.com/wall72/wall72.github.io/blob/master/images/xmminer_folder.png?raw=true)
@@ -50,7 +50,7 @@ XM-Miner는 기존의 Mining Tool 과는 차별화 된 비즈니스 영역별, �
 앱 홈을 바꾸려면 시스템 속성 `minerdir`를 넘깁니다. Gradle로 실행할 때는 `-PminerDir=<폴더>`, 배포본으로 실행할 때는 `JAVA_OPTS="-Dminerdir=<폴더>" bin/xm-client`처럼 씁니다. 앱 홈을 만들 수 없으면 경로와 원인을 알리고 종료 코드 1로 끝납니다.
 
 ### 1.5 라이선스
-XM-Miner는 MIT 라이선스(`LICENSE`)입니다. 차트에 쓰는 JFreeChart 1.5.6은 LGPL 라이브러리이고 고치지 않은 jar로 함께 배포합니다. 고지는 `NOTICE`, LGPL 원문은 `licenses/jfreechart-licence-LGPL.txt`에 있고, 배포본 루트에도 같은 파일이 들어갑니다.
+XM-Miner는 MIT 라이선스(`LICENSE`)입니다. 차트에 쓰는 JFreeChart 1.5.6은 LGPL 라이브러리이고 고치지 않은 jar로 함께 배포합니다. 고지는 `NOTICE`, LGPL 원문은 `licenses/jfreechart-licence-LGPL.txt`에 있고, 배포본 루트에도 같은 파일이 들어갑니다. DB X노드가 쓰는 Oracle JDBC 드라이버(ojdbc17)도 고치지 않은 jar로 함께 배포하며, Oracle Free Use Terms and Conditions 원문은 `licenses/FUTC-ojdbc.txt`에 있습니다.
 
 ## 2. XM-Miner 구성
 
@@ -66,7 +66,7 @@ XM-Miner의 메뉴 구성은 File, Edit, Draw, Run, Help등의 주 메뉴와 Dra
 
 ### 2.3 XM-MIner 주요 기능
 #### 1) Data Access
-+	DB Access 지원 (Oracle DBMS, MS-SQL Server 지원, JDBC 드라이버와 호환되는 모든 DBMS 지원 가능)
++	DB Access 지원 (Oracle 19c, Oracle JDBC 드라이버 ojdbc17)
 +	파일 데이터 Access 지원 (CSV 외에 기타 구분자로 분리되는 파일)
 
 #### 2) Data preparation
