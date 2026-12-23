@@ -61,7 +61,7 @@ public class CXMDBConn {
 	  if (_con != null) _con.close();
       bb = false;
 	}catch(SQLException  e4){
-      throw new JavaException(e4.getMessage());
+      throw new JavaException(CXMDataDBModule.dbError(e4)); // 드라이버 메시지를 넣지 않습니다(REQ-5).
 	}
 	return true;
   }

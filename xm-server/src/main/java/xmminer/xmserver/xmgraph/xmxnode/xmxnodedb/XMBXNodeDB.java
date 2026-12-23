@@ -209,7 +209,8 @@ public class XMBXNodeDB{
    	try{
       m_pbMax  = getRowCount(sql);
    	} catch (Exception e) {
-      e.printStackTrace();
+      // 드라이버 메시지 대신 오류 코드·SQLState만 찍습니다(SPEC-20261223-oracle19c-only REQ-5).
+      System.err.println("SetPBMax : " + CXMDataDBModule.safeMessage(e));
    	}
   }
 
@@ -235,7 +236,7 @@ public class XMBXNodeDB{
       _CDDM.ora_sqlExeEnd(_CCT.str2Int(colsNum), projectpath, projectname,index);
       return(0);
     }catch(JavaException je){
-      System.out.println("JavaException : "+je.getMessage());
+      System.out.println("JavaException : "+CXMDataDBModule.safeMessage(je));
       return -1;
     }
   }
@@ -292,7 +293,7 @@ public class XMBXNodeDB{
       CXMSetMetaDataColumnProperty c = new  CXMSetMetaDataColumnProperty();
       c.setColumnProperty(projectname, "arc"+index);
     }catch(Exception eee){
-      System.out.println(eee.getMessage());
+      System.out.println(CXMDataDBModule.safeMessage(eee));
     }
     return true;
   }

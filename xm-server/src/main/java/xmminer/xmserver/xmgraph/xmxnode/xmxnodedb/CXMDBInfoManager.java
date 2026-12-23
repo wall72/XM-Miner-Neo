@@ -41,8 +41,9 @@ public class CXMDBInfoManager {
 	  _rs = _stmt.executeQuery(query);
    	  _rsmd = _rs.getMetaData();
     }catch(SQLException e4){
-  	  System.out.println(e4.getMessage());
-      throw new JavaException(e4.getMessage());
+      // 호출되지 않는 클래스지만 드라이버 메시지를 찍지 않게 같은 도우미를 씁니다(SPEC-20261223-oracle19c-only REQ-5).
+      System.out.println(CXMDataDBModule.safeMessage(e4));
+      throw new JavaException(CXMDataDBModule.safeMessage(e4));
   	}
   }
 
@@ -85,8 +86,8 @@ public class CXMDBInfoManager {
 
 	}catch(SQLException e){
        System.out.print("getFKTable : ");
-       System.out.println(e.getMessage());
-       throw new JavaException(e.getMessage());
+       System.out.println(CXMDataDBModule.safeMessage(e));
+       throw new JavaException(CXMDataDBModule.safeMessage(e));
     }
     return _Tables;
   }
@@ -122,12 +123,12 @@ public class CXMDBInfoManager {
       _VEC3.removeAllElements();
     }catch(SQLException e){
       System.out.print("getFKColumn : ");
-      System.out.println(e.getMessage());
-      throw new JavaException(e.getMessage());
+      System.out.println(CXMDataDBModule.safeMessage(e));
+      throw new JavaException(CXMDataDBModule.safeMessage(e));
     }catch(Exception ee){
       System.out.print("getFKColumn 2: ");
-      System.out.println(ee.getMessage());
-      throw new JavaException(ee.getMessage());
+      System.out.println(CXMDataDBModule.safeMessage(ee));
+      throw new JavaException(CXMDataDBModule.safeMessage(ee));
 	}
     return _v;
   }
@@ -163,12 +164,12 @@ public class CXMDBInfoManager {
 	  _VEC3.removeAllElements();
    	}catch(SQLException e){
       System.out.print("getFKColumn : ");
-      System.out.println(e.getMessage());
-      throw new JavaException(e.getMessage());
+      System.out.println(CXMDataDBModule.safeMessage(e));
+      throw new JavaException(CXMDataDBModule.safeMessage(e));
     }catch(Exception ee){
    	  System.out.print("getFKColumn 2: ");
-      System.out.println(ee.getMessage());
-      throw new JavaException(ee.getMessage());
+      System.out.println(CXMDataDBModule.safeMessage(ee));
+      throw new JavaException(CXMDataDBModule.safeMessage(ee));
 	}
     return _v;
   }

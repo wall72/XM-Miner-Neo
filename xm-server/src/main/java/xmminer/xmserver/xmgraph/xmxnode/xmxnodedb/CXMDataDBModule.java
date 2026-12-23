@@ -33,6 +33,19 @@ public class CXMDataDBModule {
     _DBName = DBName;
   }
 
+  // 드라이버 예외 메시지는 값·SQL·URL을 담을 수 있으므로 출력하거나 클라이언트로 보내지 않고
+  // 오류 코드와 SQLState만 남깁니다(SPEC-20261223-oracle19c-only REQ-5, 개정 2판 D-10).
+  static String dbError(SQLException e) {
+    return "DB error (code " + e.getErrorCode() + ", SQLState " + e.getSQLState() + ")";
+  }
+
+  // JavaException은 이 패키지가 만든 영문 메시지라 그대로 쓰고, 그 밖의 예외는 클래스 이름만 남깁니다.
+  static String safeMessage(Exception e) {
+    if (e instanceof SQLException) return dbError((SQLException) e);
+    if (e instanceof JavaException) return e.getMessage();
+    return "DB error (" + e.getClass().getSimpleName() + ")";
+  }
+
   // 이름 대조(SPEC-20261223-oracle19c-only REQ-7, REQ-8). SQL에 넣는 테이블·열 이름은 같은 접속의
   // 테이블 목록(USER_TABLES·USER_VIEWS)과 그 테이블의 열 목록(ResultSetMetaData)에 대소문자까지 정확히 있어야 합니다.
   // 목록에 없으면 SQL을 실행하지 않고 이름을 담지 않은 영문 메시지로 거절합니다.
@@ -90,7 +103,7 @@ public class CXMDataDBModule {
      	_rs = _stmt.executeQuery(query);
         _rsmd = _rs.getMetaData();
     }catch(SQLException  e4){
-      throw new JavaException(e4.getMessage());
+      throw new JavaException(safeMessage(e4));
   	}
   }
 
@@ -105,7 +118,7 @@ public class CXMDataDBModule {
       _rs = ps.executeQuery();
       _rsmd = _rs.getMetaData();
     }catch(SQLException e4){
-      throw new JavaException(e4.getMessage());
+      throw new JavaException(safeMessage(e4));
     }
   }
 
@@ -142,12 +155,12 @@ public class CXMDataDBModule {
       _stmt.close();
     }catch(SQLException e){
       System.out.print("sqlGen : ");
-	  System.err.println(e.getMessage());
-      throw new JavaException(e.getMessage());
+	  System.err.println(safeMessage(e));
+      throw new JavaException(safeMessage(e));
 	}catch(Exception e){
       System.out.print("sqlGen 2345: ");
-	  System.err.println(e.getMessage());
-      throw new JavaException(e.getMessage());
+	  System.err.println(safeMessage(e));
+      throw new JavaException(safeMessage(e));
     }
     return rowCnt;
   }
@@ -172,8 +185,8 @@ public class CXMDataDBModule {
       _VEC.removeAllElements();
 	}catch(SQLException  e5){
 	  System.out.print("getTableNames : ");
-	  System.out.println(e5.getMessage());
-      throw new JavaException(e5.getMessage());
+	  System.out.println(safeMessage(e5));
+      throw new JavaException(safeMessage(e5));
 	}
 	return _Tables;
   }
@@ -215,8 +228,8 @@ public class CXMDataDBModule {
 
 	}catch(SQLException ee5){
 	  System.out.print("getColumnNames : ");
-	  System.out.println(ee5.getMessage());
-      throw new JavaException(ee5.getMessage());
+	  System.out.println(safeMessage(ee5));
+      throw new JavaException(safeMessage(ee5));
 	}
 	return _Tables;
   }
@@ -244,7 +257,7 @@ public class CXMDataDBModule {
 	  _Tables = _CCT.vec2Str(_VEC);
 
 	}catch(SQLException ee5){
-      throw new JavaException(ee5.getMessage());
+      throw new JavaException(safeMessage(ee5));
 	}
 	return _Tables;
   }
@@ -265,11 +278,11 @@ public class CXMDataDBModule {
       _Tables = _CCT.vec2Str(_VEC);
 
     }catch(SQLException ee5){
-	  System.out.println(ee5.getMessage());
-      throw new JavaException(ee5.getMessage());
+	  System.out.println(safeMessage(ee5));
+      throw new JavaException(safeMessage(ee5));
     }catch(Exception e5){
-	  System.out.println(e5.getMessage());
-      throw new JavaException(e5.getMessage());
+	  System.out.println(safeMessage(e5));
+      throw new JavaException(safeMessage(e5));
     }
 	return _Tables;
   }
@@ -346,12 +359,12 @@ public class CXMDataDBModule {
 	
 	}catch(SQLException ex){
       System.out.print("sqlGen : ");
-	  System.err.println(ex.getMessage());
-      throw new JavaException(ex.getMessage());
+	  System.err.println(safeMessage(ex));
+      throw new JavaException(safeMessage(ex));
 	}catch(Exception e){
       System.out.print("sqlGen 2ora: ");
-	  System.err.println(e.getMessage());
-      throw new JavaException(e.getMessage());
+	  System.err.println(safeMessage(e));
+      throw new JavaException(safeMessage(e));
     }
     return obj;
   }
@@ -407,12 +420,12 @@ public class CXMDataDBModule {
 
     }catch(SQLException ex){
       System.out.print("sqlGen : ");
-	  System.err.println(ex.getMessage());
-      throw new JavaException(ex.getMessage());
+	  System.err.println(safeMessage(ex));
+      throw new JavaException(safeMessage(ex));
 	}catch(Exception e){
       System.out.print("sqlGen 2ora: ");
-	  System.err.println(e.getMessage());
-      throw new JavaException(e.getMessage());
+	  System.err.println(safeMessage(e));
+      throw new JavaException(safeMessage(e));
     }
     return obj;
   }
@@ -452,12 +465,12 @@ public class CXMDataDBModule {
 
     }catch(SQLException ex){
 	   System.out.print("sqlGen : ");
-	   System.err.println(ex.getMessage());
-       throw new JavaException(ex.getMessage());
+	   System.err.println(safeMessage(ex));
+       throw new JavaException(safeMessage(ex));
 	}catch(Exception e){
       System.out.print("sqlGen 2ora: ");
-	  System.err.println(e.getMessage());
-      throw new JavaException(e.getMessage());
+	  System.err.println(safeMessage(e));
+      throw new JavaException(safeMessage(e));
     }
     return obj;
   }
@@ -486,12 +499,12 @@ public class CXMDataDBModule {
 
     }catch(SQLException ex){
       System.out.print("ora_ColumnOnlyOnesqlQuery : ");
-      System.err.println(ex.getMessage());
-      throw new JavaException(ex.getMessage());
+      System.err.println(safeMessage(ex));
+      throw new JavaException(safeMessage(ex));
     }catch(Exception e){
       System.out.print("sqlGen 2ora: ");
-      System.err.println(e.getMessage());
-      throw new JavaException(e.getMessage());
+      System.err.println(safeMessage(e));
+      throw new JavaException(safeMessage(e));
     }
     return _Tables;
   }
@@ -614,14 +627,14 @@ public class CXMDataDBModule {
       _stmt.close();
     }catch(SQLException ex){
       System.out.print("sqlGen : ");
-      System.err.println(ex.getMessage());
-      throw new JavaException(ex.getMessage());
+      System.err.println(safeMessage(ex));
+      throw new JavaException(safeMessage(ex));
     }catch(Exception e){
       System.out.print("sqlGen 2_preview: ");
-      System.err.println(e.getMessage());
+      System.err.println(safeMessage(e));
       obj = new String[1][1];
       obj[0][0] = "Null";
-      throw new JavaException(e.getMessage());
+      throw new JavaException(safeMessage(e));
     }
     return obj;
   }
@@ -654,8 +667,8 @@ public class CXMDataDBModule {
       }
     }catch(SQLException e){
       System.out.print("ora_getFKTable : ");
-      System.out.println(e.getMessage());
-      throw new JavaException(e.getMessage());
+      System.out.println(safeMessage(e));
+      throw new JavaException(safeMessage(e));
     }
     return _Tables;
   }
@@ -670,7 +683,7 @@ public class CXMDataDBModule {
     try{
       test1 = getColumnNames(tableName);
     }catch(JavaException e){
-      throw new JavaException(e.getMessage());
+      throw new JavaException(safeMessage(e));
     }
     return test1;
   }
