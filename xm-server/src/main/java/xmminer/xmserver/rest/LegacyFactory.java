@@ -8,6 +8,7 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmlib.XMBCORBAFTable;
@@ -60,5 +61,10 @@ public class LegacyFactory {
     // 신경망 모델 노드(SPEC-20261224-rest-mnode-neural REQ-1).
     public XMBMNodeNeuralNetwork newNeuralNetwork() {
         return new XMBMNodeNeuralNetwork();
+    }
+
+    // C4.5 모델 노드(SPEC-20261224-rest-mnode-c45 REQ-1).
+    public XMBMNodeC45 newC45() {
+        return new XMBMNodeC45();
     }
 }

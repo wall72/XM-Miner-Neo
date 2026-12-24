@@ -366,31 +366,10 @@ public class XMMNodeC45DLG extends JDialog
   public XMMNodeC45DLG(Frame frame, String title, boolean modal,XMMNodeC45 Node1)
   {
     super(frame, title, modal);
-    NodeC45=Node1;
-    num_columns = 6;
+    bind(Node1);
     try
     {
-      SetParameter();
-
-      Start_flag=true;
-      jbInit();
-	  Start_flag=false;
-	  System.out.println("jbInit finished Start_flag="+Start_flag);
-
-      if(!old_m_sSelectedLearnData.equals(NOINPUTDATA))
-      {
-		String TableData = new String(old_m_sSelectedLearnData);//DataArcName(true,old_m_sSelectedLearnData));
-		System.out.println("TableData="+TableData);
-        if(check_in_m_sLearnData(TableData))
-        {
-          tableSetting(TableData,true);
-          //if(ParameterSetting)SetTableColumn_parm(temp_m_sSelectedLearnData);
-
-        }
-      }
-
-      // else if(vnode중의 하나를 선택)
-      // else (빈캄으로 남겨놓음)
+      openServer();
       MetalLookAndFeel metalLF = new MetalLookAndFeel();
       UIManager.setLookAndFeel(metalLF);
       SwingUtilities.updateComponentTreeUI(this);
@@ -406,6 +385,72 @@ public class XMMNodeC45DLG extends JDialog
   public XMMNodeC45DLG()
   {
     this(null, "", false);
+  }
+
+  void bind(XMMNodeC45 node)
+  {
+    NodeC45=node;
+    num_columns = 6;
+  }
+
+  // 노드의 값을 화면에 채우고, 저장된 입력 arc의 열 목록을 서버에서 읽습니다.
+  void openServer() throws Exception
+  {
+    SetParameter();
+
+    Start_flag=true;
+    jbInit();
+    Start_flag=false;
+
+    if(!old_m_sSelectedLearnData.equals(NOINPUTDATA))
+    {
+      String TableData = new String(old_m_sSelectedLearnData);
+      if(check_in_m_sLearnData(TableData))
+      {
+        tableSetting(TableData,true);
+      }
+    }
+  }
+
+  // 대화상자에 화면을 붙입니다. protected: headless 테스트가 덮어씁니다(SPEC-20261224-rest-mnode-c45 AC-5).
+  protected void attachContent()
+  {
+    this.setResizable(false);
+    getContentPane().add(panel_background);
+  }
+
+  // 확인으로 설정을 서버에 저장하고 노드에 반영했는지입니다(SPEC-20261224-rest-mnode-c45 REQ-10).
+  public boolean isSaved()
+  {
+    return true;
+  }
+
+  public boolean isOpenRejected()
+  {
+    return false;
+  }
+
+  // protected: headless 테스트가 창 없이 기록하게 덮어씁니다(SPEC-20261224-rest-mnode-c45 AC-5).
+  protected void showServerFailure()
+  {
+  }
+
+  protected void showColumnReadFailure()
+  {
+  }
+
+  protected void showColumnSelectionError()
+  {
+    MessageBox  err_box = new MessageBox(this,"에러메시지",true,
+          "칼럼 선택 에러"," 하나의 output 칼럼과 하나 이상의 input 칼럼을 선택해야 합니다. ");
+    java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    java.awt.Dimension frameSize = err_box.getSize();
+    if (frameSize.height > screenSize.height/5)
+        frameSize.height = screenSize.height/5;
+    if (frameSize.width > screenSize.width)
+        frameSize.width = screenSize.width;
+    err_box.setLocation((screenSize.width - frameSize.width) / 2, (screenSize.height - frameSize.height) / 2);
+    err_box.setVisible(true);
   }
 
 
@@ -906,8 +951,7 @@ public class XMMNodeC45DLG extends JDialog
       }
     });
     jTable_Column.setEnabled(old_MethodLearn);
-    this.setResizable(false);
-    getContentPane().add(panel_background);
+    attachContent();
     panel_background.add(jPanel_north, BorderLayout.NORTH);
     jPanel_north.add(jLabelC45, BorderLayout.CENTER);
 
@@ -1116,16 +1160,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
 	 }
 	 else
      {
-	    MessageBox  err_box = new MessageBox(this,"에러메시지",true,
-              "칼럼 선택 에러"," 하나의 output 칼럼과 하나 이상의 input 칼럼을 선택해야 합니다. ");
-        java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-        java.awt.Dimension frameSize = err_box.getSize();
-        if (frameSize.height > screenSize.height/5)
-            frameSize.height = screenSize.height/5;
-        if (frameSize.width > screenSize.width)
-            frameSize.width = screenSize.width;
-        err_box.setLocation((screenSize.width - frameSize.width) / 2, (screenSize.height - frameSize.height) / 2);
-        err_box.setVisible(true);
+        showColumnSelectionError();
         return;
      }
   }

@@ -6,6 +6,7 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
@@ -109,6 +110,16 @@ final class LegacyHandles {
         final RunSlot run = new RunSlot();
 
         NeuralNetwork(XMBMNodeNeuralNetwork legacy) {
+            this.legacy = legacy;
+        }
+    }
+
+    // C4.5 모델 노드(SPEC-20261224-rest-mnode-c45 REQ-1, REQ-7).
+    static final class C45 {
+        final XMBMNodeC45 legacy;
+        final RunSlot run = new RunSlot();
+
+        C45(XMBMNodeC45 legacy) {
             this.legacy = legacy;
         }
     }
