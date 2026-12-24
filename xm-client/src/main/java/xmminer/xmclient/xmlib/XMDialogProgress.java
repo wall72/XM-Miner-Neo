@@ -77,6 +77,8 @@ public class XMDialogProgress extends JDialog
     labelDescription.setText("Description");
     // 형제 진행 창처럼 pack() 전에 크기를 고정합니다(SPEC-20261224-legacy-progress-tree-ui REQ-1, D-1).
     this.setResizable(false);
+    // 열린 뒤 콘텐츠가 잘리면 창을 키웁니다(SPEC-20261224-legacy-progress-tree-ui REQ-7, D-6).
+    XMDialogFit.install(this);
     panelMain.add(panelBottom, BorderLayout.CENTER);
     panelBottom.add(buttonStop, BorderLayout.EAST);
     panelBottom.add(labelDescription, BorderLayout.CENTER);

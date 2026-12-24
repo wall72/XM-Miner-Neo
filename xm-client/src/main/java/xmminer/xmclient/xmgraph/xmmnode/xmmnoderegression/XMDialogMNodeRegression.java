@@ -86,6 +86,8 @@ public class XMDialogMNodeRegression extends JDialog
     panelCenter.add(progressBarMain, BorderLayout.CENTER);
     getContentPane().add(panelMain);
 	this.setResizable(false);
+	// 열린 뒤 콘텐츠가 잘리면 창을 키웁니다(SPEC-20261224-legacy-progress-tree-ui REQ-7, D-6).
+	xmminer.xmclient.xmlib.XMDialogFit.install(this);
   }
 
   public void initProgress(int pbMin, int pbMax)

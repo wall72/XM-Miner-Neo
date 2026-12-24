@@ -49,6 +49,8 @@ public class XMDialogXNodeFile extends JDialog
 	jProgressBar1.setPreferredSize(new Dimension(300, 30));
 	borderLayout2.setHgap(5);
 	this.setResizable(false);
+	// 열린 뒤 콘텐츠가 잘리면 창을 키웁니다(SPEC-20261224-legacy-progress-tree-ui REQ-7, D-6).
+	xmminer.xmclient.xmlib.XMDialogFit.install(this);
 	panel1.add(jPanel1, BorderLayout.CENTER);
     jPanel1.add(button1, BorderLayout.EAST);
 	jPanel1.add(jTextField1, BorderLayout.CENTER);
