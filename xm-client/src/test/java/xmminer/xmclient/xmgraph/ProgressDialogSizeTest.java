@@ -1,5 +1,6 @@
 package xmminer.xmclient.xmgraph;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -7,9 +8,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 // SPEC-20261224-legacy-progress-tree-ui AC-1 (REQ-1)
 // 진행 창은 모두 jbInit()에서 setResizable(false)를 부르고, 생성자는 jbInit() 뒤에 pack()합니다.
@@ -18,6 +22,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ProgressDialogSizeTest {
 
     private static final String RESIZABLE_OFF = "setResizable(false);";
+    private static final String FIT_INSTALL = "XMDialogFit.install(this);";
 
     static Path srcDir() {
         String dir = System.getProperty("xm.client.src.dir");
@@ -52,8 +57,7 @@ class ProgressDialogSizeTest {
         throw new AssertionError("jbInit() 본문이 닫히지 않았습니다");
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {
+    static final String[] PROGRESS_DIALOGS = {
         "xmminer/xmclient/xmgraph/XMDialogGraphElement.java",
         "xmminer/xmclient/xmgraph/XMDialogDialogVNode.java",
         "xmminer/xmclient/xmlib/XMDialogProgress.java",
@@ -65,7 +69,19 @@ class ProgressDialogSizeTest {
         "xmminer/xmclient/xmgraph/xmdnode/xmdnodecalculate/DNodeDialogPrgBar.java",
         "xmminer/xmclient/xmgraph/xmdnode/xmdnodepartitioning/DNodeDialogPrgBar.java",
         "xmminer/xmclient/xmgraph/xmdnode/xmdnodedataquery/DNodeDialogPrgBar.java"
-    })
+    };
+
+    static Stream<String> progressDialogs() {
+        return Arrays.stream(PROGRESS_DIALOGS);
+    }
+
+    @Test
+    void listsElevenProgressDialogs() {
+        assertEquals(11, PROGRESS_DIALOGS.length);
+    }
+
+    @ParameterizedTest
+    @MethodSource("progressDialogs")
     void progressDialogIsFixedSizeBeforePack(String relative) throws IOException {
         Path file = srcDir().resolve(relative);
         assertTrue(Files.isRegularFile(file), "진행 창 소스가 없습니다: " + relative);
@@ -75,5 +91,16 @@ class ProgressDialogSizeTest {
         int firstPack = code.indexOf("pack();");
         assertTrue(firstJbInitCall >= 0 && firstPack > firstJbInitCall,
                 relative + ": 생성자가 jbInit() 뒤에 pack()하지 않습니다");
+    }
+
+    // SPEC-20261224-legacy-progress-tree-ui AC-7 (REQ-7, D-6)
+    // 진행 창 11개는 모두 jbInit()에서 열린 뒤 크기 보정 도우미를 설치합니다.
+    @ParameterizedTest
+    @MethodSource("progressDialogs")
+    void progressDialogInstallsFitHelper(String relative) throws IOException {
+        Path file = srcDir().resolve(relative);
+        assertTrue(Files.isRegularFile(file), "진행 창 소스가 없습니다: " + relative);
+        String code = withoutLineComments(Files.readString(file, StandardCharsets.UTF_8));
+        assertTrue(jbInitBody(code).contains(FIT_INSTALL), relative + ": jbInit()에 " + FIT_INSTALL + "가 없습니다");
     }
 }
