@@ -1,67 +1,35 @@
 package xmminer.xmclient.rest;
 
-// XMBDNodeSampling과 같은 이름·시그니처의 REST 프록시 골격입니다(SPEC-20261224-rest-dnode-split Plan 2).
-public final class RemoteDNodeSampling {
+import xmminer.xmapi.ApiPaths;
+import xmminer.xmapi.IntValue;
+import xmminer.xmapi.SamplingStatusRequest;
+
+// XMBDNodeSampling과 같은 이름·시그니처의 REST 프록시(SPEC-20261224-rest-dnode-split REQ-1, REQ-11, REQ-12).
+// 노드와 대화상자가 인스턴스 하나를 함께 씁니다.
+public final class RemoteDNodeSampling extends RemoteDNode {
+
+    public RemoteDNodeSampling() {
+        super(ApiPaths.SAMPLINGS);
+    }
 
     public int setFileStatus(String projectName, String previousArc, String nextArc, String job) {
-        return 0;
-    }
-
-    public String[] getColumnList() {
-        return null;
-    }
-
-    public void close() {
-    }
-
-    public int calNumToPer(int number) {
-        return 0;
-    }
-
-    public int calPerToNum(int percent) {
-        return 0;
+        return intCall(ApiPaths.FILE_STATUS, new SamplingStatusRequest(projectName, previousArc, nextArc, job),
+                XmRemote.LONG_CALL);
     }
 
     public int calKValue(int samplingNumber) {
-        return 0;
-    }
-
-    public int getTotalRows() {
-        return 0;
+        return intCall(ApiPaths.K_VALUE, new IntValue(samplingNumber), XmRemote.SHORT_CALL);
     }
 
     public void setSamplingNumber(int number) {
-    }
-
-    public void setSelectedIndex(int index) {
+        send(ApiPaths.SAMPLING_NUMBER, new IntValue(number));
     }
 
     public void setCheckBoxValue(int value) {
+        send(ApiPaths.CHECK_BOX_VALUE, new IntValue(value));
     }
 
     public void setClusteringNumber(int number) {
-    }
-
-    public int GetPBMin() {
-        return 0;
-    }
-
-    public int GetPBMax() {
-        return 0;
-    }
-
-    public int GetPBValue() {
-        return 0;
-    }
-
-    public int Run() {
-        return 0;
-    }
-
-    public void StopRunning() {
-    }
-
-    public boolean IsRunning() {
-        return false;
+        send(ApiPaths.CLUSTERING_NUMBER, new IntValue(number));
     }
 }

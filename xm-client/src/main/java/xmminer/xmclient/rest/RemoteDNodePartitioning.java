@@ -1,67 +1,38 @@
 package xmminer.xmclient.rest;
 
-// XMBDNodePartitioning과 같은 이름·시그니처의 REST 프록시 골격입니다(SPEC-20261224-rest-dnode-split Plan 2).
-public final class RemoteDNodePartitioning {
+import xmminer.xmapi.ApiPaths;
+import xmminer.xmapi.IntValue;
+import xmminer.xmapi.PartitioningStatusRequest;
+import xmminer.xmapi.StringTableValue;
+
+// XMBDNodePartitioning과 같은 이름·시그니처의 REST 프록시(SPEC-20261224-rest-dnode-split REQ-1, REQ-11, REQ-12).
+// 노드와 대화상자가 인스턴스 하나를 함께 씁니다.
+public final class RemoteDNodePartitioning extends RemoteDNode {
+
+    public RemoteDNodePartitioning() {
+        super(ApiPaths.PARTITIONINGS);
+    }
 
     public int setFileStatus(String projectName, String previousArc, String trainingArc, String validationArc,
             String job) {
-        return 0;
-    }
-
-    public String[] getColumnList() {
-        return null;
-    }
-
-    public void close() {
-    }
-
-    public int calNumToPer(int number) {
-        return 0;
-    }
-
-    public int calPerToNum(int percent) {
-        return 0;
-    }
-
-    public int getTotalRows() {
-        return 0;
-    }
-
-    public void setSelectedIndex(int index) {
+        return intCall(ApiPaths.FILE_STATUS,
+                new PartitioningStatusRequest(projectName, previousArc, trainingArc, validationArc, job),
+                XmRemote.LONG_CALL);
     }
 
     public void setTrainingNumber(int number) {
+        send(ApiPaths.TRAINING_NUMBER, new IntValue(number));
     }
 
     public void setValidationNumber(int number) {
+        send(ApiPaths.VALIDATION_NUMBER, new IntValue(number));
     }
 
     public void setTrainingValue(String[][] value) {
+        send(ApiPaths.TRAINING_VALUE, new StringTableValue(value));
     }
 
     public void setValidationValue(String[][] value) {
-    }
-
-    public int GetPBMin() {
-        return 0;
-    }
-
-    public int GetPBMax() {
-        return 0;
-    }
-
-    public int GetPBValue() {
-        return 0;
-    }
-
-    public int Run() {
-        return 0;
-    }
-
-    public void StopRunning() {
-    }
-
-    public boolean IsRunning() {
-        return false;
+        send(ApiPaths.VALIDATION_VALUE, new StringTableValue(value));
     }
 }

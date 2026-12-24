@@ -213,10 +213,18 @@ class RemoteSplitNodeEquivalenceTest {
                 int width = width(home, project, rows);
                 Set<String> all = new HashSet<>(records(home, project, "arc1", width));
                 List<String> sample = records(home, project, "arc2", width);
-                assertEquals(6, sample.size());
+                if (tab == 2) {
+                    // 레거시 체계적 추출은 비복원 설정에서 첫 번호 + K*j ≤ 전체인 행을 모두 씁니다(첫 번호는 1~K).
+                    long k = rows / 6;
+                    long fewest = (rows - k) / k + 1;
+                    long most = (rows - 1) / k + 1;
+                    assertTrue(sample.size() >= fewest && sample.size() <= most, "systematic " + sample.size());
+                } else {
+                    assertEquals(6, sample.size());
+                }
                 assertTrue(all.containsAll(sample), "sample is a subset");
                 if (replacement == 0) {
-                    assertEquals(6, new HashSet<>(sample).size(), "no row twice");
+                    assertEquals(sample.size(), new HashSet<>(sample).size(), "no row twice");
                 }
             }
         }
