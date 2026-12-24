@@ -194,13 +194,26 @@ public class XMDialogDNodeSampling extends JDialog
     pack();
   }
 
-  // 서버 객체를 열고 화면을 채운 뒤 노드의 상태를 저장합니다.
+  // 서버 객체를 열고 화면을 채운 뒤 노드의 상태를 저장합니다. meta_status가 0이 아니면 확인·취소는 서버를 부르지 않습니다.
   void openServer()
   {
-      meta_status = sds.setFileStatus(cds.project_name,previous_arc,next_arc,"edit");
-      setInitStatus();
-      getSamplingObjectStatus();
-      save_action();
+      try
+      {
+          meta_status = sds.setFileStatus(cds.project_name,previous_arc,next_arc,"edit");
+          setInitStatus();
+          if (meta_status!=0)
+          {
+              return;
+          }
+          getSamplingObjectStatus();
+          save_action();
+      }
+      // 거절된 프록시에는 이전에 연 상태가 남아 있을 수 있어, 저장하면 메타를 덮어씁니다.
+      catch (RuntimeException e)
+      {
+          meta_status = -1;
+          throw e;
+      }
   }
 ///////////////////////////////////////////////////////////////////////////////////
 
@@ -594,6 +607,11 @@ public class XMDialogDNodeSampling extends JDialog
   void button_ok_actionPerformed(ActionEvent e)
   {
       //int sampling_percent = Integer.parseInt(jTextField4.getText()); //sampling percentage 처리 변수 선언
+    if (meta_status!=0)
+    {
+        dispose();
+        return;
+    }
     try
     {
 	  int cbox_idx = 0;
@@ -804,7 +822,10 @@ public class XMDialogDNodeSampling extends JDialog
   {
       try
       {
-          save_action();
+          if (meta_status==0)
+          {
+              save_action();
+          }
       }
       catch (RuntimeException ignored)
       {
