@@ -133,7 +133,8 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		return partitioning_rate_of_testing;
 	}
 
-	private void showWarningDialog(JFrame frame, String msg, String title)
+	// protected: headless 테스트가 기록기로 덮어씁니다(SPEC-20261224-rest-dnode-split AC-4).
+	protected void showWarningDialog(JFrame frame, String msg, String title)
 	{
 		optionPane.showMessageDialog(frame, msg, title, optionPane.WARNING_MESSAGE);
 	}
@@ -265,14 +266,15 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 
   //CORBA
   //transient xmminer.xmvbj.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning m_sDNodePartitioning = null;
-  transient xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning m_sDNodePartitioning = null;
+  // 서버 객체의 REST 프록시입니다(SPEC-20261224-rest-dnode-split REQ-11). 노드와 대화상자가 함께 씁니다.
+  transient xmminer.xmclient.rest.RemoteDNodePartitioning m_sDNodePartitioning = null;
 
   private void SetCORBA()
   {
   	if (m_sDNodePartitioning == null)
   	{
   		//m_sDNodePartitioning = xmminer.xmvbj.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioningHelper.bind(XMMiner.m_orb, "/xmminer_poa","XMDNodePartitioning".getBytes());
-  		m_sDNodePartitioning = new xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning();
+      m_sDNodePartitioning = new xmminer.xmclient.rest.RemoteDNodePartitioning();
   	}
   }
 
@@ -356,10 +358,19 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
         progressBar.setMinimum(m_pbMin);
         progressBar.setMaximum(m_pbMax);
         progressBar.setValue(x);
-        while(IsRunning())
+        // 실행 스레드가 끝날 때까지 창을 둡니다. IsRunning()을 보면 원격 실행이 시작되기 전에 창이 닫혀, 끝나지 않은
+        // 실행을 Run()이 실패로 읽을 수 있습니다. 진행 값을 못 읽어도 창은 실행이 끝나면 닫힙니다.
+        while(m_threadRun.isAlive())
         {
-            x = m_sDNodePartitioning.GetPBValue();
-            progressBar.setValue(x);
+            try
+            {
+                x = m_sDNodePartitioning.GetPBValue();
+                progressBar.setValue(x);
+            }
+            catch (xmminer.xmclient.rest.XmApiException e)
+            {
+                Thread.yield();
+            }
         }
         m_dialog.dispose();
     }
@@ -367,7 +378,15 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 
   public class ThreadRun implements Runnable{
     public void run() {
-        m_bSuccess = (m_sDNodePartitioning.Run() == 0) && !m_bStopped;
+        try
+        {
+            m_bSuccess = (m_sDNodePartitioning.Run() == 0) && !m_bStopped;
+        }
+        // 거절(RUN_ACTIVE 등)과 연결 실패는 실패입니다. 원문은 출력하지 않습니다(SPEC-20261224-rest-dnode-split REQ-10).
+        catch (xmminer.xmclient.rest.XmApiException e)
+        {
+            m_bSuccess = false;
+        }
     }
   }
 
@@ -416,17 +435,21 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		setPreviousArc();
 		setTrainingArc();
 		setValidationArc();
-		
-		m_dialog = CreateDialog(frame);
-		m_dialog.setSize(400, 120);
-		Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-		Dimension dialogSize = m_dialog.getSize();
-	
-		if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
-		if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
-		
-		m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
 
+		// 서버가 거절하거나 닿지 않으면 실행 오류입니다(SPEC-20261224-rest-dnode-split REQ-10).
+		try
+		{
+			return runOnServer(frame);
+		}
+		catch (xmminer.xmclient.rest.XmApiException e)
+		{
+			showWarningDialog(frame, "객체의 정보가 적절하게 초기화 되지 않았습니다 !", "초기화에러");
+			return XMGESTAT_RUN_ERROR;
+		}
+	}
+
+	private int runOnServer(JFrame frame)
+	{
 	// GraphElement Server
 		SetCORBA();
 		m_bStopped = false;
@@ -456,6 +479,27 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		m_pbMin = m_sDNodePartitioning.GetPBMin();
 		m_pbMax = m_sDNodePartitioning.GetPBMax();
 
+		showProgress(frame);
+		System.out.println("m_bStopped="+m_bStopped);
+		System.out.println("m_bSuccess="+m_bSuccess);
+		// 중지했거나 실행이 성공으로 끝나지 않았으면 "실행 안 함"입니다(SPEC-20261224-rest-dnode-split REQ-10, D-2).
+		return(m_bSuccess ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_NORUN);
+	}
+
+	// 진행 창을 만들고 실행·진행 스레드를 돌립니다. 창이 닫히면 돌아옵니다.
+	// protected: headless 테스트가 창 없이 ThreadRun만 돌리게 덮어씁니다(SPEC-20261224-rest-dnode-split AC-4).
+	protected void showProgress(JFrame frame)
+	{
+		m_dialog = CreateDialog(frame);
+		m_dialog.setSize(400, 120);
+		Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+		Dimension dialogSize = m_dialog.getSize();
+
+		if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
+		if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
+
+		m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+
 		// Thread
 		if (m_threadRun == null || !m_threadRun.isAlive())
 		{
@@ -469,9 +513,6 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 			m_threadProgress.start();
 		}
 		m_dialog.show();
-		System.out.println("m_bStopped="+m_bStopped);
-		System.out.println("m_bSuccess="+m_bSuccess);
-		return(m_bStopped ? XMGESTAT_RUN_NORUN : XMGESTAT_RUN_SUCCESS);
 	}
 //////////////////////////////////////////////////////////////////////////////////
 

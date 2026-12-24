@@ -22,13 +22,12 @@ import javax.swing.event.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.XMDialogGraphElement;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodesampling.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
+import xmminer.xmclient.rest.RemoteDNodeSampling;
 
 public class XMDialogDNodeSampling extends JDialog
 {
   //*** developer declared class&variable
-  XMBDNodeSampling sds;	// 서버 모듈
+  RemoteDNodeSampling sds;	// 서버 모듈
   XMDNodeSampling cds;	// 클라이언트 모듈
 
 // Modified by Sun jee Hun ////////////////////////////////////////////////////////
@@ -176,7 +175,7 @@ public class XMDialogDNodeSampling extends JDialog
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
   public XMDialogDNodeSampling(JFrame frame,
 							   String title, boolean modal,
-							   XMBDNodeSampling server_module,
+							   RemoteDNodeSampling server_module,
 							   XMDNodeSampling client_module)
   {
     super(frame, title, modal);
@@ -785,14 +784,26 @@ public class XMDialogDNodeSampling extends JDialog
 // 취소버튼을 누르면 원래 객체가 가지고 있던 값들로 서버를 세팅한다.
   void button_cancel_actionPerformed(ActionEvent e)
   {
-		save_action();
-		dispose();
+      closeUnchanged();
   }
 
   void this_windowClosing(WindowEvent e)
   {
-	  save_action();
+      closeUnchanged();
+  }
+
+  // 되돌려 저장하기가 실패해도 대화상자는 닫고 "변경 없음"으로 둡니다. 예외 내용은 출력하지 않습니다.
+  private void closeUnchanged()
+  {
+      try
+      {
+          save_action();
+      }
+      catch (RuntimeException ignored)
+      {
+      }
       dispose();
+      Modified = false;
   }
 
   // 캔슬버튼을 누르거나 윈도우 종료(X) 버튼을 눌러서 에디트박스를 종료할 경우
