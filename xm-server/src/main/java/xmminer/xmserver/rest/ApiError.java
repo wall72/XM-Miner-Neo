@@ -17,9 +17,15 @@ enum ApiError {
     LIMIT_EXCEEDED(429, ErrorCodes.LIMIT_EXCEEDED, "Session or handle limit reached"),
     // SPEC-20261223-rest-table-vnode REQ-4, REQ-8. forStatus는 앞의 항목을 먼저 고르므로 400은 BAD_REQUEST입니다.
     INVALID_PATH(400, ErrorCodes.INVALID_PATH, "Project or table name is not allowed."),
+    // SPEC-20261224-rest-file-xnode REQ-4, REQ-10. BAD_REQUEST 뒤라 forStatus(400)는 그대로 BAD_REQUEST입니다.
+    INVALID_FILE_PATH(400, ErrorCodes.INVALID_FILE_PATH, "File path is not allowed."),
     RUN_ACTIVE(409, ErrorCodes.RUN_ACTIVE, "A run is already active for this handle."),
     // SPEC-20261223-rest-table-vnode REQ-6, D-12. RUN_ACTIVE 뒤에 두어 forStatus(409)는 그대로 RUN_ACTIVE입니다.
     BUSY(409, ErrorCodes.BUSY, "Server is busy."),
+    // SPEC-20261224-rest-file-xnode REQ-5, D-5: 레거시 FaultDataException. 예외 메시지 대신 고정 영문 문구이고,
+    // 레거시 생성자 모양은 클라이언트 프록시가 되살립니다. 422는 forStatus가 BAD_REQUEST로 고정하므로 409를 씁니다.
+    COLUMNS_NOT_SET(409, ErrorCodes.COLUMNS_NOT_SET, "Columns are not set."),
+    PREVIEW_NOT_STARTED(409, ErrorCodes.PREVIEW_NOT_STARTED, "Preview has not started."),
     INTERNAL(500, ErrorCodes.INTERNAL, "Internal server error");
 
     final int status;
