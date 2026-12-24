@@ -26,6 +26,11 @@ final class RemoteHandle {
         return r.result();
     }
 
+    // 파일 X노드 프록시는 첫 setProjectInfo에서만 핸들을 엽니다(SPEC-20261224-rest-file-xnode D-2).
+    boolean isOpen() {
+        return id != null;
+    }
+
     // 열린 핸들이 없으면 아무것도 하지 않습니다.
     void close() {
         String h = id;
