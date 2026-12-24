@@ -12,6 +12,7 @@ import org.junit.jupiter.api.io.TempDir;
 import xmminer.xmserver.testsupport.TableDump;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XmTestProject;
+import xmminer.xmserver.xmlib.XMBCORBATable;
 
 // SPEC-20261222-server-characterization AC-7, AC-8 (REQ-9)
 // 신경망 M노드(XMBMNodeNeuralNetwork)는 가중치를 Random(currentTimeMillis)로 초기화하므로 골든 대신 불변식을 검사합니다.
@@ -115,6 +116,51 @@ class NeuralNetworkInvariantTest {
             assertTrue(sizes != null && !List.of(sizes.split("\\^", -1)).contains("-1"),
                     "INPUT_COLUMN_SIZE에 -1이 있습니다: " + sizes);
         }
+    }
+
+    // SPEC-20261224-model-node-defects AC-9 (REQ-9)
+    // 파일 노드를 Run하기 전에 신경망 속성을 설정하면 클라이언트(XMMNodeNeuralDialog)가 파일 노드 임시 메타의 행 수
+    // (머리 줄 포함, 실제보다 1 많음)를 _par NUMBER_OF_LEARN/TEST_DATA_SET에 넣고, 서버 setSchema가 그 값을
+    // 결과 arc 메타 NUMBER_OF_ROWS로 씁니다. 수정 전에는 결과 메타가 행 수+1로 남아 행이 뒤섞였습니다.
+    @Test
+    void resultMetasCountWrittenRowsWhenParameterRowsAreOff(@TempDir Path tmp) {
+        try (XmTestProject p = new XmTestProject(tmp, "prj")) {
+            long rows = extractAdult(p, 1);
+            assertEquals(Long.toString(rows), XmTestProject.readMetaValue(p.meta("arc1"), "NUMBER_OF_ROWS"));
+            XMBMNodeNeuralNetwork node = new XMBMNodeNeuralNetwork();
+            String[] inputs = {"age"};
+            String par = writeAdultParameters(node, p, "arc1", "arc1", rows + 1, rows + 1, inputs,
+                    new String[] {"INTEGER"}, new String[] {"Normalize"});
+            assertEquals(0, runNode(node, p, par));
+
+            String[] input2 = queryRows(p, "arc1", inputs)[1];
+            String[] resultColumns = {"age", "class"};
+            for (String arc : new String[] {"arc2", "arc3"}) {
+                assertEquals(Long.toString(rows), XmTestProject.readMetaValue(p.meta(arc), "NUMBER_OF_ROWS"),
+                        arc + " NUMBER_OF_ROWS");
+                assertEquals(String.join("^", resultColumns), XmTestProject.readMetaValue(p.meta(arc),
+                        "COLUMN_LIST"), arc + " 열");
+                String[][] result = queryRows(p, arc, resultColumns);
+                assertEquals(rows, result.length, arc + " 행 수");
+                for (int i = 0; i < result.length; i++) {
+                    assertEquals(resultColumns.length, result[i].length, arc + " " + (i + 1) + "번째 행의 열 수");
+                }
+                for (int c = 0; c < inputs.length; c++) {
+                    assertEquals(input2[c], result[1][c], arc + " 2번째 행의 " + inputs[c]);
+                }
+            }
+        }
+    }
+
+    // 결과 V노드처럼 CORBA 표(XMBCORBATable)로 메타의 행 수만큼 읽습니다.
+    private static String[][] queryRows(XmTestProject p, String arc, String[] columns) {
+        XMBCORBATable t = new XMBCORBATable();
+        assertEquals(0, t.Initialize(p.userDir() + "/", p.name(), arc, 0));
+        t.SetQueryColumns(columns);
+        String[][] rows = t.GetRows(0, t.GetNumberOfRows());
+        t.Finalize();
+        assertTrue(rows != null, arc + " 행");
+        return rows;
     }
 
     private static long extractAdult(XmTestProject p, int arcId) {
