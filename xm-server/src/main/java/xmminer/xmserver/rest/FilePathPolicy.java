@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMXNodeFileInfo;
 
 // 파일 X노드의 프로젝트 이름·FilePath·업로드 이름 검증(SPEC-20261224-rest-file-xnode REQ-2, REQ-4, REQ-10, D-6, D-10).
 // 레거시 XMBXNodeFile은 클라이언트가 보낸 값을 문자열로 이어 경로를 만듭니다(makeFilePath, setProjectInfo, fileUpload).
@@ -107,6 +108,33 @@ final class FilePathPolicy {
         if (count < MIN_COUNT || count > MAX_COUNT) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
+    }
+
+    // 머리 줄·건너뛸 줄 포인터는 -1(없음, 클라이언트 XMXNodeFile.init의 기본값)부터 MAX_COUNT줄 미리보기의 마지막 줄
+    // 번호까지입니다. 클라이언트 HeaderSelectPanel은 미리보기에서 고른 줄 번호만 넣습니다(감사 N1, D-10).
+    static final int MIN_LINE_POINTER = -1;
+    static final int MAX_LINE_POINTER = MAX_COUNT - 1;
+
+    // 레거시 parcing은 readRows(포인터 + 1)로 선할당하고, CXMDataFileReader·ExtractRunner는 for (i <= 포인터)로 줄을
+    // 건너뜁니다(Integer.MAX_VALUE면 끝나지 않음). 거절은 400 BAD_REQUEST입니다.
+    static void checkLinePointer(int pointer) {
+        if (pointer < MIN_LINE_POINTER || pointer > MAX_LINE_POINTER) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    // 레거시로 가는 info의 수 값을 묶습니다(감사 N1, D-10). 열 수는 readRows의 new String[행][열]과 ExtractRunner의
+    // new int[열][2]가 선할당하므로 MAX_COUNT까지입니다. 1보다 작은 열 수(-1은 "아직 고르지 않음")는 레거시 getRows가
+    // 409 COLUMNS_NOT_SET으로 답하므로(REQ-5) 여기서 막지 않습니다. null은 레거시에 그대로 넘깁니다.
+    static void checkInfo(XMXNodeFileInfo info) {
+        if (info == null) {
+            return;
+        }
+        if (info.numberOfColumns > MAX_COUNT) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        checkLinePointer(info.columnNameLinePointer);
+        checkLinePointer(info.ignoreLinePointer);
     }
 
     // 업로드 대상 <DIR1>/<project>/<name>입니다. 이름은 한 조각이고 meta·data·index가 아니며, 실제 경로가 프로젝트

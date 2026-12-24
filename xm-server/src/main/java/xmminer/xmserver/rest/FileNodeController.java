@@ -3,12 +3,16 @@ package xmminer.xmserver.rest;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -88,8 +92,11 @@ public class FileNodeController {
         return new FilePath(new String[] {ProjectNamePolicy.userPath()}, projectName);
     }
 
+    // 저장된 srcdata를 쓰는 호출(parse, create-metafile, run)은 경로를 검사한 뒤 info의 열 수·줄 포인터도 묶습니다
+    // (감사 N1, D-10).
     private static XMXNodeFileInfo checkedSource(XMXNodeFileInfo info) {
         FilePathPolicy.checkFile(info == null ? null : info.srcdata);
+        FilePathPolicy.checkInfo(info);
         return info;
     }
 
@@ -175,6 +182,8 @@ public class FileNodeController {
         FilePath file = FileNodeDtos.fromDto(req.file());
         FilePathPolicy.checkFile(file);
         XMXNodeFileInfo info = FileNodeDtos.fromDto(req.info());
+        // getRows가 info의 열 수로 new String[count][열]을 선할당합니다(감사 N1, D-10).
+        FilePathPolicy.checkInfo(info);
         return new StringTableValue(exclusive(sid, h, x -> {
             x.legacy.setAllInfo(info);
             return fault(FileNodeFaultException::columnsNotSet, () -> x.legacy.getRows(file, req.count()));
@@ -198,6 +207,9 @@ public class FileNodeController {
     public XNodeFileInfoValue parse(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody ParseRequest req) {
         XMXNodeFileInfo info = checkedSource(FileNodeDtos.fromDto(req.info()));
+        // parcing이 info의 포인터를 이 두 값으로 바꿉니다(감사 N1).
+        FilePathPolicy.checkLinePointer(req.columnNameLine());
+        FilePathPolicy.checkLinePointer(req.ignoreLine());
         return exclusive(sid, h, x -> {
             x.legacy.setAllInfo(info);
             x.legacy.parcing(req.delimiter(), req.columnNameLine(), req.ignoreLine());
@@ -270,10 +282,16 @@ public class FileNodeController {
         });
     }
 
+    // Keeper가 아직 없을 때의 진행률입니다(new Keeper().getRate()와 같음).
+    static final int NO_KEEPER_RATE = 0;
+
+    // 감사 N9: 레거시 getProcessedRate는 keeper가 null이면 새 Keeper를 만듭니다. 실행 시작은 요청 스레드에서 잠금 없이
+    // Keeper를 두므로, 진행률이 그 사이에 두 번째 Keeper를 만들지 않게 Keeper가 없으면 레거시를 부르지 않습니다.
+    // keeper 필드는 null로 되돌아가지 않으므로 null이 아니면 레거시가 새로 만들지 않습니다.
     @PostMapping(HANDLE + "/" + ApiPaths.PROCESSED_RATE)
     public IntValue processedRate(@PathVariable("sid") String sid, @PathVariable("h") String h) {
         return new IntValue(concurrent(sid, h, x -> {
-            int rate = x.legacy.getProcessedRate();
+            int rate = x.legacy.keeper == null ? NO_KEEPER_RATE : x.legacy.getProcessedRate();
             String state = x.run.status(false).state();
             if (RunStates.RUNNING.equals(state)) {
                 return Math.min(rate, RUNNING_RATE_CAP);
@@ -295,8 +313,19 @@ public class FileNodeController {
     }
 
     // 업로드 임시 파일: 프로젝트 폴더 안, 사용자 파일 이름과 겹치지 않는 숨김 이름입니다(REQ-9).
-    static Path uploadTemp(Path target) {
-        return target.resolveSibling(".xm-upload-" + target.getFileName() + ".part");
+    // 감사 N6, N7: 이름은 핸들 ID(레지스트리가 찾은 22자 Base64url)와 업로드 이름 SHA-256 앞 16바이트(32자)로 만들어
+    // 길이가 71자로 고정되고(긴 이름의 ENAMETOOLONG 없음), 두 핸들이 같은 이름을 올려도 임시 파일이 따로입니다.
+    static Path uploadTemp(Path target, String handle) {
+        byte[] digest;
+        try {
+            digest = MessageDigest.getInstance("SHA-256")
+                    .digest(target.getFileName().toString().getBytes(StandardCharsets.UTF_8));
+        } catch (NoSuchAlgorithmException e) {
+            // 모든 Java 플랫폼은 SHA-256을 제공해야 합니다(MessageDigest 문서).
+            throw new IllegalStateException(e);
+        }
+        return target.resolveSibling(".xm-upload-" + handle + "-"
+                + HexFormat.of().formatHex(digest, 0, 16) + ".part");
     }
 
     // 조각을 임시 파일에 이어 쓰고 마지막 조각에서 <DIR1>/<project>/<name>으로 원자적으로 옮깁니다(REQ-9, D-7).
@@ -308,7 +337,7 @@ public class FileNodeController {
             @RequestBody UploadChunkRequest req) {
         exclusive(sid, h, x -> {
             Path target = FilePathPolicy.uploadTarget(x.project, req.name());
-            Path temp = uploadTemp(target);
+            Path temp = uploadTemp(target, h);
             try {
                 if (req.data() == null || req.offset() < 0) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -331,9 +360,15 @@ public class FileNodeController {
                     Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
                 }
             } catch (IOException | RuntimeException e) {
+                // 감사 N2: 임시 파일 자리에 링크가 있으면 NOFOLLOW_LINKS로 여는 데서 실패합니다(ELOOP). 링크 너머에 쓰지
+                // 않았으므로 500 대신 400 INVALID_FILE_PATH입니다. 링크 자체는 아래에서 지웁니다(링크 너머는 그대로).
+                boolean link = Files.isSymbolicLink(temp);
                 deleteQuietly(temp);
                 if (e instanceof RuntimeException r) {
                     throw r;
+                }
+                if (link) {
+                    throw new InvalidFilePathException();
                 }
                 throw new UncheckedIOException((IOException) e);
             }

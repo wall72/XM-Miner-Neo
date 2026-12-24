@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.web.server.ResponseStatusException;
 
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMXNodeFileInfo;
 
 // SPEC-20261224-rest-file-xnode AC-1 (REQ-2, REQ-4, REQ-10, D-6, D-10)
 // 파일 X노드 경로 정책: FilePath는 environment.properties의 DIR<i> 루트 아래 실제 경로여야 하고, 프로젝트 이름과 업로드
@@ -106,6 +107,45 @@ class FilePathPolicyTest {
                     () -> FilePathPolicy.checkCount(n), "count " + n);
             assertEquals(400, e.getStatusCode().value(), "count " + n);
         }
+    }
+
+    // 감사 N1(API4, D-10): 열 수는 MAX_COUNT까지(1보다 작은 값은 레거시가 409 COLUMNS_NOT_SET), 머리 줄·건너뛸 줄
+    // 포인터는 -1(없음)부터 MAX_COUNT줄 미리보기의 마지막 줄 번호까지입니다.
+    @Test
+    void infoColumnsAndLinePointersAreBounded() {
+        assertEquals(-1, FilePathPolicy.MIN_LINE_POINTER);
+        assertEquals(FilePathPolicy.MAX_COUNT - 1, FilePathPolicy.MAX_LINE_POINTER);
+        for (int p : new int[] {FilePathPolicy.MIN_LINE_POINTER, 0, FilePathPolicy.MAX_LINE_POINTER}) {
+            assertDoesNotThrow(() -> FilePathPolicy.checkLinePointer(p), "pointer " + p);
+        }
+        assertDoesNotThrow(() -> FilePathPolicy.checkInfo(null));
+        for (int n : new int[] {Integer.MIN_VALUE, -1, 0, 1, FilePathPolicy.MAX_COUNT}) {
+            assertDoesNotThrow(() -> FilePathPolicy.checkInfo(info(n, -1, FilePathPolicy.MAX_LINE_POINTER)),
+                    "columns " + n);
+        }
+        for (int n : new int[] {FilePathPolicy.MAX_COUNT + 1, Integer.MAX_VALUE - 2, Integer.MAX_VALUE}) {
+            ResponseStatusException e = assertThrows(ResponseStatusException.class,
+                    () -> FilePathPolicy.checkInfo(info(n, -1, -1)), "columns " + n);
+            assertEquals(400, e.getStatusCode().value(), "columns " + n);
+        }
+        for (int p : new int[] {FilePathPolicy.MIN_LINE_POINTER - 1, FilePathPolicy.MAX_LINE_POINTER + 1,
+                Integer.MIN_VALUE, Integer.MAX_VALUE - 2, Integer.MAX_VALUE}) {
+            ResponseStatusException e = assertThrows(ResponseStatusException.class,
+                    () -> FilePathPolicy.checkLinePointer(p), "pointer " + p);
+            assertEquals(400, e.getStatusCode().value(), "pointer " + p);
+            assertThrows(ResponseStatusException.class, () -> FilePathPolicy.checkInfo(info(1, p, -1)),
+                    "columnNameLinePointer " + p);
+            assertThrows(ResponseStatusException.class, () -> FilePathPolicy.checkInfo(info(1, -1, p)),
+                    "ignoreLinePointer " + p);
+        }
+    }
+
+    private static XMXNodeFileInfo info(int columns, int nameLine, int ignoreLine) {
+        XMXNodeFileInfo info = new XMXNodeFileInfo();
+        info.numberOfColumns = columns;
+        info.columnNameLinePointer = nameLine;
+        info.ignoreLinePointer = ignoreLine;
+        return info;
     }
 
     @Test
