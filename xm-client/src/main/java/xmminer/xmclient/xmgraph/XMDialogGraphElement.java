@@ -78,6 +78,8 @@ public class XMDialogGraphElement extends JDialog
     borderLayout1.setVgap(5);
     borderLayout2.setHgap(5);
     this.setResizable(false);
+    // 열린 뒤 콘텐츠가 잘리면 창을 키웁니다(SPEC-20261224-legacy-progress-tree-ui REQ-7, D-6).
+    xmminer.xmclient.xmlib.XMDialogFit.install(this);
     panelMain.add(panelBottom, BorderLayout.CENTER);
     panelBottom.add(buttonStop, BorderLayout.EAST);
     panelBottom.add(jLabel1, BorderLayout.CENTER);

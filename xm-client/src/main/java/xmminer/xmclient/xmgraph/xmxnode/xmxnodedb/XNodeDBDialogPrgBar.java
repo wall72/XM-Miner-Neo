@@ -57,6 +57,8 @@ public class XNodeDBDialogPrgBar extends JDialog {
 	jPanel6.setPreferredSize(new Dimension(81, 29));
 	borderLayout2.setHgap(5);
 	this.setResizable(false);
+	// 열린 뒤 콘텐츠가 잘리면 창을 키웁니다(SPEC-20261224-legacy-progress-tree-ui REQ-7, D-6).
+	xmminer.xmclient.xmlib.XMDialogFit.install(this);
     getContentPane().add(panel1);
 	panel1.add(jProgressBar1, BorderLayout.NORTH);
 	panel1.add(jPanel6, BorderLayout.CENTER);

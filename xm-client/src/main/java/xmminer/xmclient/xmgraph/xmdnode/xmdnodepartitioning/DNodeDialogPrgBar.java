@@ -58,6 +58,8 @@ public class DNodeDialogPrgBar extends JDialog {
     jScrollPane1.getViewport().add(jTextArea1, null);
     panel1.setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
 	this.setResizable(false);
+	// 열린 뒤 콘텐츠가 잘리면 창을 키웁니다(SPEC-20261224-legacy-progress-tree-ui REQ-7, D-6).
+	xmminer.xmclient.xmlib.XMDialogFit.install(this);
   }
 
   void jButton1_actionPerformed(ActionEvent e)
