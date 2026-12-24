@@ -845,7 +845,7 @@ public class XMDialogDNodeSampling extends JDialog
 
 //	jcboStandardColumn.setSelectedIndex(standard_column);
 	sds.setClusteringNumber(cluster_number);
-	sds.setSelectedIndex(selected_index); // 몇번째 탭을 선택했는가 ?
+	sds.setSelectedIndex(cds.getSamplingType()); // 화면의 탭이 아니라 노드에 저장된 방식
     sds.setSamplingNumber(sampling_number); // 몇개의 데이터를 추출하고자 하는가 ?
     sds.setCheckBoxValue(cbox_idx);
     sds.close();
