@@ -187,14 +187,34 @@ public class XMDialogDNodeSampling extends JDialog
       setPreviousArc();
       setNextArc();
       sds = server_module;
-      meta_status = sds.setFileStatus(cds.project_name,previous_arc,next_arc,"edit");
-      setInitStatus();
-	  getSamplingObjectStatus();
-	  save_action();
+      openServer();
     }
     catch (Exception e)
 	{}
     pack();
+  }
+
+  // 서버 객체를 열고 화면을 채운 뒤 노드의 상태를 저장합니다. meta_status가 0이 아니면 확인·취소는 서버를 부르지 않습니다.
+  void openServer()
+  {
+      try
+      {
+          meta_status = sds.setFileStatus(cds.project_name,previous_arc,next_arc,"edit");
+      }
+      // 거절된 프록시에는 이전에 연 상태가 남아 있을 수 있어, 저장하면 메타를 덮어씁니다. 연 뒤의 조회 실패(새 노드의
+      // calKValue(0) 등)는 여기서 다루지 않습니다. 확인으로 저장할 수 있어야 합니다.
+      catch (RuntimeException e)
+      {
+          meta_status = -1;
+          throw e;
+      }
+      setInitStatus();
+      if (meta_status!=0)
+      {
+          return;
+      }
+      getSamplingObjectStatus();
+      save_action();
   }
 ///////////////////////////////////////////////////////////////////////////////////
 
@@ -578,7 +598,8 @@ public class XMDialogDNodeSampling extends JDialog
 	  optionPane.showMessageDialog(m_frame, msg, "입력에러", optionPane.WARNING_MESSAGE);
   }
 
-  private void showWarningDialog()
+  // protected: headless 테스트가 덮어씁니다.
+  protected void showWarningDialog()
   {
      optionPane.showMessageDialog(m_frame,"메타 정보가 존재하지 않습니다.","메타 정보 처리 확인", optionPane.WARNING_MESSAGE);
   }
@@ -587,6 +608,11 @@ public class XMDialogDNodeSampling extends JDialog
   void button_ok_actionPerformed(ActionEvent e)
   {
       //int sampling_percent = Integer.parseInt(jTextField4.getText()); //sampling percentage 처리 변수 선언
+    if (meta_status!=0)
+    {
+        dispose();
+        return;
+    }
     try
     {
 	  int cbox_idx = 0;
@@ -797,7 +823,10 @@ public class XMDialogDNodeSampling extends JDialog
   {
       try
       {
-          save_action();
+          if (meta_status==0)
+          {
+              save_action();
+          }
       }
       catch (RuntimeException ignored)
       {
@@ -816,7 +845,7 @@ public class XMDialogDNodeSampling extends JDialog
 
 //	jcboStandardColumn.setSelectedIndex(standard_column);
 	sds.setClusteringNumber(cluster_number);
-	sds.setSelectedIndex(selected_index); // 몇번째 탭을 선택했는가 ?
+	sds.setSelectedIndex(cds.getSamplingType()); // 화면의 탭이 아니라 노드에 저장된 방식
     sds.setSamplingNumber(sampling_number); // 몇개의 데이터를 추출하고자 하는가 ?
     sds.setCheckBoxValue(cbox_idx);
     sds.close();

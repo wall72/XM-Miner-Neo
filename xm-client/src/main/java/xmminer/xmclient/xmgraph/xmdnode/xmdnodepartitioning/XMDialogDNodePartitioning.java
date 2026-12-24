@@ -121,17 +121,37 @@ public class XMDialogDNodePartitioning extends JDialog {
       setTrainingArc();
       setValidationArc();
       sdp = server_module;
-	  sdp.setFileStatus(cdp.project_name,previous_arc,training_arc,validation_arc,"edit");
-      meta_status = sdp.setFileStatus(cdp.project_name,previous_arc,training_arc,validation_arc,"edit");
-	  setInitStatus();
-	  getPartitioningObjectStatus();	// 객체의 상태정보 가져오기
-	  save_action();	// 파티셔닝 객체의 현재 상태를 서버에 저장한다.
+      openServer();
     }
     catch (Exception e) {
       e.printStackTrace();
     }
 
     pack();
+  }
+
+  // 서버 객체를 열고 화면을 채운 뒤 노드의 상태를 저장합니다. meta_status가 0이 아니면 확인·취소는 서버를 부르지 않습니다.
+  void openServer()
+  {
+      try
+      {
+          sdp.setFileStatus(cdp.project_name,previous_arc,training_arc,validation_arc,"edit");
+          meta_status = sdp.setFileStatus(cdp.project_name,previous_arc,training_arc,validation_arc,"edit");
+      }
+      // 거절된 프록시에는 이전에 연 상태가 남아 있을 수 있어, 저장하면 메타를 덮어씁니다. 연 뒤의 조회 실패는 여기서
+      // 다루지 않습니다. 확인으로 저장할 수 있어야 합니다.
+      catch (RuntimeException e)
+      {
+          meta_status = -1;
+          throw e;
+      }
+      setInitStatus();
+      if (meta_status!=0)
+      {
+          return;
+      }
+      getPartitioningObjectStatus();	// 객체의 상태정보 가져오기
+      save_action();	// 파티셔닝 객체의 현재 상태를 서버에 저장한다.
   }
 //////////////////////////////////////////////////////////////////////////////////
 
@@ -416,6 +436,11 @@ public class XMDialogDNodePartitioning extends JDialog {
     int training_number = 0;
     int validation_number = 0;
 
+    if (meta_status!=0)
+    {
+        dispose();
+        return;
+    }
     if (selected_index==0)
     {
 		try
@@ -546,7 +571,10 @@ public class XMDialogDNodePartitioning extends JDialog {
 	{
 		try
 		{
-			save_action();
+			if (meta_status==0)
+			{
+				save_action();
+			}
 		}
 		catch (RuntimeException ignored)
 		{
@@ -562,6 +590,7 @@ public class XMDialogDNodePartitioning extends JDialog {
     {
        showWarningDialog();
        dispose();
+       return;
     }
     total_rows = sdp.getTotalRows();
 
@@ -573,7 +602,8 @@ public class XMDialogDNodePartitioning extends JDialog {
     tfp = new XMDNodeTextFieldParsing();
   }
 
-  private void showWarningDialog()
+  // protected: headless 테스트가 덮어씁니다.
+  protected void showWarningDialog()
   {
      optionPane.showMessageDialog(m_frame,"메타 정보가 존재하지 않습니다.","메타 정보 처리 확인", optionPane.WARNING_MESSAGE);
   }
