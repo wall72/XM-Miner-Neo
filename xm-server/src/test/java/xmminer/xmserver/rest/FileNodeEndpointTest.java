@@ -413,6 +413,10 @@ class FileNodeEndpointTest {
         assertError(parse(h, longFirst, ",", -1, -1), 400, ErrorCodes.BAD_REQUEST, "first line");
         assertError(parse(h, longFirst, ",", 0, -1), 400, ErrorCodes.BAD_REQUEST, "name line");
         assertError(parse(h, longSkipped, ",", -1, 0), 400, ErrorCodes.BAD_REQUEST, "skipped line");
+        // 감사 NB-1: 첫 줄은 짧고, readRows가 머리 줄까지 읽는 범위(머리 줄 2 = 세 번째 줄) 안에 긴 줄이 있습니다.
+        Files.writeString(home.files.resolve("inside.csv"), "a,b\nc,d\n" + "x".repeat(max + 1) + "\n");
+        FilePathDto longInside = dto(new String[] {"DIR0"}, "inside.csv");
+        assertError(parse(h, longInside, ",", 2, -1), 400, ErrorCodes.BAD_REQUEST, "line inside the readRows span");
         assertEquals(0, recorder.fileCalls(), "legacy calls for overlong lines " + recorder.calls);
 
         Files.writeString(home.files.resolve("max.csv"), "x".repeat(max) + "\r\n");

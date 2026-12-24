@@ -295,7 +295,11 @@ public class FileNodeController {
 
     // 감사 N9: 레거시 getProcessedRate는 keeper가 null이면 새 Keeper를 만듭니다. 실행 시작은 요청 스레드에서 잠금 없이
     // Keeper를 두므로, 진행률이 그 사이에 두 번째 Keeper를 만들지 않게 Keeper가 없으면 레거시를 부르지 않습니다.
-    // keeper 필드는 null로 되돌아가지 않으므로 null이 아니면 레거시가 새로 만들지 않습니다.
+    // keeper를 null로 되돌리는 곳은 레거시 setProjectInfo(XMBXNodeFile.java:68, REST에서는 open과 project-info의
+    // exclusive 호출)뿐이므로, 그 호출이 없는 동안에는 null이 아닌 keeper를 레거시가 새로 만들지 않습니다.
+    // @cc:careful 감사 NB-4: 실행 시작(beforeStart가 잠금 없이 Keeper를 둠)과 작업 스레드의 extract 사이, 또는 이 null 확인과
+    // 레거시 getProcessedRate 사이에 project-info가 끼면 keeper가 null이 되어 extract가 실패(FAILED)하거나 진행률이 새 Keeper를
+    // 만들 수 있습니다. 클라이언트는 실행 중에 setProjectInfo를 부르지 않으므로 막지 않습니다(가설, 재현 테스트 없음).
     @PostMapping(HANDLE + "/" + ApiPaths.PROCESSED_RATE)
     public IntValue processedRate(@PathVariable("sid") String sid, @PathVariable("h") String h) {
         return new IntValue(concurrent(sid, h, x -> {
