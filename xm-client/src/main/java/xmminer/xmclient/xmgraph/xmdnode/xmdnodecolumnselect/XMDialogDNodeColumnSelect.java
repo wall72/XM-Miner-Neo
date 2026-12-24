@@ -89,13 +89,19 @@ public class XMDialogDNodeColumnSelect extends JDialog
       setNextArc();
       project_name = ccs.project_name;
       scs = server_module;
-      meta_status = scs.setFileStatus(project_name,previous_arc,next_arc);
-      setInitStatus();
+      openServer();
     }
     catch (Exception e) {
       e.printStackTrace();
     }
     pack();
+  }
+
+  // 서버 객체를 열고 화면을 채웁니다.
+  void openServer()
+  {
+      meta_status = scs.setFileStatus(project_name,previous_arc,next_arc);
+      setInitStatus();
   }
 
   private void jbInit() throws Exception {

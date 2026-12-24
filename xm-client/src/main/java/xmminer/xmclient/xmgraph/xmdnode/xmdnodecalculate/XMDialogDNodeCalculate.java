@@ -126,9 +126,7 @@ public class XMDialogDNodeCalculate extends JDialog
        System.out.println("temp="+temp);
       sc = server_module;
       System.out.println("previous_arc="+previous_arc);
-      sc.setFileStatus(dcs.project_name,previous_arc);
-        System.out.println("d9");
-      setInitStatus();
+      openServer(dcs.project_name);
         System.out.println("d10");
       dialog_status = 0;
         System.out.println("d11");
@@ -153,8 +151,7 @@ System.out.println("d12");
       c_list = ddq.column_list;
       c_type = ddq.column_type;
       sc = server_module;
-      sc.setFileStatus(ddq.project_name,previous_arc);
-      setInitStatus();
+      openServer(ddq.project_name);
       dialog_status = 1;
     }
     catch (Exception e) {
@@ -162,6 +159,13 @@ System.out.println("d12");
     }
 
     pack();
+  }
+
+  // 서버 객체를 열고 화면을 채웁니다.
+  void openServer(String project_name)
+  {
+      sc.setFileStatus(project_name,previous_arc);
+      setInitStatus();
   }
 
   private void jbInit() throws Exception {

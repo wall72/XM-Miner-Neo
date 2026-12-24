@@ -174,13 +174,19 @@ public class XMDialogDNodeDataQuery extends JDialog
       setNextArc();
       sdq = server_module;
       project_name = cdq.project_name;
-      meta_status = sdq.setFileStatus(project_name,previous_arc,next_arc);
-      setInitStatus();
+      openServer();
     }
     catch (Exception e) {
       e.printStackTrace();
     }
     pack();
+  }
+
+  // 서버 객체를 열고 화면을 채웁니다.
+  void openServer()
+  {
+      meta_status = sdq.setFileStatus(project_name,previous_arc,next_arc);
+      setInitStatus();
   }
 
   private void jbInit() throws Exception {
