@@ -415,7 +415,7 @@ public class XMBMNodeC45{
       m_cXMRule.MakeResultTable();
       m_pbValue=50;
       m_cXMRule.SetPBInterVal(1);
-      return 1;
+      return 0;
     }catch(Exception e){
       e.printStackTrace();
       return(1);
@@ -447,7 +447,7 @@ public class XMBMNodeC45{
       m_cXMRule.MakeResultTable();
       m_pbValue=50;
       m_cXMRule.SetPBInterVal(1);
-      return(1);
+      return(0);
     }catch(Exception e){
       e.printStackTrace();
       return(1);
