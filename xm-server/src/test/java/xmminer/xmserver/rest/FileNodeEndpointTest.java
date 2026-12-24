@@ -1,0 +1,372 @@
+package xmminer.xmserver.rest;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+import xmminer.xmapi.ApiPaths;
+import xmminer.xmapi.DirectoryEntryDto;
+import xmminer.xmapi.DirectoryListValue;
+import xmminer.xmapi.ErrorCodes;
+import xmminer.xmapi.ErrorResponse;
+import xmminer.xmapi.FileLinesRequest;
+import xmminer.xmapi.FilePathDto;
+import xmminer.xmapi.FileRowsRequest;
+import xmminer.xmapi.HandleResponse;
+import xmminer.xmapi.HeaderFileRequest;
+import xmminer.xmapi.NameRequest;
+import xmminer.xmapi.OutputRequest;
+import xmminer.xmapi.ParseRequest;
+import xmminer.xmapi.SessionResponse;
+import xmminer.xmapi.StringArrayValue;
+import xmminer.xmapi.StringTableValue;
+import xmminer.xmapi.XNodeFileInfoDto;
+import xmminer.xmapi.XNodeFileInfoValue;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.ColumnInfoType;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.EnumerationType;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMXNodeFileInfo;
+
+// SPEC-20261224-rest-file-xnode AC-1 (REQ-1, REQ-2, REQ-3, REQ-4), AC-2 (REQ-5)
+// 프로젝트 이름과 FilePath는 레거시를 부르기 전에 검사하고, 거절하면 400이며 레거시 생성·호출과 새 파일이 없습니다.
+// 레거시 FaultDataException은 예외 메시지 대신 409 COLUMNS_NOT_SET·PREVIEW_NOT_STARTED입니다.
+class FileNodeEndpointTest {
+
+    private static final JsonMapper JSON = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
+
+    private static int port;
+    private String sessionId;
+    private FileNodeHome home;
+    private RecordingXNodeFile recorder;
+
+    @TempDir
+    Path tmp;
+
+    @TempDir
+    Path outside;
+
+    @BeforeAll
+    static void startServer() {
+        port = RawHttp.port(XmServer.start(RawHttp.TOKEN, TestLegacyFactory.class));
+    }
+
+    @AfterAll
+    static void stopServer() {
+        XmServer.stop();
+    }
+
+    @BeforeEach
+    void openSession() throws Exception {
+        home = new FileNodeHome(tmp);
+        home.copySample("cosmetic.csv");
+        Files.writeString(outside.resolve("secret.csv"), "s,t\n1,2\n");
+        TestLegacyFactory.reset();
+        recorder = new RecordingXNodeFile();
+        TestLegacyFactory.xNodeFiles = () -> recorder;
+        RawHttp.Response r = RawHttp.exchange(port,
+                RawHttp.head("POST", ApiPaths.SESSIONS, RawHttp.host(port), RawHttp.TOKEN, "Content-Length: 0"), null);
+        assertEquals(201, r.status(), r.body());
+        sessionId = JSON.readValue(r.body(), SessionResponse.class).id();
+    }
+
+    @AfterEach
+    void closeSession() throws Exception {
+        RawHttp.delete(port, ApiPaths.session(sessionId));
+        TestLegacyFactory.reset();
+        home.close();
+    }
+
+    private static RawHttp.Response post(String path, Object body) throws IOException {
+        if (body == null) {
+            return RawHttp.exchange(port,
+                    RawHttp.head("POST", path, RawHttp.host(port), RawHttp.TOKEN, "Content-Length: 0"), null);
+        }
+        return RawHttp.postJson(port, path, JSON.writeValueAsString(body));
+    }
+
+    private String open(String project) throws IOException {
+        RawHttp.Response r = post(ApiPaths.handles(sessionId, ApiPaths.XNODEFILES), new NameRequest(project));
+        assertEquals(201, r.status(), r.body());
+        HandleResponse h = JSON.readValue(r.body(), HandleResponse.class);
+        assertNotNull(h.handle());
+        return h.handle();
+    }
+
+    private String call(String handle, String method) {
+        return ApiPaths.call(sessionId, ApiPaths.XNODEFILES, handle, method);
+    }
+
+    // 클라이언트 XMXNodeFile.init과 같은 기본값에 원본 파일만 정한 info입니다.
+    static XMXNodeFileInfo info(FilePath src) {
+        XMXNodeFileInfo info = new XMXNodeFileInfo();
+        String[] s = {""};
+        info.srcdata = src;
+        info.ignoreLinePointer = -1;
+        info.columnNameLinePointer = -1;
+        info.hdrdata = new FilePath(s, "");
+        info.delimiter = ",";
+        info.nullvalue = "";
+        info.datePattern = "yyyy-MM-dd";
+        info.numberOfColumns = -1;
+        info.columnInfo = new ColumnInfoType[] {new ColumnInfoType("", "STRING", false)};
+        info.enumList = new EnumerationType[] {new EnumerationType("", s)};
+        return info;
+    }
+
+    static FilePath cosmetic() {
+        return new FilePath(new String[] {"DIR0"}, "cosmetic.csv");
+    }
+
+    private static FilePathDto dto(String[] path, String filename) {
+        return new FilePathDto(path, filename);
+    }
+
+    private static XNodeFileInfoDto infoDto(FilePathDto src) {
+        return FileNodeDtos.toDto(info(FileNodeDtos.fromDto(src)));
+    }
+
+    private void assertError(RawHttp.Response r, int status, String code, String label) {
+        assertEquals(status, r.status(), label + " " + r.body());
+        assertEquals(code, r.error().code(), label);
+    }
+
+    @Test
+    void invalidProjectNamesAre400AndCreateNothing() throws Exception {
+        Files.createSymbolicLink(home.user.resolve("evil"), outside);
+        Files.createSymbolicLink(home.user.resolve("broken"), tmp.resolve("missing"));
+        List<Path> before = FileNodeHome.tree(tmp);
+        for (String name : new String[] {"..", ".", "a/b", "a\\b", "", "\u0000", "a\u0000b", "C:x", null, "evil",
+                "broken"}) {
+            String label = String.valueOf(name).replace('\u0000', '0');
+            RawHttp.Response r = post(ApiPaths.handles(sessionId, ApiPaths.XNODEFILES), new NameRequest(name));
+            assertError(r, 400, ErrorCodes.INVALID_PATH, label);
+        }
+        assertEquals(0, TestLegacyFactory.CREATED.get(), "legacy objects created for rejected names");
+        assertEquals(before, FileNodeHome.tree(tmp), "files created under the temporary app home");
+        assertEquals(List.of(outside, outside.resolve("secret.csv")), FileNodeHome.tree(outside), "files outside");
+
+        // 열린 핸들의 setProjectInfo도 같습니다.
+        String h = open("prj");
+        assertEquals(1, recorder.count("setProjectInfo"));
+        List<Path> opened = FileNodeHome.tree(tmp);
+        for (String name : new String[] {"..", "a/b", "", null, "evil"}) {
+            assertError(post(call(h, ApiPaths.PROJECT_INFO), new NameRequest(name)), 400, ErrorCodes.INVALID_PATH,
+                    String.valueOf(name));
+        }
+        assertEquals(1, recorder.count("setProjectInfo"), "setProjectInfo calls for rejected names");
+        assertEquals(opened, FileNodeHome.tree(tmp));
+        assertEquals(204, post(call(h, ApiPaths.PROJECT_INFO), new NameRequest("prj2")).status());
+        assertEquals(2, recorder.count("setProjectInfo"));
+        assertTrue(Files.isDirectory(home.project("prj2").resolve("meta")), "project folder of setProjectInfo");
+    }
+
+    @Test
+    void unreadableEnvironmentIs400AndCreatesNoProjectFolder() throws Exception {
+        Files.delete(home.environment());
+        assertError(post(ApiPaths.handles(sessionId, ApiPaths.XNODEFILES), new NameRequest("prj")), 400,
+                ErrorCodes.INVALID_PATH, "no environment.properties");
+        assertEquals(0, TestLegacyFactory.CREATED.get());
+        assertFalse(Files.exists(home.project("prj")), "project folder");
+    }
+
+    @Test
+    void openCreatesTheProjectFolderUnderDir1() throws Exception {
+        open("prj");
+        assertEquals(1, TestLegacyFactory.CREATED.get());
+        for (String sub : new String[] {"meta", "data", "index"}) {
+            assertTrue(Files.isDirectory(home.project("prj").resolve(sub)), sub);
+        }
+    }
+
+    private List<FilePathDto> badPaths() throws IOException {
+        Files.createSymbolicLink(home.files.resolve("evil"), outside);
+        Files.createSymbolicLink(home.files.resolve("out.csv"), outside.resolve("secret.csv"));
+        Files.createSymbolicLink(home.files.resolve("broken"), tmp.resolve("missing"));
+        List<FilePathDto> bad = new ArrayList<>();
+        bad.add(null);
+        bad.add(dto(null, "cosmetic.csv"));
+        bad.add(dto(new String[] {"DIR9"}, "cosmetic.csv"));
+        for (String name : new String[] {"..", "a/b", "a\\b", "", "\u0000", "C:x"}) {
+            bad.add(dto(new String[] {"DIR0"}, name));
+            bad.add(dto(new String[] {"DIR0", name}, "cosmetic.csv"));
+        }
+        bad.add(dto(new String[] {"DIR0", "evil"}, "secret.csv"));
+        bad.add(dto(new String[] {"DIR0"}, "out.csv"));
+        bad.add(dto(new String[] {"DIR0"}, "broken"));
+        return bad;
+    }
+
+    @Test
+    void invalidFilePathsAre400AndCallNoLegacyMethod() throws Exception {
+        String h = open("prj");
+        List<FilePathDto> bad = badPaths();
+        List<Path> before = FileNodeHome.tree(tmp);
+        for (FilePathDto f : bad) {
+            String label = JSON.writeValueAsString(f);
+            XNodeFileInfoDto withSource = f == null ? null : infoDto(f);
+            List<RawHttp.Response> responses = List.of(
+                    post(call(h, ApiPaths.LINES), new FileLinesRequest(f, 10)),
+                    post(call(h, ApiPaths.ROWS), new FileRowsRequest(infoDto(dto(new String[] {"DIR0"},
+                            "cosmetic.csv")), f, 10)),
+                    post(call(h, ApiPaths.PARSE_HEADER_FILE), new HeaderFileRequest(null, f)),
+                    post(call(h, ApiPaths.PARSE), new ParseRequest(withSource, ",", 0, 0)),
+                    post(call(h, ApiPaths.CREATE_METAFILE), new OutputRequest(withSource, 1)),
+                    post(call(h, ApiPaths.RUN), new OutputRequest(withSource, 1)));
+            for (RawHttp.Response r : responses) {
+                assertError(r, 400, ErrorCodes.INVALID_FILE_PATH, label);
+            }
+        }
+        assertEquals(0, recorder.fileCalls(), "legacy calls for rejected paths " + recorder.calls);
+        assertEquals(before, FileNodeHome.tree(tmp), "files created under the temporary app home");
+        assertEquals(List.of(outside, outside.resolve("secret.csv")), FileNodeHome.tree(outside), "files outside");
+    }
+
+    @Test
+    void countsOutsideOneToTenThousandAre400BadRequest() throws Exception {
+        String h = open("prj");
+        FilePathDto src = FileNodeDtos.toDto(cosmetic());
+        XNodeFileInfoDto info = infoDto(src);
+        for (int n : new int[] {0, 10001, -1}) {
+            assertError(post(call(h, ApiPaths.LINES), new FileLinesRequest(src, n)), 400, ErrorCodes.BAD_REQUEST,
+                    "lines " + n);
+            assertError(post(call(h, ApiPaths.ROWS), new FileRowsRequest(info, src, n)), 400, ErrorCodes.BAD_REQUEST,
+                    "rows " + n);
+        }
+        assertEquals(0, recorder.fileCalls(), "legacy calls for rejected counts " + recorder.calls);
+
+        assertEquals(200, post(call(h, ApiPaths.LINES), new FileLinesRequest(src, 1)).status());
+        assertEquals(200, post(call(h, ApiPaths.LINES), new FileLinesRequest(src, 10000)).status());
+        RawHttp.Response parsed = post(call(h, ApiPaths.PARSE), new ParseRequest(info, ",", 0, 0));
+        assertEquals(200, parsed.status(), parsed.body());
+        XNodeFileInfoDto columns = JSON.readValue(parsed.body(), XNodeFileInfoValue.class).value();
+        assertEquals(200, post(call(h, ApiPaths.ROWS), new FileRowsRequest(columns, src, 1)).status());
+        RawHttp.Response all = post(call(h, ApiPaths.ROWS), new FileRowsRequest(columns, src, 10000));
+        assertEquals(200, all.status());
+        assertEquals(10000, JSON.readValue(all.body(), StringTableValue.class).value().length);
+    }
+
+    // 다음·이전 줄은 지난 getLines의 파일을 다시 읽으므로 쓰는 때 다시 검사합니다(D-6).
+    @Test
+    void nextAndPreviousLinesRecheckTheStoredPreviewFile() throws Exception {
+        String h = open("prj");
+        Path link = home.files.resolve("link.csv");
+        Files.createSymbolicLink(link, home.files.resolve("cosmetic.csv"));
+        FilePathDto viaLink = dto(new String[] {"DIR0"}, "link.csv");
+        assertEquals(200, post(call(h, ApiPaths.LINES), new FileLinesRequest(viaLink, 5)).status());
+        assertEquals(200, post(call(h, ApiPaths.NEXT_LINES), null).status());
+        Files.delete(link);
+        Files.createSymbolicLink(link, outside.resolve("secret.csv"));
+        assertError(post(call(h, ApiPaths.NEXT_LINES), null), 400, ErrorCodes.INVALID_FILE_PATH, "next");
+        assertError(post(call(h, ApiPaths.PREVIOUS_LINES), null), 400, ErrorCodes.INVALID_FILE_PATH, "previous");
+        assertEquals(1, recorder.count("getDefaultNextLines"));
+        assertEquals(0, recorder.count("getDefaultPreviousLines"));
+    }
+
+    private static void assertNoLegacyText(RawHttp.Response r) {
+        for (char c : r.body().toCharArray()) {
+            assertTrue(c < 0x7f, "non-ASCII text in " + r.body());
+        }
+        assertFalse(r.body().contains("Select a delimiter"), r.body());
+    }
+
+    @Test
+    void rowsBeforeTheColumnsAreSetIs409ColumnsNotSet() throws Exception {
+        String h = open("prj");
+        FilePathDto src = FileNodeDtos.toDto(cosmetic());
+        RawHttp.Response r = post(call(h, ApiPaths.ROWS), new FileRowsRequest(infoDto(src), src, 10));
+        assertError(r, 409, ErrorCodes.COLUMNS_NOT_SET, "rows");
+        assertEquals(new ErrorResponse(ErrorCodes.COLUMNS_NOT_SET, "Columns are not set."), r.error());
+        assertNoLegacyText(r);
+        assertEquals(1, recorder.count("getRows"));
+    }
+
+    @Test
+    void nextAndPreviousLinesBeforeLinesAre409PreviewNotStarted() throws Exception {
+        String h = open("prj");
+        for (String method : new String[] {ApiPaths.NEXT_LINES, ApiPaths.PREVIOUS_LINES}) {
+            RawHttp.Response r = post(call(h, method), null);
+            assertError(r, 409, ErrorCodes.PREVIEW_NOT_STARTED, method);
+            assertEquals(new ErrorResponse(ErrorCodes.PREVIEW_NOT_STARTED, "Preview has not started."), r.error());
+            assertNoLegacyText(r);
+        }
+        assertEquals(1, recorder.count("getDefaultNextLines"));
+        assertEquals(1, recorder.count("getDefaultPreviousLines"));
+    }
+
+    private static DirectoryEntryDto[] withoutDates(DirectoryEntryDto[] ds) {
+        DirectoryEntryDto[] out = new DirectoryEntryDto[ds.length];
+        for (int i = 0; i < ds.length; i++) {
+            out[i] = new DirectoryEntryDto(ds[i].nodeName(), ds[i].nodeType(), ds[i].nodeSize(), "-",
+                    ds[i].childnodeNames());
+        }
+        return out;
+    }
+
+    // 실행 밖 메서드는 같은 프로세스 안 레거시와 같은 값을 돌려줍니다(prjA: 같은 프로세스, prjB: REST).
+    @Test
+    void fileMethodsReturnTheInProcessValues() throws Exception {
+        XMBXNodeFile local = new XMBXNodeFile();
+        local.setProjectInfo(new FilePath(new String[] {home.user + "/"}, "prjA"));
+        String h = open("prjB");
+        FilePath src = cosmetic();
+        FilePathDto srcDto = FileNodeDtos.toDto(src);
+
+        assertArrayEquals(local.getAvailablePatterns(), JSON.readValue(post(call(h, ApiPaths.DATE_PATTERNS), null)
+                .body(), StringArrayValue.class).value());
+        assertArrayEquals(local.getLines(src, 7), JSON.readValue(post(call(h, ApiPaths.LINES),
+                new FileLinesRequest(srcDto, 7)).body(), StringArrayValue.class).value());
+        assertArrayEquals(local.getDefaultNextLines(), JSON.readValue(post(call(h, ApiPaths.NEXT_LINES), null)
+                .body(), StringArrayValue.class).value());
+        assertArrayEquals(local.getDefaultPreviousLines(), JSON.readValue(post(call(h, ApiPaths.PREVIOUS_LINES),
+                null).body(), StringArrayValue.class).value());
+
+        XMXNodeFileInfo localInfo = info(src);
+        local.setAllInfo(localInfo);
+        local.parcing(",", 0, 0);
+        RawHttp.Response parsed = post(call(h, ApiPaths.PARSE), new ParseRequest(infoDto(srcDto), ",", 0, 0));
+        assertEquals(200, parsed.status(), parsed.body());
+        XNodeFileInfoDto remoteInfo = JSON.readValue(parsed.body(), XNodeFileInfoValue.class).value();
+        assertEquals(local.getAllInfo().toString(), FileNodeDtos.fromDto(remoteInfo).toString());
+        assertArrayEquals(local.getRows(src, 15), JSON.readValue(post(call(h, ApiPaths.ROWS),
+                new FileRowsRequest(remoteInfo, srcDto, 15)).body(), StringTableValue.class).value());
+
+        RawHttp.Response all = post(call(h, ApiPaths.ALL_INFO), new XNodeFileInfoValue(remoteInfo));
+        assertEquals(local.getAllInfo().toString(),
+                FileNodeDtos.fromDto(JSON.readValue(all.body(), XNodeFileInfoValue.class).value()).toString());
+
+        DirectoryEntryDto[] localDirs = FileNodeDtos.toDto(local.getDirectoryInfo());
+        DirectoryEntryDto[] remoteDirs = JSON.readValue(post(call(h, ApiPaths.DIRECTORY_INFO), null).body(),
+                DirectoryListValue.class).value();
+        assertTrue(localDirs.length > 3, "directory entries");
+        assertEquals(dump(withoutDates(localDirs)), dump(withoutDates(remoteDirs)));
+    }
+
+    private static List<String> dump(DirectoryEntryDto[] ds) {
+        List<String> out = new ArrayList<>();
+        for (DirectoryEntryDto d : ds) {
+            out.add(d.nodeName() + "|" + d.nodeType() + "|" + d.nodeSize() + "|" + d.nodeDate() + "|"
+                    + (d.childnodeNames() == null ? "null" : String.join(",", d.childnodeNames())));
+        }
+        return out;
+    }
+}
