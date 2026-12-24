@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261224-rest-mnode-c45
 title: "C10b REST 전환 6: C4.5 모델 노드"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-24
 approval: {by: user, at: 2026-12-25, basis: "승인 (Recommended)", digest: "sha256:5187b4e855e1904ca3f7bd1c78514c51a2a6a297b25fbe9a4e8ef16d080c9530"}
