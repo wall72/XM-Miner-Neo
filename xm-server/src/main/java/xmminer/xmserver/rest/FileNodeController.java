@@ -1,5 +1,9 @@
 package xmminer.xmserver.rest;
 
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,9 +25,17 @@ import xmminer.xmapi.StringArrayValue;
 import xmminer.xmapi.StringTableValue;
 import xmminer.xmapi.UploadChunkRequest;
 import xmminer.xmapi.XNodeFileInfoValue;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FaultDataException;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMXNodeFileInfo;
 
-// 파일 X노드(XMBXNodeFile) 핸들 엔드포인트(SPEC-20261224-rest-file-xnode REQ-1~REQ-10).
-// 골격: 메서드는 아직 비어 있습니다(Plan 6~8에서 채움).
+// 파일 X노드(XMBXNodeFile) 핸들 엔드포인트(SPEC-20261224-rest-file-xnode REQ-1~REQ-10, D-2, D-3, D-5).
+// 클라이언트가 부르는 메서드 17개 가운데 disconnect는 프록시가 로컬에서 처리하고(D-2), 나머지는 메서드마다 경로 하나입니다.
+// 열기·setProjectInfo는 프로젝트 이름을, FilePath를 읽는 호출(lines, rows, parse-header-file, next-lines,
+// previous-lines)과 저장된 srcdata를 쓰는 호출(parse, create-metafile, run)은 그 경로를 레거시를 부르기 전에 검사합니다
+// (REQ-2, REQ-4). info를 읽는 호출은 프록시가 보낸 info를 먼저 setAllInfo로 넣습니다(D-1). 레거시 호출은 exclusive이고,
+// 진행률·상태·중지만 concurrent입니다(REQ-6).
 @RestController
 public class FileNodeController {
 
@@ -38,81 +50,185 @@ public class FileNodeController {
         this.factory = factory;
     }
 
-    private static <T> T todo() {
-        throw new UnsupportedOperationException("C8b skeleton");
+    private <R> R exclusive(String sid, String h, Function<LegacyHandles.XNodeFile, R> f) {
+        return calls.exclusive(sid, h, LegacyHandles.XNodeFile.class, f);
+    }
+
+    private <R> R concurrent(String sid, String h, Function<LegacyHandles.XNodeFile, R> f) {
+        return calls.concurrent(sid, h, LegacyHandles.XNodeFile.class, f);
+    }
+
+    private interface LegacyCall<R> {
+        R call() throws FaultDataException;
+    }
+
+    // 레거시 FaultDataException을 엔드포인트별 409로 바꿉니다(REQ-5). 레거시 메시지는 버립니다.
+    private static <R> R fault(Supplier<FileNodeFaultException> mapped, LegacyCall<R> call) {
+        try {
+            return call.call();
+        } catch (FaultDataException e) {
+            throw mapped.get();
+        }
+    }
+
+    // 클라이언트처럼 <minerdir>/xmminer/user/를 path에 둡니다. 레거시 setProjectInfo는 filename만 씁니다.
+    private static FilePath projectPath(String projectName) {
+        return new FilePath(new String[] {ProjectNamePolicy.userPath()}, projectName);
+    }
+
+    private static XMXNodeFileInfo checkedSource(XMXNodeFileInfo info) {
+        FilePathPolicy.checkFile(info == null ? null : info.srcdata);
+        return info;
+    }
+
+    private static XNodeFileInfoValue infoOf(XMBXNodeFile legacy) {
+        return new XNodeFileInfoValue(FileNodeDtos.toDto(legacy.getAllInfo()));
     }
 
     @PostMapping(HANDLES)
     public ResponseEntity<HandleResponse> open(@PathVariable("sid") String sid, @RequestBody NameRequest req) {
-        return todo();
+        String project = req.name();
+        FilePathPolicy.checkProject(project);
+        String h = calls.open(sid, () -> {
+            XMBXNodeFile legacy = factory.newXNodeFile();
+            legacy.setProjectInfo(projectPath(project));
+            return new LegacyHandles.XNodeFile(legacy, project);
+        });
+        return ResponseEntity.status(HttpStatus.CREATED).body(new HandleResponse(h, 0));
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.PROJECT_INFO)
     public ResponseEntity<Void> projectInfo(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody NameRequest req) {
-        return todo();
+        String project = req.name();
+        FilePathPolicy.checkProject(project);
+        exclusive(sid, h, x -> {
+            x.legacy.setProjectInfo(projectPath(project));
+            x.project = project;
+            return null;
+        });
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.DIRECTORY_INFO)
     public DirectoryListValue directoryInfo(@PathVariable("sid") String sid, @PathVariable("h") String h) {
-        return todo();
+        return new DirectoryListValue(exclusive(sid, h, x -> FileNodeDtos.toDto(x.legacy.getDirectoryInfo())));
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.DATE_PATTERNS)
     public StringArrayValue datePatterns(@PathVariable("sid") String sid, @PathVariable("h") String h) {
-        return todo();
+        return new StringArrayValue(exclusive(sid, h, x -> x.legacy.getAvailablePatterns()));
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.LINES)
     public StringArrayValue lines(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody FileLinesRequest req) {
-        return todo();
+        FilePathPolicy.checkCount(req.count());
+        FilePath file = FileNodeDtos.fromDto(req.file());
+        FilePathPolicy.checkFile(file);
+        return new StringArrayValue(exclusive(sid, h, x -> {
+            // 레거시 getLines처럼 미리보기 파일을 먼저 바꿉니다.
+            x.previewFile = file;
+            return fault(FileNodeFaultException::previewNotStarted, () -> x.legacy.getLines(file, req.count()));
+        }));
+    }
+
+    // 다음·이전 줄은 지난 getLines의 파일을 다시 열므로 쓰는 때 다시 검사합니다(D-6). getLines 전이면 레거시가
+    // FaultDataException을 던집니다(409 PREVIEW_NOT_STARTED).
+    private StringArrayValue preview(String sid, String h, boolean next) {
+        return new StringArrayValue(exclusive(sid, h, x -> {
+            FilePath file = x.previewFile;
+            if (file != null) {
+                FilePathPolicy.checkFile(file);
+            }
+            return fault(FileNodeFaultException::previewNotStarted,
+                    () -> next ? x.legacy.getDefaultNextLines() : x.legacy.getDefaultPreviousLines());
+        }));
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.NEXT_LINES)
     public StringArrayValue nextLines(@PathVariable("sid") String sid, @PathVariable("h") String h) {
-        return todo();
+        return preview(sid, h, true);
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.PREVIOUS_LINES)
     public StringArrayValue previousLines(@PathVariable("sid") String sid, @PathVariable("h") String h) {
-        return todo();
+        return preview(sid, h, false);
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.ROWS)
     public StringTableValue rows(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody FileRowsRequest req) {
-        return todo();
+        FilePathPolicy.checkCount(req.count());
+        FilePath file = FileNodeDtos.fromDto(req.file());
+        FilePathPolicy.checkFile(file);
+        XMXNodeFileInfo info = FileNodeDtos.fromDto(req.info());
+        return new StringTableValue(exclusive(sid, h, x -> {
+            x.legacy.setAllInfo(info);
+            return fault(FileNodeFaultException::columnsNotSet, () -> x.legacy.getRows(file, req.count()));
+        }));
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.PARSE_HEADER_FILE)
     public XNodeFileInfoValue parseHeaderFile(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody HeaderFileRequest req) {
-        return todo();
+        FilePath header = FileNodeDtos.fromDto(req.header());
+        FilePathPolicy.checkFile(header);
+        XMXNodeFileInfo info = FileNodeDtos.fromDto(req.info());
+        return exclusive(sid, h, x -> {
+            x.legacy.setAllInfo(info);
+            x.legacy.parcingHeaderFile(header);
+            return infoOf(x.legacy);
+        });
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.PARSE)
     public XNodeFileInfoValue parse(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody ParseRequest req) {
-        return todo();
+        XMXNodeFileInfo info = checkedSource(FileNodeDtos.fromDto(req.info()));
+        return exclusive(sid, h, x -> {
+            x.legacy.setAllInfo(info);
+            x.legacy.parcing(req.delimiter(), req.columnNameLine(), req.ignoreLine());
+            return infoOf(x.legacy);
+        });
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.SET_ALL_INFO)
     public ResponseEntity<Void> setAllInfo(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody XNodeFileInfoValue req) {
-        return todo();
+        XMXNodeFileInfo info = FileNodeDtos.fromDto(req.value());
+        exclusive(sid, h, x -> {
+            x.legacy.setAllInfo(info);
+            return null;
+        });
+        return ResponseEntity.noContent().build();
     }
 
+    // 프록시가 기억한 info를 넣은 뒤 서버 info를 돌려줍니다(D-1: 대화상자가 직접 고친 값이 덮이지 않음).
     @PostMapping(HANDLE + "/" + ApiPaths.ALL_INFO)
     public XNodeFileInfoValue allInfo(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody XNodeFileInfoValue req) {
-        return todo();
+        XMXNodeFileInfo info = FileNodeDtos.fromDto(req.value());
+        return exclusive(sid, h, x -> {
+            x.legacy.setAllInfo(info);
+            return infoOf(x.legacy);
+        });
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.CREATE_METAFILE)
     public ResponseEntity<Void> createMetafile(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody OutputRequest req) {
-        return todo();
+        XMXNodeFileInfo info = checkedSource(FileNodeDtos.fromDto(req.info()));
+        exclusive(sid, h, x -> {
+            x.legacy.setAllInfo(info);
+            x.legacy.createMetafile(req.outputId());
+            return null;
+        });
+        return ResponseEntity.noContent().build();
+    }
+
+    private static <T> T todo() {
+        throw new UnsupportedOperationException("C8b skeleton");
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.RUN)
