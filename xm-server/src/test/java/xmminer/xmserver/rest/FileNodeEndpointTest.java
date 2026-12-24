@@ -265,6 +265,72 @@ class FileNodeEndpointTest {
         assertEquals(10000, JSON.readValue(all.body(), StringTableValue.class).value().length);
     }
 
+    private List<RawHttp.Response> infoCalls(String h, XNodeFileInfoDto info) throws IOException {
+        FilePathDto src = FileNodeDtos.toDto(cosmetic());
+        return List.of(post(call(h, ApiPaths.ROWS), new FileRowsRequest(info, src, 1)),
+                post(call(h, ApiPaths.PARSE), new ParseRequest(info, ",", -1, -1)),
+                post(call(h, ApiPaths.CREATE_METAFILE), new OutputRequest(info, 1)),
+                post(call(h, ApiPaths.RUN), new OutputRequest(info, 1)));
+    }
+
+    // 감사 N1(API4, D-10): info의 열 수가 10000을 넘으면 레거시 선할당(CXMDataFileReader.readRows의
+    // new String[행][열], ExtractRunner의 new int[열][2]) 전에 400 BAD_REQUEST입니다. 1보다 작은 값은 레거시가
+    // 409 COLUMNS_NOT_SET으로 답합니다(AC-2). 수정 전 코드가 멈추지 않게 싼 값을 앞에 둡니다.
+    @Test
+    void columnCountsAboveTenThousandAre400AndCallNoLegacyMethod() throws Exception {
+        String h = open("prj");
+        for (int n : new int[] {FilePathPolicy.MAX_COUNT + 1, Integer.MAX_VALUE - 2, Integer.MAX_VALUE}) {
+            XMXNodeFileInfo wide = info(cosmetic());
+            wide.numberOfColumns = n;
+            for (RawHttp.Response r : infoCalls(h, FileNodeDtos.toDto(wide))) {
+                assertError(r, 400, ErrorCodes.BAD_REQUEST, "numberOfColumns " + n);
+            }
+        }
+        assertEquals(0, recorder.fileCalls(), "legacy calls for rejected column counts " + recorder.calls);
+
+        XMXNodeFileInfo edge = info(cosmetic());
+        edge.numberOfColumns = FilePathPolicy.MAX_COUNT;
+        RawHttp.Response r = post(call(h, ApiPaths.ROWS),
+                new FileRowsRequest(FileNodeDtos.toDto(edge), FileNodeDtos.toDto(cosmetic()), 1));
+        assertEquals(200, r.status(), r.body());
+        assertEquals(FilePathPolicy.MAX_COUNT, JSON.readValue(r.body(), StringTableValue.class).value()[0].length);
+    }
+
+    // 감사 N1(API4, D-10): 머리 줄·건너뛸 줄 포인터는 -1(없음, 클라이언트 XMXNodeFile.init의 기본값)부터
+    // MAX_COUNT줄 미리보기의 마지막 줄 번호(MAX_COUNT - 1)까지입니다. 클라이언트 HeaderSelectPanel은 미리보기 표에서 고른 줄
+    // 번호만 넣습니다. 밖이면 레거시 readRows(포인터 + 1) 선할당과 for (i <= 포인터) 반복 전에 400 BAD_REQUEST입니다.
+    @Test
+    void linePointersOutsideMinusOneToLastPreviewLineAre400AndCallNoLegacyMethod() throws Exception {
+        String h = open("prj");
+        XNodeFileInfoDto plain = infoDto(FileNodeDtos.toDto(cosmetic()));
+        for (int p : new int[] {-2, FilePathPolicy.MAX_COUNT, Integer.MIN_VALUE, Integer.MAX_VALUE - 2,
+                Integer.MAX_VALUE}) {
+            assertError(post(call(h, ApiPaths.PARSE), new ParseRequest(plain, ",", p, -1)), 400,
+                    ErrorCodes.BAD_REQUEST, "columnNameLine " + p);
+            assertError(post(call(h, ApiPaths.PARSE), new ParseRequest(plain, ",", -1, p)), 400,
+                    ErrorCodes.BAD_REQUEST, "ignoreLine " + p);
+            for (boolean nameLine : new boolean[] {true, false}) {
+                XMXNodeFileInfo pointed = info(cosmetic());
+                if (nameLine) {
+                    pointed.columnNameLinePointer = p;
+                } else {
+                    pointed.ignoreLinePointer = p;
+                }
+                String label = (nameLine ? "columnNameLinePointer " : "ignoreLinePointer ") + p;
+                for (RawHttp.Response r : infoCalls(h, FileNodeDtos.toDto(pointed))) {
+                    assertError(r, 400, ErrorCodes.BAD_REQUEST, label);
+                }
+            }
+        }
+        assertEquals(0, recorder.fileCalls(), "legacy calls for rejected line pointers " + recorder.calls);
+
+        int last = FilePathPolicy.MAX_COUNT - 1;
+        for (int[] ok : new int[][] {{-1, -1}, {last, -1}, {-1, last}, {0, 0}}) {
+            RawHttp.Response r = post(call(h, ApiPaths.PARSE), new ParseRequest(plain, ",", ok[0], ok[1]));
+            assertEquals(200, r.status(), ok[0] + "," + ok[1] + " " + r.body());
+        }
+    }
+
     // 다음·이전 줄은 지난 getLines의 파일을 다시 읽으므로 쓰는 때 다시 검사합니다(D-6).
     @Test
     void nextAndPreviousLinesRecheckTheStoredPreviewFile() throws Exception {

@@ -84,6 +84,12 @@ class FilePathPolicyTest {
         bad.add(fp(new String[] {"DIR0"}, "evil"));
         bad.add(fp(new String[] {"DIR0"}, "broken"));
         bad.add(fp(new String[] {"DIR0", "broken"}, "a.csv"));
+        // 감사 N3: 루트 이름은 공백을 다듬지 않고 그대로 찾습니다. 뒤에 공백이 붙은 DIR0은 설정된 루트가 아닙니다.
+        bad.add(fp(new String[] {"DIR0 "}, "a.csv"));
+        bad.add(fp(new String[] {" DIR0"}, "a.csv"));
+        // 감사 N3: path[1..]의 ..은 풀린 경로가 루트 안(DIR0/sub/.. = DIR0)이어도 조각 규칙만으로 거절합니다.
+        bad.add(fp(new String[] {"DIR0", "sub", ".."}, "a.csv"));
+        bad.add(fp(new String[] {"DIR0", "sub", "."}, "b.csv"));
         for (FilePath f : bad) {
             String label = String.valueOf(f).replace('\u0000', '0');
             assertThrows(InvalidFilePathException.class, () -> FilePathPolicy.checkFile(f), label);

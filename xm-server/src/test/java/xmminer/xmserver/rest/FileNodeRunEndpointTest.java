@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -124,6 +125,8 @@ class FileNodeRunEndpointTest {
     private String sessionId;
     private FileNodeHome home;
     private final List<String> bodies = new ArrayList<>();
+    private final List<BlockingXNodeFile> blocking = new ArrayList<>();
+    private final List<String> handles = new ArrayList<>();
 
     @BeforeAll
     static void startServer() {
@@ -146,11 +149,37 @@ class FileNodeRunEndpointTest {
         sessionId = JSON.readValue(r.body(), SessionResponse.class).id();
     }
 
+    // 감사 N4: 테스트 하나가 실패해도 막힌 추출을 풀고 실행이 끝나기를 기다린 뒤 세션을 닫습니다. 그러지 않으면 작업 스레드가
+    // 전역 exclusive 잠금을 잡은 채 남아 다음 테스트가 409 BUSY로 잇달아 실패합니다.
     @AfterEach
     void closeSession() throws Exception {
-        RawHttp.delete(port, ApiPaths.session(sessionId));
-        TestLegacyFactory.reset();
-        home.close();
+        try {
+            for (BlockingXNodeFile b : blocking) {
+                b.release.countDown();
+            }
+            for (String h : handles) {
+                awaitEndQuietly(h);
+            }
+        } finally {
+            blocking.clear();
+            handles.clear();
+            RawHttp.delete(port, ApiPaths.session(sessionId));
+            TestLegacyFactory.reset();
+            home.close();
+        }
+    }
+
+    // 정리용: 어서션 없이 RUNNING이 아닐 때까지 기다립니다(최대 10초).
+    private void awaitEndQuietly(String handle) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            RawHttp.Response r = RawHttp.exchange(port, RawHttp.head("POST", call(handle, ApiPaths.RUN_STATUS),
+                    RawHttp.host(port), RawHttp.TOKEN, "Content-Length: 0"), null);
+            if (r.status() != 200 || !RunStates.RUNNING.equals(JSON.readValue(r.body(), RunStatus.class).state())) {
+                return;
+            }
+            Thread.sleep(20);
+        }
     }
 
     private RawHttp.Response post(String path, Object body) throws IOException {
@@ -175,7 +204,12 @@ class FileNodeRunEndpointTest {
         TestLegacyFactory.xNodeFiles = () -> node;
         RawHttp.Response r = post(ApiPaths.handles(sessionId, ApiPaths.XNODEFILES), new NameRequest("prj"));
         assertEquals(201, r.status(), r.body());
-        return JSON.readValue(r.body(), HandleResponse.class).handle();
+        String h = JSON.readValue(r.body(), HandleResponse.class).handle();
+        handles.add(h);
+        if (node instanceof BlockingXNodeFile b) {
+            blocking.add(b);
+        }
+        return h;
     }
 
     private String call(String handle, String method) {
@@ -337,6 +371,21 @@ class FileNodeRunEndpointTest {
         }
         assertEquals(RunStates.DONE, awaitEnd(h).state());
         assertEquals(200, post(call(h2, ApiPaths.DATE_PATTERNS), null).status());
+    }
+
+    // 감사 N9: Keeper가 아직 없으면 진행률은 레거시 getProcessedRate를 부르지 않습니다. 레거시는 keeper가 null이면 새
+    // Keeper를 만들어 실행 시작이 202 전에 둔 Keeper와 겨룰 수 있습니다. 값은 새 Keeper의 값과 같습니다.
+    @Test
+    void rateBeforeAnyKeeperDoesNotCreateOne() throws Exception {
+        XMBXNodeFile x = new XMBXNodeFile() {
+            @Override
+            public void setProjectInfo(FilePath prj) {
+            }
+        };
+        String h = open(x);
+        assertEquals(new Keeper().getRate(), rate(h));
+        assertNull(x.keeper, "processed-rate created a Keeper");
+        assertEquals(RunStates.IDLE, status(h).state());
     }
 
     @Test
