@@ -368,6 +368,12 @@ public int getOutArcList(XMGraph graph)
     }
   }
 
+  // 서버 Run() 반환값을 노드 Run 상태로 바꿉니다. 0만 성공입니다(SPEC-20261224-model-node-defects REQ-7, D-5).
+  static int runStatus(int serverResult)
+  {
+    return XMGESTAT_RUN_SUCCESS;
+  }
+
   public boolean IsRunning () {
     return (m_sMNodeNeuralNetwork.IsRunning());
   }

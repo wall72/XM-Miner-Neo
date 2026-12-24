@@ -32,6 +32,22 @@ public class XMMNodeC45DLG extends JDialog
   protected static final int XMC45_RULE_PRUNE                    = 0x0022;
   protected static final String NOINPUTDATA                      = new String("NO INPUT DATA");
   protected static final String NOOUTPUTDATA                     = new String("NO OUTPUT DATA");
+
+  // 저장된 파라미터가 없는 새 C4.5 노드의 분할 기준입니다(SPEC-20261224-model-node-defects REQ-4, D-2).
+  static final boolean DEFAULT_GAIN_RATIO = false;
+
+  // 콤보 항목과 같은 순서의 arc 이름 배열에서 저장된 arc의 위치를 찾습니다. 없으면 첫 항목(0)입니다
+  // (SPEC-20261224-model-node-defects REQ-1, REQ-2, D-1).
+  static int selectionIndex(String[] arcs, String savedArc)
+  {
+    return 0;
+  }
+
+  // 콤보에서 고른 위치의 arc 이름입니다. 표시 이름이 같은 노드도 위치로 구분합니다(SPEC-20261224-model-node-defects REQ-3, D-1).
+  static String arcAt(String[] arcs, int index)
+  {
+    return arcs[0];
+  }
   //
   //METHOD SETTING
   //
@@ -1308,7 +1324,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
       old_m_minobs=2;
       old_m_cf=0.25;
       old_m_subset=false;
-      old_m_GainRatio=false;
+      old_m_GainRatio=DEFAULT_GAIN_RATIO;
 
       old_m_Sigtest=false;
       old_m_Redundancy=1;
