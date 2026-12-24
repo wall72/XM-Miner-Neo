@@ -119,6 +119,7 @@ public class CXMCalculater
   	cal_min_init = false;
   	miss_cnt = 0;
   	max_freq_cnt = 0;
+  	max_freq_value = null;
 
   	if (cal_option[3]==1)
      	{
