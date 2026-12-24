@@ -22,8 +22,9 @@ import xmminer.xmapi.RunStates;
 // XmRemote를 이 서버에 붙이고, 받은 경로를 적어 둡니다. 열은 c 하나입니다.
 final class FakeQueryNodeServer implements AutoCloseable {
 
+    // LIST_FAILS는 column-list만 500이고 나머지는 DONE과 같습니다.
     enum Outcome {
-        DONE, FAILED, ACTIVE, BUSY, CLOSE_FAILS
+        DONE, FAILED, ACTIVE, BUSY, CLOSE_FAILS, LIST_FAILS
     }
 
     // 테스트 전용 센티널 토큰(실제 토큰이 아님).
@@ -66,6 +67,8 @@ final class FakeQueryNodeServer implements AutoCloseable {
                 reply(ex, 201, "{\"handle\":\"HHHHHHHHHHHHHHHHHHHHHH\",\"result\":0}");
             } else if (outcome == Outcome.BUSY) {
                 reply(ex, 409, "{\"code\":\"" + ErrorCodes.BUSY + "\",\"message\":\"Server is busy.\"}");
+            } else if (method.equals(ApiPaths.COLUMN_LIST) && outcome == Outcome.LIST_FAILS) {
+                reply(ex, 500, "{\"code\":\"INTERNAL\",\"message\":\"Internal server error\"}");
             } else if (method.equals(ApiPaths.CLOSE) && outcome == Outcome.CLOSE_FAILS) {
                 reply(ex, 500, "{\"code\":\"INTERNAL\",\"message\":\"Internal server error\"}");
             } else if (calculateStatus || VOIDS.contains(method)) {
