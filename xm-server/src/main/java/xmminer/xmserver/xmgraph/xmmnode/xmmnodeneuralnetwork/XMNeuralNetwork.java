@@ -90,13 +90,21 @@ protected void init_net_For_common(){
 
 	Err_limit = NNData.m_ErrorCriteria;
 
-    Bias		= new double[NNData.m_HiddenLayerNum+2][300];
-    Weight		= new double[NNData.m_HiddenLayerNum+2][300][300];		/* weight matrix           */
-    Momentum	= new double[NNData.m_HiddenLayerNum+2][300][300];		/* weight matrix           */
+    // 노드 번호는 1부터 쓰므로 가장 큰 층의 노드 수 + 1로 잡습니다. 옛 300 고정은 299개를 넘으면 범위 예외였습니다
+    // (SPEC-20261224-model-node-defects REQ-5, D-3).
+    // @cc:careful Weight·Momentum은 노드 수의 제곱으로 늘어납니다(노드 약 800개에 약 30 MB).
+    int width = 0;
+    for (int i = 0; i < NumLayerNode.length; i++)
+        width = Math.max(width, NumLayerNode[i]);
+    width = width + 1;
 
-    Net			= new double[NNData.m_HiddenLayerNum+2][300];        /* Before activation function    */
-    Result		= new double[NNData.m_HiddenLayerNum+2][300];        /* After activation function     */
-    Delta		= new double[NNData.m_HiddenLayerNum+2][300];        /* Delta value                   */
+    Bias		= new double[NNData.m_HiddenLayerNum+2][width];
+    Weight		= new double[NNData.m_HiddenLayerNum+2][width][width];		/* weight matrix           */
+    Momentum	= new double[NNData.m_HiddenLayerNum+2][width][width];		/* weight matrix           */
+
+    Net			= new double[NNData.m_HiddenLayerNum+2][width];        /* Before activation function    */
+    Result		= new double[NNData.m_HiddenLayerNum+2][width];        /* After activation function     */
+    Delta		= new double[NNData.m_HiddenLayerNum+2][width];        /* Delta value                   */
     Desired	    = new double[NUM_OUT+1];					    /* Desired data matrix           */
     Input	    = new double[NUM_INP+1];
 }

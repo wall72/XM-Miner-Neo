@@ -362,10 +362,41 @@ public int getOutArcList(XMGraph graph)
   }
 
   //Need Implement
+  // 실행 스레드가 받은 서버 Run() 반환값입니다. 스레드가 값을 주지 못하고 끝나면 -1(실패)로 남습니다
+  // (SPEC-20261224-model-node-defects REQ-7).
+  transient volatile int m_serverResult = -1;
+
   public class ThreadRun implements Runnable{
     public void run() {
-        m_sMNodeNeuralNetwork.Run();
+        m_serverResult = m_sMNodeNeuralNetwork.Run();
     }
+  }
+
+  // 서버 Run() 반환값을 노드 Run 상태로 바꿉니다. 0만 성공입니다(SPEC-20261224-model-node-defects REQ-7, D-5).
+  static int runStatus(int serverResult)
+  {
+    return serverResult == 0 ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_ERROR;
+  }
+
+  // 진행 창 X를 눌렀을 때 창을 닫을지 정합니다. 서버가 실행 중이면 닫지 않고 중지만 요청하고, 실행이 이미
+  // 끝났으면 창을 닫습니다(SPEC-20261224-model-node-defects REQ-10, REQ-12, D-10).
+  static boolean shouldCloseOnX(boolean running)
+  {
+    return !running;
+  }
+
+  // 진행 창 X 리스너입니다. running이 참이면 stop만, 거짓이면 close만 부릅니다(판단은 shouldCloseOnX)
+  // (SPEC-20261224-model-node-defects REQ-10, REQ-12, D-10).
+  static java.awt.event.WindowListener closeHandler(java.util.function.BooleanSupplier running, Runnable stop, Runnable close)
+  {
+    return new WindowAdapter() {
+      public void windowClosing(WindowEvent e) {
+        if (shouldCloseOnX(running.getAsBoolean()))
+          close.run();
+        else
+          stop.run();
+      }
+    };
   }
 
   public boolean IsRunning () {
@@ -392,6 +423,12 @@ public int getOutArcList(XMGraph graph)
 	// Dialog
 
 	m_dialog = CreateDialog(frame);//, m_sXNodeDB);
+    // 창 닫기(X)는 창을 숨기지 않고 취소 버튼처럼 서버 학습에 중지를 요청합니다. 창은 학습이 멈춘 뒤
+    // ThreadProgress가 닫습니다(SPEC-20261224-model-node-defects REQ-10, D-8).
+    // @cc:careful 서버가 m_dialog.show() 전에 끝나면 ThreadProgress의 dispose가 먼저 지나가 창이 남으므로,
+    // 실행이 끝난 뒤의 X는 창을 닫습니다(REQ-12, D-10: IsRunning()으로 판단).
+    m_dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+    m_dialog.addWindowListener(closeHandler(this::IsRunning, this::StopRunning, m_dialog::dispose));
     m_dialog.setSize(400, 150);
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension dialogSize = m_dialog.getSize();
@@ -409,6 +446,7 @@ public int getOutArcList(XMGraph graph)
     // Thread
     if (m_threadRun == null || !m_threadRun.isAlive())
     {
+      m_serverResult = -1;
       m_threadRun = new Thread(new ThreadRun());
       m_threadRun.start();
     }
@@ -420,7 +458,20 @@ public int getOutArcList(XMGraph graph)
 
     m_dialog.show();
 
-	return 0;
+    // 진행 창이 닫힌 뒤 실행 스레드를 기다려 서버 결과를 돌려줍니다. 0이 아니면 XMMinerFrame.ShowRunError가
+    // "Running error at <노드 이름>." 안내를 띄웁니다(SPEC-20261224-model-node-defects REQ-7, D-5).
+    // @cc:careful 진행 창은 서버가 m_bAlive를 내린 뒤 닫히므로 보통 바로 끝납니다. 창 닫기(X)는 중지 요청이므로
+    // (REQ-10) 서버가 KeepRunning()을 다시 볼 때까지만 EDT가 여기서 기다립니다.
+    try
+    {
+      m_threadRun.join();
+    }
+    catch (InterruptedException e)
+    {
+      Thread.currentThread().interrupt();
+      return XMGESTAT_RUN_ERROR;
+    }
+	return runStatus(m_serverResult);
   }
 
 }

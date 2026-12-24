@@ -45,7 +45,11 @@ public void Normalize_Learn()
 public void Normalize_Test()
 {
   //////=============create transfer _ & normalize ======/////
-   NNFileSaver.setFileStatus(NNData.project, NNData.m_sSelectedTestData,true);
+   // 테스트 arc가 학습 arc와 같으면 테스트 모드는 고유값 파일을 지운 뒤 그 파일을 자기 자신에게 복사해
+   // One of N 크기가 -1이 됩니다. 이때는 학습 모드로 고유값을 다시 계산합니다(SPEC-20261224-model-node-defects REQ-6, D-4).
+   // @cc:careful 같은 데이터에서 고유값 순서가 결정적이라는 가정에 기댑니다.
+   boolean testMode = !NNData.m_sSelectedTestData.equals(NNData.m_sSelectedLearnData);
+   NNFileSaver.setFileStatus(NNData.project, NNData.m_sSelectedTestData,testMode);
    NNFileSaver.setLearnedArcName(NNData.m_sSelectedLearnData);
 
    NNFileSaver.createNeuralNetworkFile(NNData.InputColumnList   , NNData.OutputColumnList,
@@ -55,10 +59,15 @@ public void Normalize_Test()
   //////=============create transfer _ & normalize ======/////
 }
 
+// 결과 행 수를 기록하려고 열린 결과 작성기의 입력·결과 arc를 보관합니다(SPEC-20261224-model-node-defects REQ-9, D-7).
+private String outputInArc;
+private String outputOutArc;
+
 public void openNNOutputTableSaver(String in_arc , String out_arc)
 {
   NNOutputTableSaver.setFileStatus(NNData.project,in_arc,out_arc);
-
+  outputInArc = in_arc;
+  outputOutArc = out_arc;
 }
 public void createResult()
 {
@@ -68,6 +77,19 @@ public void createResult()
 public  void closeNNOutputTableSaver()
 {
   NNOutputTableSaver.close();
+  writeResultRowCount();
+}
+
+// 결과 arc 메타의 NUMBER_OF_ROWS를 이번 실행에서 쓴 행 수로 다시 씁니다(SPEC-20261224-model-node-defects REQ-9, D-7).
+// CXMNeuralNetworkOutputTableSaver는 입력 arc 메타의 NUMBER_OF_ROWS만큼 행을 씁니다. setSchema는 _par의
+// NUMBER_OF_LEARN/TEST_DATA_SET(파일 노드 임시 행 수일 수 있음)을 결과 메타에 넣으므로 여기서 실제 값으로 고칩니다.
+void writeResultRowCount()
+{
+  int rows = getNumberOfRow(outputInArc);
+  CXMMetaDataSaver resultMeta = new CXMMetaDataSaver();
+  resultMeta.setFileStatus(NNData.project, outputOutArc);
+  resultMeta.setProfile("NUMBER_OF_ROWS", String.valueOf(rows));
+  resultMeta.close();
 }
 
 private void init_Learn()

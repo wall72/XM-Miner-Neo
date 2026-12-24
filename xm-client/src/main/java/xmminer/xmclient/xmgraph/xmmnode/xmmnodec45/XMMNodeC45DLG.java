@@ -32,6 +32,24 @@ public class XMMNodeC45DLG extends JDialog
   protected static final int XMC45_RULE_PRUNE                    = 0x0022;
   protected static final String NOINPUTDATA                      = new String("NO INPUT DATA");
   protected static final String NOOUTPUTDATA                     = new String("NO OUTPUT DATA");
+
+  // 저장된 파라미터가 없는 새 C4.5 노드의 분할 기준입니다(SPEC-20261224-model-node-defects REQ-4, D-2).
+  static final boolean DEFAULT_GAIN_RATIO = true;
+
+  // 콤보 항목과 같은 순서의 arc 이름 배열에서 저장된 arc의 위치를 찾습니다. 없으면 첫 항목(0)입니다
+  // (SPEC-20261224-model-node-defects REQ-1, REQ-2, D-1).
+  static int selectionIndex(String[] arcs, String savedArc)
+  {
+    for (int i = 0; i < arcs.length; i++)
+      if (arcs[i].equals(savedArc)) return i;
+    return 0;
+  }
+
+  // 콤보에서 고른 위치의 arc 이름입니다. 표시 이름이 같은 노드도 위치로 구분합니다(SPEC-20261224-model-node-defects REQ-3, D-1).
+  static String arcAt(String[] arcs, int index)
+  {
+    return arcs[index];
+  }
   //
   //METHOD SETTING
   //
@@ -55,6 +73,8 @@ public class XMMNodeC45DLG extends JDialog
   String m_sLearnData[];  //Node의 Input  Arc들의 String
   String m_sLearnDataArc[];
   String m_sLearnOutput[];//Node의 Output Arc들의 String
+  // 콤보 항목과 같은 순서의 arc 이름입니다(SPEC-20261224-model-node-defects D-1).
+  String m_sLearnOutputArc[];
   int    m_iLearnData=1;  //User Selcted  m_sLearnData num
   int    m_iLearnOutput=1;//User Selcted  m_sLearnResult num
 
@@ -68,6 +88,9 @@ public class XMMNodeC45DLG extends JDialog
   //TEST DATA INOUT SELECTION
   String m_sTestData[];  //Node의 Input  Arc들의 String
   String m_sTestOutput[];//Node의 Output Arc들의 String
+  // 콤보 항목과 같은 순서의 arc 이름입니다(SPEC-20261224-model-node-defects D-1).
+  String m_sTestDataArc[];
+  String m_sTestOutputArc[];
   int    m_iTestData=1;  //User Selcted  m_sTestData num
   int    m_iTestOutput=1;//User Selcted  m_sTestResult num
   String m_sSelectedTestData=null;
@@ -678,7 +701,8 @@ public class XMMNodeC45DLG extends JDialog
 
     System.out.println("jbInit #11_2_3 "+"  arraylength  "+arraylength
                       +"    m_sLearnData[0]"+m_sLearnData[0]);
-    jComboBox_LearnInput.setSelectedItem(m_sLearnData[m_iselcted_num]);
+    // 표시 이름이 같은 노드가 있어도 저장된 arc의 위치를 고릅니다(SPEC-20261224-model-node-defects D-1).
+    jComboBox_LearnInput.setSelectedIndex(m_iselcted_num);
 
     //jComboBox_LearnInput.setSelectedIndex(0);//m_iLearnData);
 
@@ -690,7 +714,8 @@ public class XMMNodeC45DLG extends JDialog
     for(i=0;i<arraylength;i++)  //jComboBoxLearnOutput.addItem("NO_INPUT_DATA");//m_sLearnOutput[i]);
     jComboBoxLearnOutput.addItem(m_sLearnOutput[i]);
     //jComboBoxLearnOutput.setSelectedIndex(m_iLearnOutput);
-    jComboBoxLearnOutput.setSelectedItem(old_m_sSelectedLearnOutput);
+    // 저장된 arc를 콤보 위치로 바꿔 고릅니다(SPEC-20261224-model-node-defects REQ-1, REQ-2).
+    jComboBoxLearnOutput.setSelectedIndex(selectionIndex(m_sLearnOutputArc, old_m_sSelectedLearnOutput));
     System.out.println("jbInit #11_4 "+"  arraylength  "+arraylength);
     jComboBox_LearnInput.setEnabled(old_MethodLearn);
     jComboBox_LearnInput.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -703,14 +728,14 @@ public class XMMNodeC45DLG extends JDialog
     //TEST INPUT
     arraylength=m_sTestData.length;
     for(i=0;i<arraylength;i++)  jComboBox_TestInput.addItem(m_sTestData[i]);
-    jComboBox_TestInput.setSelectedItem(old_m_sSelectedTestData);
+    jComboBox_TestInput.setSelectedIndex(selectionIndex(m_sTestDataArc, old_m_sSelectedTestData));
     //jComboBox_TestInput.setSelectedIndex(m_iTestData);
     System.out.println("jbInit #11_5 "+"  arraylength  "+arraylength);
     //TEST OUTPUT
     arraylength=m_sTestOutput.length;
     for(i=0;i<arraylength;i++)  jComboBoxTestOutput.addItem(m_sTestOutput[i]);
     //jComboBoxTestOutput.setSelectedIndex(m_iTestOutput);
-    jComboBoxTestOutput.setSelectedItem(this.old_m_sSelectedTestOutput);
+    jComboBoxTestOutput.setSelectedIndex(selectionIndex(m_sTestOutputArc, this.old_m_sSelectedTestOutput));
     System.out.println("jbInit #12 "+"  arraylength  "+arraylength);
     jComboBox_TestInput.setEnabled(old_MethodTest);
     jComboBox_TestInput.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -993,35 +1018,28 @@ void jButton_ok_mouseClicked(MouseEvent e)
     if(jCheckBox_Test.isSelected())  MethodTest =true;
     else MethodTest =false;
 
-	String TempData =null;
+	// 표시 이름이 아니라 고른 위치의 arc 이름을 저장합니다(SPEC-20261224-model-node-defects REQ-3, D-1).
 	//LEARN INPUT SETTING
     m_iLearnData=jComboBox_LearnInput.getSelectedIndex();
-	 TempData = new String((String)jComboBox_LearnInput.getItemAt(m_iLearnData));
-     m_sSelectedLearnData = DataArcName(true,TempData);
+     m_sSelectedLearnData = arcAt(m_sLearnDataArc,m_iLearnData);
 	 System.out.println("	m_sSelectedLearnData ="+m_sSelectedLearnData);
     //m_sSelectedLearnData=(String)jComboBox_LearnInput.getItemAt(m_iLearnData);
 
-	TempData =null;
 	//LEARN OUTPUT SETTING
     m_iLearnOutput=jComboBoxLearnOutput.getSelectedIndex();
-    TempData = new String((String)jComboBoxLearnOutput.getItemAt(m_iLearnOutput));
-    m_sSelectedLearnOutput = DataArcName(false,TempData);
+    m_sSelectedLearnOutput = arcAt(m_sLearnOutputArc,m_iLearnOutput);
     System.out.println("	m_sSelectedLearnOutput ="+m_sSelectedLearnOutput);
    //m_sSelectedLearnOutput=(String)jComboBoxLearnOutput.getItemAt(m_iLearnOutput);
 
-    TempData =null;
     //TEST INPUT SETTING
     m_iTestData=jComboBox_TestInput.getSelectedIndex();
-	TempData = new String((String)jComboBox_TestInput.getItemAt(m_iTestData));
-    m_sSelectedTestData = DataArcName(true,TempData);
+    m_sSelectedTestData = arcAt(m_sTestDataArc,m_iTestData);
     System.out.println("	m_sSelectedTestData ="+m_sSelectedTestData);
 	//m_sSelectedTestData=(String)jComboBox_TestInput.getItemAt(m_iTestData);
 
-	TempData =null;
 	//TEST OUTPUT SETTING
     m_iTestOutput=jComboBoxTestOutput.getSelectedIndex();
-	TempData = new String((String)jComboBoxTestOutput.getItemAt(m_iTestOutput));
-    m_sSelectedTestOutput = DataArcName(false,TempData);
+    m_sSelectedTestOutput = arcAt(m_sTestOutputArc,m_iTestOutput);
     System.out.println("	m_sSelectedTestOutput ="+m_sSelectedTestOutput);
     //m_sSelectedTestOutput=(String)jComboBoxTestOutput.getItemAt(m_iTestOutput);
 
@@ -1308,7 +1326,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
       old_m_minobs=2;
       old_m_cf=0.25;
       old_m_subset=false;
-      old_m_GainRatio=false;
+      old_m_GainRatio=DEFAULT_GAIN_RATIO;
 
       old_m_Sigtest=false;
       old_m_Redundancy=1;
@@ -1465,46 +1483,6 @@ void jButton_ok_mouseClicked(MouseEvent e)
 
   }
 
-  private String DataArcName(boolean m_bInputFlag, String m_sArcName)
-  {
-      int i = 0,InputArcNum=0,m_iUniqueId;
-      XMVNode m_cVNode = null;
-      XMGraph m_cGraph=NodeC45.GetXMGraph();
-
-	  if(m_bInputFlag)
-	        InputArcNum=NodeC45.GetInCount(m_cGraph);
-      else
-            InputArcNum=NodeC45.GetOutCount(m_cGraph);
-      System.out.println("m_sArcName="+m_sArcName+" InputArcNum"+InputArcNum);
-
-      if(InputArcNum<0)
-      {
-          return new String(NOINPUTDATA);
-      }
-      else
-      {
-         //m_sLearnData= new String[InputArcNum];
-         //m_iLearnData= -1;
-         for(i=0;i<InputArcNum;i++)
-         {
-             if(m_bInputFlag) m_cVNode = (XMVNode)NodeC45.GetInElement(i,m_cGraph);
-             else    m_cVNode = (XMVNode)NodeC45.GetOutElement(i,m_cGraph);
-             if(m_sArcName.equals(m_cVNode.GetName()))
-			 {
-			      String tempString = new String();
-                  m_iUniqueId=m_cVNode.GetUniqueId();
-				  tempString = "arc"+m_iUniqueId;
-				  return tempString;
-			  }
-
-        }
-
-      }
-	  if(m_bInputFlag)	  return new String(NOINPUTDATA);
-	  else  return new String(NOOUTPUTDATA);
-
-  }
-
 
   private void Setm_sLearnResult(boolean ParameterSetting)
   {
@@ -1512,49 +1490,52 @@ void jButton_ok_mouseClicked(MouseEvent e)
       XMVNode m_cVNode = null;
       XMGraph m_cGraph=NodeC45.GetXMGraph();
       OutputArcNum=NodeC45.GetOutCount(m_cGraph);
+      // 표시 이름 옆에 같은 순서로 arc 이름을 채우고, 저장된 값은 arc 이름으로 찾습니다(SPEC-20261224-model-node-defects REQ-1, REQ-2).
       if(OutputArcNum<=0)
       {
           m_sLearnOutput= new String[1];
+          m_sLearnOutputArc= new String[1];
           m_sLearnOutput[0]= new String(NOOUTPUTDATA);
-          old_m_sSelectedLearnOutput=new String(m_sLearnOutput[0]);
+          m_sLearnOutputArc[0]= new String(NOOUTPUTDATA);
+          old_m_sSelectedLearnOutput=new String(m_sLearnOutputArc[0]);
           m_iLearnOutput=0;
       }
       else if(ParameterSetting)
       {
          m_sLearnOutput= new String[OutputArcNum];
+         m_sLearnOutputArc= new String[OutputArcNum];
          m_iLearnOutput= -1;
          for(i=0;i<OutputArcNum;i++)
          {
              m_cVNode = (XMVNode)NodeC45.GetOutElement(i,m_cGraph);
              m_iUniqueId=m_cVNode.GetUniqueId();
              String tempString = new String(m_cVNode.GetName());
-             //tempString = "arc"+m_iUniqueId;
-             //String tempString = new String("arc"+m_iUniqueId);
              m_sLearnOutput[i]=new String(tempString);
-             if(old_m_sSelectedLearnOutput.equals(m_sLearnOutput[i]))m_iLearnOutput=i;
+             m_sLearnOutputArc[i]="arc"+m_iUniqueId;
+             if(old_m_sSelectedLearnOutput.equals(m_sLearnOutputArc[i]))m_iLearnOutput=i;
 
         }
         if(m_iLearnOutput<0)
         {
-          old_m_sSelectedLearnOutput = new String(m_sLearnOutput[0]);
+          // 저장된 arc가 지금 연결돼 있지 않아도 변경 판단 기준은 저장값 그대로 둡니다(SPEC-20261224-model-node-defects REQ-11).
           m_iLearnOutput=0;
         }
       }
       else
       {
          m_sLearnOutput= new String[OutputArcNum];
+         m_sLearnOutputArc= new String[OutputArcNum];
          m_iLearnOutput= -1;
          for(i=0;i<OutputArcNum;i++)
          {
              m_cVNode = (XMVNode)NodeC45.GetOutElement(i,m_cGraph);
-             //m_iUniqueId=m_cVNode.GetUniqueId();
+             m_iUniqueId=m_cVNode.GetUniqueId();
              String tempString = new String(m_cVNode.GetName());
-             //tempString = "arc"+m_iUniqueId;
-             //String tempString = new String("arc"+m_iUniqueId);
              m_sLearnOutput[i]=new String(tempString);
+             m_sLearnOutputArc[i]="arc"+m_iUniqueId;
          }
 
-         old_m_sSelectedLearnOutput = new String(m_sLearnOutput[0]);
+         old_m_sSelectedLearnOutput = new String(m_sLearnOutputArc[0]);
          m_iLearnOutput=1;
       }
 
@@ -1568,49 +1549,51 @@ void jButton_ok_mouseClicked(MouseEvent e)
       XMGraph m_cGraph=NodeC45.GetXMGraph();
       InputArcNum=NodeC45.GetInCount(m_cGraph);
 
+      // 표시 이름 옆에 같은 순서로 arc 이름을 채우고, 저장된 값은 arc 이름으로 찾습니다(SPEC-20261224-model-node-defects REQ-1, REQ-2).
       if(InputArcNum<=0)
       {
           m_sTestData= new String[1];
+          m_sTestDataArc= new String[1];
           m_sTestData[0]= new String(NOINPUTDATA);
+          m_sTestDataArc[0]= new String(NOINPUTDATA);
           m_iTestData=1;
       }
       else if(ParameterSetting)
       {
          m_sTestData= new String[InputArcNum];
+         m_sTestDataArc= new String[InputArcNum];
          m_iTestData= -1;
          for(i=0;i<InputArcNum;i++)
          {
              m_cVNode = (XMVNode)NodeC45.GetInElement(i,m_cGraph);
-             //m_iUniqueId=m_cVNode.GetUniqueId();
+             m_iUniqueId=m_cVNode.GetUniqueId();
              String tempString = new String(m_cVNode.GetName());
-             //tempString = "arc"+m_iUniqueId;
-
-             //String tempString = new String("arc"+m_iUniqueId);
              m_sTestData[i]=new String(tempString);
-             if(old_m_sSelectedTestData.equals(m_sTestData[i]))m_iTestData=i;
+             m_sTestDataArc[i]="arc"+m_iUniqueId;
+             if(old_m_sSelectedTestData.equals(m_sTestDataArc[i]))m_iTestData=i;
 
         }
         if(m_iTestData<0)
         {
-          old_m_sSelectedTestData = new String(m_sTestData[0]);
+          // 저장된 arc가 지금 연결돼 있지 않아도 변경 판단 기준은 저장값 그대로 둡니다(SPEC-20261224-model-node-defects REQ-11).
           m_iTestData=1;
         }
       }
       else
       {
          m_sTestData= new String[InputArcNum];
+         m_sTestDataArc= new String[InputArcNum];
          m_iTestData= -1;
          for(i=0;i<InputArcNum;i++)
          {
              m_cVNode = (XMVNode)NodeC45.GetInElement(i,m_cGraph);
-             //m_iUniqueId=m_cVNode.GetUniqueId();
+             m_iUniqueId=m_cVNode.GetUniqueId();
              String tempString = new String(m_cVNode.GetName());
-             //tempString = "arc"+m_iUniqueId;
-
              m_sTestData[i]=new String(tempString);
+             m_sTestDataArc[i]="arc"+m_iUniqueId;
          }
 
-         old_m_sSelectedTestData = new String(m_sTestData[0]);
+         old_m_sSelectedTestData = new String(m_sTestDataArc[0]);
          m_iTestData=1;
       }
   }
@@ -1623,45 +1606,50 @@ void jButton_ok_mouseClicked(MouseEvent e)
       XMGraph m_cGraph=NodeC45.GetXMGraph();
       OutputArcNum=NodeC45.GetOutCount(m_cGraph);
 
+      // 표시 이름 옆에 같은 순서로 arc 이름을 채우고, 저장된 값은 arc 이름으로 찾습니다(SPEC-20261224-model-node-defects REQ-1, REQ-2).
       if(OutputArcNum<=0)
       {
           m_sTestOutput= new String[1];
+          m_sTestOutputArc= new String[1];
           m_sTestOutput[0]= new String(NOOUTPUTDATA);
+          m_sTestOutputArc[0]= new String(NOOUTPUTDATA);
           m_iTestOutput=1;
       }
       else if(ParameterSetting)
       {
          m_sTestOutput= new String[OutputArcNum];
+         m_sTestOutputArc= new String[OutputArcNum];
          m_iTestOutput= -1;
          for(i=0;i<OutputArcNum;i++)
          {
              m_cVNode = (XMVNode)NodeC45.GetOutElement(i,m_cGraph);
-             //m_iUniqueId=m_cVNode.GetUniqueId();
+             m_iUniqueId=m_cVNode.GetUniqueId();
              String tempString = new String(m_cVNode.GetName());
-             //tempString = "arc"+m_iUniqueId;
              m_sTestOutput[i]=new String(tempString);
-             if(old_m_sSelectedTestOutput.equals(m_sTestOutput[i]))m_iTestOutput=i;
+             m_sTestOutputArc[i]="arc"+m_iUniqueId;
+             if(old_m_sSelectedTestOutput.equals(m_sTestOutputArc[i]))m_iTestOutput=i;
 
         }
         if(m_iTestOutput<0)
         {
-          old_m_sSelectedTestOutput = new String(m_sTestOutput[0]);
+          // 저장된 arc가 지금 연결돼 있지 않아도 변경 판단 기준은 저장값 그대로 둡니다(SPEC-20261224-model-node-defects REQ-11).
           m_iTestOutput=1;
         }
       }
       else
       {
          m_sTestOutput= new String[OutputArcNum];
+         m_sTestOutputArc= new String[OutputArcNum];
          for(i=0;i<OutputArcNum;i++)
          {
              m_cVNode = (XMVNode)NodeC45.GetOutElement(i,m_cGraph);
              m_iUniqueId=m_cVNode.GetUniqueId();
              String tempString = new String(m_cVNode.GetName());
-             //tempString = "arc"+m_iUniqueId;
              m_sTestOutput[i]=new String(tempString);
+             m_sTestOutputArc[i]="arc"+m_iUniqueId;
          }
 
-         old_m_sSelectedTestOutput = new String(m_sTestOutput[0]);
+         old_m_sSelectedTestOutput = new String(m_sTestOutputArc[0]);
          m_iTestOutput=1;
       }
   }
@@ -1960,7 +1948,8 @@ void jButton_ok_mouseClicked(MouseEvent e)
      m_iLearnData=jComboBox_LearnInput.getSelectedIndex();
      TempData = (String)jComboBox_LearnInput.getItemAt(m_iLearnData);
      System.out.println("TempData="+TempData);
-	 temp_m_sSelectedLearnData = DataArcName(true,TempData);
+	 // 표시 이름이 같은 입력 노드도 위치로 구분합니다(SPEC-20261224-model-node-defects D-1).
+	 temp_m_sSelectedLearnData = arcAt(m_sLearnDataArc,m_iLearnData);
 	 System.out.println("temp_m_sSelectedLearnData="+temp_m_sSelectedLearnData);
 
 	 //temp_m_sSelectedLearnData=(String)jComboBox_LearnInput.getItemAt(m_iLearnData);

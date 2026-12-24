@@ -256,8 +256,24 @@ public void MakeResultTable()
       OutputTableSaver.createC45OutputTable();
 //      System.out.println("MakeResultTable in  #10");
       OutputTableSaver.close();
+      writeResultRowCount();
 //      System.out.println("MakeResultTable in  #11");
 //      readData();
+}
+
+// 결과 arc 메타의 NUMBER_OF_ROWS를 이번 실행에서 쓴 행 수로 다시 씁니다(SPEC-20261224-model-node-defects REQ-8, D-7).
+// CXMC45OutputTableSaver는 입력 arc 메타의 NUMBER_OF_ROWS만큼 행을 쓰므로 그 값을 옮깁니다. 클라이언트는 파일 노드를
+// Run하기 전이면 머리 줄을 센 임시 행 수를 결과 메타에 넣어 두고, 그 값이 남으면 CXMDataQuerier가 행을 뒤섞습니다.
+void writeResultRowCount()
+{
+    CXMMetaDataReader inputMeta = new CXMMetaDataReader();
+    inputMeta.setFileStatus(m_sProjectName, m_sArcName);
+    String rows = inputMeta.getProfile("NUMBER_OF_ROWS");
+    inputMeta.close();
+    CXMMetaDataSaver resultMeta = new CXMMetaDataSaver();
+    resultMeta.setFileStatus(m_sProjectName, m_sOutputArcName);
+    resultMeta.setProfile("NUMBER_OF_ROWS", rows);
+    resultMeta.close();
 }
 
 void readData()
