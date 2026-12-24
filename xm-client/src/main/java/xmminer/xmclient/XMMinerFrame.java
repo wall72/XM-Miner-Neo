@@ -2191,9 +2191,24 @@ public class XMMinerFrame extends JFrame{
     }
   }
 
+  // SPEC-20261224-linux-popup-menu REQ-1: 마우스를 놓을 때 오른쪽 클릭 메뉴를 띄울지 정합니다.
+  static boolean isPopupRelease(MouseEvent e)
+  {
+    return e.isPopupTrigger();
+  }
+
+  // SPEC-20261224-linux-popup-menu REQ-3: 누를 때 시작한 끌기·연결 상태를 끝냅니다(왼쪽 버튼을 놓을 때와 같은 값).
+  void endGraphClick()
+  {
+    m_drawAction = XMDRAWACTION_SELECT;
+    graphPanel.setCursor(Cursor.getDefaultCursor());
+    m_bClickDown = false;
+    m_bRoamFirst = false;
+  }
+
   void graphPanel_mouseReleased(MouseEvent e)
   {
-    if (e.isPopupTrigger())
+    if (isPopupRelease(e))
     {
       JPopupMenu popupMenu;
       if (m_clickNode != null)
@@ -2286,10 +2301,7 @@ public class XMMinerFrame extends JFrame{
       default:
 	break;
       }
-      m_drawAction = XMDRAWACTION_SELECT;
-      graphPanel.setCursor(Cursor.getDefaultCursor());
-      m_bClickDown = false;
-      m_bRoamFirst = false;
+      endGraphClick();
       //DisplayMousePosition();
     }
   }
