@@ -22,9 +22,13 @@ import xmminer.xmapi.RunStates;
 // XmRemote를 이 서버에 붙이고, 받은 경로를 적어 둡니다.
 final class FakeDNodeServer implements AutoCloseable {
 
+    // OPEN_REJECTED는 file-status만 거절하고, NO_META는 file-status가 1(메타 없음)입니다. 나머지는 DONE과 같습니다.
     enum Outcome {
-        DONE, FAILED, ACTIVE, CLOSE_FAILS, BUSY
+        DONE, FAILED, ACTIVE, CLOSE_FAILS, BUSY, OPEN_REJECTED, NO_META
     }
+
+    // selected-index 요청의 본문입니다. 받은 순서대로 적습니다.
+    final List<String> selectedIndexBodies = new CopyOnWriteArrayList<>();
 
     // 테스트 전용 센티널 토큰(실제 토큰이 아님).
     private static final String TOKEN = Base64.getUrlEncoder().withoutPadding()
@@ -37,10 +41,13 @@ final class FakeDNodeServer implements AutoCloseable {
         String columnList = "[" + String.join(",", Collections.nCopies(columns, "\"c\"")) + "]";
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.createContext("/", ex -> {
-            ex.getRequestBody().readAllBytes();
+            String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             String p = ex.getRequestURI().getPath();
             if (!p.equals(ApiPaths.SESSIONS)) {
                 paths.add(p);
+            }
+            if (p.endsWith("/" + ApiPaths.SELECTED_INDEX)) {
+                selectedIndexBodies.add(body);
             }
             String method = p.substring(p.lastIndexOf('/') + 1);
             if (p.equals(ApiPaths.SESSIONS)) {
@@ -49,8 +56,12 @@ final class FakeDNodeServer implements AutoCloseable {
                 reply(ex, 201, "{\"handle\":\"HHHHHHHHHHHHHHHHHHHHHH\",\"result\":0}");
             } else if (outcome == Outcome.BUSY) {
                 reply(ex, 409, "{\"code\":\"" + ErrorCodes.BUSY + "\",\"message\":\"Server is busy.\"}");
+            } else if (method.equals(ApiPaths.FILE_STATUS) && outcome == Outcome.OPEN_REJECTED) {
+                reply(ex, 409, "{\"code\":\"" + ErrorCodes.BUSY + "\",\"message\":\"Server is busy.\"}");
             } else if (method.equals(ApiPaths.FILE_STATUS)) {
-                reply(ex, 200, "{\"value\":0}");
+                reply(ex, 200, "{\"value\":" + (outcome == Outcome.NO_META ? 1 : 0) + "}");
+            } else if (method.equals(ApiPaths.NUM_TO_PER) || method.equals(ApiPaths.K_VALUE)) {
+                reply(ex, 200, "{\"value\":1}");
             } else if (method.equals(ApiPaths.COLUMN_LIST)) {
                 reply(ex, 200, "{\"value\":" + columnList + "}");
             } else if (method.equals(ApiPaths.TOTAL_ROWS)) {
