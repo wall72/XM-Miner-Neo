@@ -105,3 +105,20 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 - Q4: 지금 판으로 저장한 프로젝트 파일이 계속 열려야 할까? → A: 호환 불필요 (Recommended)
 - Q5: 레거시는 계산 옵션 배열 하나를 함께 써서 모든 열에 마지막 선택을 적용한다. REST는 열마다 적용해 REQ-12와 다르다. 어느 쪽으로 할까? → A: 열마다 적용 (Recommended)
 - Q6: 열별 적용 뒤 최빈값을 끈 문자열 열에 앞 열의 최빈값이 저장된다(감사 B-1). 어떻게 할까? → A: 레거시 한 줄 수정 (Recommended)
+
+## Result
+
+- 구현 head `92b5bb0`(base `7ec7497`). 커밋: 골격 35c5e1e, 레드 15693d0, 구현 836db1c·4931a69·302b15d·58cd8a6·0b1abee·035968c, 감사 후속 40bbb15(레드)·8a93ab8, ee0d477, 41cb41e(레드)·b8f1d7d, 43335a3·92b5bb0. `0b1abee`는 단독으로 컴파일되지 않고 `035968c`에서 고쳐진다.
+- 레드 증거: 15693d0에서 서버 15개 중 14개, 클라이언트 22개 중 19개 실패. 40bbb15는 최빈값 누수(`"Private"`)로, 41cb41e는 3개 중 3개가 실패.
+- 검사(92b5bb0): `build --rerun-tasks` exit 0(테스트 524개, 실패·건너뜀 0), AC-6 0줄, AC-7 금지 경로 diff 0·`CXMCalculater.java` numstat `1 0`·직렬화 grep 일치 없음·배포본 `timeout 15` → 124, `git diff --check` 0, `moai trailer-check` ok.
+- 변이(구현 단계): 이름 검증, 열·질의 검사, 블로킹 실행, 실패 시 성공 반환, 대화상자 실패 처리, 옵션 공유를 넣은 뮤턴트가 모두 잡힘. `checkColumnTypes`·`checkOptions`와 질의 블로킹 뮤턴트는 넣지 않음.
+- 감사: 전체 7ec7497..0da2746에서 B-1(최빈값 누수)과 비차단 N-1~N-6, B-1·N-2 수정 뒤 델타 0da2746..92b5bb0 차단 없음.
+- AC-8 화면 확인(92b5bb0 배포본, 샘플을 넣은 앱 홈): 사용자 답 1~6 모두 pass. 항목은 (1) 열 선택 저장과 Run, (2) 열별 계산 통계, (3) 질의 조회·페이지·필터링값, (4) 삭제·저장과 이어지는 계산, (5) Cancel·창 X와 설정 유지, (6) 종료.
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
