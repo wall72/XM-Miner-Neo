@@ -42,13 +42,18 @@ final class FakeQueryNodeServer implements AutoCloseable {
             ApiPaths.STOP_RUNNING);
 
     final List<String> paths = new CopyOnWriteArrayList<>();
+    // 계산 옵션 요청의 본문입니다. 받은 순서대로 적습니다.
+    final List<String> optionBodies = new CopyOnWriteArrayList<>();
     private final HttpServer server;
 
     FakeQueryNodeServer(Outcome outcome) throws IOException {
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.createContext("/", ex -> {
-            ex.getRequestBody().readAllBytes();
+            String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             String p = ex.getRequestURI().getPath();
+            if (p.endsWith("/" + ApiPaths.CAL_OPTION_LIST)) {
+                optionBodies.add(body);
+            }
             if (p.equals(ApiPaths.SESSIONS)) {
                 reply(ex, 201, "{\"id\":\"SSSSSSSSSSSSSSSSSSSSSS\"}");
                 return;

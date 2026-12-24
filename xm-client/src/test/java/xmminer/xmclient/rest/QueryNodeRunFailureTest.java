@@ -280,6 +280,34 @@ class QueryNodeRunFailureTest {
         }
     }
 
+    // D-4: 대화상자는 배열 하나를 고쳐 쓰지만 서버에는 열마다 고른 값이 갑니다.
+    @Test
+    void calculateDialogSendsEachColumnItsOwnOptions(@TempDir Path dir) throws IOException {
+        try (TestHome home = new TestHome(dir)) {
+            prepare(home);
+            startFake(FakeQueryNodeServer.Outcome.DONE);
+            CalculateDialog d = calculateDialog();
+            Hashtable<String, boolean[]> columns = new Hashtable<>();
+            columns.put("\"age\"", new boolean[] {true, false, true, false, false});
+            columns.put("\"job\"", new boolean[] {false, false, false, true, true});
+            set(d, XMDialogDNodeCalculate.class, "column_h", columns);
+            Hashtable<String, String> types = new Hashtable<>();
+            types.put("\"age\"", "INTEGER");
+            types.put("\"job\"", "STRING");
+            set(d, XMDialogDNodeCalculate.class, "type_h", types);
+            assertDoesNotThrow(() -> QueryNodeFields.invoke(d, XMDialogDNodeCalculate.class,
+                    "jButton1_actionPerformed", ActionEvent.class));
+            Map<String, List<Integer>> sent = new java.util.HashMap<>();
+            for (String body : fake.optionBodies) {
+                xmminer.xmapi.CalOptionRequest r = tools.jackson.databind.json.JsonMapper.builder().build()
+                        .readValue(body, xmminer.xmapi.CalOptionRequest.class);
+                sent.put(r.column(), java.util.Arrays.stream(r.option()).boxed().toList());
+            }
+            assertEquals(2, fake.optionBodies.size());
+            assertEquals(Map.of("\"age\"", List.of(1, 0, 1, 0, 0), "\"job\"", List.of(0, 0, 0, 1, 1)), sent);
+        }
+    }
+
     private static DataQueryDialog dataQueryDialog() {
         Object server = dataQueryServer();
         DataQueryDialog d = QueryNodeFields.withoutConstructor(DataQueryDialog.class);
