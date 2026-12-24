@@ -168,7 +168,6 @@ System.out.println("d12");
       try
       {
           sc.setFileStatus(project_name,previous_arc);
-          setInitStatus();
       }
       // 거절된 프록시에는 이전에 연 상태가 남아 있을 수 있어, 저장하면 메타를 덮어씁니다.
       catch (RuntimeException e)
@@ -176,6 +175,7 @@ System.out.println("d12");
           meta_status = -1;
           throw e;
       }
+      setInitStatus();
   }
 
   private void jbInit() throws Exception {

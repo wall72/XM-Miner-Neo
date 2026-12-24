@@ -200,20 +200,21 @@ public class XMDialogDNodeSampling extends JDialog
       try
       {
           meta_status = sds.setFileStatus(cds.project_name,previous_arc,next_arc,"edit");
-          setInitStatus();
-          if (meta_status!=0)
-          {
-              return;
-          }
-          getSamplingObjectStatus();
-          save_action();
       }
-      // 거절된 프록시에는 이전에 연 상태가 남아 있을 수 있어, 저장하면 메타를 덮어씁니다.
+      // 거절된 프록시에는 이전에 연 상태가 남아 있을 수 있어, 저장하면 메타를 덮어씁니다. 연 뒤의 조회 실패(새 노드의
+      // calKValue(0) 등)는 여기서 다루지 않습니다. 확인으로 저장할 수 있어야 합니다.
       catch (RuntimeException e)
       {
           meta_status = -1;
           throw e;
       }
+      setInitStatus();
+      if (meta_status!=0)
+      {
+          return;
+      }
+      getSamplingObjectStatus();
+      save_action();
   }
 ///////////////////////////////////////////////////////////////////////////////////
 
