@@ -21,10 +21,14 @@ final class DNodePolicy {
 
     // 프로젝트 이름과 모든 arc 이름이 앱 홈의 사용자 폴더 안 한 경로 조각이어야 하고, job은 edit·run입니다.
     static void checkStatus(String projectName, String job, String... arcs) {
+        checkNames(projectName, arcs);
+        require(EDIT.equals(job) || RUN.equals(job));
+    }
+
+    static void checkNames(String projectName, String... arcs) {
         for (String arc : arcs) {
             ProjectNamePolicy.check(projectName, arc);
         }
-        require(EDIT.equals(job) || RUN.equals(job));
     }
 
     // 0은 허용합니다: 대화상자의 Cancel이 아직 정하지 않은 값 0을 그대로 저장합니다(D-3).
