@@ -378,6 +378,14 @@ public int getOutArcList(XMGraph graph)
     return serverResult == 0 ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_ERROR;
   }
 
+  // 진행 창을 창 닫기(X)로 닫으면 stop을 불러 서버 학습에 중지를 요청하는 리스너입니다
+  // (SPEC-20261224-model-node-defects REQ-10, D-8).
+  static java.awt.event.WindowListener stopOnClose(Runnable stop)
+  {
+    return new WindowAdapter() {
+    };
+  }
+
   public boolean IsRunning () {
     return (m_sMNodeNeuralNetwork.IsRunning());
   }

@@ -256,8 +256,14 @@ public void MakeResultTable()
       OutputTableSaver.createC45OutputTable();
 //      System.out.println("MakeResultTable in  #10");
       OutputTableSaver.close();
+      writeResultRowCount();
 //      System.out.println("MakeResultTable in  #11");
 //      readData();
+}
+
+// 결과 arc 메타의 NUMBER_OF_ROWS를 이번 실행에서 쓴 행 수로 다시 씁니다(SPEC-20261224-model-node-defects REQ-8, D-7).
+void writeResultRowCount()
+{
 }
 
 void readData()

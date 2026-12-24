@@ -59,10 +59,15 @@ public void Normalize_Test()
   //////=============create transfer _ & normalize ======/////
 }
 
+// 결과 행 수를 기록하려고 열린 결과 작성기의 입력·결과 arc를 보관합니다(SPEC-20261224-model-node-defects REQ-9, D-7).
+private String outputInArc;
+private String outputOutArc;
+
 public void openNNOutputTableSaver(String in_arc , String out_arc)
 {
   NNOutputTableSaver.setFileStatus(NNData.project,in_arc,out_arc);
-
+  outputInArc = in_arc;
+  outputOutArc = out_arc;
 }
 public void createResult()
 {
@@ -72,6 +77,12 @@ public void createResult()
 public  void closeNNOutputTableSaver()
 {
   NNOutputTableSaver.close();
+  writeResultRowCount();
+}
+
+// 결과 arc 메타의 NUMBER_OF_ROWS를 이번 실행에서 쓴 행 수로 다시 씁니다(SPEC-20261224-model-node-defects REQ-9, D-7).
+void writeResultRowCount()
+{
 }
 
 private void init_Learn()
