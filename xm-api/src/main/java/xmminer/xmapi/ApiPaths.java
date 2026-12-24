@@ -115,6 +115,14 @@ public final class ApiPaths {
     public static final String PROJECT_NAME = "project-name";
     public static final String TSS_VALUE = "tss-value";
 
+    // C4.5 모델 노드 핸들 종류와 메서드 경로 조각(SPEC-20261224-rest-mnode-c45 REQ-1~REQ-12).
+    // run·run-status·stop-running·pb-*는 위의 조각을 함께 씁니다.
+    public static final String C45S = "c45s";
+    public static final String META_READ = "meta-read";
+    public static final String META_WRITE = "meta-write";
+    public static final String METHOD_STATUS = "method-status";
+    public static final String TREE = "tree";
+
     private ApiPaths() {
     }
 

@@ -11,6 +11,7 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmlib.XMBCORBAFTable;
@@ -84,8 +85,19 @@ public class TestLegacyFactory extends LegacyFactory {
         return s == null ? super.newNeuralNetwork() : s.get();
     }
 
+    // C4.5 모델 노드(SPEC-20261224-rest-mnode-c45 AC-1~AC-3).
+    static volatile Supplier<XMBMNodeC45> c45s;
+
+    @Override
+    public XMBMNodeC45 newC45() {
+        CREATED.incrementAndGet();
+        Supplier<XMBMNodeC45> s = c45s;
+        return s == null ? super.newC45() : s.get();
+    }
+
     static void reset() {
         CREATED.set(0);
+        c45s = null;
         neuralNetworks = null;
         columnSelects = null;
         calculates = null;

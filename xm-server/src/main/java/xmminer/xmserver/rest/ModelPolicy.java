@@ -2,6 +2,7 @@ package xmminer.xmserver.rest;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Set;
 
 import xmminer.xmlib.xmtable.CXMMetaDataReader;
 
@@ -61,6 +62,114 @@ final class ModelPolicy {
             }
         } finally {
             meta.close();
+        }
+    }
+
+    // C4.5 메타 값에서 arc 이름을 담는 키입니다(SPEC-20261224-rest-mnode-c45 REQ-4).
+    private static final Set<String> C45_ARC_KEYS = Set.of("LEARNDATA", "TESTDATA", "LEARNRESULT", "TESTRESULT",
+            "LEARNED_ARCNAME", "DATA_FILE", "ROW_INDEX");
+
+    // 레거시 METHODSTATUS의 학습 결과 값입니다(XMBMNodeC45의 XMC45_TREE_LEARN, XMC45_RULE_LEARN).
+    private static final int TREE_LEARNED = 0x11;
+    private static final int RULE_LEARNED = 0x21;
+
+    // C4.5 메타에 쓰는 값 하나입니다. 값은 null과 제어 문자를 막고, arc 이름 키는 이름도 검사합니다.
+    static void checkC45Value(String project, String key, String value) {
+        DNodePolicy.require(value != null && value.chars().noneMatch(Character::isISOControl));
+        if (C45_ARC_KEYS.contains(key)) {
+            ProjectNamePolicy.check(project, value);
+        }
+    }
+
+    // 모델 이름은 그 자체가 한 경로 조각이어야 하고, 매개변수 메타의 경로가 앱 홈 안이어야 합니다.
+    static void checkModelName(String project, String model) {
+        if (!ProjectNamePolicy.isSegment(model)) {
+            throw new InvalidNameException();
+        }
+        ProjectNamePolicy.check(project, model + "_par");
+    }
+
+    // 저장된 METHODSTATUS를 읽을 수 있는지 봅니다. 레거시는 파일이나 값이 없으면 예외를 냅니다.
+    static void checkC45Status(String project, String model) {
+        CXMMetaDataReader meta = open(project, model + "_par");
+        try {
+            number(required(meta, "METHODSTATUS"), Integer.MIN_VALUE, Integer.MAX_VALUE);
+        } finally {
+            meta.close();
+        }
+    }
+
+    // 트리 보기가 읽는 메타의 arc 이름과 트리 파일을 봅니다.
+    static void checkC45Tree(String project, String model) {
+        CXMMetaDataReader meta = open(project, model + "_par");
+        try {
+            arc(meta, project, "LEARNDATA");
+            arc(meta, project, "LEARNRESULT");
+        } finally {
+            meta.close();
+        }
+        DNodePolicy.require(Files.isRegularFile(dataFile(project, model + ".tree")));
+    }
+
+    // C4.5 실행이 읽는 저장 값입니다(SPEC-20261224-rest-mnode-c45 REQ-8, D-3). 실행 작업 스레드에서 부르면 FAILED가 됩니다.
+    // @cc:careful 키는 레거시 XMBMNodeC45.ReadParameter, XMCData.ReadParameter_Data, XMCTreeGen·XMCGenRules의
+    // ReadParameter가 읽는 값을 따릅니다. 그 코드를 바꾸면 여기도 함께 봅니다.
+    static void checkC45Run(String project, String model) {
+        CXMMetaDataReader meta = open(project, model + "_par");
+        try {
+            DNodePolicy.require(ProjectNamePolicy.userPath().equals(required(meta, "PROJECT_PASS")));
+            for (String key : new String[] {"SUBSET", "GAINRATIO", "SIGTEST", "COLUMN_LIST", "COLUMN_TYPE"}) {
+                required(meta, key);
+            }
+            boolean tree = "true".equals(required(meta, "TREEGEN"));
+            boolean learn = "true".equals(required(meta, "METHODLEARN"));
+            boolean test = "true".equals(required(meta, "METHODTEST"));
+            String learnData = arc(meta, project, "LEARNDATA");
+            String testData = arc(meta, project, "TESTDATA");
+            arc(meta, project, "LEARNRESULT");
+            arc(meta, project, "TESTRESULT");
+            int status = number(required(meta, "METHODSTATUS"), Integer.MIN_VALUE, Integer.MAX_VALUE);
+            number(required(meta, "MINOBS"), 1, Integer.MAX_VALUE);
+            number(required(meta, "REDUNDANCY"), 1, Integer.MAX_VALUE);
+            DNodePolicy.require(within(required(meta, "CF"), Double.MIN_VALUE, 1));
+            DNodePolicy.require(within(required(meta, "SIGTHRESH"), 0, 1));
+            if (learn) {
+                checkRows(project, learnData);
+            }
+            if (test) {
+                checkRows(project, testData);
+            }
+            // 테스트만 하면 그 방식의 학습 결과가 있어야 합니다. 없으면 레거시는 아무것도 하지 않고 성공을 돌려줍니다.
+            if (test && !learn) {
+                DNodePolicy.require(status >= (tree ? TREE_LEARNED : RULE_LEARNED));
+                DNodePolicy.require(Files.isRegularFile(dataFile(project, model + (tree ? ".tree" : ".rule"))));
+                arc(meta, project, "LEARNED_ARCNAME");
+            }
+        } finally {
+            meta.close();
+        }
+    }
+
+    private static void checkRows(String project, String arcName) {
+        CXMMetaDataReader data = open(project, arcName);
+        try {
+            number(required(data, "NUMBER_OF_ROWS"), 0, Integer.MAX_VALUE);
+        } finally {
+            data.close();
+        }
+    }
+
+    private static Path dataFile(String project, String file) {
+        return ProjectNamePolicy.userRoot().resolve(project).resolve("data").resolve(file);
+    }
+
+    // NaN은 두 비교가 모두 거짓이라 거절됩니다.
+    private static boolean within(String text, double min, double max) {
+        try {
+            double d = Double.parseDouble(text);
+            return d >= min && d <= max;
+        } catch (NumberFormatException e) {
+            return false;
         }
     }
 

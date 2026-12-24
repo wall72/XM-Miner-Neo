@@ -189,7 +189,8 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   // CORBA
   // qorwrk modify
   //transient public xmminer.xmvbj.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45 m_sXMMNodeC45= null;
-  transient public xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45 m_sXMMNodeC45= null;
+  // 서버 객체의 REST 프록시입니다(SPEC-20261224-rest-mnode-c45 REQ-1, REQ-12). 노드, 속성 창, 팝업, 실행·진행 스레드가 함께 씁니다.
+  transient public xmminer.xmclient.rest.RemoteMNodeC45 m_sXMMNodeC45= null;
 
 
   // Need Implement
@@ -201,7 +202,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
       // Get the manager Id
       // Locate an account manager. Give the full POA name and the servant ID.
       // m_sXMMNodeC45 = xmminer.xmvbj.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45Helper.bind(XMMiner.m_orb, "/xmminer_poa", "XMMNodeC45".getBytes());
-         m_sXMMNodeC45 = new xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45();
+         m_sXMMNodeC45 = new xmminer.xmclient.rest.RemoteMNodeC45();
          
     }
 	
@@ -289,25 +290,26 @@ public class XMMNodeC45 extends XMMNode implements Serializable
       JOptionPane.showMessageDialog(frame, "Cannot get the schema of " + errNode.GetName() + ".");
       return(XMGESTAT_EDIT_NOCHANGE);
     }
+    // 저장하지 않으면 노드 값을 되돌립니다(SPEC-20261224-rest-mnode-c45 REQ-10).
+    boolean previousChange = m_bMethodSettingChaneg;
+    String previousProject = m_sProjectName;
+    String previousPass = m_sProjectPass;
+    XMGraph previousGraph = m_cGraph;
     m_bMethodSettingChaneg=false;
     m_sProjectName =new String(graph.GetProjectName());
 	m_sProjectPass =new String(graph.GetDirectory());
     SetCORBA();
     System.out.println("XMGraphElement.Edit_ParameterSetting   " + m_bParameterSetting);
     m_cGraph=graph;
-    
-    XMMNodeC45DLG m_pardlg =new XMMNodeC45DLG(frame,"Decision Tree - C45 V1.0",false,this);
-    m_pardlg.setSize(atLeastLegacyDialogSize(m_pardlg.getSize()));
-    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    Dimension dialogSize = m_pardlg.getSize();
-    if (dialogSize.height > screenSize.height)
-      dialogSize.height = screenSize.height;
-    if (dialogSize.width > screenSize.width)
-      dialogSize.width = screenSize.width;
-    m_pardlg.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
-    m_pardlg.setModal(true);
-    
-    m_pardlg.show();
+
+    if (!showSettings(frame))
+    {
+      m_bMethodSettingChaneg = previousChange;
+      m_sProjectName = previousProject;
+      m_sProjectPass = previousPass;
+      m_cGraph = previousGraph;
+      return XMGESTAT_EDIT_NOCHANGE;
+    }
 
 	//System.out.println("XMGraphElement.Edit");
     //if(ParameterSetting)
@@ -319,6 +321,31 @@ public class XMMNodeC45 extends XMMNode implements Serializable
     else  return XMGESTAT_EDIT_NOCHANGE;
   }
 
+  // 속성 창을 띄우고, 설정을 저장했는지 돌려줍니다.
+  // protected: headless 테스트가 창 없이 덮어씁니다(SPEC-20261224-rest-mnode-c45 AC-5).
+  protected boolean showSettings(JFrame frame)
+  {
+    XMMNodeC45DLG m_pardlg =new XMMNodeC45DLG(frame,"Decision Tree - C45 V1.0",false,this);
+    if (m_pardlg.isOpenRejected())
+    {
+      m_pardlg.dispose();
+      connectionNotice.accept(frame, "Cannot read the node settings from the server.");
+      return false;
+    }
+    m_pardlg.setSize(atLeastLegacyDialogSize(m_pardlg.getSize()));
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension dialogSize = m_pardlg.getSize();
+    if (dialogSize.height > screenSize.height)
+      dialogSize.height = screenSize.height;
+    if (dialogSize.width > screenSize.width)
+      dialogSize.width = screenSize.width;
+    m_pardlg.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    m_pardlg.setModal(true);
+    
+    m_pardlg.show();
+    return m_pardlg.isSaved();
+  }
+
 
   // Run
   transient Thread m_threadRun = null;
@@ -326,6 +353,8 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   JDialog m_dialog;
   int m_pbMin=1;
   int m_pbMax;
+  // 마지막 실행의 서버 결과입니다. 0이 아니면 실패입니다(SPEC-20261224-rest-mnode-c45 REQ-9).
+  transient volatile int m_serverResult;
 
   // Need Implement
   public JDialog CreateDialog(JFrame frame)
@@ -337,9 +366,12 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   // Need Implement
   public class ThreadProgress implements Runnable
   {
+    // 지난 실행의 진행 스레드가 다음 실행의 창을 닫지 않게, 시작할 때의 실행 스레드와 창을 씁니다.
     public void run()
     {
-      JProgressBar progressBar = ((XMDialogGraphElement)m_dialog).jProgressBar1;
+      Thread worker = m_threadRun;
+      JDialog dialog = m_dialog;
+      JProgressBar progressBar = ((XMDialogGraphElement)dialog).jProgressBar1;
 
       int x = m_pbMin;
       int prevx = x;
@@ -356,10 +388,17 @@ public class XMMNodeC45 extends XMMNode implements Serializable
       progressBar.setMaximum(m_pbMax);
       progressBar.setValue(x);
 	  System.out.println("Prograss Dialog생성");
-      while (IsRunning())
+      // 서버 상태가 아니라 실행 스레드가 끝날 때까지 창을 둡니다. 진행 값을 못 읽어도 아래에서 쉽니다(REQ-9).
+      while (worker.isAlive())
       {
-	    x = m_sXMMNodeC45.GetPBValue();
-		System.out.println("X="+x);
+	    try
+	    {
+	      x = m_sXMMNodeC45.GetPBValue();
+	    }
+	    catch (xmminer.xmclient.rest.XmApiException e)
+	    {
+	      System.out.println("GetPBValue failed: " + e.code());
+	    }
 		if(x>50) x=50;
 		progressBar.setValue(x);
 		try
@@ -382,7 +421,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 	   prevx = x;
     }
 	  System.out.println("System is Stop");
-      m_dialog.dispose();
+      dialog.dispose();
     }
   }
 
@@ -391,24 +430,43 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   {
     public void run()
     {
-      m_sXMMNodeC45.Setm_sProjectName(m_sProjectName);
-      m_sXMMNodeC45.Setms_modelname(ms_modelname);
-      m_sXMMNodeC45.Run();
+      try
+      {
+        m_sXMMNodeC45.Setm_sProjectName(m_sProjectName);
+        m_sXMMNodeC45.Setms_modelname(ms_modelname);
+        m_serverResult = m_sXMMNodeC45.Run();
+      }
+      catch (xmminer.xmclient.rest.XmApiException e)
+      {
+        System.out.println("Run failed: " + e.code());
+      }
     }
   }
 
   // Need Implement
   public boolean IsRunning ()
   {
-    boolean mm= m_sXMMNodeC45.IsRunning();
-	System.out.println("IsRunning="+mm);
-	return(m_sXMMNodeC45.IsRunning());
+    try
+    {
+      return m_sXMMNodeC45.IsRunning();
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      return false;
+    }
   }
 
   // Need Implement
   public void StopRunning ()
   {
-    m_sXMMNodeC45.StopRunning();
+    try
+    {
+      m_sXMMNodeC45.StopRunning();
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      System.out.println("StopRunning failed: " + e.code());
+    }
   }
 
   // Need Implement
@@ -420,39 +478,68 @@ public class XMMNodeC45 extends XMMNode implements Serializable
     //FileUp(ms_modelname);
     
     
-	m_dialog = CreateDialog(frame);//, m_sXNodeDB);
-    m_dialog.setSize(400, 120);
+    // 설정하지 않은 노드와 지난 실행이 아직 끝나지 않은 노드는 실행하지 않습니다(SPEC-20261224-rest-mnode-c45 D-2).
+    if (!m_bParameterSetting || m_sProjectName == null
+        || (m_threadRun != null && m_threadRun.isAlive()))
+    {
+      return XMGESTAT_RUN_NORUN;
+    }
+
+	m_dialog = openProgressDialog(frame);
+
+    // GraphElement Server
+    SetCORBA();
+    m_serverResult = -1;
+    m_pbMin = 1;
+    m_pbMax = 50;
+    try
+    {
+      m_pbMin = m_sXMMNodeC45.GetPBMin();
+      m_pbMax = m_sXMMNodeC45.GetPBMax();
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      System.out.println("Progress range failed: " + e.code());
+    }
+    System.out.println("m_pbMin="+m_pbMin+" m_pbMax="+m_pbMax);
+    // Thread
+    Thread worker = new Thread(new ThreadRun());
+    m_threadRun = worker;
+    worker.start();
+    m_threadProgress = new Thread(new ThreadProgress());
+    m_threadProgress.start();
+
+    showProgressDialog(m_dialog);
+
+    // 진행 창을 닫아 실행이 끝나기 전에 돌아왔으면 결과를 알 수 없습니다.
+    if (worker.isAlive())
+    {
+      return XMGESTAT_RUN_NORUN;
+    }
+    return m_serverResult == 0 ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_ERROR;
+  }
+
+  // 진행 창을 만들고 크기와 위치를 정합니다. protected: headless 테스트가 창 없는 대역을 돌려줍니다(SPEC-20261224-rest-mnode-c45 AC-4).
+  protected JDialog openProgressDialog(JFrame frame)
+  {
+	JDialog dialog = CreateDialog(frame);//, m_sXNodeDB);
+    dialog.setSize(400, 120);
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    Dimension dialogSize = m_dialog.getSize();
+    Dimension dialogSize = dialog.getSize();
     if (dialogSize.height > screenSize.height)
       dialogSize.height = screenSize.height;
     if (dialogSize.width > screenSize.width)
       dialogSize.width = screenSize.width;
-    m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
-
-    // GraphElement Server
-    SetCORBA();
-    m_pbMin = m_sXMMNodeC45.GetPBMin();
-    m_pbMax = m_sXMMNodeC45.GetPBMax();
-    System.out.println("m_pbMin="+m_pbMin+" m_pbMax="+m_pbMax);
-    // Thread
-    if (m_threadRun == null || !m_threadRun.isAlive())
-    {
-      m_threadRun = new Thread(new ThreadRun());
-      m_threadRun.start();
-    }
-    if (m_threadProgress == null || !m_threadProgress.isAlive())
-    {
-      m_threadProgress = new Thread(new ThreadProgress());
-      m_threadProgress.start();
-    }
-
-    m_dialog.show();
-
-	
-    return(0);
+    dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    return dialog;
   }
-	 
+
+  // 모달 진행 창을 띄웁니다. 사용자가 닫거나 진행 스레드가 dispose하면 돌아옵니다.
+  protected void showProgressDialog(JDialog dialog)
+  {
+    dialog.show();
+  }
+
   
 
 
@@ -464,8 +551,15 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 
   static final String TREE_READ_FAILED = "The decision tree could not be read.";
 
+  static final String RESULT_READ_FAILED = "Cannot read the model result from the server.";
+
+  // 팝업의 서버 조회가 실패하거나 거절됐을 때 안내를 띄우는 곳입니다(SPEC-20261224-rest-mnode-c45 REQ-10).
+  // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
+  public static java.util.function.BiConsumer<JFrame, String> serverNotice =
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Decision Tree", JOptionPane.WARNING_MESSAGE);
+
   // 서버 객체에서 트리 줄을 읽어 JTree 노드로 조립합니다. 조립 방식은 옛 Tree_JTree 그대로입니다(SPEC-20261224-legacy-progress-tree-ui REQ-5).
-  static DefaultMutableTreeNode buildDecisionTree(xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45 server,
+  static DefaultMutableTreeNode buildDecisionTree(xmminer.xmclient.rest.RemoteMNodeC45 server,
       String project, String model, String rootLabel)
   {
     // 팝업의 SetCORBA()는 이름이 빈 새 서버 객체를 만들 수 있으므로, 읽기 전에 이름을 넘깁니다.
@@ -484,7 +578,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
     ViewTreeNode[] nodes;
 	int counter = 0;
 
-    private void Tree_String(xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45 m_sXMMNodeC45){
+    private void Tree_String(xmminer.xmclient.rest.RemoteMNodeC45 m_sXMMNodeC45){
       int m_iTreeSize=0,i=0;
       m_iTreeSize = m_sXMMNodeC45.GetTreeSize();
       nodes = new ViewTreeNode[m_iTreeSize];
@@ -600,7 +694,9 @@ public class XMMNodeC45 extends XMMNode implements Serializable
          }
          catch (Exception exception)
          {
-           corbaTable = null;
+           exception.printStackTrace();
+           serverNotice.accept(m_frame, RESULT_READ_FAILED);
+           return;
          }
     corbaTable.Initialize(Attributes,50);
 
@@ -637,9 +733,12 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
     {
 
 	  SetCORBA();
+	  String list;
+	  try
+	  {
       switch(m_iStatus)
 	  {
-      
+
       case XMC45_TREE_LEARN:
 	       m_sXMMNodeC45.Read_setFileStatus(m_sProjectName,ms_modelname+"_TLearnC");
            break;
@@ -657,7 +756,14 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
 
     }
 	   
-	  String list=m_sXMMNodeC45.Read_getProfile("COLUMN_LIST");
+	  list=m_sXMMNodeC45.Read_getProfile("COLUMN_LIST");
+	  }
+	  catch (xmminer.xmclient.rest.XmApiException exception)
+	  {
+	    exception.printStackTrace();
+	    serverNotice.accept(m_frame, RESULT_READ_FAILED);
+	    return;
+	  }
 	  System.out.println("list="+list);
 	  //String list= "Premise^Consequent^Error";
 
@@ -703,7 +809,9 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
          }
          catch (Exception exception)
          {
-           corbaTable = null;
+           exception.printStackTrace();
+           serverNotice.accept(m_frame, RESULT_READ_FAILED);
+           return;
          }
     corbaTable.Initialize(Attributes,50);
 
@@ -752,9 +860,18 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
     popupNodeRun2Here.addActionListener(new popupNodeRun2Here_actionPerformed(frame, graph, this));
     
     SetCORBA();
-    Getm_iMethodStatus();
-	
-	switch(m_iMethodStatus)
+    // 상태를 읽지 못하면 결과 메뉴 없이 안내만 합니다(SPEC-20261224-rest-mnode-c45 REQ-10).
+    int status = XMC45_TREE_BEFORE;
+    try
+    {
+      status = Getm_iMethodStatus();
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      serverNotice.accept(frame, "Cannot read the node status from the server.");
+    }
+
+	switch(status)
     {
       case XMC45_TREE_BEFORE:
            break;
@@ -813,8 +930,8 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
     popupNode.addSeparator();
     popupNode.add(popupNodeRunAlone);
     popupNode.add(popupNodeRun2Here);
-    
-	switch(m_iMethodStatus)
+
+	switch(status)
     {
       case XMC45_TREE_BEFORE:
            break;

@@ -15,11 +15,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import xmminer.xmclient.xmgraph.XMGraphElement;
-import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
+import xmminer.xmclient.rest.RemoteMNodeC45;
 
 // SPEC-20261224-legacy-progress-tree-ui AC-4 (REQ-5, REQ-6)
 // Show Tree는 서버 객체에 프로젝트·모델 이름을 넘긴 뒤 트리를 읽고, 읽기가 실패하면 EDT 예외 대신 영문 안내를 띄웁니다.
-// 서버 객체는 호출 순서를 기록하는 가짜(XMBMNodeC45의 하위 클래스)이고, 안내는 기록기로 바꿔 끼웁니다.
+// 서버 객체는 호출 순서를 기록하는 가짜(REST 프록시 RemoteMNodeC45의 하위 클래스)이고, 안내는 기록기로 바꿔 끼웁니다.
 class XMMNodeC45ShowTreeTest {
 
     // 골든 c45/tree.txt와 같은 형태의 줄(들여쓰기, 문자열)입니다. 뿌리 자식은 들여쓰기 0인 4줄입니다.
@@ -40,7 +40,7 @@ class XMMNodeC45ShowTreeTest {
     };
 
     /** 이름 전달과 읽기 순서를 기록하는 서버 객체입니다. fail이면 트리 읽기가 예외를 던집니다. */
-    static final class FakeServer extends XMBMNodeC45 {
+    static final class FakeServer extends RemoteMNodeC45 {
         final List<String> events = new ArrayList<>();
         private final Object[][] lines;
         private final boolean fail;
