@@ -1,6 +1,8 @@
 package xmminer.xmclient.xmlib;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Dimension;
 import java.awt.Insets;
@@ -65,6 +67,34 @@ class DialogFitTest {
         // 경계: 선호와 같으면 그대로(N)
         Dimension current = new Dimension(PREF.width + 2, PREF.height + 38);
         assertEquals(current, fitted(new Dimension(PREF), current));
+    }
+
+    @Test
+    void leavesSizeAloneWhenContentMatchesPreferredButInsetsAreWrong() {
+        // 경계: 콘텐츠가 선호와 같으면, 보고된 inset이 틀려 지금 크기가 선호 + inset보다 작아도 그대로
+        // 값은 WSLg 화면 확인 기록에서 가져옴: 보정 뒤 content=324x80 pref=320x80 insets=59,38,38,38
+        Insets wslg = new Insets(59, 38, 38, 38);
+        Dimension content = new Dimension(PREF.width + 4, PREF.height);
+        Dimension current = new Dimension(PREF.width + 4, PREF.height + 20);
+        assertEquals(current, XMDialogFit.fittedSize(content, PREF, wslg, current, SCREEN));
+    }
+
+    @Test
+    void shouldFitBelowTheAttemptLimitWhileShowing() {
+        // 경계: 마지막으로 허용되는 시도(N = MAX_ATTEMPTS - 1)
+        assertTrue(XMDialogFit.shouldFit(XMDialogFit.MAX_ATTEMPTS - 1, true));
+        assertTrue(XMDialogFit.shouldFit(0, true));
+    }
+
+    @Test
+    void shouldNotFitAtTheAttemptLimit() {
+        // 경계: 처음으로 거절되는 시도(N + 1 = MAX_ATTEMPTS)
+        assertFalse(XMDialogFit.shouldFit(XMDialogFit.MAX_ATTEMPTS, true));
+    }
+
+    @Test
+    void shouldNotFitWhenNotShowing() {
+        assertFalse(XMDialogFit.shouldFit(0, false));
     }
 
     @Test

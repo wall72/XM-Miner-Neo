@@ -65,6 +65,15 @@ public final class XMDialogFit {
         });
     }
 
+    /**
+     * 보정을 시도할지 정합니다. 시도 횟수가 {@link #MAX_ATTEMPTS}보다 적고 창이 화면에 떠 있을 때만
+     * true입니다.
+     */
+    static boolean shouldFit(int attempts, boolean showing) {
+        // 골격: 아직 판단하지 않음
+        return true;
+    }
+
     /** 지금 크기를 재고 모자라면 키웁니다. 크기를 바꿨으면 true입니다. */
     private static boolean fit(JDialog dialog) {
         Container content = dialog.getContentPane();
