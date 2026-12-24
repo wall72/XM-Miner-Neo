@@ -66,7 +66,8 @@ public class NeuralNetworkController {
     public StringValue profile(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody MetaKeyRequest req) {
         ProjectNamePolicy.check(req.projectName(), req.metaFile());
-        ModelPolicy.checkKey(req.key());
+        // 키는 열 이름이기도 합니다. 읽기는 아무것도 쓰지 않으므로 null만 막습니다(키 규칙은 쓰기에만, REQ-6).
+        DNodePolicy.require(req.key() != null);
         return new StringValue(exclusive(sid, h,
                 x -> x.legacy.getProfile(req.projectName(), req.metaFile(), req.key())));
     }

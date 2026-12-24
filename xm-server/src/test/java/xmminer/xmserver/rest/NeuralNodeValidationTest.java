@@ -86,6 +86,8 @@ class NeuralNodeValidationTest extends NeuralNodeTestBase {
         assertEquals("net", read("NETWORK_NAME"));
         assertEquals("3^2^2", read("HIDDENNODE"));
         assertEquals("null", read("NO_SUCH_KEY"));
+        // 읽기는 열 이름에 ]가 있어도 레거시처럼 답합니다(대화상자가 열 때 막히지 않게).
+        assertEquals("null", read("a]b"));
         assertEquals(204, set("NETWORK_NAME", "my network ]^").status());
         assertTrue(text().contains("[NETWORK_NAME]my network ]^\n"));
         assertEquals(204, set("EMPTY", "").status());
