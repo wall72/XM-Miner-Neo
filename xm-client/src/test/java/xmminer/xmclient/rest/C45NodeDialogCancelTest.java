@@ -168,6 +168,28 @@ class C45NodeDialogCancelTest {
         assertEquals(files.keySet(), files().keySet());
     }
 
+    // 저장의 뒤쪽 파일(결과 arc 메타)에 쓰는 값이 거절되면, 앞의 매개변수 메타도 쓰지 않습니다(REQ-6).
+    @Test
+    void aRejectedResultMetaLeavesTheParameterMetaUnchanged(@TempDir Path tmp) throws IOException {
+        realServer(tmp);
+        C45NodeFields.Node node = new C45NodeFields.Node();
+        XMGraph graph = C45NodeFields.graph(node, dir);
+        edit(node, graph, C45NodeDialogCancelTest::ok);
+        String meta = par();
+        Path input = home.projectDir("prj").resolve("meta/arc1.meta");
+        List<String> lines = new ArrayList<>(Files.readAllLines(input));
+        lines.replaceAll(line -> line.startsWith("[age]") ? line + "\t" : line);
+        Files.write(input, lines);
+
+        edit(node, graph, d -> {
+            C45NodeFields.text(d, "jTextField_cf", "0.5");
+            ok(d);
+        });
+        assertFalse(node.last.isSaved());
+        assertEquals(1, node.last.saveFailures);
+        assertEquals(meta, par());
+    }
+
     // 입력 arc의 메타가 없으면 창은 열리되 표가 비고, 확인은 칼럼 안내를 띄우며 저장하지 않습니다.
     @Test
     void anUnreadableInputKeepsTheWindowAndSavesNothing(@TempDir Path tmp) throws IOException {
