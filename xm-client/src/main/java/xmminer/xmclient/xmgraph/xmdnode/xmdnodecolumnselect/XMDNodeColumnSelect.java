@@ -138,14 +138,15 @@ public class XMDNodeColumnSelect extends XMDNode implements Serializable
   
   //CORBA
   //transient xmminer.xmvbj.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect m_sDNodeColumnSelect = null;
-  transient xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect m_sDNodeColumnSelect = null;
+  // 서버 객체의 REST 프록시입니다(SPEC-20261224-rest-dnode-query REQ-11). 노드와 대화상자가 함께 씁니다.
+  transient xmminer.xmclient.rest.RemoteDNodeColumnSelect m_sDNodeColumnSelect = null;
   
   private void SetCORBA()
   {  
   	if (m_sDNodeColumnSelect == null)
   	{
   		//m_sDNodeColumnSelect = xmminer.xmvbj.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelectHelper.bind(XMMiner.m_orb, "/xmminer_poa","XMDNodeColumnSelection".getBytes());	
-  		m_sDNodeColumnSelect = new xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect();	
+		m_sDNodeColumnSelect = new xmminer.xmclient.rest.RemoteDNodeColumnSelect();
 	}
    }
 

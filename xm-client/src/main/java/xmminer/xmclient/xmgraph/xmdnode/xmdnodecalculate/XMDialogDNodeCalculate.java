@@ -13,14 +13,13 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculate;
+import xmminer.xmclient.rest.RemoteDNodeCalculate;
 import java.beans.*;
 
 public class XMDialogDNodeCalculate extends JDialog
 {
   //*** developer declared class&variable
-  XMBDNodeCalculate sc;
+  RemoteDNodeCalculate sc;
   XMDNodeCalculate cc;
   XMDNodeCalculateTableModel ccm;
   XMDialogDNodeColumnSelect dcs;
@@ -44,6 +43,7 @@ public class XMDialogDNodeCalculate extends JDialog
   int h_size;
   int pre_selected_row_number = -1;
   int dialog_status;
+  int meta_status;
   boolean select_opt;
   boolean pre_select_opt;
   boolean[] cal_opt = new boolean[5];
@@ -96,7 +96,7 @@ public class XMDialogDNodeCalculate extends JDialog
 
 
  // public XMDialogDNodeCalculate(JFrame frame, String title, boolean modal, XMBDNodeCalculate server_module, XMDNodeCalculate client_module, String[] column_list, String[] column_type,XMDialogDNodeColumnSelect i_dialog)
-  public XMDialogDNodeCalculate(JFrame frame, String title, boolean modal, XMBDNodeCalculate server_module, XMDNodeCalculate client_module, XMDialogDNodeColumnSelect i_dialog)
+  public XMDialogDNodeCalculate(JFrame frame, String title, boolean modal, RemoteDNodeCalculate server_module, XMDNodeCalculate client_module, XMDialogDNodeColumnSelect i_dialog)
   {
     super(frame, title, modal);
     try {
@@ -127,9 +127,7 @@ public class XMDialogDNodeCalculate extends JDialog
        System.out.println("temp="+temp);
       sc = server_module;
       System.out.println("previous_arc="+previous_arc);
-      sc.setFileStatus(dcs.project_name,previous_arc);
-        System.out.println("d9");
-      setInitStatus();
+      openServer(dcs.project_name);
         System.out.println("d10");
       dialog_status = 0;
         System.out.println("d11");
@@ -142,7 +140,7 @@ System.out.println("d12");
     System.out.println("d13");
   }
 
-  public XMDialogDNodeCalculate(JFrame frame, String title, boolean modal, XMBDNodeCalculate server_module, XMDNodeCalculate client_module, XMDialogDNodeDataQuery i_dialog)
+  public XMDialogDNodeCalculate(JFrame frame, String title, boolean modal, RemoteDNodeCalculate server_module, XMDNodeCalculate client_module, XMDialogDNodeDataQuery i_dialog)
   {
     super(frame, title, modal);
     try {
@@ -154,8 +152,7 @@ System.out.println("d12");
       c_list = ddq.column_list;
       c_type = ddq.column_type;
       sc = server_module;
-      sc.setFileStatus(ddq.project_name,previous_arc);
-      setInitStatus();
+      openServer(ddq.project_name);
       dialog_status = 1;
     }
     catch (Exception e) {
@@ -163,6 +160,22 @@ System.out.println("d12");
     }
 
     pack();
+  }
+
+  // 서버 객체를 열고 화면을 채웁니다. meta_status가 0이 아니면 실행은 서버를 부르지 않습니다.
+  void openServer(String project_name)
+  {
+      try
+      {
+          sc.setFileStatus(project_name,previous_arc);
+          setInitStatus();
+      }
+      // 거절된 프록시에는 이전에 연 상태가 남아 있을 수 있어, 저장하면 메타를 덮어씁니다.
+      catch (RuntimeException e)
+      {
+          meta_status = -1;
+          throw e;
+      }
   }
 
   private void jbInit() throws Exception {
@@ -652,6 +665,11 @@ System.out.println("d12");
 
   void jButton1_actionPerformed(ActionEvent e)
   {
+     if (meta_status!=0)
+     {
+        dispose();
+        return;
+     }
      setCalColumnListArray();
      setCalColumnTypeArray();
      sc.setCalColumnList(cal_column_list);
@@ -663,6 +681,12 @@ System.out.println("d12");
         sc.setCalOptionList(cal_column_list[i],cal_option_list);
      }
      cc.Run(m_frame,null);
+     // 실패한 실행의 결과는 읽지도 저장하지도 않습니다(SPEC-20261224-rest-dnode-query REQ-9).
+     if (cc.hasRunFailed())
+     {
+        showRunFailure();
+        return;
+     }
      getCalResult();
      setCalResult();
      sc.close();
@@ -672,6 +696,13 @@ System.out.println("d12");
   void jButton2_actionPerformed(ActionEvent e)
   {
      dispose();
+  }
+
+  // 실행 실패를 알립니다. protected: headless 테스트가 덮어씁니다(SPEC-20261224-rest-dnode-query AC-4).
+  protected void showRunFailure()
+  {
+     JOptionPane.showMessageDialog(this, "실행에 실패했습니다. 결과를 저장하지 않았습니다.", "실행 오류",
+         JOptionPane.ERROR_MESSAGE);
   }
 
   private void getCalResult()

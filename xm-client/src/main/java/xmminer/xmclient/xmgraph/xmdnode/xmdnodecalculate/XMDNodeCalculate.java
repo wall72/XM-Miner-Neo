@@ -153,13 +153,14 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
 
   //CORBA
   //xmminer.xmvbj.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculate m_sDNodeCalculate = null;
-  xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculate m_sDNodeCalculate = null;
+  // 서버 객체의 REST 프록시입니다(SPEC-20261224-rest-dnode-query REQ-11). 노드와 대화상자가 함께 씁니다.
+  transient xmminer.xmclient.rest.RemoteDNodeCalculate m_sDNodeCalculate = null;
 
   private void SetCORBA()
   {
 	  if(m_sDNodeCalculate == null){
 		  //m_sDNodeCalculate = xmminer.xmvbj.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculateHelper.bind(XMMiner.m_orb, "/xmminer_poa","XMDNodeCalculate".getBytes());
-		  m_sDNodeCalculate = new xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculate();
+		  m_sDNodeCalculate = new xmminer.xmclient.rest.RemoteDNodeCalculate();
 	  }
   }
 
@@ -202,6 +203,7 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
   JDialog m_dialog;
   boolean m_bStopped;
   boolean m_bSuccess;
+  transient boolean m_bFailed;
   int m_pbMin;
   int m_pbMax;
 
@@ -219,10 +221,19 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
         progressBar.setMinimum(m_pbMin);
         progressBar.setMaximum(m_pbMax);
         progressBar.setValue(x);
-        while(IsRunning())
+        // 실행 스레드가 끝날 때까지 창을 둡니다. IsRunning()을 보면 원격 실행이 시작되기 전에 창이 닫혀, 끝나지 않은
+        // 실행을 Run()이 실패로 읽을 수 있습니다. 진행 값을 못 읽어도 창은 실행이 끝나면 닫힙니다.
+        while(m_threadRun.isAlive())
         {
-            x = m_sDNodeCalculate.GetPBValue();
-            progressBar.setValue(x);
+            try
+            {
+                x = m_sDNodeCalculate.GetPBValue();
+                progressBar.setValue(x);
+            }
+            catch (xmminer.xmclient.rest.XmApiException e)
+            {
+                Thread.yield();
+            }
         }
         m_dialog.dispose();
     }
@@ -230,8 +241,25 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
 
   public class ThreadRun implements Runnable{
     public void run() {
-        m_bSuccess = (m_sDNodeCalculate.Run() == 0) && !m_bStopped;
+        try
+        {
+            int r = m_sDNodeCalculate.Run();
+            m_bFailed = r != 0;
+            m_bSuccess = (r == 0) && !m_bStopped;
+        }
+        // 거절(RUN_ACTIVE 등)과 연결 실패는 실패입니다. 원문은 출력하지 않습니다(SPEC-20261224-rest-dnode-query REQ-8).
+        catch (xmminer.xmclient.rest.XmApiException e)
+        {
+            m_bFailed = true;
+        }
     }
+  }
+
+  // 마지막 Run이 실패했습니다. 사용자가 중지한 실행은 실패가 아닙니다. 진행 창을 먼저 닫아 실행이 끝나지 않은 채
+  // 돌아온 경우도 실패로 봅니다(SPEC-20261224-rest-dnode-query REQ-9).
+  boolean hasRunFailed()
+  {
+    return m_bFailed || (!m_bSuccess && !m_bStopped);
   }
 
   public boolean IsRunning () {
@@ -245,7 +273,34 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
 
   public int Run(JFrame frame, XMGraph graph)
   {
+    // GraphElement Server
+    SetCORBA();
+    m_bStopped = false;
+    m_bSuccess = false;
+    m_bFailed = false;
+    try
+    {
+      m_pbMin = m_sDNodeCalculate.GetPBMin();
+      m_pbMax = m_sDNodeCalculate.GetPBMax();
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      m_bFailed = true;
+      return XMGESTAT_RUN_NORUN;
+    }
 
+    showProgress(frame);
+    System.out.println("m_bStopped="+m_bStopped);
+    System.out.println("m_bSuccess="+m_bSuccess);
+
+    // 중지했거나 실행이 성공으로 끝나지 않았으면 "실행 안 함"입니다(SPEC-20261224-rest-dnode-query REQ-8).
+    return(m_bSuccess ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_NORUN);
+  }
+
+  // 진행 창을 만들고 실행·진행 스레드를 돌립니다. 창이 닫히면 돌아옵니다.
+  // protected: headless 테스트가 창 없이 ThreadRun만 돌리게 덮어씁니다(SPEC-20261224-rest-dnode-query AC-4).
+  protected void showProgress(JFrame frame)
+  {
     m_dialog = CreateDialog(frame);
     m_dialog.setSize(400, 120);
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
@@ -255,12 +310,6 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
     if (dialogSize.width > screenSize.width)
       dialogSize.width = screenSize.width;
     m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
-    // GraphElement Server
-    SetCORBA();
-    m_bStopped = false;
-    m_bSuccess = false;
-    m_pbMin = m_sDNodeCalculate.GetPBMin();
-    m_pbMax = m_sDNodeCalculate.GetPBMax();
 
     // Thread
     if (m_threadRun == null || !m_threadRun.isAlive())
@@ -275,10 +324,6 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
     }
 
     m_dialog.show();
-    System.out.println("m_bStopped="+m_bStopped);
-    System.out.println("m_bSuccess="+m_bSuccess);
-
-    return(m_bStopped ? XMGESTAT_RUN_NORUN : XMGESTAT_RUN_SUCCESS);
   }
 
 

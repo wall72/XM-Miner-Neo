@@ -6,6 +6,9 @@ import java.util.function.Supplier;
 import org.springframework.context.annotation.Primary;
 
 import xmminer.xmserver.xmgraph.XMBDialogVNode;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculate;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
@@ -44,8 +47,37 @@ public class TestLegacyFactory extends LegacyFactory {
         return s == null ? super.newSampling() : s.get();
     }
 
+    // 열 선택·계산·질의 데이터 노드(SPEC-20261224-rest-dnode-query AC-1~AC-3).
+    static volatile Supplier<XMBDNodeColumnSelect> columnSelects;
+    static volatile Supplier<XMBDNodeCalculate> calculates;
+    static volatile Supplier<XMBDNodeDataQuery> dataQueries;
+
+    @Override
+    public XMBDNodeColumnSelect newColumnSelect() {
+        CREATED.incrementAndGet();
+        Supplier<XMBDNodeColumnSelect> s = columnSelects;
+        return s == null ? super.newColumnSelect() : s.get();
+    }
+
+    @Override
+    public XMBDNodeCalculate newCalculate() {
+        CREATED.incrementAndGet();
+        Supplier<XMBDNodeCalculate> s = calculates;
+        return s == null ? super.newCalculate() : s.get();
+    }
+
+    @Override
+    public XMBDNodeDataQuery newDataQuery() {
+        CREATED.incrementAndGet();
+        Supplier<XMBDNodeDataQuery> s = dataQueries;
+        return s == null ? super.newDataQuery() : s.get();
+    }
+
     static void reset() {
         CREATED.set(0);
+        columnSelects = null;
+        calculates = null;
+        dataQueries = null;
         partitionings = null;
         samplings = null;
         tables = null;

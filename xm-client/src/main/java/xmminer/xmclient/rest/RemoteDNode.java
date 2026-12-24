@@ -6,7 +6,8 @@ import xmminer.xmapi.ApiPaths;
 import xmminer.xmapi.IntValue;
 import xmminer.xmapi.StringArrayValue;
 
-// 분할·샘플링 데이터 노드 프록시가 함께 쓰는 핸들과 호출(SPEC-20261224-rest-dnode-split REQ-1, REQ-9, REQ-11, D-5).
+// 데이터 노드 프록시가 함께 쓰는 핸들과 호출(SPEC-20261224-rest-dnode-split REQ-1, REQ-9, REQ-11, D-5,
+// SPEC-20261224-rest-dnode-query D-1).
 // 핸들은 첫 호출에서 열고 닫지 않습니다(D-5: 생성 때는 서버 연결을 확인하기 전입니다). 거절·연결 실패는
 // XmApiException이며 값을 지어내지 않습니다. setFileStatus·close는 메타 파일을 읽고 쓰므로 긴 타임아웃입니다.
 abstract class RemoteDNode {
@@ -39,8 +40,12 @@ abstract class RemoteDNode {
         call(method, body, null, XmRemote.SHORT_CALL);
     }
 
+    final String[] strings(String method) {
+        return call(method, null, StringArrayValue.class, XmRemote.SHORT_CALL).value();
+    }
+
     public String[] getColumnList() {
-        return call(ApiPaths.COLUMN_LIST, null, StringArrayValue.class, XmRemote.SHORT_CALL).value();
+        return strings(ApiPaths.COLUMN_LIST);
     }
 
     public void close() {

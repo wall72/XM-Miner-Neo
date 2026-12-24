@@ -11,14 +11,15 @@ import xmminer.xmclient.xmgraph.XMDialogGraphElement;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
+import xmminer.xmclient.rest.RemoteDNodeDataQuery;
 
 public class XMDialogDNodeDataQuery extends JDialog
 {
   //*** developer declared class&variable
-  XMBDNodeDataQuery sdq;
+  RemoteDNodeDataQuery sdq;
   XMDNodeDataQuery cdq;
+  // 마지막으로 시작한 삭제·저장 실행이 실패했습니다. 확인을 눌러도 메타를 저장하지 않습니다.
+  private boolean run_failed;
   XMDNodeDataQueryTableModel dtm;
   XMDNodeQueryTextParsing qtp;
   //XMDNodeUserSetDataQuery sdq;
@@ -162,7 +163,7 @@ public class XMDialogDNodeDataQuery extends JDialog
   Border border2;
 
 
-  public XMDialogDNodeDataQuery(JFrame frame, String title, boolean modal, XMBDNodeDataQuery server_module, XMDNodeDataQuery client_module)
+  public XMDialogDNodeDataQuery(JFrame frame, String title, boolean modal, RemoteDNodeDataQuery server_module,XMDNodeDataQuery client_module)
   {
     super(frame, title, modal);
     try {
@@ -173,13 +174,28 @@ public class XMDialogDNodeDataQuery extends JDialog
       setNextArc();
       sdq = server_module;
       project_name = cdq.project_name;
-      meta_status = sdq.setFileStatus(project_name,previous_arc,next_arc);
-      setInitStatus();
+      openServer();
     }
     catch (Exception e) {
       e.printStackTrace();
     }
     pack();
+  }
+
+  // 서버 객체를 열고 화면을 채웁니다. meta_status가 0이 아니면 확인·조회·실행은 서버를 부르지 않습니다.
+  void openServer()
+  {
+      try
+      {
+          meta_status = sdq.setFileStatus(project_name,previous_arc,next_arc);
+          setInitStatus();
+      }
+      // 거절된 프록시에는 이전에 연 상태가 남아 있을 수 있어, 저장하면 메타를 덮어씁니다.
+      catch (RuntimeException e)
+      {
+          meta_status = -1;
+          throw e;
+      }
   }
 
   private void jbInit() throws Exception {
@@ -568,11 +584,15 @@ public class XMDialogDNodeDataQuery extends JDialog
   // OK
   void button_ok_actionPerformed(ActionEvent e)
   {
-     if ((delete_flag||save_flag))
+     // 실패한 실행 뒤에는 메타를 저장하지 않고 닫습니다(SPEC-20261224-rest-dnode-query REQ-9).
+     if (meta_status==0 && !run_failed)
      {
-        sdq.newRowSet(true);
+        if ((delete_flag||save_flag))
+        {
+           sdq.newRowSet(true);
+        }
+        sdq.close();
      }
-     sdq.close();
      dispose();
   }
 
@@ -587,6 +607,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton8_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if (delete_flag)
       {
           sdq.setReadStatus(0,3);
@@ -612,6 +636,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton5_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if (delete_flag)
       {
           sdq.setReadStatus(1,3);
@@ -637,6 +665,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton7_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if (delete_flag)
       {
           sdq.setReadStatus(2,3);
@@ -662,6 +694,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton6_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if (delete_flag)
       {
           sdq.setReadStatus(3,3);
@@ -733,6 +769,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton9_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       int r = sdq.setFilterValueQueryInitStatus(column_name);
       sdq.setFilterValueReadStatus(0);
       sdq.setFilterValue();
@@ -758,9 +798,16 @@ public class XMDialogDNodeDataQuery extends JDialog
       sdq.setFilterValue();
   }
 
+  // 필터링값 창은 이 호출 뒤에 닫힙니다. 서버 호출이 실패해도 닫힙니다(SPEC-20261224-rest-dnode-query REQ-10).
   void filerValueQueryStatusClose()
   {
-      sdq.filterValueQueryStatusClose();
+      try
+      {
+          sdq.filterValueQueryStatusClose();
+      }
+      catch (xmminer.xmclient.rest.XmApiException ignored)
+      {
+      }
   }
 
   String[] getFilterValue()
@@ -839,6 +886,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton2_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if ((!delete_flag)&&(!save_flag)&&(!query_flag))
       {
          qtp.setValidArray();
@@ -882,6 +933,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton4_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if (save_flag)
       {
           badSelectionWarningDialog();
@@ -903,7 +958,10 @@ public class XMDialogDNodeDataQuery extends JDialog
           dtm = new XMDNodeDataQueryTableModel();
           setTableModel();
           sdq.setTransStatus(0);
-          openDeleteWarningDialog();
+          if (!openDeleteWarningDialog())
+          {
+              return;
+          }
           sdq.setReadStatus(0,3);
           data = sdq.getData();
           dtm = new XMDNodeDataQueryTableModel();
@@ -920,21 +978,52 @@ public class XMDialogDNodeDataQuery extends JDialog
       }
   }
 
-  private void openDeleteWarningDialog()
+  // 예/아니오 질문입니다. protected: headless 테스트가 덮어씁니다(SPEC-20261224-rest-dnode-query AC-4).
+  protected boolean confirm(String message, String title)
   {
         Object[] options = {"예","아니오"};
         int ops = optionPane.showOptionDialog
-        (this,"현재 입력된  검색 조건에 해당하는 데이터를 삭제하시겠습니까?","삭제 확인",
+        (this,message,title,
         JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,options,options[0]);
-        if (ops==0)
+        return ops==0;
+  }
+
+  // 실행 실패를 알립니다. protected: headless 테스트가 덮어씁니다(SPEC-20261224-rest-dnode-query AC-4).
+  protected void showRunFailure()
+  {
+     JOptionPane.showMessageDialog(this, "실행에 실패했습니다. 결과를 저장하지 않았습니다.", "실행 오류",
+         JOptionPane.ERROR_MESSAGE);
+  }
+
+  // 실행이 실패하면 false입니다. "아니오"는 레거시처럼 이어서 메타를 저장합니다(D-2).
+  private boolean openDeleteWarningDialog()
+  {
+        run_failed = false;
+        if (confirm("현재 입력된  검색 조건에 해당하는 데이터를 삭제하시겠습니까?","삭제 확인"))
         {
             cdq.setTransStatus(0);
             cdq.Run(m_frame,null);
+            return checkRun();
         }
+        return true;
+  }
+
+  private boolean checkRun()
+  {
+        run_failed = cdq.hasRunFailed();
+        if (run_failed)
+        {
+            showRunFailure();
+        }
+        return !run_failed;
   }
 
   void jButton3_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if (delete_flag)
       {
           badSelectionWarningDialog();
@@ -956,7 +1045,10 @@ public class XMDialogDNodeDataQuery extends JDialog
           dtm = new XMDNodeDataQueryTableModel();
           setTableModel();
           sdq.setTransStatus(1);
-          openSaveWarningDialog();
+          if (!openSaveWarningDialog())
+          {
+              return;
+          }
           qtp.setInitStatus(jTable1.getColumnCount());
           delete_flag = false;
           save_flag = true;
@@ -971,11 +1063,7 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   private void execCalQuestionDialog()
   {
-        Object[] options = {"예","아니오"};
-        int ops = optionPane.showOptionDialog
-        (this,"칼럼 속성 정보를 새로 생성하시겠습니까?","칼럼 속성 정보 생성 확인",
-        JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,options,options[0]);
-        if (ops==0)
+        if (confirm("칼럼 속성 정보를 새로 생성하시겠습니까?","칼럼 속성 정보 생성 확인"))
         {
             XMDNodeCalculate graphElement = new XMDNodeCalculate(0);
             graphElement.setDialog(this,cdq.next_index,1);
@@ -983,17 +1071,16 @@ public class XMDialogDNodeDataQuery extends JDialog
         }
   }
 
-  private void openSaveWarningDialog()
+  private boolean openSaveWarningDialog()
   {
-        Object[] options = {"예","아니오"};
-        int ops = optionPane.showOptionDialog
-        (this,"현재 입력된  검색 조건에 해당하는 데이터를 저장하시겠습니까?","저장 확인",
-        JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,options,options[0]);
-        if (ops==0)
+        run_failed = false;
+        if (confirm("현재 입력된  검색 조건에 해당하는 데이터를 저장하시겠습니까?","저장 확인"))
         {
             cdq.setTransStatus(1);
             cdq.Run(m_frame,null);
+            return checkRun();
         }
+        return true;
   }
 
   private void badSelectionWarningDialog()
