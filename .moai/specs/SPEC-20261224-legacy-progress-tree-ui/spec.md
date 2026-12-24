@@ -14,7 +14,7 @@ parent: SPEC-20261222-java21-gradle-migration
 
 C8a 화면 확인(WSLg)에서 REST와 관계없는 레거시 Swing 결함 두 개가 나왔습니다. 사용자는 C8a를 닫고 C8b 앞에 별도 SPEC으로 고치기로 했습니다("머지·닫고 UI SPEC 따로 (Recommended)").
 
-- **진행 창이 잘림**: V노드 통계 진행 창에 진행 막대 윗부분만 보이고 Stop 버튼이 보이지 않습니다. 콘텐츠 레이아웃은 정상입니다(선호 크기 320×80, BorderLayout은 NORTH를 먼저 채우므로 높이가 30px만 모자라도 Stop이 사라짐). 같은 방식의 진행 창 12개 중 9개는 `setResizable(false)`이고, 잘림이 보고된 창은 크기 조절이 되는 3개 쪽입니다. JDK 21 X11 peer는 크기 조절 여부에 따라 경로가 다릅니다(`XDecoratedPeer.java:664-676`). 이 설명은 가설이며 화면 확인(AC-6)으로만 판정됩니다.
+- **진행 창이 잘림**: V노드 통계 진행 창에 진행 막대 윗부분만 보이고 Stop 버튼이 보이지 않습니다. 콘텐츠 레이아웃은 정상입니다(선호 크기 320×80, BorderLayout은 NORTH를 먼저 채우므로 높이가 30px만 모자라도 Stop이 사라짐). 같은 방식의 진행 창 11개 중 8개는 `setResizable(false)`이고, 잘림이 보고된 창은 크기 조절이 되는 3개 쪽입니다. JDK 21 X11 peer는 크기 조절 여부에 따라 경로가 다릅니다(`XDecoratedPeer.java:664-676`). 이 설명은 가설이며 화면 확인(AC-6)으로만 판정됩니다.
 - **C4.5 "Show Tree" 창이 뜨지 않음**: 재현으로 확인한 레거시 결함입니다(기준선 `88c55ce`부터, C1~C8a는 관련 로직을 바꾸지 않음).
   - 이번 세션에서 Run하지 않은 경우: 팝업의 `SetCORBA()`가 빈 서버 객체를 만들고 프로젝트·모델 이름과 경로가 비어 있어, `ForViewTree`가 실패를 삼키고 `GetTreeSize`가 NPE를 냅니다(`XMBMNodeC45.java:558-589`).
   - 트리가 잎 하나인 경우: `XMCTreeView.Show`가 index -1에 씁니다(`XMCTreeView.java:147`, AIOOBE).
@@ -93,4 +93,13 @@ C8a 화면 확인(WSLg)에서 REST와 관계없는 레거시 Swing 결함 두 �
 
 ## Result
 
-(구현 전)
+검증 기준: head `799305f`, 기준선 `cd0fa6a`. 커밋: `d51415b` Show Tree 트리 조립을 정적 도우미로 빼고 안내 hook 골격(동작 그대로), `4fe25c6` 실패하는 테스트, `d798edc` `ForViewTree`가 minerdir 경로로 읽고 실패하면 `IllegalStateException`, `f49c265` 잎 하나 트리 index 0·`GetStringSize()` 정정·골든 71줄, `99e40f0` Show Tree가 이름을 넘기고 실패하면 `treeReadNotice` 안내, `799305f` 진행 창 3개 `setResizable(false)`. 진행 창 수 정정: 코드에는 같은 방식의 진행 창이 11개(크기 고정 8 + 이번 3)입니다. 계획 때 센 `xmdnodecolumnselect/DNodeDialogPrgBar`는 없습니다. Intent는 바로잡았고, 승인 범위인 AC-1·Non-goals·Scope·D-1의 "12개·9개"는 "11개·8개"로 읽습니다(테스트는 11개를 훑음).
+
+- AC-1: met — `ProgressDialogSizeTest` 11개 통과(수정 전 3개 레드: `XMDialogDialogVNode`, `XMDialogProgress`, `NeuralProBar`).
+- AC-2: met — `C45CharacterizationTest` 5개 통과(수정 전 3개 레드: 새 객체 NPE, 없는 모델 NPE, 잎 하나 AIOOBE). 수정 전 stderr의 `prj/data/c45m.tree` 상대 경로로 빈 `m_sProjectPass`가 원인임을 확인.
+- AC-3: met — 잎 하나 트리는 `MINOBS=100000`으로 실제 Run에서 만들었고(픽스처 파일 쓰지 않음) `GetTreeSize()==1`; 골든 차이는 머리 줄 `(70)`→`(71)`과 `1 [age > 33.0:   >50K  (12.0/4.66)]` 한 줄(grep `1`).
+- AC-4: met — `XMMNodeC45ShowTreeTest` 4개 통과(수정 전 2개 레드).
+- AC-5: met — `build --rerun-tasks` exit 0(core 1, server 187, client 156, 실패 0), main 변경 6개, 작업 트리 깨끗함, `moai trailer-check` ok.
+- AC-6: pending — 사용자 화면 확인 대기.
+- 변이 7개(진행 창 고정 제거, 경로 되돌림, `GetStringSize` 되돌림, 잎 index 되돌림, 서버 예외 삼킴, 이름 전달 제거, 클라이언트 catch 좁힘) 모두 잡힘.
+- 동작 변화: `ForViewTree`는 실패하면 1을 돌려주는 대신 예외를 던집니다(호출하는 곳은 `XMBMNodeC45` 안의 세 메서드뿐, REST 코드에서는 부르지 않음).
