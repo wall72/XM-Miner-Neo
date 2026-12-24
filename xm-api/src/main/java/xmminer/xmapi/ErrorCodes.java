@@ -14,9 +14,15 @@ public final class ErrorCodes {
     public static final String LIMIT_EXCEEDED = "LIMIT_EXCEEDED";
     // 프로젝트·표 이름 거절(SPEC-20261223-rest-table-vnode REQ-4)과 실행 중복(REQ-8).
     public static final String INVALID_PATH = "INVALID_PATH";
+    // 파일 X노드의 FilePath·업로드 이름 거절(SPEC-20261224-rest-file-xnode REQ-4, REQ-10).
+    public static final String INVALID_FILE_PATH = "INVALID_FILE_PATH";
     public static final String RUN_ACTIVE = "RUN_ACTIVE";
     // exclusive 잠금을 제한 시간 안에 잡지 못함(SPEC-20261223-rest-table-vnode REQ-6, D-12).
     public static final String BUSY = "BUSY";
+    // 레거시 FaultDataException(SPEC-20261224-rest-file-xnode REQ-5, D-5): 열 수가 정해지기 전 getRows,
+    // 미리보기(getLines) 전 다음·이전 줄.
+    public static final String COLUMNS_NOT_SET = "COLUMNS_NOT_SET";
+    public static final String PREVIEW_NOT_STARTED = "PREVIEW_NOT_STARTED";
     public static final String INTERNAL = "INTERNAL";
     // 클라이언트 전용: 연결 실패·타임아웃·인터럽트, 해석할 수 없는 응답.
     public static final String UNAVAILABLE = "UNAVAILABLE";

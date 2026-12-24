@@ -3,6 +3,7 @@ package xmminer.xmserver.rest;
 import org.springframework.stereotype.Component;
 
 import xmminer.xmserver.xmgraph.XMBDialogVNode;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmlib.XMBCORBAFTable;
 import xmminer.xmserver.xmlib.XMBCORBATable;
 
@@ -21,5 +22,10 @@ public class LegacyFactory {
 
     public XMBDialogVNode newVNode() {
         return new XMBDialogVNode();
+    }
+
+    // 파일 X노드(SPEC-20261224-rest-file-xnode REQ-1).
+    public XMBXNodeFile newXNodeFile() {
+        return new XMBXNodeFile();
     }
 }

@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import org.springframework.context.annotation.Primary;
 
 import xmminer.xmserver.xmgraph.XMBDialogVNode;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmlib.XMBCORBAFTable;
 import xmminer.xmserver.xmlib.XMBCORBATable;
 
@@ -20,12 +21,22 @@ public class TestLegacyFactory extends LegacyFactory {
     static volatile Supplier<XMBCORBATable> tables;
     static volatile Supplier<XMBCORBAFTable> fTables;
     static volatile Supplier<XMBDialogVNode> vNodes;
+    // 파일 X노드(SPEC-20261224-rest-file-xnode AC-1~AC-4).
+    static volatile Supplier<XMBXNodeFile> xNodeFiles;
 
     static void reset() {
         CREATED.set(0);
         tables = null;
         fTables = null;
         vNodes = null;
+        xNodeFiles = null;
+    }
+
+    @Override
+    public XMBXNodeFile newXNodeFile() {
+        CREATED.incrementAndGet();
+        Supplier<XMBXNodeFile> s = xNodeFiles;
+        return s == null ? super.newXNodeFile() : s.get();
     }
 
     @Override
