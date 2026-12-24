@@ -1,0 +1,96 @@
+---
+id: SPEC-20261224-legacy-progress-tree-ui
+title: "레거시 UI 결함 수정: 잘리는 진행 창과 뜨지 않는 C4.5 결정 트리"
+status: approved
+revision: 1
+created: 2026-12-24
+approval: {by: user, at: 2026-12-24, basis: "승인 (Recommended)", digest: "sha256:b2c54ee10b8d01ed84b74c7aefbfc88d76ea71e46d0efec0656e4d7807b3c638"}
+parent: SPEC-20261222-java21-gradle-migration
+---
+
+# 레거시 UI 결함 수정: 잘리는 진행 창과 뜨지 않는 C4.5 결정 트리
+
+## Intent
+
+C8a 화면 확인(WSLg)에서 REST와 관계없는 레거시 Swing 결함 두 개가 나왔습니다. 사용자는 C8a를 닫고 C8b 앞에 별도 SPEC으로 고치기로 했습니다("머지·닫고 UI SPEC 따로 (Recommended)").
+
+- **진행 창이 잘림**: V노드 통계 진행 창에 진행 막대 윗부분만 보이고 Stop 버튼이 보이지 않습니다. 콘텐츠 레이아웃은 정상입니다(선호 크기 320×80, BorderLayout은 NORTH를 먼저 채우므로 높이가 30px만 모자라도 Stop이 사라짐). 같은 방식의 진행 창 12개 중 9개는 `setResizable(false)`이고, 잘림이 보고된 창은 크기 조절이 되는 3개 쪽입니다. JDK 21 X11 peer는 크기 조절 여부에 따라 경로가 다릅니다(`XDecoratedPeer.java:664-676`). 이 설명은 가설이며 화면 확인(AC-6)으로만 판정됩니다.
+- **C4.5 "Show Tree" 창이 뜨지 않음**: 재현으로 확인한 레거시 결함입니다(기준선 `88c55ce`부터, C1~C8a는 관련 로직을 바꾸지 않음).
+  - 이번 세션에서 Run하지 않은 경우: 팝업의 `SetCORBA()`가 빈 서버 객체를 만들고 프로젝트·모델 이름과 경로가 비어 있어, `ForViewTree`가 실패를 삼키고 `GetTreeSize`가 NPE를 냅니다(`XMBMNodeC45.java:558-589`).
+  - 트리가 잎 하나인 경우: `XMCTreeView.Show`가 index -1에 씁니다(`XMCTreeView.java:147`, AIOOBE).
+  - 두 경우 모두 클라이언트 `XMMNodeC45.java:494`에서 EDT 예외로 끝나 창을 띄우지 못합니다.
+  - 그 밖에 트리 보기는 늘 마지막 줄을 빠뜨립니다(`GetStringSize()`가 `m_iIndex-1`, `XMCTreeView.java:71-74`). C3 골든 `c45/tree.txt`(70줄)가 이 상태를 고정하고 있으며, 사용자 답에 따라 함께 고칩니다(Interview Q2).
+
+## Docs
+
+- README와 NOTICE는 바꾸지 않습니다.
+
+## Non-goals
+
+- 연관 규칙 결과 0개: 행 기반 모드(`DB_TYPE 1`)에서는 행마다 거래 하나라 규칙이 나오지 않는 레거시 동작입니다. 열 기반 모드(TID 필드 지정)를 써야 하며, 상위 Plan 18에 사용 안내로 기록합니다.
+- 크기가 고정된 진행 창 9개, 진행 창 레이아웃 재설계, WSLg 창 위치
+- REST 전환(C8b·C10), 규칙 100개를 넘을 때의 NPE, 트리를 볼 때 C4.5 표를 다시 쓰는 부수 효과, 14열 데이터에서 잎 하나 트리가 나오는 이유
+
+## Requirements
+
+- REQ-1: 크기 조절이 되던 진행 창 3개(`XMDialogDialogVNode`, `XMDialogProgress`, `NeuralProBar`)는 `pack()` 전에 `setResizable(false)`로 크기를 고정해야 한다(shall).
+- REQ-2: When 프로젝트·모델 이름이 주어지면, C4.5 서버의 트리 보기는 같은 객체에서 Run하지 않았어도 `<minerdir>/xmminer/user/<project>/data/<model>.tree`를 읽어 줄 수와 줄을 돌려줘야 한다(shall).
+- REQ-3 (REQ-2): IF 트리 파일을 읽지 못하면, THEN 서버는 비어 있는 트리 보기로 NPE를 내지 않고 실패를 호출자에게 예외로 알려야 한다(shall).
+- REQ-4: 트리 보기는 뿌리가 잎 하나인 트리를 들여쓰기 0의 한 줄로 보여 주고, 만들어진 줄을 마지막 줄까지 모두 돌려줘야 한다(shall).
+- REQ-5: When 사용자가 "Show Tree"를 고르면, 클라이언트는 서버 객체에 프로젝트·모델 이름을 넘긴 뒤 트리를 읽어 창을 띄워야 한다(shall).
+- REQ-6 (REQ-5): IF 트리를 읽지 못하면, THEN 클라이언트는 EDT 예외 대신 영문 안내 `The decision tree could not be read.`를 보여야 한다(shall).
+
+## Acceptance
+
+모든 명령은 저장소 루트에서 실행합니다. `$G`는 `JAVA_HOME=$HOME/.sdkman/candidates/java/current ./gradlew --no-daemon`, `<base>`는 `cd0fa6a1d7d36e40c4962b52af3197c4f367e2a6`입니다. 테스트는 실제 앱 홈을 쓰지 않습니다.
+
+- AC-1 (REQ-1): 진행 창 크기 고정 · verify: `$G :xm-client:test --tests '*ProgressDialogSizeTest'` → exit 0(진행 창 12개가 `pack()` 전에 `setResizable(false)`를 부름; 수정 전 3개 레드 기록)
+- AC-2 (REQ-2, REQ-3): 새 객체로 트리 읽기 · verify: `$G :xm-server:test --tests '*C45CharacterizationTest'` → exit 0(Run 뒤 새 `XMBMNodeC45`에 이름만 주고 읽은 줄 수·줄이 Run 객체와 같음; 없는 모델 이름은 NPE가 아닌 예외; 수정 전 레드 기록)
+- AC-3 (REQ-4): 잎 하나 트리와 마지막 줄 · verify: 같은 명령 exit 0(잎 하나 트리는 `GetTreeSize()==1`, `GetIndentNum(0)==0`); `git diff -U0 <base> -- xm-server/src/test/resources/golden/c45/tree.txt | /usr/bin/grep -a -c '^+[0-9]'` → `1`이고 머리 줄이 `## tree view (71)`
+- AC-4 (REQ-5, REQ-6): Show Tree · verify: `$G :xm-client:test --tests '*XMMNodeC45ShowTreeTest'` → exit 0(트리를 읽기 전에 이름 두 개가 전달됨; 골든 형태 줄로 뿌리 자식 수가 맞음; 읽기가 던지면 안내 hook이 위 문구로 한 번 불리고 예외가 밖으로 나오지 않음; 수정 전 레드 기록)
+- AC-5 (REQ-1, REQ-4, REQ-5): 범위와 전체 빌드 · verify: `$G build --rerun-tasks` → exit 0; `git diff --name-only <base>..HEAD -- xm-client/src/main xm-server/src/main | wc -l` → `6`; `git status --porcelain --untracked-files=all -- . ':(exclude).claude' ':(exclude).moai/manifests/claude-settings.json' | wc -l` → `0`; `moai trailer-check main..HEAD` ok
+- AC-6 (REQ-1, REQ-5, REQ-6): 사용자가 화면을 확인한다 · verify: 새 스크래치 앱 홈에서 `$G :xm-client:run -PminerDir=<S>/h`. 사용자가 알려 준 통과 여부를 Result에 기록한다 — (1) V노드 통계 진행 창(`adult.csv`)에 진행 막대와 Stop이 다 보이고 Stop으로 취소됨, (2) 빈도 차트 진행 창도 같음, (3) C4.5 실행 뒤 Show Tree 창이 뜸, (4) 앱을 다시 시작해 같은 프로젝트를 열고 Show Tree 창이 뜸.
+
+## Scope
+
+- write: 이 SPEC, 상위 SPEC Plan 18 줄, `xm-client/src/main/java/xmminer/xmclient/xmgraph/XMDialogDialogVNode.java`, `xm-client/src/main/java/xmminer/xmclient/xmlib/XMDialogProgress.java`, `xm-client/src/main/java/xmminer/xmclient/xmgraph/xmmnode/xmmnodeneuralnetwork/NeuralProBar.java`, `xm-client/src/main/java/xmminer/xmclient/xmgraph/xmmnode/xmmnodec45/XMMNodeC45.java`, `xm-server/src/main/java/xmminer/xmserver/xmgraph/xmmnode/xmmnodec45/XMBMNodeC45.java`, `xm-server/src/main/java/xmminer/xmserver/xmgraph/xmmnode/xmmnodec45/treegen/XMCTreeView.java`, `xm-server/src/test/resources/golden/c45/tree.txt`, `xm-server/src/test/java/xmminer/xmserver/characterization/C45CharacterizationTest.java`, `xm-client/src/test/java/xmminer/xmclient/**`
+- read-only: 그 밖의 클라이언트·서버 소스(크기가 고정된 진행 창 9개, `TreeDLG.java`, `XMCTree.java`, `XMCData.java` 포함), 그 밖의 골든 파일, 빌드 스크립트
+- forbidden: `gradle/wrapper/**`, `.moai/project.yaml`, `.claude/**`, `gradle/libs.versions.toml`, `xm-client/src/main/java/xmminer/xmclient/rest/**`, `xm-server/src/main/java/xmminer/xmserver/rest/**`
+
+## Plan
+
+1. 이 SPEC을 문서 커밋으로 넣습니다.
+2. 실패하는 테스트(서버 트리 2개, 클라이언트 Show Tree, 진행 창 크기)를 따로 커밋하고 레드를 기록합니다. 클라이언트 테스트가 컴파일되도록 필요한 정적 도우미와 안내 hook의 골격은 먼저 넣습니다(동작 그대로).
+3. `XMBMNodeC45.ForViewTree`가 트리 경로를 `minerdir`로 만들고 실패를 삼키지 않게 합니다.
+4. `XMCTreeView`: 뿌리가 잎이면 index 0에 쓰고, `GetStringSize()`가 만든 줄 수를 그대로 돌려줍니다. 골든을 다시 만들고 차이가 한 줄인지 검토합니다.
+5. `XMMNodeC45` Show Tree: 이름을 넘기고, 트리 조립을 정적 도우미로 빼며, 예외면 안내 hook을 부릅니다.
+6. 진행 창 3개의 `jbInit`에 `setResizable(false)`를 넣습니다.
+7. AC-1~AC-5를 실행하고 변이를 기록합니다.
+8. 사용자 화면 확인(AC-6)을 요청하고 Result와 상위 Plan 18을 적습니다.
+
+## Risks
+
+- REQ-1의 효과는 가설에 기대고 있습니다. headless 테스트는 호출이 있는지만 고정하고, WSLg에서의 효과는 AC-6으로만 판정됩니다. 효과가 없으면 창이 열린 뒤 다시 `pack()`하는 방법을 후속으로 다룹니다.
+- 그 3개 창은 사용자가 크기를 바꿀 수 없게 됩니다.
+- C3 골든 `c45/tree.txt`가 의도적으로 한 줄 바뀝니다.
+- 잎 하나 트리를 테스트에서 만드는 방법(`MINOBS`를 크게 줌)은 아직 확인하지 않았습니다. 안 되면 테스트 픽스처로 잎 트리 파일을 직접 저장하고 Result에 적습니다.
+- `ForViewTree`는 볼 때마다 C4.5 표를 다시 씁니다(레거시, 범위 밖).
+
+## Decisions
+
+| Id | Decision | Basis | Undo |
+| --- | --- | --- | --- |
+| D-1 | 크기 조절이 되는 진행 창 3개를 모두 `setResizable(false)`로 고정한다 | 사용자 답(Interview Q1), 형제 진행 창 9개와 같은 방식 | 해당 줄 제거 |
+| D-2 | 트리 경로는 메타의 `PROJECT_PASS`가 아니라 `minerdir`로 만든다 | 리더 결정: `XMBMNodeC45.java:470`이 메타에도 같은 값을 씀, 앱 홈을 옮겨도 동작 | `m_sProjectPass` 사용으로 되돌림 |
+| D-3 | 트리 보기의 마지막 줄 누락을 고치고 골든을 71줄로 바꾼다 | 사용자 답(Interview Q2) | 골든과 `GetStringSize` 되돌림 |
+| D-4 | 클라이언트 안내 문구는 영문이고 바꿔 끼울 수 있는 hook으로 테스트한다 | 리더 결정: C5b 영문 UI, `connectionNotice`와 같은 방식 | 문구와 hook 제거 |
+| D-5 | 연관 규칙 0개는 레거시 동작으로 두고 상위 Plan 18에 사용 안내로 기록한다 | 리더 결정: 행 기반 모드에서는 행마다 거래 하나 | 안내 문구를 넣는 후속 SPEC |
+
+## Interview
+
+- Q1: WSLg에서 잘릴 수 있는 크기 조절 진행 창 3개(V노드 통계, 빈도 차트·일반 실행, 신경망 학습)를 어디까지 고칠까? → A: 3개 모두 고정 크기 (Recommended)
+- Q2: C4.5 트리 보기에서 늘 마지막 줄이 빠지는 옛 결함(C3 골든에 고정됨)을 같이 고칠까? → A: 같이 고침 (Recommended)
+
+## Result
+
+(구현 전)
