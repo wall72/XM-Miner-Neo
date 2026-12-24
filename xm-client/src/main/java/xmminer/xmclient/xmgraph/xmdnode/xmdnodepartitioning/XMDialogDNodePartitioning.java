@@ -9,8 +9,7 @@ import java.util.Vector;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.XMDialogGraphElement;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
+import xmminer.xmclient.rest.RemoteDNodePartitioning;
 
 public class XMDialogDNodePartitioning extends JDialog {
 
@@ -23,7 +22,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 //////////////////////////////////////////////////////////////////////////////////
 
   //*** developer declared class&variable
-  XMBDNodePartitioning sdp;
+  RemoteDNodePartitioning sdp;
   XMDNodePartitioning cdp;
   XMDNodeTextFieldParsing tfp;
   String previous_arc;
@@ -110,7 +109,7 @@ public class XMDialogDNodePartitioning extends JDialog {
   // 생성자
   public XMDialogDNodePartitioning(JFrame frame, String title,
 								   boolean modal,
-								   XMBDNodePartitioning server_module,
+								   RemoteDNodePartitioning server_module,
 								   XMDNodePartitioning client_module)
   {
     super(frame, title, modal);

@@ -22,13 +22,12 @@ import javax.swing.event.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.XMDialogGraphElement;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodesampling.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
+import xmminer.xmclient.rest.RemoteDNodeSampling;
 
 public class XMDialogDNodeSampling extends JDialog
 {
   //*** developer declared class&variable
-  XMBDNodeSampling sds;	// 서버 모듈
+  RemoteDNodeSampling sds;	// 서버 모듈
   XMDNodeSampling cds;	// 클라이언트 모듈
 
 // Modified by Sun jee Hun ////////////////////////////////////////////////////////
@@ -176,7 +175,7 @@ public class XMDialogDNodeSampling extends JDialog
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
   public XMDialogDNodeSampling(JFrame frame,
 							   String title, boolean modal,
-							   XMBDNodeSampling server_module,
+							   RemoteDNodeSampling server_module,
 							   XMDNodeSampling client_module)
   {
     super(frame, title, modal);
