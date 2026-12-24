@@ -1,9 +1,10 @@
 ---
 id: SPEC-20261224-model-node-defects
 title: "모델 노드 레거시 결함 수정: C4.5 출력 노드 선택, 신경망 노드 한도·같은 arc 테스트·실패 안내"
-status: draft
+status: approved
 revision: 1
 created: 2026-12-24
+approval: {by: user, at: 2026-12-24, basis: "승인 (Recommended)", digest: "sha256:680f85d777ac2f0eea8a5cfa292e866824fa56c1ba9a22f1ab0699daa30c77f0"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
