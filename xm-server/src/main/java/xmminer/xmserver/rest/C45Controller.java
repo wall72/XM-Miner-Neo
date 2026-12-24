@@ -41,6 +41,7 @@ public class C45Controller {
     static final String HANDLE = HANDLES + "/{h}";
 
     private static final String PROJECT_PASS = "PROJECT_PASS";
+    private static final String PAR_SUFFIX = "_par";
 
     private final HandleCalls calls;
     private final LegacyFactory factory;
@@ -121,6 +122,11 @@ public class C45Controller {
         for (MetaFile file : req.files()) {
             DNodePolicy.require(file != null);
             ProjectNamePolicy.check(req.projectName(), file.metaFile());
+            // 매개변수 메타는 모델 이름 자체도 상태·실행·트리와 같은 규칙이어야 다시 열 수 있습니다.
+            if (file.metaFile().endsWith(PAR_SUFFIX)) {
+                ModelPolicy.checkModelName(req.projectName(),
+                        file.metaFile().substring(0, file.metaFile().length() - PAR_SUFFIX.length()));
+            }
             DNodePolicy.require(file.entries() != null && file.entries().length > 0);
             for (MetaEntry e : file.entries()) {
                 DNodePolicy.require(e != null);

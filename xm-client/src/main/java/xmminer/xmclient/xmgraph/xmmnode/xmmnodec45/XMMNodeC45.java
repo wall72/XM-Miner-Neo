@@ -930,8 +930,8 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
     popupNode.addSeparator();
     popupNode.add(popupNodeRunAlone);
     popupNode.add(popupNodeRun2Here);
-    
-	switch(m_iMethodStatus)
+
+	switch(status)
     {
       case XMC45_TREE_BEFORE:
            break;
