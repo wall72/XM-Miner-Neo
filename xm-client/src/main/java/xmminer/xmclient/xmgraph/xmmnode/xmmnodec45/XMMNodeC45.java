@@ -457,39 +457,31 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 
 
 
-  public class popupNodeShowTree_actionPerformed implements java.awt.event.ActionListener
+  // 결정 트리를 읽지 못했을 때 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구를 확인합니다(SPEC-20261224-legacy-progress-tree-ui REQ-6, D-4).
+  // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
+  public static java.util.function.BiConsumer<JFrame, String> treeReadNotice =
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Decision Tree", JOptionPane.WARNING_MESSAGE);
+
+  static final String TREE_READ_FAILED = "The decision tree could not be read.";
+
+  // 서버 객체에서 트리 줄을 읽어 JTree 노드로 조립합니다. 조립 방식은 옛 Tree_JTree 그대로입니다(SPEC-20261224-legacy-progress-tree-ui REQ-5).
+  static DefaultMutableTreeNode buildDecisionTree(xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45 server,
+      String project, String model, String rootLabel)
   {
-    JFrame m_frame;
-    XMGraph m_graph;
-    XMNode m_node;
+    DefaultMutableTreeNode tree = new DefaultMutableTreeNode(rootLabel);
+    DecisionTreeBuilder builder = new DecisionTreeBuilder();
+    builder.Tree_String(server);
+    builder.Tree_JTree(tree, 0, 0);
+    return tree;
+  }
+
+  // counter는 재귀 호출이 함께 쓰는 위치라서 필드로 둡니다(옛 popupNodeShowTree_actionPerformed의 필드).
+  private static class DecisionTreeBuilder
+  {
     ViewTreeNode[] nodes;
 	int counter = 0;
 
-    public popupNodeShowTree_actionPerformed(JFrame frame, XMGraph graph, XMNode node)
-    {
-      m_frame = frame;
-      m_graph = graph;
-      m_node = node;
-    }
-
-    public void actionPerformed(ActionEvent e){
-	  DefaultMutableTreeNode tree = new DefaultMutableTreeNode(m_sProjectName + " : " + ms_modelname);
-
-      Tree_String();
-	  Tree_JTree(tree, 0, 0);
-
-      TreeDLG  tree_box = new TreeDLG(m_frame,"Decision Tree : "+m_sProjectName,true, tree);
-
-      Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-      tree_box.setSize(500,500);
-      Dimension frameSize = tree_box.getSize();
-      if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
-      if (frameSize.width > screenSize.width) frameSize.width = screenSize.width;
-      tree_box.setLocation((screenSize.width - frameSize.width) / 2, (screenSize.height - frameSize.height) / 2);
-      tree_box.setVisible(true);
-    }
-
-    private void Tree_String(){
+    private void Tree_String(xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45 m_sXMMNodeC45){
       int m_iTreeSize=0,i=0;
       m_iTreeSize = m_sXMMNodeC45.GetTreeSize();
       nodes = new ViewTreeNode[m_iTreeSize];
@@ -524,6 +516,35 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 //		System.out.println("[Adding] indent: " + imsi.i + ", desc: " + imsi.desc + "\n");
 	  }
 	}
+  }
+
+  public class popupNodeShowTree_actionPerformed implements java.awt.event.ActionListener
+  {
+    JFrame m_frame;
+    XMGraph m_graph;
+    XMNode m_node;
+
+    public popupNodeShowTree_actionPerformed(JFrame frame, XMGraph graph, XMNode node)
+    {
+      m_frame = frame;
+      m_graph = graph;
+      m_node = node;
+    }
+
+    public void actionPerformed(ActionEvent e){
+	  DefaultMutableTreeNode tree = buildDecisionTree(m_sXMMNodeC45, m_sProjectName, ms_modelname,
+	      m_sProjectName + " : " + ms_modelname);
+
+      TreeDLG  tree_box = new TreeDLG(m_frame,"Decision Tree : "+m_sProjectName,true, tree);
+
+      Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+      tree_box.setSize(500,500);
+      Dimension frameSize = tree_box.getSize();
+      if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
+      if (frameSize.width > screenSize.width) frameSize.width = screenSize.width;
+      tree_box.setLocation((screenSize.width - frameSize.width) / 2, (screenSize.height - frameSize.height) / 2);
+      tree_box.setVisible(true);
+    }
   }
 
 
@@ -814,7 +835,7 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
     return(popupNode);
   }
   
-  private class ViewTreeNode{
+  private static class ViewTreeNode{
     public int i;
 	public String desc;
 	public ViewTreeNode(int ri, String rdesc){
