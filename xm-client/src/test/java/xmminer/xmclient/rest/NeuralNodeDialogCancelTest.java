@@ -185,6 +185,39 @@ class NeuralNodeDialogCancelTest {
         assertEquals(state, NeuralNodeFields.state(node));
     }
 
+    // 한쪽만 비어도 마찬가지입니다. 앞선 키만 써지면 노드와 매개변수 메타가 어긋납니다(감사 B1).
+    private void assertOneSideWritesNothing(Path dir, int column, int... rows) {
+        realServer(dir);
+        XMMNodeNeuralNetwork node = NeuralNodeFields.node(home.userPath());
+        ok(opened(node));
+        Map<String, Object> state = NeuralNodeFields.state(node);
+        Map<String, byte[]> files = NeuralNodeFields.snapshot(home.projectDir("prj"));
+
+        NeuralNodeFields.Dialog d = opened(node);
+        NeuralNodeFields.text(d, "jTextField_EndingEpoch", "3");
+        for (int row : rows) {
+            NeuralNodeFields.table(d).setValueAt(Boolean.FALSE, row, column);
+        }
+        ok(d);
+        assertEquals(new String(files.get("meta/untitledNetwork_par.meta")), new String(
+                NeuralNodeFields.snapshot(home.projectDir("prj")).get("meta/untitledNetwork_par.meta")));
+        assertEquals(1, d.inputErrors.size());
+        assertEquals(0, d.disposed);
+        assertEquals(0, d.failures);
+        assertFalse(d.isSaved());
+        assertEquals(state, NeuralNodeFields.state(node));
+    }
+
+    @Test
+    void okWithOnlyInputColumnsSavesNothing(@TempDir Path dir) {
+        assertOneSideWritesNothing(dir, 5, 2);
+    }
+
+    @Test
+    void okWithOnlyOutputColumnsSavesNothing(@TempDir Path dir) {
+        assertOneSideWritesNothing(dir, 4, 0, 1);
+    }
+
     // 대화상자가 저장하지 않았으면 Edit는 변경 없음이고, 그래프에서 온 값도 되돌립니다.
     @Test
     void editWithoutSavingIsNoChange(@TempDir Path dir) throws Exception {
