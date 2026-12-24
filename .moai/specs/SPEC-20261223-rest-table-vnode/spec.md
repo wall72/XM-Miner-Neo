@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261223-rest-table-vnode
 title: "REST 전환 1: 내장 서버 시작 연결, 핸들·비동기 실행 프로토콜, 표·F표·V노드"
-status: approved
+status: completed
 revision: 3
 created: 2026-12-23
 approval: {by: user, at: 2026-12-24, basis: "Interview Q6: 승인 (Recommended)", digest: "sha256:6176b4eff64ae279ea1a2f2f3b061f1d040ee38cdcca5b1f8d88b9c531172df1"}
@@ -137,7 +137,7 @@ parent: SPEC-20261222-java21-gradle-migration
 - AC-5: met — `RemoteTableEquivalenceTest` 5개·`RemoteRunTest` 3개 통과(수정 전 8/8 어서션 레드). 표 C3 시나리오 덤프 같음, `server_table7.csv` 바이트 같음, F표 정렬 고윳값과 고윳값 표 파일 8개 크기 같음, V노드 `GetResult` 같음, 원격 실행이 끝난 뒤에도 프록시 `Run`이 돌아오기 전에는 `IsRunning` true.
 - AC-6: met — 래퍼 3개의 `xmminer.xmserver` grep rc 1, 그 밖의 클라이언트 main 변경 0.
 - AC-7: met — `build --rerun-tasks` exit 0(core 1, api 0, server 181, client 129, 실패 0), 골든·`xmfiles`·`xm-core`·서버 `xmlib`·`xmgraph` diff 0, 역직렬화 grep rc 1, 실행 확인 124(stdout에 Tomcat INFO 7줄·종료 2줄, 토큰 없음, 끝난 뒤 리스너 없음), 상위 AC-4 grep rc 1, 작업 트리 깨끗함, `moai trailer-check` ok.
-- AC-8: partial — 사용자 화면 확인(2026-12-24, rev 3 코드 `6c513e3` 기준): (1) 데이터 표·스크롤 Pass, (2) 통계 Pass, (3) 통계 취소 확인 못 함(`cosmetic.csv`가 작아 진행 창이 바로 지나감), (4) 빈도 차트 Pass, (5) 서버 저장 Pass, (6) Fail로 보고 — C4.5는 출력 데이터 표는 나왔으나 결정 트리를 보지 못함, 연관 규칙 결과가 나오지 않음, (7) 앱 종료 Pass, (8) 시작 실패 대화상자 Pass. 그 밖에 Data 노드가 아닌 노드의 이름 바꾸기가 안 된다고 보고. 리더 분석: 연관 규칙 결과는 만들어졌으나 규칙 0개(`model01_asso_rule.meta` `[NUMBER_OF_ROWS]0`; 최소 지지 기본값 20(건수)이 거래 6개보다 큼; C3 골든은 지지 2·신뢰 0.5로 24개), C4.5 "Show Tree"는 REST를 거치지 않는 같은 프로세스 안 경로(`XMMNodeC45.java:460-498`), 이름 바꾸기 코드(`XMNode.java:281-338`)는 C8a가 바꾸지 않음; 실행 로그에 `BUSY`·`XMMNodeAssociationRule.java:291` NPE 없음. 변경 전 판(`1b996df`)과의 비교 확인은 하지 않았고, (3)·(6)·이름 바꾸기는 상위 Plan 18 후속 확인으로 넘김.
+- AC-8: met — 사용자 화면 확인 두 차례(2026-12-24). 1차(rev 3 코드): (1) 데이터 표·스크롤, (2) 통계, (4) 빈도 차트, (5) 서버 저장(`…/user/<prj>/out/server_table<id>.csv`), (7) 앱 종료 뒤 프로세스 끝남, (8) 시작 실패 대화상자 모두 Pass. 오른쪽 클릭 메뉴가 Linux에서 뜨지 않는 레거시 결함(`XMMinerFrame.java:2196`) 때문에 결과 메뉴를 못 열어 (6)을 확인하지 못했고, `SPEC-20261224-linux-popup-menu`(머지 `417449f`)로 고친 뒤 2차 확인에서 (6) C4.5 결과 표(Result Learn·Test, REST 경로) Pass. (3) 통계 취소: 진행 창이 열리지만 WSLg에서 창이 잘려 Stop 버튼이 보이지 않아 화면으로는 누르지 못함 — REST 중지 경로는 `RunEndpointTest`(실행 중 중지가 1초 안에 응답)와 `RemoteRunTest`로 고정되어 있어 사용자 답("머지·닫고 UI SPEC 따로 (Recommended)")에 따라 met로 기록하고, 창 크기는 별도 UI SPEC으로 넘김. REST를 거치지 않는 레거시 결함(진행 창 잘림, C4.5 Show Tree 창이 뜨지 않음, 연관 규칙은 TID를 정수로 추출해야 규칙이 나옴)도 그 UI SPEC과 상위 Plan 18에 기록.
 - AC-9: met — 테스트 4개 클래스 exit 0, headless 배포본 `notanumber` → 1·리스너 없음(디스플레이가 있으면 대화상자를 닫을 때까지 프로세스가 남음).
 - rev 2·3(감사 후속, Interview Q5·Q6): `3580f5c` 골격, `7019480` 실패하는 테스트(레드 6개), `090314a` 잠금 2초·409 `BUSY`, `575484c` 프레임 단계 예외 때 서버 정지·종료 코드 1, `bc0f272` 서버 먼저 멈춤, `90ca5f5` 폴링 백오프 50→500 ms, `b5d3742` UNAVAILABLE·인터럽트 때 Run -1·IsRunning false, `6c513e3` 지킴 테스트, `dd37f9f` AC-9 headless 정정. 전체 `build --rerun-tasks` exit 0(core 1, server 184, client 135, 실패 0). 감사: 전체 `dfa7b35` PASS(비차단 8건, N1~N5 수정), 델타 `dfa7b35..dd37f9f` PASS(비차단 6건: 살아남은 변이 6개, stop 예외 때 실패 경로 빠짐, 다른 실행이 잠금을 잡은 동안 BUSY가 사용자에게 안 보이고 핸들이 샘, `run-status` 타임아웃 때 서버가 살아 있어도 Run을 포기, 시계에 기대는 테스트) — 상위 Plan 18에 기록.
 - 변이 17개 모두 잡힘(M16 F표 `InitializeRunning` 초기화 제거는 처음에 살아남아 `6daa8f8`로 보강).
