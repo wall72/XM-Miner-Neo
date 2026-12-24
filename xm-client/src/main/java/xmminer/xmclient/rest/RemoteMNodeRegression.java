@@ -50,10 +50,10 @@ public final class RemoteMNodeRegression {
     }
 
     public double[] GetResultB() {
-        return null;
+        return new double[0];
     }
 
     public double[] GetResultSS() {
-        return null;
+        return new double[3];
     }
 }
