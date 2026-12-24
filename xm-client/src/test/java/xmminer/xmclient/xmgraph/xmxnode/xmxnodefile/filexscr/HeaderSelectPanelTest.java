@@ -16,9 +16,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import xmminer.xmclient.XMAppHome;
+import xmminer.xmclient.rest.RemoteXNodeFile;
+import xmminer.xmclient.rest.XmRemote;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.CorbaAgent;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMXNodeFileInfo;
 
 // SPEC-20261223-file-data-encoding AC-6 (REQ-8, REQ-10, D-7)
@@ -39,6 +40,7 @@ class HeaderSelectPanelTest {
 
     @AfterEach
     void restoreMinerdir() {
+        XmRemote.shutdown();
         if (previousMinerdir == null) {
             System.clearProperty("minerdir");
         } else {
@@ -51,7 +53,9 @@ class HeaderSelectPanelTest {
         Files.write(home.resolve(XMAppHome.FILES_DIR).resolve("ko.csv"),
                 "이름,나이\n홍길동,30\n".getBytes(StandardCharsets.UTF_8));
         System.setProperty("minerdir", home.toString());
-        XMBXNodeFile server = new XMBXNodeFile();
+        // SPEC-20261224-rest-file-xnode REQ-11: 패널은 같은 프로세스의 서버 객체 대신 내장 서버의 REST 프록시를 씁니다.
+        XmRemote.startThen(() -> { });
+        RemoteXNodeFile server = new RemoteXNodeFile();
         server.setProjectInfo(new FilePath(new String[] {home + "/xmminer/user/"}, "test"));
         XMXNodeFileInfo info = new XMXNodeFileInfo();
         info.srcdata = new FilePath(new String[] {"DIR0"}, "ko.csv");

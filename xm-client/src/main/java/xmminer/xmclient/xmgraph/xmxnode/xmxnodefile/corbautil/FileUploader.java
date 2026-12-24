@@ -4,13 +4,14 @@ import java.io.*;
 import javax.swing.JPanel;
 
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import xmminer.xmclient.rest.RemoteXNodeFile;
 
+// 업로드는 REST 프록시가 4 MiB 조각으로 보냅니다(SPEC-20261224-rest-file-xnode REQ-9, REQ-11).
 public class FileUploader {
 
-  XMBXNodeFile bxnodefile = null;
-  	
-  public FileUploader(XMBXNodeFile extractor)
+  RemoteXNodeFile bxnodefile = null;
+
+  public FileUploader(RemoteXNodeFile extractor)
   {
   	bxnodefile = extractor;
   }
