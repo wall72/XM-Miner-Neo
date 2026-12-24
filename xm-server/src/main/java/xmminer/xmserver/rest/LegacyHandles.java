@@ -6,6 +6,7 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmlib.XMBCORBAFTable;
@@ -98,6 +99,16 @@ final class LegacyHandles {
         volatile int columns = -1;
 
         DataQuery(XMBDNodeDataQuery legacy) {
+            this.legacy = legacy;
+        }
+    }
+
+    // 신경망 모델 노드(SPEC-20261224-rest-mnode-neural REQ-1, REQ-7).
+    static final class NeuralNetwork {
+        final XMBMNodeNeuralNetwork legacy;
+        final RunSlot run = new RunSlot();
+
+        NeuralNetwork(XMBMNodeNeuralNetwork legacy) {
             this.legacy = legacy;
         }
     }

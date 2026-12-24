@@ -105,6 +105,16 @@ public final class ApiPaths {
     public static final String NEW_ROW_SET = "new-row-set";
     public static final String TRANS_STATUS = "trans-status";
 
+    // 신경망 모델 노드 핸들 종류와 메서드 경로 조각(SPEC-20261224-rest-mnode-neural REQ-1~REQ-12).
+    // profile·run·run-status·stop-running·pb-*는 위의 조각을 함께 씁니다.
+    public static final String NEURALNETWORKS = "neuralnetworks";
+    public static final String SET_PROFILE = "set-profile";
+    public static final String SET_PROFILES = "set-profiles";
+    public static final String SET_SCHEMA = "set-schema";
+    public static final String PARAMETER_FILE_NAME = "parameter-file-name";
+    public static final String PROJECT_NAME = "project-name";
+    public static final String TSS_VALUE = "tss-value";
+
     private ApiPaths() {
     }
 

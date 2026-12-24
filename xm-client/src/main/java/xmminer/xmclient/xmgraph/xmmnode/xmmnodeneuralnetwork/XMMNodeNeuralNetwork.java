@@ -181,7 +181,8 @@ public void setParameterName(String filename,boolean bCheck,String modelName)
 
   //CORBA       ///***************수정**************///////
     //transient xmminer.xmvbj.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork m_sMNodeNeuralNetwork = null;
-    transient xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork m_sMNodeNeuralNetwork = null;
+    // 서버 객체의 REST 프록시입니다(SPEC-20261224-rest-mnode-neural REQ-1, REQ-12). 노드, 대화상자, 진행 창이 함께 씁니다.
+    transient xmminer.xmclient.rest.RemoteMNodeNeuralNetwork m_sMNodeNeuralNetwork = null;
 
     private void SetCORBA(){
       if (m_sMNodeNeuralNetwork == null)
@@ -189,7 +190,7 @@ public void setParameterName(String filename,boolean bCheck,String modelName)
         // Get the manager Id
         // Locate an account manager. Give the full POA name and the servant ID.
         //m_sMNodeNeuralNetwork = xmminer.xmvbj.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetworkHelper.bind(XMMiner.m_orb,"/xmminer_poa","XMMNodeNeuralNetwork".getBytes());
-        m_sMNodeNeuralNetwork = new xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork();
+        m_sMNodeNeuralNetwork = new xmminer.xmclient.rest.RemoteMNodeNeuralNetwork();
 	  }
     }
 
@@ -291,11 +292,18 @@ public int getOutArcList(XMGraph graph)
 	getOutArcList(graph);
 
 		SetCORBA();
+       return showSettings(frame) ? XMGESTAT_EDIT_CRITICALCHANGE : XMGESTAT_EDIT_NOCHANGE;
+  }
+
+  // 속성 대화상자를 띄우고, 설정을 저장했는지 돌려줍니다.
+  // protected: headless 테스트가 창 없이 결과만 정하게 덮어씁니다(SPEC-20261224-rest-mnode-neural AC-5).
+  protected boolean showSettings(JFrame frame)
+  {
 		XMMNodeNeuralDialog inputdlg = new XMMNodeNeuralDialog(frame,"Neural Network V1.0",true,this);
 		inputdlg.setSize(atLeastLegacyDialogSize(inputdlg.getSize()));
 	    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         Dimension dialogSize = inputdlg.getSize();
-		
+
         if (dialogSize.height > screenSize.height)
            dialogSize.height = screenSize.height;
        if (dialogSize.width > screenSize.width)
@@ -303,7 +311,7 @@ public int getOutArcList(XMGraph graph)
           inputdlg.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
 
   	   inputdlg.show();
-       return XMGESTAT_EDIT_CRITICALCHANGE;
+       return inputdlg.isSaved();
   }
 
   // Run
@@ -420,6 +428,23 @@ public int getOutArcList(XMGraph graph)
 		m_sMNodeNeuralNetwork.setProjectName(ProjectName,next_node);
 ////////////////////////////파일 전송 끝/////////////////////
 
+    if (!showProgress(frame))
+    {
+      return XMGESTAT_RUN_ERROR;
+    }
+	return runStatus(m_serverResult);
+  }
+
+  // 진행 창 X 리스너입니다(SPEC-20261224-rest-mnode-neural REQ-11).
+  protected java.awt.event.WindowListener progressCloseHandler(Runnable close)
+  {
+    return closeHandler(this::IsRunning, this::StopRunning, close);
+  }
+
+  // 진행 창을 만들고 실행·진행 스레드를 돌린 뒤 실행 스레드를 기다립니다. 기다리다 인터럽트되면 false입니다.
+  // protected: headless 테스트가 창 없이 ThreadRun만 돌리게 덮어씁니다(SPEC-20261224-rest-mnode-neural AC-4).
+  protected boolean showProgress(JFrame frame)
+  {
 	// Dialog
 
 	m_dialog = CreateDialog(frame);//, m_sXNodeDB);
@@ -428,7 +453,7 @@ public int getOutArcList(XMGraph graph)
     // @cc:careful 서버가 m_dialog.show() 전에 끝나면 ThreadProgress의 dispose가 먼저 지나가 창이 남으므로,
     // 실행이 끝난 뒤의 X는 창을 닫습니다(REQ-12, D-10: IsRunning()으로 판단).
     m_dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-    m_dialog.addWindowListener(closeHandler(this::IsRunning, this::StopRunning, m_dialog::dispose));
+    m_dialog.addWindowListener(progressCloseHandler(m_dialog::dispose));
     m_dialog.setSize(400, 150);
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension dialogSize = m_dialog.getSize();
@@ -469,9 +494,9 @@ public int getOutArcList(XMGraph graph)
     catch (InterruptedException e)
     {
       Thread.currentThread().interrupt();
-      return XMGESTAT_RUN_ERROR;
+      return false;
     }
-	return runStatus(m_serverResult);
+    return true;
   }
 
 }

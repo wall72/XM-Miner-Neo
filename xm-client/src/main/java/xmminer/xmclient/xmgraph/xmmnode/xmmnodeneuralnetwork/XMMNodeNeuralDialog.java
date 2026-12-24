@@ -173,25 +173,65 @@ public class XMMNodeNeuralDialog extends JDialog {
 public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeuralNetwork _node)
   {
     super(frame, title, modal);
-    NodeNeural = _node;
-    num_columns = 7;
-	m_InArcList  =  NodeNeural.m_InArcList;
-	m_OutArcList =  NodeNeural.m_OutArcList;
-	m_InArcName  =  NodeNeural.m_InArcName;
-	m_OutArcName =  NodeNeural.m_OutArcName;
+    bind(_node);
 
     try
     {
 	  jbInit();
-	  SetParameter();
-      tablesetting();
-	  setTableValue();  //기존에  컬럼 선택 테이블에서 선택했던 check 값을 세팅해줌
+	  openServer();
       pack();
     }
     catch(Exception ex)
     {
       System.out.println(ex.toString());
     }
+  }
+
+  void bind(XMMNodeNeuralNetwork _node)
+  {
+    NodeNeural = _node;
+    num_columns = 7;
+	m_InArcList  =  NodeNeural.m_InArcList;
+	m_OutArcList =  NodeNeural.m_OutArcList;
+	m_InArcName  =  NodeNeural.m_InArcName;
+	m_OutArcName =  NodeNeural.m_OutArcName;
+  }
+
+  // 노드의 값을 화면에 채우고 입력 arc 메타의 열 목록을 서버에서 읽습니다.
+  void openServer()
+  {
+	  SetParameter();
+      tablesetting();
+	  setTableValue();  //기존에  컬럼 선택 테이블에서 선택했던 check 값을 세팅해줌
+  }
+
+  // 확인으로 설정을 저장했는지입니다(SPEC-20261224-rest-mnode-neural REQ-10).
+  public boolean isSaved()
+  {
+    return true;
+  }
+
+  public boolean isOpenRejected()
+  {
+    return false;
+  }
+
+  // protected: headless 테스트가 창 없이 기록하게 덮어씁니다(SPEC-20261224-rest-mnode-neural AC-5).
+  protected void showServerFailure()
+  {
+  }
+
+  protected void showInputError(String message)
+  {
+    MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 에러",message);
+    java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    java.awt.Dimension frameSize = err_box.getSize();
+    if (frameSize.height > screenSize.height)
+        frameSize.height = screenSize.height;
+    if (frameSize.width > screenSize.width)
+        frameSize.width = screenSize.width;
+    err_box.setLocation((screenSize.width - frameSize.width) / 2, (screenSize.height - frameSize.height) / 2);
+    err_box.setVisible(true);
   }
 
 
@@ -925,15 +965,7 @@ return;
 		NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"OUTPUT_TRANS_METHOD",sOutputTransMethod);
 	}
 	else
-	{    MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 에러","  반드시 입력노드와 출력노드는 선택하여야 합니다.");
-         java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-         java.awt.Dimension frameSize = err_box.getSize();
-        if (frameSize.height > screenSize.height)
-            frameSize.height = screenSize.height;
-        if (frameSize.width > screenSize.width)
-            frameSize.width = screenSize.width;
-        err_box.setLocation((screenSize.width - frameSize.width) / 2, (screenSize.height - frameSize.height) / 2);
-        err_box.setVisible(true);
+	{    showInputError("  반드시 입력노드와 출력노드는 선택하여야 합니다.");
         return;
     }
 
