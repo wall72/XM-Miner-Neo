@@ -2,9 +2,9 @@
 id: SPEC-20261224-rest-dnode-query
 title: "C9b REST 전환 4: 열 선택·계산·질의 데이터 노드"
 status: approved
-revision: 2
+revision: 3
 created: 2026-12-24
-approval: {by: user, at: 2026-12-24, basis: "열마다 적용 (Recommended)", digest: "sha256:aeb9cd387722c28081bc3457f85768318e4ffc43b7051beca6bd6601fcbf109c"}
+approval: {by: user, at: 2026-12-24, basis: "레거시 한 줄 수정 (Recommended)", digest: "sha256:91cc96cddc44593b5493bc4b00df18727cf8fd911a672fbea73589d7544db9e4"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -24,7 +24,7 @@ README와 NOTICE는 바꾸지 않습니다. 남은 일과 사용 안내는 상�
 
 ## Non-goals
 
-- 레거시 `xmgraph/**` 수정(질의 파서, 계산 알고리즘 포함)
+- 레거시 `xmgraph/**` 수정(질의 파서, 계산 알고리즘 포함). 예외는 D-5의 `CXMCalculater.setCalInitStatus` 초기화 한 줄
 - 지금 판으로 저장한 프로젝트 파일(.xmg)의 호환
 - 그래프에 직접 놓은 계산 노드의 `Edit` 결함, 핸들 정리, 클라이언트의 서버 모듈 의존 제거(C12)
 
@@ -57,12 +57,12 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 - AC-4 (REQ-8, REQ-9, REQ-10): 실패 처리 · verify: `$G :xm-client:test --tests '*QueryNodeRunFailureTest' --tests '*QueryNodeDialogCancelTest'` → exit 0(실패 주입에서 노드 `Run`이 `XMGESTAT_RUN_SUCCESS`가 아님; 대화상자의 결과 읽기·메타 저장 호출 0회; 취소·창 닫기가 닫힘; 수정 전 레드 기록)
 - AC-5 (REQ-1, REQ-11, REQ-12): 프록시 동등성 · verify: `$G :xm-client:test --tests '*RemoteQueryNodeEquivalenceTest' --tests '*RemoteRunTest' --tests '*XMNodeConnectionGuardTest'` → exit 0(열 선택·계산·질의 삭제·저장의 `.meta`·`.nidx` `cmp` 0; 페이지 처음·이전·다음·끝의 `getData`와 필터 값이 같음; 첫 호출 전에는 HTTP 요청 0회)
 - AC-6 (REQ-11): 서버 참조 제거 · verify: `git grep -n -a 'xmminer\.xmserver' HEAD -- xm-client/src/main/java/xmminer/xmclient/xmgraph/xmdnode | grep -v -E ':[0-9]+:\s*//' | wc -l` → `0`
-- AC-7 (REQ-11, REQ-12): 전체 빌드와 배포본 · verify: `$G build --rerun-tasks` → exit 0; `git diff --name-only <base>..HEAD -- xm-server/src/test/resources/golden xmfiles xm-core xm-server/src/main/java/xmminer/xmserver/xmlib xm-server/src/main/java/xmminer/xmserver/xmgraph | wc -l` → `0`; `git grep -n -a -E 'ObjectInputStream|x-java-serialized|activateDefaultTyping' HEAD -- xm-api/src/main xm-server/src/main/java/xmminer/xmserver/rest xm-client/src/main/java/xmminer/xmclient/rest; test $? -eq 1`; `$G :xm-client:installDist` 뒤 `env -C <S> JAVA_OPTS=-Dminerdir=<S>/h timeout 15 <repo>/xm-client/build/install/xm-client/bin/xm-client; echo $?` → `124`; `moai trailer-check main..HEAD` ok
+- AC-7 (REQ-11, REQ-12): 전체 빌드와 배포본 · verify: `$G build --rerun-tasks` → exit 0; `git diff --name-only <base>..HEAD -- xm-server/src/test/resources/golden xmfiles xm-core xm-server/src/main/java/xmminer/xmserver/xmlib xm-server/src/main/java/xmminer/xmserver/xmgraph ':(exclude)xm-server/src/main/java/xmminer/xmserver/xmgraph/xmdnode/xmdnodecalculate/CXMCalculater.java' | wc -l` → `0`; `git diff --numstat <base>..HEAD -- xm-server/src/main/java/xmminer/xmserver/xmgraph/xmdnode/xmdnodecalculate/CXMCalculater.java`의 추가 줄이 2 이하이고 삭제 0; `git grep -n -a -E 'ObjectInputStream|x-java-serialized|activateDefaultTyping' HEAD -- xm-api/src/main xm-server/src/main/java/xmminer/xmserver/rest xm-client/src/main/java/xmminer/xmclient/rest; test $? -eq 1`; `$G :xm-client:installDist` 뒤 `env -C <S> JAVA_OPTS=-Dminerdir=<S>/h timeout 15 <repo>/xm-client/build/install/xm-client/bin/xm-client; echo $?` → `124`; `moai trailer-check main..HEAD` ok
 - AC-8 (REQ-7, REQ-9, REQ-11): 사용자가 화면을 확인합니다 · verify: `$G :xm-client:run -PminerDir=<S>/h` 또는 배포본. (1) 열 선택 Edit와 저장, 뒤 노드 Run, (2) 열 선택에서 계산 통계, (3) 질의 조회와 처음·이전·다음·끝, 필터링값 보기, (4) 질의 삭제·저장(진행 창이 끝까지 뜨고 닫힘), 뒤의 열 속성 생성 질문에서 계산, (5) Cancel과 창 X, 다시 열어 설정 유지, (6) 앱을 닫은 뒤 남은 리스너 없음
 
 ## Scope
 
-- write: 이 SPEC, 상위 SPEC Plan 9·18 줄, `xm-api/src/main/java/xmminer/xmapi/**`, `xm-server/src/main/java/xmminer/xmserver/rest/**`, `xm-server/src/test/java/xmminer/xmserver/rest/**`, `xm-client/src/main/java/xmminer/xmclient/rest/**`, `xm-client/src/test/java/xmminer/xmclient/**`, `<c>/xmdnodecolumnselect/{XMDNodeColumnSelect,XMDialogDNodeColumnSelect}.java`, `<c>/xmdnodecalculate/{XMDNodeCalculate,XMDialogDNodeCalculate}.java`, `<c>/xmdnodedataquery/{XMDNodeDataQuery,XMDialogDNodeDataQuery}.java`
+- write: 이 SPEC, 상위 SPEC Plan 9·18 줄, `xm-api/src/main/java/xmminer/xmapi/**`, `xm-server/src/main/java/xmminer/xmserver/rest/**`, `xm-server/src/test/java/xmminer/xmserver/rest/**`, `xm-client/src/main/java/xmminer/xmclient/rest/**`, `xm-client/src/test/java/xmminer/xmclient/**`, `<c>/xmdnodecolumnselect/{XMDNodeColumnSelect,XMDialogDNodeColumnSelect}.java`, `<c>/xmdnodecalculate/{XMDNodeCalculate,XMDialogDNodeCalculate}.java`, `<c>/xmdnodedataquery/{XMDNodeDataQuery,XMDialogDNodeDataQuery}.java`, `xm-server/src/main/java/xmminer/xmserver/xmgraph/xmdnode/xmdnodecalculate/CXMCalculater.java`(D-5의 초기화 줄만)
 - read-only: `xm-server/src/main/java/xmminer/xmserver/{xmgraph,xmlib}/**`, `xm-core/**`, 골든 파일, `xmfiles/**`, `<c>/**/DNodeDialogPrgBar.java`, `<c>/xmdnodedataquery/{XMDialogDNodeFilterValueQuery,XMDNodeQueryTextParsing}.java`, `README.md`, `NOTICE`
 - forbidden: `gradle/wrapper/**`, `gradle/libs.versions.toml`, `.moai/project.yaml`, `.claude/**`, 사용자의 실제 앱 홈(홈 폴더의 .xmminer)
 
@@ -95,6 +95,7 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 | D-2 | 대화상자 안 실행이 실패하면 메타를 저장하지 않는다. 사용자가 실행 확인에서 "아니오"를 고른 경우는 레거시 그대로다 | 리더 결정: C9a D-2를 대화상자에 적용 | 레거시처럼 항상 저장 |
 | D-3 | 열 이름·조건 길이의 상한은 REQ-6 값으로 한다 | 리더 결정: 메타 줄 삽입 차단, 큰 문자열 차단 | 상한 변경 |
 | D-4 | 계산 옵션은 열마다 고른 값을 적용한다. 레거시가 배열 하나를 함께 써서 모든 열에 마지막 선택을 적용하던 결함의 수정이며 REQ-12의 예외다 | 사용자 답(Interview Q5) | 모든 열에 마지막 배열을 보냄 |
+| D-5 | `CXMCalculater.setCalInitStatus`에서 `max_freq_value`를 초기화한다. D-4 때문에 최빈값을 끈 문자열 열에 앞 열의 최빈값이 저장되는 것을 막는 레거시 한 줄 수정이다 | 사용자 답(Interview Q6), 감사 B-1 | 그 줄 삭제 |
 
 ## Interview
 
@@ -103,3 +104,4 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 - Q3: 끝나지 않거나 메모리를 크게 잡는 값을 거절하도록 동작을 바꿔도 될까? → A: 거절 (Recommended)
 - Q4: 지금 판으로 저장한 프로젝트 파일이 계속 열려야 할까? → A: 호환 불필요 (Recommended)
 - Q5: 레거시는 계산 옵션 배열 하나를 함께 써서 모든 열에 마지막 선택을 적용한다. REST는 열마다 적용해 REQ-12와 다르다. 어느 쪽으로 할까? → A: 열마다 적용 (Recommended)
+- Q6: 열별 적용 뒤 최빈값을 끈 문자열 열에 앞 열의 최빈값이 저장된다(감사 B-1). 어떻게 할까? → A: 레거시 한 줄 수정 (Recommended)
