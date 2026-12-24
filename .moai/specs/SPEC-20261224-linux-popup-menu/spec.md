@@ -76,6 +76,6 @@ C8a 화면 확인(AC-8)에서 "오른쪽 클릭 메뉴가 전혀 안 됨"이 보
 
 - AC-1: met — `GraphPanelPopupTest` 6개 통과(수정 전 3개 레드: 오른쪽 버튼 놓기 판정, 오른쪽 버튼으로 메뉴가 뜸, 팝업 트리거로 메뉴를 띄운 뒤 `m_bClickDown`이 남음). 변이 3개(오른쪽 버튼 조건 제거, 왼쪽 버튼에도 메뉴, 상태 정리 제거) 모두 잡힘.
 - AC-2: met — 클라이언트 main 변경 1개(`XMMinerFrame.java`), `build --rerun-tasks` exit 0(core 1, server 184, client 141, 실패 0), 작업 트리 깨끗함, `moai trailer-check` ok.
-- AC-3: pending — 사용자 화면 확인 대기.
+- AC-3: met — 사용자 화면 확인(2026-12-24): 노드·화살표·빈 곳 오른쪽 클릭 메뉴가 뜸, Data 노드가 아닌 노드의 Rename Pass. C4.5 메뉴가 실행 방식에 따라 "Show Tree" 또는 "Show Rule"을 보이는 것은 레거시 설계(`XMMNodeC45.java:725-760`). 감사(head `edd858f`) PASS, 비차단 6건(추가·연결 도구가 오른쪽 클릭으로 SELECT로 풀림, 오른쪽 더블클릭이 Edit를 엶(레거시와 같음), 화살표 메뉴·왼쪽 놓기 생략·트리거 단독을 고정하는 테스트 없음, 테스트의 `Unsafe.allocateInstance`) — 상위 Plan 18에 기록.
 - 상태 정리: 메뉴를 띄운 뒤 왼쪽 버튼을 놓을 때와 같게 `m_drawAction`을 SELECT로, 커서를 기본으로, `m_bClickDown`·`m_bRoamFirst`를 false로 되돌립니다. `m_clickNode`·`m_clickArc`는 메뉴 항목이 쓰므로 남깁니다. 동작 변화: 노드 추가 도구를 고른 채 오른쪽 클릭하면 도구가 SELECT로 풀립니다.
 - 테스트는 headless에서 `XMMinerFrame` 생성자를 부를 수 없어 `Unsafe.allocateInstance`로 객체를 만들고 실제 `graphPanel_mouseReleased`를 부릅니다(`@cc:careful`).
