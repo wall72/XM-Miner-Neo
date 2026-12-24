@@ -146,7 +146,7 @@ public class XMDNodeColumnSelect extends XMDNode implements Serializable
   	if (m_sDNodeColumnSelect == null)
   	{
   		//m_sDNodeColumnSelect = xmminer.xmvbj.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelectHelper.bind(XMMiner.m_orb, "/xmminer_poa","XMDNodeColumnSelection".getBytes());	
-  		m_sDNodeColumnSelect = new xmminer.xmclient.rest.RemoteDNodeColumnSelect();
+		m_sDNodeColumnSelect = newxmminer.xmclient.rest.RemoteDNodeColumnSelect();
 	}
    }
 

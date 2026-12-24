@@ -147,7 +147,7 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
   	if(m_sDNodeDataQuery == null)
   	{
   		//m_sDNodeDataQuery = xmminer.xmvbj.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQueryHelper.bind(XMMiner.m_orb, "/xmminer_poa","XMDNodeDataQuery".getBytes());
-  		m_sDNodeDataQuery = new xmminer.xmclient.rest.RemoteDNodeDataQuery();
+		m_sDNodeDataQuery = new xmminer.xmclient.rest.RemoteDNodeDataQuery();
   	}
   }
 
