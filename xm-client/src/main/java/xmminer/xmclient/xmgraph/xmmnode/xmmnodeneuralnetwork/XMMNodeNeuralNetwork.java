@@ -362,16 +362,20 @@ public int getOutArcList(XMGraph graph)
   }
 
   //Need Implement
+  // 실행 스레드가 받은 서버 Run() 반환값입니다. 스레드가 값을 주지 못하고 끝나면 -1(실패)로 남습니다
+  // (SPEC-20261224-model-node-defects REQ-7).
+  transient volatile int m_serverResult = -1;
+
   public class ThreadRun implements Runnable{
     public void run() {
-        m_sMNodeNeuralNetwork.Run();
+        m_serverResult = m_sMNodeNeuralNetwork.Run();
     }
   }
 
   // 서버 Run() 반환값을 노드 Run 상태로 바꿉니다. 0만 성공입니다(SPEC-20261224-model-node-defects REQ-7, D-5).
   static int runStatus(int serverResult)
   {
-    return XMGESTAT_RUN_SUCCESS;
+    return serverResult == 0 ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_ERROR;
   }
 
   public boolean IsRunning () {
@@ -415,6 +419,7 @@ public int getOutArcList(XMGraph graph)
     // Thread
     if (m_threadRun == null || !m_threadRun.isAlive())
     {
+      m_serverResult = -1;
       m_threadRun = new Thread(new ThreadRun());
       m_threadRun.start();
     }
@@ -426,7 +431,20 @@ public int getOutArcList(XMGraph graph)
 
     m_dialog.show();
 
-	return 0;
+    // 진행 창이 닫힌 뒤 실행 스레드를 기다려 서버 결과를 돌려줍니다. 0이 아니면 XMMinerFrame.ShowRunError가
+    // "Running error at <노드 이름>." 안내를 띄웁니다(SPEC-20261224-model-node-defects REQ-7, D-5).
+    // @cc:careful 진행 창은 서버가 m_bAlive를 내린 뒤 닫히므로 보통 바로 끝납니다. 창을 X로 닫으면(HIDE_ON_CLOSE)
+    // 학습이 끝날 때까지 EDT가 여기서 기다립니다.
+    try
+    {
+      m_threadRun.join();
+    }
+    catch (InterruptedException e)
+    {
+      Thread.currentThread().interrupt();
+      return XMGESTAT_RUN_ERROR;
+    }
+	return runStatus(m_serverResult);
   }
 
 }
