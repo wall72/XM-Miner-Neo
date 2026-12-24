@@ -533,15 +533,25 @@ public class XMDialogDNodePartitioning extends JDialog {
   // Cancel 버튼
 	void button_cancel_actionPerformed(ActionEvent e)
 	{
-		save_action();
-		dispose();
-		modified = false;
+		closeUnchanged();
 	}
 
 	void this_windowClosing(WindowEvent e)
 	{
-		save_action();
-	    dispose();
+		closeUnchanged();
+	}
+
+	// 되돌려 저장하기가 실패해도 대화상자는 닫고 "변경 없음"으로 둡니다. 예외 내용은 출력하지 않습니다.
+	private void closeUnchanged()
+	{
+		try
+		{
+			save_action();
+		}
+		catch (RuntimeException ignored)
+		{
+		}
+		dispose();
 		modified = false;
 	}
 //////////////////////////////////////////////////////////////////////////////////

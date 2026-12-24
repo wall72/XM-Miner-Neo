@@ -784,14 +784,26 @@ public class XMDialogDNodeSampling extends JDialog
 // 취소버튼을 누르면 원래 객체가 가지고 있던 값들로 서버를 세팅한다.
   void button_cancel_actionPerformed(ActionEvent e)
   {
-		save_action();
-		dispose();
+      closeUnchanged();
   }
 
   void this_windowClosing(WindowEvent e)
   {
-	  save_action();
+      closeUnchanged();
+  }
+
+  // 되돌려 저장하기가 실패해도 대화상자는 닫고 "변경 없음"으로 둡니다. 예외 내용은 출력하지 않습니다.
+  private void closeUnchanged()
+  {
+      try
+      {
+          save_action();
+      }
+      catch (RuntimeException ignored)
+      {
+      }
       dispose();
+      Modified = false;
   }
 
   // 캔슬버튼을 누르거나 윈도우 종료(X) 버튼을 눌러서 에디트박스를 종료할 경우
