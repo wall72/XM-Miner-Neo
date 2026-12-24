@@ -47,7 +47,7 @@ public final class XMDialogFit {
         final int[] attempts = {0};
         final Runnable fit = new Runnable() {
             public void run() {
-                if (attempts[0] < MAX_ATTEMPTS && dialog.isShowing() && fit(dialog)) {
+                if (shouldFit(attempts[0], dialog.isShowing()) && fit(dialog)) {
                     attempts[0]++;
                 }
             }
@@ -70,8 +70,7 @@ public final class XMDialogFit {
      * true입니다.
      */
     static boolean shouldFit(int attempts, boolean showing) {
-        // 골격: 아직 판단하지 않음
-        return true;
+        return attempts < MAX_ATTEMPTS && showing;
     }
 
     /** 지금 크기를 재고 모자라면 키웁니다. 크기를 바꿨으면 true입니다. */
