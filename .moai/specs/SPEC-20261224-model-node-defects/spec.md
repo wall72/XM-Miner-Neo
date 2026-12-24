@@ -126,4 +126,19 @@ C8a와 레거시 UI SPEC 화면 확인(WSLg)에서 모델 노드 결함이 나�
 
 ## Result
 
-(구현 전)
+검증 기준: head `422dc77`, 기준선 `cd0fa6a`(rev 2부터 AC-5·AC-6은 브랜치에 머지한 로컬 main `5da5a7a` 기준). rev 1 커밋: `ca3653a` 골격, `a9bf4b8` 실패하는 테스트, `c47743b` C4.5 선택 위치·gain ratio 기본값(학습 입력 콤보도 위치로, `DataArcName` 삭제), `158f429` 신경망 층 배열 = 최대 층 노드 수+1, `b9347f1` 같은 arc 테스트는 학습 모드로 고유값 계산, `3b96d09` 신경망 Run이 서버 결과를 돌려줌; `083af76` main 머지. rev 2: `695975f` SPEC, `6fc5356` 골격, `40dc290` 실패하는 테스트, `bbe4b6b` C4.5 결과 행 수 기록, `32d4731` 신경망 결과 행 수 기록, `75d8cd1` 진행 창 X → 중지 요청, `3884988` C4.5 기준값 덮어쓰기 삭제. rev 3: `4ab3065` SPEC, `81ec2c8` 골격, `b2522aa` 실패하는 테스트, `422dc77` 끝난 실행의 진행 창은 X로 닫힘(`closeHandler`, `stopOnClose` 삭제).
+
+- AC-1: met — `XMMNodeC45DLGSelectionTest` 5개 통과(수정 전 4개 레드).
+- AC-2: met — `NeuralNetworkInvariantTest`의 노드 300개 넘는 One of N 학습·테스트 통과(수정 전 `ArrayIndexOutOfBoundsException: Index 300`).
+- AC-3: met — 같은 arc 테스트 통과(수정 전 `NegativeArraySizeException: -1`).
+- AC-4: met — `XMMNodeNeuralNetworkRunStatusTest` 실행 상태 2개 통과(수정 전 1개 레드).
+- AC-5: met — characterization 16개 클래스 39개 통과, `main..HEAD` 골든 변경 0.
+- AC-6: met — `build --rerun-tasks` exit 0(core 1, server 192, client 194, 실패 0), `main..HEAD` main 파일 5개, 작업 트리 깨끗함, `moai trailer-check` ok.
+- AC-7: met — 화면 확인(2026-12-24, WSLg): 1차(rev 1 `083af76`) (1)~(3) Pass, 결과 표에 열이 합쳐진 행 → rev 2. 2차(rev 2 `3884988`, 새 앱 홈) (1)~(5) 모두 Pass. 3차(rev 3 `422dc77`) (5) Pass. 사용자 질문 "학습 결과를 어디서 보나, `Estimate_Value`가 없음"은 레거시 설계(출력 열이 추정값, 진행 창 오차 목록과 가중치 파일)로 답했습니다(Interview Q6).
+- AC-8: met — `C45ResultRowCountTest` 2개(트리·규칙) 통과(수정 전 `expected 732 but was 733`).
+- AC-9: met — 신경망 결과 행 수 테스트 통과(수정 전 732 vs 733).
+- AC-10: met — X로 닫으면 중지 1번 요청. rev 3에서 테스트가 `closeHandler(() -> true, …)`로 옮겨졌고(`stopOnClose`는 삭제), 중지 1번·닫기 0번을 확인합니다.
+- AC-11: met — grep `4`(수정 전 `7`).
+- AC-12: met — 닫기 판단 2개 통과(수정 전 2개 레드).
+- 변이: rev 1 6개 잡힘(연결부 3개는 화면 확인 몫), rev 2 4개 잡힘, rev 3 2개 잡힘. 감사 변이 중 `Run`의 리스너 연결·`return 0` 복원·학습 모드 고정은 headless 테스트가 닿지 않아 살아남음(상위 Plan 18).
+- 감사: full `083af76` PASS(비차단 6), delta `083af76..3884988` PASS(비차단 6, F-1 → rev 3), delta `3884988..422dc77` PASS(비차단 4).
