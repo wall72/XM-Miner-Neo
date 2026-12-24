@@ -68,6 +68,9 @@ public class XMMNodeC45DLG extends JDialog
   boolean old_MethodLearn =true; // True :Learn, False :
   boolean old_MethodTest =true; // True :Test, False :
   boolean Start_flag=true;
+  // 창을 연 결과와 저장 여부입니다(SPEC-20261224-rest-mnode-c45 REQ-10).
+  private boolean openRejected;
+  private boolean saved;
 
   //LEARNING DATA INOUT SELECTION
   String m_sLearnData[];  //Node의 Input  Arc들의 String
@@ -393,22 +396,55 @@ public class XMMNodeC45DLG extends JDialog
     num_columns = 6;
   }
 
-  // 노드의 값을 화면에 채우고, 저장된 입력 arc의 열 목록을 서버에서 읽습니다.
-  void openServer() throws Exception
+  // 노드의 값을 화면에 채우고, 저장된 입력 arc의 열 목록을 서버에서 읽습니다. 저장된 설정을 읽지 못하거나 화면을
+  // 다 만들지 못하면 거절된 창으로 두어, 반쯤 채워진 창이 저장하지 못하게 합니다(SPEC-20261224-rest-mnode-c45 REQ-10).
+  void openServer()
   {
-    SetParameter();
-
-    Start_flag=true;
-    jbInit();
-    Start_flag=false;
-
-    if(!old_m_sSelectedLearnData.equals(NOINPUTDATA))
+    try
     {
-      String TableData = new String(old_m_sSelectedLearnData);
-      if(check_in_m_sLearnData(TableData))
+      if(SetParameter()!=0)
       {
-        tableSetting(TableData,true);
+        openRejected=true;
+        return;
       }
+
+      Start_flag=true;
+      jbInit();
+      Start_flag=false;
+
+      if(!old_m_sSelectedLearnData.equals(NOINPUTDATA))
+      {
+        String TableData = new String(old_m_sSelectedLearnData);
+        if(check_in_m_sLearnData(TableData))
+        {
+          loadColumns(TableData);
+        }
+      }
+    }
+    catch(Exception ex)
+    {
+      ex.printStackTrace();
+      openRejected=true;
+    }
+  }
+
+  // 입력 arc의 열을 표에 채웁니다. 읽지 못하면 표를 비워 확인이 저장하지 않게 하고, 창은 그대로 씁니다.
+  private void loadColumns(String arc)
+  {
+    try
+    {
+      tableSetting(arc,true);
+    }
+    catch(RuntimeException ex)
+    {
+      ex.printStackTrace();
+      v_sColumn_list=new Vector();
+      v_sColumn_type=new Vector();
+      num_rows=0;
+      num_attributes=0;
+      C45Table.num_attributes=0;
+      C45Table.fireTableDataChanged();
+      showColumnReadFailure();
     }
   }
 
@@ -422,21 +458,25 @@ public class XMMNodeC45DLG extends JDialog
   // 확인으로 설정을 서버에 저장하고 노드에 반영했는지입니다(SPEC-20261224-rest-mnode-c45 REQ-10).
   public boolean isSaved()
   {
-    return true;
+    return saved;
   }
 
   public boolean isOpenRejected()
   {
-    return false;
+    return openRejected;
   }
 
   // protected: headless 테스트가 창 없이 기록하게 덮어씁니다(SPEC-20261224-rest-mnode-c45 AC-5).
   protected void showServerFailure()
   {
+    JOptionPane.showMessageDialog(this, "Cannot save the node settings to the server.", "Decision Tree",
+        JOptionPane.WARNING_MESSAGE);
   }
 
   protected void showColumnReadFailure()
   {
+    JOptionPane.showMessageDialog(this, "Cannot read the input columns from the server.", "Decision Tree",
+        JOptionPane.WARNING_MESSAGE);
   }
 
   protected void showColumnSelectionError()
@@ -1031,6 +1071,11 @@ public class XMMNodeC45DLG extends JDialog
 ////////////////////////////////////////////////////////////////////////////////
 void jButton_ok_mouseClicked(MouseEvent e)
   {
+    if(openRejected)
+    {
+      this.dispose();
+      return;
+    }
     //
     //METHOD SETTING
     //
@@ -1152,9 +1197,27 @@ void jButton_ok_mouseClicked(MouseEvent e)
     if( new_v_iUse.size()>2 && m_iCountOutput==1)
 	{
 	   //System.out.println("ok1");
-	   WriteParameter(m_sProjectName,ms_modelname);
+	   // 저장은 요청 하나입니다. 읽기나 쓰기가 실패하면 아무 메타도 쓰지 않고 노드를 바꾸지 않습니다
+	   // (SPEC-20261224-rest-mnode-c45 REQ-6, REQ-10).
+	   try
+	   {
+	     NodeC45.m_sXMMNodeC45.beginWrites();
+	     WriteParameter(m_sProjectName,ms_modelname);
+	     MakeMetaFile();
+	     NodeC45.m_sXMMNodeC45.commitWrites();
+	   }
+	   catch(RuntimeException ex)
+	   {
+	     ex.printStackTrace();
+	     NodeC45.m_sXMMNodeC45.abortWrites();
+	     showServerFailure();
+	     this.dispose();
+	     return;
+	   }
+	   NodeC45.Setms_modelname(ms_modelname);
+	   NodeC45.Setm_bParameterSetting(true);
 	   NodeC45.Setm_bMethodSettingChaneg(CheckPrameterChanege());
-	   MakeMetaFile();
+	   saved=true;
 	   //System.out.println("ok2");
 	   this.dispose();
 	 }
@@ -1695,10 +1758,8 @@ void jButton_ok_mouseClicked(MouseEvent e)
 //
 //
 ////////////////////////////////////////////////////////////////////////////////
-  private int WriteParameter(String m_sProjectName, String ms_modelname)
+  private void WriteParameter(String m_sProjectName, String ms_modelname)
   {
-    try
-    {
       int i;
 
       //NodeC45.SetCORBA();
@@ -1793,20 +1854,6 @@ void jButton_ok_mouseClicked(MouseEvent e)
      // NodeC45.m_sXMMNodeC45.Write_setProfiles("COLUMN_USAGE",m_sUse);
 
       NodeC45.m_sXMMNodeC45.Write_close();
-
-      NodeC45.Setms_modelname(ms_modelname);
-      NodeC45.Setm_bParameterSetting(true);
-      //System.out.println("ms_modelname : "+ms_modelname+"  TreeGen : "+TreeGen+" MethodLearn : "+ MethodLearn +
-      //                    "  MethodTest : "+MethodTest+"  m_sSelectedLearnData : " + m_sSelectedLearnData + "  m_sSelectedTestData   "+m_sSelectedTestData +
-      //                    "  m_minobs : "+m_minobs+"  m_cf : " + m_cf + "  m_subset   "+m_subset +
-      //                    "  m_GainRatio : "+m_GainRatio+"  m_Redundancy : " + m_Sigthresh + "  m_Sigtest   "+m_Sigtest);
-      return(0);
-    }
-      catch (Exception e) {
-    	e.printStackTrace();
-      System.out.println(e.toString());
-    	return(1);
-    }
   }
 
  boolean CheckPrameterChanege()
@@ -1997,13 +2044,13 @@ void jButton_ok_mouseClicked(MouseEvent e)
      if(temp_m_sSelectedLearnData.equals(old_m_sSelectedLearnData))
      {
          System.out.println("jComboBox_LearnInput_itemStateChanged #4");
-		 tableSetting(temp_m_sSelectedLearnData,true);
+		 loadColumns(temp_m_sSelectedLearnData);
          //SetTableColumn_parm(temp_m_sSelectedLearnData);
      }
      else
      {
         System.out.println("jComboBox_LearnInput_itemStateChanged #5");
-		tableSetting(temp_m_sSelectedLearnData,true);
+		loadColumns(temp_m_sSelectedLearnData);
      }
   }
 

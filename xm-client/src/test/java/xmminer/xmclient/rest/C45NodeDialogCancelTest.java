@@ -98,6 +98,8 @@ class C45NodeDialogCancelTest {
         int result = edit(node, C45NodeFields.graph(node, dir), d -> {
             assertFalse(d.isOpenRejected());
             assertEquals(15, C45NodeFields.table(d).getRowCount());
+            // 새 노드는 두 출력을 모두 첫 결과 arc로 고르므로, 사용자가 테스트 출력을 두 번째로 바꿉니다.
+            ((javax.swing.JComboBox<?>) C45NodeFields.dialog(d, "jComboBoxTestOutput")).setSelectedIndex(1);
             ok(d);
         });
         assertEquals(XMGraphElement.XMGESTAT_EDIT_CRITICALCHANGE, result);

@@ -123,6 +123,8 @@ final class C45NodeFields {
     private static XMVNode vnode(int id) {
         XMVNode v = new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL);
         set(v, XMGraphElement.class, "m_uniqueId", id);
+        // 콤보는 표시 이름으로 선택 위치를 찾으므로 노드마다 다른 이름을 둡니다.
+        set(v, XMNode.class, "m_name", "data" + id);
         return v;
     }
 
