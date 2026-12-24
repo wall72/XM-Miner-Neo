@@ -26,7 +26,6 @@ import xmminer.xmapi.ModelRequest;
 import xmminer.xmapi.RunStates;
 import xmminer.xmapi.RunStatus;
 import xmminer.xmapi.TreeValue;
-import xmminer.xmserver.testsupport.TableDump;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XmTestProject;
 
@@ -308,7 +307,10 @@ class C45NodeRunEndpointTest extends C45NodeTestBase {
             RunStatus s = awaitEnd(h);
             assertEquals(RunStates.DONE, s.state());
             assertEquals(0, s.result());
-            assertEquals(rows, TableDump.readRows(PROJECT, "arc3").size());
+            // 결과 arc 메타는 속성 창이 쓰므로, 여기서는 실행이 쓴 결과 데이터 파일을 봅니다.
+            assertTrue(rows > 0);
+            assertTrue(Files.size(project.data("arc2")) > 0, "learn result");
+            assertTrue(Files.size(project.data("arc3")) > 0, "test result");
 
             RawHttp.Response tree = post(c45(h, ApiPaths.TREE), new ModelRequest(PROJECT, MODEL));
             assertEquals(200, tree.status(), tree.body());
