@@ -75,6 +75,8 @@ public class XMDialogProgress extends JDialog
     borderLayout2.setHgap(5);
     labelDescription.setBorder(BorderFactory.createEtchedBorder());
     labelDescription.setText("Description");
+    // 형제 진행 창처럼 pack() 전에 크기를 고정합니다(SPEC-20261224-legacy-progress-tree-ui REQ-1, D-1).
+    this.setResizable(false);
     panelMain.add(panelBottom, BorderLayout.CENTER);
     panelBottom.add(buttonStop, BorderLayout.EAST);
     panelBottom.add(labelDescription, BorderLayout.CENTER);

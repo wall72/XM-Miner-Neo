@@ -78,6 +78,8 @@ public class XMDialogDialogVNode extends JDialog
     borderLayout2.setHgap(5);
     jLabel1.setBorder(BorderFactory.createEtchedBorder());
 	jLabel1.setText("Calculating...");
+    // 형제 진행 창처럼 pack() 전에 크기를 고정합니다(SPEC-20261224-legacy-progress-tree-ui REQ-1, D-1).
+    this.setResizable(false);
     panelMain.add(panelBottom, BorderLayout.CENTER);
     panelBottom.add(buttonStop, BorderLayout.EAST);
     panelBottom.add(jLabel1, BorderLayout.CENTER);

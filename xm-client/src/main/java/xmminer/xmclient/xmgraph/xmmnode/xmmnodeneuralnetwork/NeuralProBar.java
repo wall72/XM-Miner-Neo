@@ -104,6 +104,8 @@ public class NeuralProBar extends JDialog {
     borderLayout2.setHgap(5);
     borderLayout1.setVgap(5);
     this.getContentPane().setBackground(new Color(204, 204, 204));
+    // 형제 진행 창처럼 pack() 전에 크기를 고정합니다(SPEC-20261224-legacy-progress-tree-ui REQ-1, D-1).
+    this.setResizable(false);
     getContentPane().add(panel1);
     panel1.add(jPanel1, BorderLayout.NORTH);
     jPanel1.add(jProgressBar1, BorderLayout.CENTER);
