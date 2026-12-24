@@ -194,7 +194,8 @@ public class XMMNodeRegression extends XMMNode implements Serializable
 
   // CORBA
   //transient xmminer.xmvbj.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression m_sMNodeRegression = null;
-  transient xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression m_sMNodeRegression = null;
+  // 서버 객체의 REST 프록시입니다(SPEC-20261224-rest-mnode-regression REQ-1, REQ-12). 노드, 대화상자, 진행 창이 함께 씁니다.
+  transient xmminer.xmclient.rest.RemoteMNodeRegression m_sMNodeRegression = null;
 
   private void SetCORBA()
   {
@@ -203,7 +204,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
       // Get the manager Id
       // Locate an account manager. Give the full POA name and the servant ID.
         //m_sMNodeRegression = xmminer.xmvbj.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegressionHelper.bind(XMMiner.m_orb, "/xmminer_poa", "XMMNodeRegression".getBytes());
-        m_sMNodeRegression = new xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression();
+        m_sMNodeRegression = new xmminer.xmclient.rest.RemoteMNodeRegression();
     }
   }
 
@@ -287,23 +288,34 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     // MNodeRegression Server
     try
     {
-      JDialog dialog = new XMDialogEditMNodeRegression(frame, "Regression V1.0", graph, this, true);
-      dialog.setSize(atLeastLegacyDialogSize(dialog.getSize()));
-      Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-      Dimension dialogSize = dialog.getSize();
-      if (dialogSize.height > screenSize.height)
-        dialogSize.height = screenSize.height;
-      if (dialogSize.width > screenSize.width)
-        dialogSize.width = screenSize.width;
-      dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
-      dialog.show();
+      showSettings(frame, graph);
     }
     catch (Exception e)
     {
       e.printStackTrace();
-      JOptionPane.showMessageDialog(frame, "Data was not prepared.");
+      showNotice(frame, "Data was not prepared.");
     }
     return(m_bEditOK ? XMGESTAT_EDIT_CRITICALCHANGE : XMGESTAT_EDIT_NOCHANGE);
+  }
+
+  // 속성 창을 띄웁니다. protected: headless 테스트가 창 없는 대역으로 덮어씁니다(SPEC-20261224-rest-mnode-regression AC-4).
+  protected void showSettings(JFrame frame, XMGraph graph) throws Exception
+  {
+    JDialog dialog = new XMDialogEditMNodeRegression(frame, "Regression V1.0", graph, this, true);
+    dialog.setSize(atLeastLegacyDialogSize(dialog.getSize()));
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension dialogSize = dialog.getSize();
+    if (dialogSize.height > screenSize.height)
+      dialogSize.height = screenSize.height;
+    if (dialogSize.width > screenSize.width)
+      dialogSize.width = screenSize.width;
+    dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    dialog.show();
+  }
+
+  protected void showNotice(JFrame frame, String message)
+  {
+    JOptionPane.showMessageDialog(frame, message);
   }
 
   // Run
@@ -385,7 +397,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
   {
     if (m_y == null || m_x == null)
     {
-      JOptionPane.showMessageDialog(frame, "Variables Y and X are not specified.");
+      showNotice(frame, "Variables Y and X are not specified.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
 
@@ -405,15 +417,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     }
 
     // Dialog
-    m_dialog = CreateDialog(frame);
-    //m_dialog.setSize(700, 500);
-    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    Dimension dialogSize = m_dialog.getSize();
-    if (dialogSize.height > screenSize.height)
-      dialogSize.height = screenSize.height;
-    if (dialogSize.width > screenSize.width)
-      dialogSize.width = screenSize.width;
-    m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    m_dialog = openProgressDialog(frame);
 
     String projectName = graph.GetProjectName();
     XMVNode inNode;
@@ -426,7 +430,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     XMVNode outNode;
     if ((outNode = (XMVNode)GetOutElement(0, graph)) == null)
     {
-      JOptionPane.showMessageDialog(frame, "Output node is not defined.");
+      showNotice(frame, "Output node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     m_nextMetaFilename = outNode.GetMetaFilename();
@@ -446,7 +450,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
       m_threadProgress.start();
     }
 
-    m_dialog.show();
+    showProgressDialog(m_dialog);
 
     switch (m_retRun)
     {
@@ -458,7 +462,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
         m_df = (int)m_ss[2];
 	break;
       case XMGraphElement.XMGESTAT_RUN_ERROR:
-        JOptionPane.showMessageDialog(frame, "Error: while performing Regression");
+        showNotice(frame, "Error: while performing Regression");
 	break;
       case XMGraphElement.XMGESTAT_RUN_NORUN:
       default:
@@ -469,6 +473,27 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     m_sMNodeRegression.Finalize();
 
     return(m_retRun);
+  }
+
+  // 진행 창을 만들고 크기와 위치를 정합니다. protected: headless 테스트가 창 없는 대역을 돌려줍니다(SPEC-20261224-rest-mnode-regression AC-3).
+  protected JDialog openProgressDialog(JFrame frame)
+  {
+    JDialog dialog = CreateDialog(frame);
+    //dialog.setSize(700, 500);
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension dialogSize = dialog.getSize();
+    if (dialogSize.height > screenSize.height)
+      dialogSize.height = screenSize.height;
+    if (dialogSize.width > screenSize.width)
+      dialogSize.width = screenSize.width;
+    dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    return dialog;
+  }
+
+  // 모달 진행 창을 띄웁니다. 사용자가 닫거나 진행 스레드가 dispose하면 돌아옵니다.
+  protected void showProgressDialog(JDialog dialog)
+  {
+    dialog.show();
   }
 
 }

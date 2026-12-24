@@ -13,6 +13,7 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmlib.XMBCORBAFTable;
 import xmminer.xmserver.xmlib.XMBCORBATable;
@@ -95,8 +96,19 @@ public class TestLegacyFactory extends LegacyFactory {
         return s == null ? super.newC45() : s.get();
     }
 
+    // 회귀 모델 노드(SPEC-20261224-rest-mnode-regression AC-1, AC-2).
+    static volatile Supplier<XMBMNodeRegression> regressions;
+
+    @Override
+    public XMBMNodeRegression newRegression() {
+        CREATED.incrementAndGet();
+        Supplier<XMBMNodeRegression> s = regressions;
+        return s == null ? super.newRegression() : s.get();
+    }
+
     static void reset() {
         CREATED.set(0);
+        regressions = null;
         c45s = null;
         neuralNetworks = null;
         columnSelects = null;

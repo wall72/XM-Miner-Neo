@@ -200,7 +200,7 @@ public class XMDialogEditMNodeRegression extends JDialog
     }
     catch (Exception exception)
     {
-      JOptionPane.showMessageDialog(m_frame, "Data was not prepared.");
+      showServerFailure();
       return;
     }
 
@@ -225,11 +225,11 @@ public class XMDialogEditMNodeRegression extends JDialog
     corbaTable.Finalize();
     if (m_node.m_y == null)
     {
-      JOptionPane.showMessageDialog(m_frame, "Variable Y is not specified.");
+      showInputError("Variable Y is not specified.");
     }
     else if (nSeries <= 0)
     {
-      JOptionPane.showMessageDialog(m_frame, "Variables Xs are not specified.");
+      showInputError("Variables Xs are not specified.");
     }
     else
     {
@@ -242,6 +242,17 @@ public class XMDialogEditMNodeRegression extends JDialog
   {
     m_node.m_bEditOK = false;
     dispose();
+  }
+
+  // protected: headless 테스트가 안내를 기록하도록 덮어씁니다(SPEC-20261224-rest-mnode-regression AC-4).
+  protected void showInputError(String message)
+  {
+    JOptionPane.showMessageDialog(m_frame, message);
+  }
+
+  protected void showServerFailure()
+  {
+    JOptionPane.showMessageDialog(m_frame, "Data was not prepared.");
   }
 }
 
