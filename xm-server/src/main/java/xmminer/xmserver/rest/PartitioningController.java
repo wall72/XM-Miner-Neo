@@ -14,6 +14,7 @@ import xmminer.xmapi.ApiPaths;
 import xmminer.xmapi.HandleResponse;
 import xmminer.xmapi.IntValue;
 import xmminer.xmapi.PartitioningStatusRequest;
+import xmminer.xmapi.RunStatus;
 import xmminer.xmapi.StringArrayValue;
 import xmminer.xmapi.StringTableValue;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
@@ -28,6 +29,8 @@ public class PartitioningController {
 
     // 무작위·순차 탭입니다.
     static final int LAST_TAB = 1;
+    // 레거시 setFileStatus의 실패 값입니다.
+    static final int LEGACY_FAILURE = 1;
 
     private final HandleCalls calls;
     private final LegacyFactory factory;
@@ -39,6 +42,10 @@ public class PartitioningController {
 
     private <R> R exclusive(String sid, String h, Function<LegacyHandles.Partitioning, R> f) {
         return calls.exclusive(sid, h, LegacyHandles.Partitioning.class, f);
+    }
+
+    private <R> R concurrent(String sid, String h, Function<LegacyHandles.Partitioning, R> f) {
+        return calls.concurrent(sid, h, LegacyHandles.Partitioning.class, f);
     }
 
     private ResponseEntity<Void> apply(String sid, String h, Consumer<XMBDNodePartitioning> call) {
@@ -60,8 +67,61 @@ public class PartitioningController {
             @RequestBody PartitioningStatusRequest req) {
         DNodePolicy.checkStatus(req.projectName(), req.job(), req.previousArc(), req.trainingArc(),
                 req.validationArc());
-        return new IntValue(exclusive(sid, h, x -> x.legacy.setFileStatus(req.projectName(), req.previousArc(),
-                req.trainingArc(), req.validationArc(), req.job())));
+        // job=run은 사전 조건이 맞을 때만 레거시를 부릅니다. 아니면 레거시의 실패 값 1이고 실행 시작을 거절합니다(REQ-8).
+        boolean run = DNodePolicy.RUN.equals(req.job());
+        return new IntValue(exclusive(sid, h, x -> {
+            x.runReady = false;
+            if (run && !DNodeRunPolicy.partitioning(req.projectName(), req.previousArc(), req.trainingArc(),
+                    req.validationArc())) {
+                return LEGACY_FAILURE;
+            }
+            int result = x.legacy.setFileStatus(req.projectName(), req.previousArc(), req.trainingArc(),
+                    req.validationArc(), req.job());
+            x.runReady = run && result == 0;
+            return result;
+        }));
+    }
+
+    // 202로 바로 돌아오고 작업 스레드가 exclusive 잠금을 잡은 채 Run을 부릅니다(REQ-9). 실행용 setFileStatus가 성공하지
+    // 않은 핸들은 400입니다. 202 전과 잠금 안에서 두 번 봅니다(그 사이에 다른 setFileStatus가 끼는 경우).
+    @PostMapping(HANDLE + "/" + ApiPaths.RUN)
+    public ResponseEntity<RunStatus> run(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        calls.startRun(sid, h, LegacyHandles.Partitioning.class, x -> x.run, x -> DNodePolicy.require(x.runReady),
+                x -> {
+                    DNodePolicy.require(x.runReady);
+                    return x.legacy.Run();
+                });
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(runStatus(sid, h));
+    }
+
+    // 진행 값·상태·중지는 잠금 없이 처리합니다(REQ-9).
+    @PostMapping(HANDLE + "/" + ApiPaths.RUN_STATUS)
+    public RunStatus runStatus(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        return concurrent(sid, h, x -> x.run.status(x.legacy.IsRunning()));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.STOP_RUNNING)
+    public ResponseEntity<Void> stopRunning(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        concurrent(sid, h, x -> {
+            x.legacy.StopRunning();
+            return null;
+        });
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.PB_MIN)
+    public IntValue pbMin(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        return new IntValue(concurrent(sid, h, x -> x.legacy.GetPBMin()));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.PB_MAX)
+    public IntValue pbMax(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        return new IntValue(concurrent(sid, h, x -> x.legacy.GetPBMax()));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.PB_VALUE)
+    public IntValue pbValue(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        return new IntValue(concurrent(sid, h, x -> x.legacy.GetPBValue()));
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.COLUMN_LIST)
