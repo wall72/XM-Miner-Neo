@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261224-rest-dnode-split
 title: "C9a REST 전환 3: 분할·샘플링 데이터 노드"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-24
 approval: {by: user, at: 2026-12-24, basis: "승인 (Recommended)", digest: "sha256:0c0147c7370b177b46ebd4b89bca2bc86830e4b577318dd80251af2a4de7bc94"}
