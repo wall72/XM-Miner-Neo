@@ -6,6 +6,8 @@ import java.util.function.Supplier;
 import org.springframework.context.annotation.Primary;
 
 import xmminer.xmserver.xmgraph.XMBDialogVNode;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmlib.XMBCORBAFTable;
 import xmminer.xmserver.xmlib.XMBCORBATable;
@@ -24,8 +26,28 @@ public class TestLegacyFactory extends LegacyFactory {
     // 파일 X노드(SPEC-20261224-rest-file-xnode AC-1~AC-4).
     static volatile Supplier<XMBXNodeFile> xNodeFiles;
 
+    // 분할·샘플링 데이터 노드(SPEC-20261224-rest-dnode-split AC-1~AC-3).
+    static volatile Supplier<XMBDNodePartitioning> partitionings;
+    static volatile Supplier<XMBDNodeSampling> samplings;
+
+    @Override
+    public XMBDNodePartitioning newPartitioning() {
+        CREATED.incrementAndGet();
+        Supplier<XMBDNodePartitioning> s = partitionings;
+        return s == null ? super.newPartitioning() : s.get();
+    }
+
+    @Override
+    public XMBDNodeSampling newSampling() {
+        CREATED.incrementAndGet();
+        Supplier<XMBDNodeSampling> s = samplings;
+        return s == null ? super.newSampling() : s.get();
+    }
+
     static void reset() {
         CREATED.set(0);
+        partitionings = null;
+        samplings = null;
         tables = null;
         fTables = null;
         vNodes = null;

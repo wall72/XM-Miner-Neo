@@ -64,7 +64,8 @@ public class XMDNodeSampling extends XMDNode implements Serializable
   }
 
   // 입력 에러 발생시 경고박스 표시
-  private void showWarningInputError(JFrame frame, String msg)
+  // protected: headless 테스트가 기록기로 덮어씁니다(SPEC-20261224-rest-dnode-split AC-4).
+  protected void showWarningInputError(JFrame frame, String msg)
   {
 	  optionPane.showMessageDialog(frame, msg, "초기화 에러", optionPane.WARNING_MESSAGE);
   }  
@@ -436,15 +437,6 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 		setPreviousArc();
 		setNextArc();
 
-		m_dialog = CreateDialog(frame);
-		m_dialog.setSize(400, 120);
-		Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-		Dimension dialogSize = m_dialog.getSize();
-		if (dialogSize.height > screenSize.height)
-		  dialogSize.height = screenSize.height;
-		if (dialogSize.width > screenSize.width)
-		  dialogSize.width = screenSize.width;
-		m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
 		// GraphElement Server
 
 		m_bStopped = false;
@@ -484,19 +476,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 		m_pbMin = m_sDNodeSampling.GetPBMin();
 		m_pbMax = m_sDNodeSampling.GetPBMax();
 
-		// Thread
-		if (m_threadRun == null || !m_threadRun.isAlive())
-		{
-		  m_threadRun = new Thread(new ThreadRun());
-		  m_threadRun.start();
-		}
-		if (m_threadProgress == null || !m_threadProgress.isAlive())
-		{
-		  m_threadProgress = new Thread(new ThreadProgress());
-		  m_threadProgress.start();
-		}
-
-		m_dialog.show();
+		showProgress(frame);
 		System.out.println("m_bStopped="+m_bStopped);
 		System.out.println("m_bSuccess="+m_bSuccess);
 		
@@ -512,6 +492,35 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 		m_sDNodeSampling.close();
     }
 
+  }
+
+  // 진행 창을 만들고 실행·진행 스레드를 돌립니다. 창이 닫히면 돌아옵니다.
+  // protected: headless 테스트가 창 없이 ThreadRun만 돌리게 덮어씁니다(SPEC-20261224-rest-dnode-split AC-4).
+  protected void showProgress(JFrame frame)
+  {
+	m_dialog = CreateDialog(frame);
+	m_dialog.setSize(400, 120);
+	Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+	Dimension dialogSize = m_dialog.getSize();
+	if (dialogSize.height > screenSize.height)
+	  dialogSize.height = screenSize.height;
+	if (dialogSize.width > screenSize.width)
+	  dialogSize.width = screenSize.width;
+	m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+
+	// Thread
+	if (m_threadRun == null || !m_threadRun.isAlive())
+	{
+	  m_threadRun = new Thread(new ThreadRun());
+	  m_threadRun.start();
+	}
+	if (m_threadProgress == null || !m_threadProgress.isAlive())
+	{
+	  m_threadProgress = new Thread(new ThreadProgress());
+	  m_threadProgress.start();
+	}
+
+	m_dialog.show();
   }
 // ------------------------------------------------------------------------------//
 

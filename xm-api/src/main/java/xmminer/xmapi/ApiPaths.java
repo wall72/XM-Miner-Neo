@@ -54,6 +54,26 @@ public final class ApiPaths {
     public static final String PROCESSED_RATE = "processed-rate";
     public static final String UPLOAD = "upload";
 
+    // 분할·샘플링 데이터 노드 핸들 종류와 메서드 경로 조각(SPEC-20261224-rest-dnode-split REQ-1~REQ-12, D-5).
+    // run·run-status·stop-running·pb-*는 위의 조각을 함께 씁니다.
+    public static final String PARTITIONINGS = "partitionings";
+    public static final String SAMPLINGS = "samplings";
+    public static final String FILE_STATUS = "file-status";
+    public static final String COLUMN_LIST = "column-list";
+    public static final String CLOSE = "close";
+    public static final String NUM_TO_PER = "num-to-per";
+    public static final String PER_TO_NUM = "per-to-num";
+    public static final String K_VALUE = "k-value";
+    public static final String TOTAL_ROWS = "total-rows";
+    public static final String SELECTED_INDEX = "selected-index";
+    public static final String TRAINING_NUMBER = "training-number";
+    public static final String VALIDATION_NUMBER = "validation-number";
+    public static final String TRAINING_VALUE = "training-value";
+    public static final String VALIDATION_VALUE = "validation-value";
+    public static final String SAMPLING_NUMBER = "sampling-number";
+    public static final String CHECK_BOX_VALUE = "check-box-value";
+    public static final String CLUSTERING_NUMBER = "clustering-number";
+
     private ApiPaths() {
     }
 

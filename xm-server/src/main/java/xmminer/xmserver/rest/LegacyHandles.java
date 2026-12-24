@@ -1,6 +1,8 @@
 package xmminer.xmserver.rest;
 
 import xmminer.xmserver.xmgraph.XMBDialogVNode;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmlib.XMBCORBAFTable;
@@ -41,6 +43,28 @@ final class LegacyHandles {
         XNodeFile(XMBXNodeFile legacy, String project) {
             this.legacy = legacy;
             this.project = project;
+        }
+    }
+
+    // 분할·샘플링 데이터 노드(SPEC-20261224-rest-dnode-split REQ-1, REQ-8, D-5). runReady는 지난 setFileStatus가
+    // job=run이고 실행 사전 조건과 레거시 호출이 모두 성공했을 때만 true입니다. false면 실행 시작을 거절합니다.
+    static final class Partitioning {
+        final XMBDNodePartitioning legacy;
+        final RunSlot run = new RunSlot();
+        volatile boolean runReady;
+
+        Partitioning(XMBDNodePartitioning legacy) {
+            this.legacy = legacy;
+        }
+    }
+
+    static final class Sampling {
+        final XMBDNodeSampling legacy;
+        final RunSlot run = new RunSlot();
+        volatile boolean runReady;
+
+        Sampling(XMBDNodeSampling legacy) {
+            this.legacy = legacy;
         }
     }
 

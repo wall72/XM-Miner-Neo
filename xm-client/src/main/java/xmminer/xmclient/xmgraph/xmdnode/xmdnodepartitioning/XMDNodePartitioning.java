@@ -133,7 +133,8 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		return partitioning_rate_of_testing;
 	}
 
-	private void showWarningDialog(JFrame frame, String msg, String title)
+	// protected: headless 테스트가 기록기로 덮어씁니다(SPEC-20261224-rest-dnode-split AC-4).
+	protected void showWarningDialog(JFrame frame, String msg, String title)
 	{
 		optionPane.showMessageDialog(frame, msg, title, optionPane.WARNING_MESSAGE);
 	}
@@ -416,16 +417,6 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		setPreviousArc();
 		setTrainingArc();
 		setValidationArc();
-		
-		m_dialog = CreateDialog(frame);
-		m_dialog.setSize(400, 120);
-		Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-		Dimension dialogSize = m_dialog.getSize();
-	
-		if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
-		if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
-		
-		m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
 
 	// GraphElement Server
 		SetCORBA();
@@ -456,6 +447,26 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		m_pbMin = m_sDNodePartitioning.GetPBMin();
 		m_pbMax = m_sDNodePartitioning.GetPBMax();
 
+		showProgress(frame);
+		System.out.println("m_bStopped="+m_bStopped);
+		System.out.println("m_bSuccess="+m_bSuccess);
+		return(m_bStopped ? XMGESTAT_RUN_NORUN : XMGESTAT_RUN_SUCCESS);
+	}
+
+	// 진행 창을 만들고 실행·진행 스레드를 돌립니다. 창이 닫히면 돌아옵니다.
+	// protected: headless 테스트가 창 없이 ThreadRun만 돌리게 덮어씁니다(SPEC-20261224-rest-dnode-split AC-4).
+	protected void showProgress(JFrame frame)
+	{
+		m_dialog = CreateDialog(frame);
+		m_dialog.setSize(400, 120);
+		Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+		Dimension dialogSize = m_dialog.getSize();
+
+		if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
+		if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
+
+		m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+
 		// Thread
 		if (m_threadRun == null || !m_threadRun.isAlive())
 		{
@@ -469,9 +480,6 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 			m_threadProgress.start();
 		}
 		m_dialog.show();
-		System.out.println("m_bStopped="+m_bStopped);
-		System.out.println("m_bSuccess="+m_bSuccess);
-		return(m_bStopped ? XMGESTAT_RUN_NORUN : XMGESTAT_RUN_SUCCESS);
 	}
 //////////////////////////////////////////////////////////////////////////////////
 
