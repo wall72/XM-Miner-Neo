@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261224-rest-mnode-neural
 title: "C10a REST 전환 5: 신경망 모델 노드"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-24
 approval: {by: user, at: 2026-12-25, basis: "승인 (Recommended)", digest: "sha256:0bf90b6225d564a051654998a60eebb737d5993cda60f325945d31ce2404a2cb"}
