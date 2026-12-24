@@ -181,7 +181,8 @@ public void setParameterName(String filename,boolean bCheck,String modelName)
 
   //CORBA       ///***************수정**************///////
     //transient xmminer.xmvbj.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork m_sMNodeNeuralNetwork = null;
-    transient xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork m_sMNodeNeuralNetwork = null;
+    // 서버 객체의 REST 프록시입니다(SPEC-20261224-rest-mnode-neural REQ-1, REQ-12). 노드, 대화상자, 진행 창이 함께 씁니다.
+    transient xmminer.xmclient.rest.RemoteMNodeNeuralNetwork m_sMNodeNeuralNetwork = null;
 
     private void SetCORBA(){
       if (m_sMNodeNeuralNetwork == null)
@@ -189,7 +190,7 @@ public void setParameterName(String filename,boolean bCheck,String modelName)
         // Get the manager Id
         // Locate an account manager. Give the full POA name and the servant ID.
         //m_sMNodeNeuralNetwork = xmminer.xmvbj.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetworkHelper.bind(XMMiner.m_orb,"/xmminer_poa","XMMNodeNeuralNetwork".getBytes());
-        m_sMNodeNeuralNetwork = new xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork();
+        m_sMNodeNeuralNetwork = new xmminer.xmclient.rest.RemoteMNodeNeuralNetwork();
 	  }
     }
 
@@ -282,6 +283,15 @@ public int getOutArcList(XMGraph graph)
       return(XMGESTAT_EDIT_NOCHANGE);
     }
 
+	String oldMetaFileName = MetaFileName;
+	String oldProjectName = ProjectName;
+	String oldProjectpath = m_Projectpath;
+	String oldNextNode = next_node;
+	String[] oldInArcList = m_InArcList;
+	String[] oldInArcName = m_InArcName;
+	String[] oldOutArcList = m_OutArcList;
+	String[] oldOutArcName = m_OutArcName;
+
 	MetaFileName =  "arc"+GetInElement(0, graph).GetUniqueId();
     ProjectName = graph.GetProjectName();
 	m_Projectpath = graph.GetDirectory();
@@ -291,11 +301,38 @@ public int getOutArcList(XMGraph graph)
 	getOutArcList(graph);
 
 		SetCORBA();
+       if (showSettings(frame))
+       {
+         return(XMGESTAT_EDIT_CRITICALCHANGE);
+       }
+       // 저장하지 않았으면 위에서 그래프를 읽어 바꾼 값도 되돌립니다(SPEC-20261224-rest-mnode-neural REQ-10, D-4).
+       MetaFileName = oldMetaFileName;
+       ProjectName = oldProjectName;
+       m_Projectpath = oldProjectpath;
+       next_node = oldNextNode;
+       m_InArcList = oldInArcList;
+       m_InArcName = oldInArcName;
+       m_OutArcList = oldOutArcList;
+       m_OutArcName = oldOutArcName;
+       return(XMGESTAT_EDIT_NOCHANGE);
+  }
+
+  // 속성 대화상자를 띄우고, 설정을 저장했는지 돌려줍니다.
+  // protected: headless 테스트가 창 없이 결과만 정하게 덮어씁니다(SPEC-20261224-rest-mnode-neural AC-5).
+  protected boolean showSettings(JFrame frame)
+  {
 		XMMNodeNeuralDialog inputdlg = new XMMNodeNeuralDialog(frame,"Neural Network V1.0",true,this);
+		// 서버가 열 때의 조회를 거절했거나 닿지 않으면 창을 띄우지 않습니다. 저장 값은 그대로입니다(REQ-10).
+		if (inputdlg.isOpenRejected())
+		{
+		  inputdlg.dispose();
+		  connectionNotice.accept(frame, "Cannot read the node settings from the server.");
+		  return false;
+		}
 		inputdlg.setSize(atLeastLegacyDialogSize(inputdlg.getSize()));
 	    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         Dimension dialogSize = inputdlg.getSize();
-		
+
         if (dialogSize.height > screenSize.height)
            dialogSize.height = screenSize.height;
        if (dialogSize.width > screenSize.width)
@@ -303,7 +340,7 @@ public int getOutArcList(XMGraph graph)
           inputdlg.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
 
   	   inputdlg.show();
-       return XMGESTAT_EDIT_CRITICALCHANGE;
+       return inputdlg.isSaved();
   }
 
   // Run
@@ -334,16 +371,22 @@ public int getOutArcList(XMGraph graph)
         progressBar.setMinimum(m_pbMin);
         progressBar.setMaximum(m_pbMax);
         progressBar.setValue(x);
-        while(IsRunning()){
-            x = m_sMNodeNeuralNetwork.GetPBValue();
-            progressBar.setValue(x);
-			TSS = m_sMNodeNeuralNetwork.GetTSSValue();
-			System.out.println("TSS = " + TSS);
-			if(TSS != preTSS)
-			{ 
-			  ((NeuralProBar)m_dialog).setList(TSS);
-			   preTSS = TSS;
-			}
+        // 원격 실행이 아직 시작하지 않았거나 조회가 실패해도 창은 실행 스레드가 끝날 때까지 남습니다(REQ-11).
+        while(isRunThreadAlive()){
+            try {
+              x = m_sMNodeNeuralNetwork.GetPBValue();
+              progressBar.setValue(x);
+              TSS = m_sMNodeNeuralNetwork.GetTSSValue();
+              System.out.println("TSS = " + TSS);
+              if(TSS != preTSS)
+              {
+                ((NeuralProBar)m_dialog).setList(TSS);
+                preTSS = TSS;
+              }
+            }
+            catch (xmminer.xmclient.rest.XmApiException e){
+              // 이번 값은 건너뛰고 아래에서 쉰 뒤 다시 묻습니다.
+            }
             try {
                 if (x == prevx && gap < 5000) {
                     gap += 100;
@@ -368,8 +411,19 @@ public int getOutArcList(XMGraph graph)
 
   public class ThreadRun implements Runnable{
     public void run() {
-        m_serverResult = m_sMNodeNeuralNetwork.Run();
+        try {
+          m_serverResult = m_sMNodeNeuralNetwork.Run();
+        }
+        catch (xmminer.xmclient.rest.XmApiException e) {
+          m_serverResult = -1;
+        }
     }
+  }
+
+  private boolean isRunThreadAlive()
+  {
+    Thread run = m_threadRun;
+    return run != null && run.isAlive();
   }
 
   // 서버 Run() 반환값을 노드 Run 상태로 바꿉니다. 0만 성공입니다(SPEC-20261224-model-node-defects REQ-7, D-5).
@@ -378,7 +432,7 @@ public int getOutArcList(XMGraph graph)
     return serverResult == 0 ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_ERROR;
   }
 
-  // 진행 창 X를 눌렀을 때 창을 닫을지 정합니다. 서버가 실행 중이면 닫지 않고 중지만 요청하고, 실행이 이미
+  // 진행 창 X를 눌렀을 때 창을 닫을지 정합니다. 실행 중이면 닫지 않고 중지만 요청하고, 실행이 이미
   // 끝났으면 창을 닫습니다(SPEC-20261224-model-node-defects REQ-10, REQ-12, D-10).
   static boolean shouldCloseOnX(boolean running)
   {
@@ -416,19 +470,61 @@ public int getOutArcList(XMGraph graph)
 	    }
 	    
 	    SetCORBA();
-        m_sMNodeNeuralNetwork.setParameterFileName(ParameterFileName);
-		m_sMNodeNeuralNetwork.setProjectName(ProjectName,next_node);
+    try
+    {
+      m_sMNodeNeuralNetwork.setParameterFileName(ParameterFileName);
+      m_sMNodeNeuralNetwork.setProjectName(ProjectName,next_node);
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      return XMGESTAT_RUN_ERROR;
+    }
 ////////////////////////////파일 전송 끝/////////////////////
 
+    m_sMNodeNeuralNetwork.clearStopRequested();
+    m_serverResult = -1;
+    if (!showProgress(frame))
+    {
+      return XMGESTAT_RUN_ERROR;
+    }
+    // 레거시는 중지해도 0을 돌려줍니다. 중지한 학습은 "실행 안 함"입니다(SPEC-20261224-rest-mnode-neural D-2).
+    if (m_serverResult == 0 && m_sMNodeNeuralNetwork.stopRequested())
+    {
+      return XMGESTAT_RUN_NORUN;
+    }
+	return runStatus(m_serverResult);
+  }
+
+  // 진행 창 X 리스너입니다(SPEC-20261224-rest-mnode-neural REQ-11).
+  protected java.awt.event.WindowListener progressCloseHandler(Runnable close)
+  {
+    // 원격 실행이 시작하기 전에도 닫지 않게 실행 스레드로 판단합니다(REQ-11).
+    Runnable stop = () -> {
+      try
+      {
+        StopRunning();
+      }
+      catch (xmminer.xmclient.rest.XmApiException e)
+      {
+        System.out.println("Cannot stop the training on the server.");
+      }
+    };
+    return closeHandler(this::isRunThreadAlive, stop, close);
+  }
+
+  // 진행 창을 만들고 실행·진행 스레드를 돌린 뒤 실행 스레드를 기다립니다. 기다리다 인터럽트되면 false입니다.
+  // protected: headless 테스트가 창 없이 ThreadRun만 돌리게 덮어씁니다(SPEC-20261224-rest-mnode-neural AC-4).
+  protected boolean showProgress(JFrame frame)
+  {
 	// Dialog
 
 	m_dialog = CreateDialog(frame);//, m_sXNodeDB);
     // 창 닫기(X)는 창을 숨기지 않고 취소 버튼처럼 서버 학습에 중지를 요청합니다. 창은 학습이 멈춘 뒤
     // ThreadProgress가 닫습니다(SPEC-20261224-model-node-defects REQ-10, D-8).
     // @cc:careful 서버가 m_dialog.show() 전에 끝나면 ThreadProgress의 dispose가 먼저 지나가 창이 남으므로,
-    // 실행이 끝난 뒤의 X는 창을 닫습니다(REQ-12, D-10: IsRunning()으로 판단).
+    // 실행이 끝난 뒤의 X는 창을 닫습니다(REQ-12, D-10: 실행 스레드 생존으로 판단).
     m_dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-    m_dialog.addWindowListener(closeHandler(this::IsRunning, this::StopRunning, m_dialog::dispose));
+    m_dialog.addWindowListener(progressCloseHandler(m_dialog::dispose));
     m_dialog.setSize(400, 150);
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension dialogSize = m_dialog.getSize();
@@ -440,8 +536,18 @@ public int getOutArcList(XMGraph graph)
 
     // GraphElement Server
     SetCORBA();
-    m_pbMin = m_sMNodeNeuralNetwork.GetPBMin();
-    m_pbMax = m_sMNodeNeuralNetwork.GetPBMax();
+    // 진행 범위를 못 읽어도 실행은 합니다. 서버는 실행 전에 범위를 스스로 갱신합니다.
+    m_pbMin = 0;
+    m_pbMax = 100;
+    try
+    {
+      m_pbMin = m_sMNodeNeuralNetwork.GetPBMin();
+      m_pbMax = m_sMNodeNeuralNetwork.GetPBMax();
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      System.out.println("Cannot read the progress range from the server.");
+    }
 
     // Thread
     if (m_threadRun == null || !m_threadRun.isAlive())
@@ -469,9 +575,9 @@ public int getOutArcList(XMGraph graph)
     catch (InterruptedException e)
     {
       Thread.currentThread().interrupt();
-      return XMGESTAT_RUN_ERROR;
+      return false;
     }
-	return runStatus(m_serverResult);
+    return true;
   }
 
 }
