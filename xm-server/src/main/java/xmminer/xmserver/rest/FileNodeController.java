@@ -1,5 +1,14 @@
 package xmminer.xmserver.rest;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.OpenOption;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -9,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import xmminer.xmapi.ApiPaths;
 import xmminer.xmapi.DirectoryListValue;
@@ -229,10 +239,6 @@ public class FileNodeController {
         return ResponseEntity.noContent().build();
     }
 
-    private static <T> T todo() {
-        throw new UnsupportedOperationException("C8b skeleton");
-    }
-
     // 실행 중 진행률 상한과 끝난 뒤의 값(REQ-8, D-4). 클라이언트 진행 루프(XMXNodeFile.run)는 95 이상이면 창을 닫으므로
     // 추출이 실제로 끝나기 전에는 94를 넘기지 않습니다.
     static final int RUNNING_RATE_CAP = 94;
@@ -288,9 +294,59 @@ public class FileNodeController {
         return ResponseEntity.noContent().build();
     }
 
+    // 업로드 임시 파일: 프로젝트 폴더 안, 사용자 파일 이름과 겹치지 않는 숨김 이름입니다(REQ-9).
+    static Path uploadTemp(Path target) {
+        return target.resolveSibling(".xm-upload-" + target.getFileName() + ".part");
+    }
+
+    // 조각을 임시 파일에 이어 쓰고 마지막 조각에서 <DIR1>/<project>/<name>으로 원자적으로 옮깁니다(REQ-9, D-7).
+    // 레거시 fileUpload처럼 있는 파일은 덮어씁니다. 이름이 나쁘면 아무것도 만들지 않고 400 INVALID_FILE_PATH, 오프셋이
+    // 임시 파일 크기와 다르면 임시 파일을 지우고 400 BAD_REQUEST입니다(REQ-10). 링크는 따라가지 않고 엽니다.
+    // @cc:careful 서버가 조각 사이에 죽으면 .part가 남습니다(Risks). 다음 offset 0 조각이 그 파일을 비우고 다시 씁니다.
     @PostMapping(HANDLE + "/" + ApiPaths.UPLOAD)
     public ResponseEntity<Void> upload(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody UploadChunkRequest req) {
-        return todo();
+        exclusive(sid, h, x -> {
+            Path target = FilePathPolicy.uploadTarget(x.project, req.name());
+            Path temp = uploadTemp(target);
+            try {
+                if (req.data() == null || req.offset() < 0) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+                }
+                OpenOption[] options;
+                if (req.offset() == 0) {
+                    options = new OpenOption[] {StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING,
+                        StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS};
+                } else {
+                    if (!Files.isRegularFile(temp, LinkOption.NOFOLLOW_LINKS) || Files.size(temp) != req.offset()) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+                    }
+                    options = new OpenOption[] {StandardOpenOption.WRITE, StandardOpenOption.APPEND,
+                        LinkOption.NOFOLLOW_LINKS};
+                }
+                try (OutputStream out = Files.newOutputStream(temp, options)) {
+                    out.write(req.data());
+                }
+                if (req.last()) {
+                    Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                }
+            } catch (IOException | RuntimeException e) {
+                deleteQuietly(temp);
+                if (e instanceof RuntimeException r) {
+                    throw r;
+                }
+                throw new UncheckedIOException((IOException) e);
+            }
+            return null;
+        });
+        return ResponseEntity.noContent().build();
+    }
+
+    private static void deleteQuietly(Path p) {
+        try {
+            Files.deleteIfExists(p);
+        } catch (IOException ignored) {
+            // 거절 응답이 먼저입니다.
+        }
     }
 }
