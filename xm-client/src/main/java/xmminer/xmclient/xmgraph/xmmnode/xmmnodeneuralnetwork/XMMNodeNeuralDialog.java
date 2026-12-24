@@ -197,28 +197,41 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
 	m_OutArcName =  NodeNeural.m_OutArcName;
   }
 
+  // 확인으로 모든 값을 서버에 저장하고 노드에 반영했습니다.
+  private boolean saved;
+  // 열 때의 조회를 서버가 거절했거나 닿지 않았습니다. 이 창에서는 저장하지 않습니다.
+  private boolean openRejected;
+
   // 노드의 값을 화면에 채우고 입력 arc 메타의 열 목록을 서버에서 읽습니다.
   void openServer()
   {
+    try
+    {
 	  SetParameter();
       tablesetting();
 	  setTableValue();  //기존에  컬럼 선택 테이블에서 선택했던 check 값을 세팅해줌
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      openRejected = true;
+    }
   }
 
   // 확인으로 설정을 저장했는지입니다(SPEC-20261224-rest-mnode-neural REQ-10).
   public boolean isSaved()
   {
-    return true;
+    return saved;
   }
 
   public boolean isOpenRejected()
   {
-    return false;
+    return openRejected;
   }
 
   // protected: headless 테스트가 창 없이 기록하게 덮어씁니다(SPEC-20261224-rest-mnode-neural AC-5).
   protected void showServerFailure()
   {
+    JOptionPane.showMessageDialog(this, "Cannot save the node settings to the server.");
   }
 
   protected void showInputError(String message)
@@ -552,17 +565,18 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
   //*******************************
   //PARAMETER SETTING(토폴로지)
   //*******************************
-     m_HiddenNode =  NodeNeural.m_HiddenNode;
+     // 화면에서 고친 값은 저장에 성공할 때만 노드에 반영하므로 복사본을 씁니다(REQ-10).
+     m_HiddenNode =  NodeNeural.m_HiddenNode.clone();
      m_HiddenLayerNum = NodeNeural.m_HiddenLayerNum;
   //*******************************
   //COLUMN SELECTION
   //*******************************
-	InputColumnList		=	NodeNeural.InputColumnList;
-	OutputColumnList	=	NodeNeural.OutputColumnList;
-	InputColumnType		=	NodeNeural.InputColumnType	;
- 	OutputColumnType	=	NodeNeural.OutputColumnType	;
- 	InputTransMethod	=	NodeNeural.InputTransMethod	;
-   	OutputTransMethod	=	NodeNeural.OutputTransMethod;
+	InputColumnList		=	new Vector(NodeNeural.InputColumnList);
+	OutputColumnList	=	new Vector(NodeNeural.OutputColumnList);
+	InputColumnType		=	new Vector(NodeNeural.InputColumnType);
+	OutputColumnType	=	new Vector(NodeNeural.OutputColumnType);
+	InputTransMethod	=	new Vector(NodeNeural.InputTransMethod);
+	OutputTransMethod	=	new Vector(NodeNeural.OutputTransMethod);
 
 //////////////////////////////////////////////
 
@@ -825,6 +839,11 @@ return;
 
 
   void jButton1_actionPerformed(ActionEvent e) {        //ok 버튼
+    // 열 때 값을 읽지 못한 창은 빈 값으로 기존 메타를 덮어쓰지 않고 닫습니다(REQ-10).
+    if (openRejected) {
+        this.dispose();
+        return;
+    }
     //NETWORK NAME SETTING
     ms_networkname=jTextField_Networkname.getText();
     if ( (ms_networkname.length() == 0)) {
@@ -884,28 +903,6 @@ return;
 	Double  md_MomentumRate=new Double(ms_MomentumRate);
 	  m_MomentumRate=md_MomentumRate.doubleValue();
 
-    String Learn_rowNum = NodeNeural.m_sMNodeNeuralNetwork.getProfile(project,sSelectedLearnData,"NUMBER_OF_ROWS");
-    String Test_rowNum = NodeNeural.m_sMNodeNeuralNetwork.getProfile(project,sSelectedTestData,"NUMBER_OF_ROWS");
-    String parameterFile = ms_networkname+"_par";
-    NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"PROJECT_NAME",project);
-    NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"PROJECT_PATH",ProjectPath);
-	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"NETWORK_NAME",ms_networkname);
-    if(MethodLearn)	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"METHODLEARN","true");
-    else NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"METHODLEARN","false");
-	if(MethodTest)	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"METHODTEST","true");
-	else	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"METHODTEST","false");
-	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"LEARNDATA",sSelectedLearnData);
-	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"TESTDATA",sSelectedTestData);
-	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"LEARNRESULT",sSelectedLearnOutput);
-	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"TESTRESULT",sSelectedTestOutput);
-	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"ERRORCRITERIA",String.valueOf(m_ErrorCriteria));
-	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"ENDINGEPOCH",String.valueOf(m_EndingEpoch));
-	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"LEARNINGRATE",String.valueOf(m_LearningRate));
-	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"MOMENTUMRATE",String.valueOf(m_MomentumRate));
-	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"HIDDENLAYERNUM",String.valueOf(m_HiddenLayerNum));
-	NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"HIDDENNODE",m_HiddenNode);
-	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"NUMBER_OF_LEARN_DATA_SET",Learn_rowNum);
-	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"NUMBER_OF_TEST_DATA_SET",Test_rowNum);
 	int attributeNum = attriName.size();
 
 	InputColumnList.removeAllElements();
@@ -955,17 +952,47 @@ return;
 		sOutputTransMethod[i] = (String)OutputTransMethod.elementAt(i);
 	}
 
-    if (inputNum > 0 || outputNum > 0)
-    {
-		NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"INPUT_COLUMN_LIST",sInputColumnList);
-		NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"OUTPUT_COLUMN_LIST",sOutputColumnList);
-		NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"INPUT_COLUMN_TYPE",sInputColumnType);
-		NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"OUTPUT_COLUMN_TYPE",sOutputColumnType);
-		NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"INPUT_TRANS_METHOD",sInputTransMethod);
-		NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"OUTPUT_TRANS_METHOD",sOutputTransMethod);
-	}
-	else
-	{    showInputError("  반드시 입력노드와 출력노드는 선택하여야 합니다.");
+	// 입력도 출력도 없으면 아무것도 저장하기 전에 안내하고 창을 둡니다.
+    if (inputNum == 0 && outputNum == 0)
+    {    showInputError("  반드시 입력노드와 출력노드는 선택하여야 합니다.");
+        return;
+    }
+
+    // 검사 → 저장 → 노드 반영 순서입니다. 저장이 하나라도 거절되면 창을 닫고 노드는 그대로 둡니다(REQ-10).
+    String parameterFile = ms_networkname+"_par";
+    try {
+    String Learn_rowNum = NodeNeural.m_sMNodeNeuralNetwork.getProfile(project,sSelectedLearnData,"NUMBER_OF_ROWS");
+    String Test_rowNum = NodeNeural.m_sMNodeNeuralNetwork.getProfile(project,sSelectedTestData,"NUMBER_OF_ROWS");
+    NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"PROJECT_NAME",project);
+    NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"PROJECT_PATH",ProjectPath);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"NETWORK_NAME",ms_networkname);
+    if(MethodLearn)	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"METHODLEARN","true");
+    else NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"METHODLEARN","false");
+	if(MethodTest)	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"METHODTEST","true");
+	else	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"METHODTEST","false");
+	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"LEARNDATA",sSelectedLearnData);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"TESTDATA",sSelectedTestData);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"LEARNRESULT",sSelectedLearnOutput);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"TESTRESULT",sSelectedTestOutput);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"ERRORCRITERIA",String.valueOf(m_ErrorCriteria));
+	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"ENDINGEPOCH",String.valueOf(m_EndingEpoch));
+	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"LEARNINGRATE",String.valueOf(m_LearningRate));
+	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"MOMENTUMRATE",String.valueOf(m_MomentumRate));
+	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"HIDDENLAYERNUM",String.valueOf(m_HiddenLayerNum));
+	NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"HIDDENNODE",m_HiddenNode);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"NUMBER_OF_LEARN_DATA_SET",Learn_rowNum);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfile(project,parameterFile,"NUMBER_OF_TEST_DATA_SET",Test_rowNum);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"INPUT_COLUMN_LIST",sInputColumnList);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"OUTPUT_COLUMN_LIST",sOutputColumnList);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"INPUT_COLUMN_TYPE",sInputColumnType);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"OUTPUT_COLUMN_TYPE",sOutputColumnType);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"INPUT_TRANS_METHOD",sInputTransMethod);
+	NodeNeural.m_sMNodeNeuralNetwork.setProfiles(project,parameterFile,"OUTPUT_TRANS_METHOD",sOutputTransMethod);
+    NodeNeural.m_sMNodeNeuralNetwork.setSchema(NodeNeural.ProjectName,parameterFile);
+    }
+    catch (xmminer.xmclient.rest.XmApiException ex) {
+        showServerFailure();
+        this.dispose();
         return;
     }
 
@@ -1005,7 +1032,7 @@ return;
     NodeNeural.OutputTransMethod	=	OutputTransMethod;
     NodeNeural.bSaved               = true;
     NodeNeural.setParameterName(parameterFile,true,ms_networkname);
-    NodeNeural.m_sMNodeNeuralNetwork.setSchema(NodeNeural.ProjectName,parameterFile);
+    saved = true;
     this.dispose();
 
   }
