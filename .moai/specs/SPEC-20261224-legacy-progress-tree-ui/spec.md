@@ -97,13 +97,15 @@ C8a 화면 확인(WSLg)에서 REST와 관계없는 레거시 Swing 결함 두 �
 
 ## Result
 
-검증 기준: head `799305f`, 기준선 `cd0fa6a`. 커밋: `d51415b` Show Tree 트리 조립을 정적 도우미로 빼고 안내 hook 골격(동작 그대로), `4fe25c6` 실패하는 테스트, `d798edc` `ForViewTree`가 minerdir 경로로 읽고 실패하면 `IllegalStateException`, `f49c265` 잎 하나 트리 index 0·`GetStringSize()` 정정·골든 71줄, `99e40f0` Show Tree가 이름을 넘기고 실패하면 `treeReadNotice` 안내, `799305f` 진행 창 3개 `setResizable(false)`. 진행 창 수 정정: 코드에는 같은 방식의 진행 창이 11개(크기 고정 8 + 이번 3)입니다. 계획 때 센 `xmdnodecolumnselect/DNodeDialogPrgBar`는 없습니다. Intent는 rev 1 Result에서, AC-1·Non-goals·Scope·D-1은 rev 2에서 "11개·8개"로 바로잡았습니다.
+검증 기준: head `6012592`, 기준선 `cd0fa6a`. rev 1 커밋: `d51415b` Show Tree 트리 조립을 정적 도우미로 빼고 안내 hook 골격(동작 그대로), `4fe25c6` 실패하는 테스트, `d798edc` `ForViewTree`가 minerdir 경로로 읽고 실패하면 `IllegalStateException`, `f49c265` 잎 하나 트리 index 0·`GetStringSize()` 정정·골든 71줄, `99e40f0` Show Tree가 이름을 넘기고 실패하면 `treeReadNotice` 안내, `799305f` 진행 창 3개 `setResizable(false)`. 진행 창 수 정정: 코드에는 같은 방식의 진행 창이 11개(크기 고정 8 + 이번 3)입니다. 계획 때 센 `xmdnodecolumnselect/DNodeDialogPrgBar`는 없습니다. Intent는 rev 1 Result에서, AC-1·Non-goals·Scope·D-1은 rev 2에서 "11개·8개"로 바로잡았습니다. rev 2 커밋: `cf51202` SPEC rev 2, `5059360` `XMDialogFit` 골격(동작 없음), `fe64d9d` 실패하는 테스트(18개 레드), `645e98c` `XMDialogFit` 구현(열린 뒤·한 번 더·콘텐츠 크기가 바뀔 때 모자란 방향만 선호+inset으로 키움, 줄이지 않음, 화면에서 자름, 시도 3번까지), `18887fa` 진행 창 11개 `jbInit()`에 설치(각 +2줄). 감사 비차단 지적 반영: `966592d` 시도 판단·inset이 틀린 경계 테스트, `6012592` `install()`이 `shouldFit`으로 판단.
 
 - AC-1: met — `ProgressDialogSizeTest` 11개 통과(수정 전 3개 레드: `XMDialogDialogVNode`, `XMDialogProgress`, `NeuralProBar`).
 - AC-2: met — `C45CharacterizationTest` 5개 통과(수정 전 3개 레드: 새 객체 NPE, 없는 모델 NPE, 잎 하나 AIOOBE). 수정 전 stderr의 `prj/data/c45m.tree` 상대 경로로 빈 `m_sProjectPass`가 원인임을 확인.
 - AC-3: met — 잎 하나 트리는 `MINOBS=100000`으로 실제 Run에서 만들었고(픽스처 파일 쓰지 않음) `GetTreeSize()==1`; 골든 차이는 머리 줄 `(70)`→`(71)`과 `1 [age > 33.0:   >50K  (12.0/4.66)]` 한 줄(grep `1`).
 - AC-4: met — `XMMNodeC45ShowTreeTest` 4개 통과(수정 전 2개 레드).
-- AC-5: met — `build --rerun-tasks` exit 0(core 1, server 187, client 156, 실패 0), main 변경 6개, 작업 트리 깨끗함, `moai trailer-check` ok.
+- AC-5: met — `build --rerun-tasks` exit 0(core 1, server 187, client 184, 실패 0; rev 1 때 client 156), main 변경 15개, 작업 트리 깨끗함, `moai trailer-check` ok.
 - AC-6: pending — 1차 화면 확인(rev 1 코드 `799305f`, 2026-12-24): (1) V노드 통계 진행 창 Pass, (2) 빈도 차트 Pass, Show Tree는 재시작 뒤에도 창이 뜸(트리는 C4.5 학습에서 생기지 않아 비어 있음 — 모델 결함 SPEC으로 넘김), 신경망 진행 창 Pass. 노드 Run 진행 창과 C4.5 실행 진행 창은 크기가 이미 고정인데도 잘려 취소 버튼이 보이지 않음 → rev 2(REQ-7, D-6). rev 2 구현 뒤 다시 확인합니다.
-- 변이 7개(진행 창 고정 제거, 경로 되돌림, `GetStringSize` 되돌림, 잎 index 되돌림, 서버 예외 삼킴, 이름 전달 제거, 클라이언트 catch 좁힘) 모두 잡힘.
+- AC-6: met — 2차 화면 확인(rev 2 코드 `18887fa`, 배포본 `-Dxm.dialogfit.debug=true`, 2026-12-24): V노드 통계·빈도 차트·노드 Run·C4.5 실행·신경망 학습 진행 창 5개 모두 Pass(진행 막대와 취소 버튼이 다 보임). 진단 줄로 원인 확인: WSLg에서 열린 직후 콘텐츠 영역이 `324x23`(선호 `320x80`), inset `59,38,38,38` → `400x177`로 키운 뒤 `324x80`. C4.5 트리 없음·출력 노드 선택 초기화·신경망 결과 'Data not prepared'는 `SPEC-20261224-model-node-defects`가 다룹니다.
+- AC-7: met — `*ProgressDialogSizeTest` 23개, `*DialogFitTest` 16개 통과(수정 전 18개 레드, 감사 반영 테스트는 2개 레드).
+- 변이 7개(진행 창 고정 제거, 경로 되돌림, `GetStringSize` 되돌림, 잎 index 되돌림, 서버 예외 삼킴, 이름 전달 제거, 클라이언트 catch 좁힘) 모두 잡힘. rev 2 변이: 키우지 않음·줄임·inset 무시·설치 줄 삭제·디버그 늘 출력·showing 검사 제거·시도 상한 제거·높이 `<`→`<=` 모두 잡힘. 너비 `<`→`<=`는 살아남음(상위 Plan 18).
 - 동작 변화: `ForViewTree`는 실패하면 1을 돌려주는 대신 예외를 던집니다(호출하는 곳은 `XMBMNodeC45` 안의 세 메서드뿐, REST 코드에서는 부르지 않음).
