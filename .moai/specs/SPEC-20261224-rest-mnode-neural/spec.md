@@ -103,3 +103,23 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 - Q1: C10(C4.5와 신경망 REST 전환)을 어떻게 나눌까? → A: 신경망 → C4.5 (Recommended)
 - Q2: 권장값(C4.5 진행 창 X는 실행 안 함, 신경망 중지는 실행 안 함, 가중치 없는 테스트만 실행은 실패, 설정 Cancel은 상태 유지, 은닉 노드 수 1~1000)을 한 번에 정해도 될까? → A: 권장값 적용 (Recommended)
 - Q3: C4.5 규칙 학습·테스트가 성공해도 1을 돌려주는 것은 어떻게 할까(C10b)? → A: 레거시 수정 (Recommended)
+
+## Result
+
+- 구현 head `d13581d`(base `a6edb4f`). 커밋: 골격 e945a1b, 레드 032a064, 구현 d46fdde·eedc31c·3d5ba05, 감사 후속 71b8179(레드)·d13581d.
+- 레드 증거: 032a064에서 서버 14개 중 13개, 클라이언트 18개 중 17개 실패. 71b8179에서 9개 중 2개 실패. eedc31c의 읽기 키 어서션은 수정 전 실패를 확인하지 않음.
+- 검사(d13581d): `build --rerun-tasks` exit 0(테스트 573개, 실패·건너뜀 0), `git diff --check` 0, `moai trailer-check` ok.
+- 검사(3d5ba05): AC-7 0줄, AC-8 금지 경로 diff 0·직렬화 grep 일치 없음·배포본 `timeout 15` → 124.
+- 변이(구현 단계): 이름·값 검사, 실행 값 검사, 블로킹 실행, 실패 처리, 창 닫기·진행 루프 판정, 배열·열 목록 복사를 뺀 뮤턴트가 모두 잡힘.
+- 감사: 전체 a6edb4f..3d5ba05에서 B1(열 한쪽만 고른 저장의 부분 덮어쓰기)과 비차단 N1~N6, B1 수정 뒤 델타 3d5ba05..d13581d 차단 없음.
+- SPEC과 다르게 한 것: REQ-6의 키 규칙은 쓰기에만 적용(읽기에 적용하면 `]`가 든 열 이름에서 대화상자가 열리지 않음).
+- AC-9 화면 확인(d13581d): 사용자 답 "all pass 확인 완료". 항목은 (1) 학습 Run과 오차 목록, (2) 테스트 결과 V노드, (3) Stop·창 X, (4) Cancel 뒤 값 유지, (5) Edit 없는 Run, (6) 열 한쪽만 고른 경고, (7) 종료.
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
+- AC-9: met
