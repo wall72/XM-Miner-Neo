@@ -1517,7 +1517,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
         }
         if(m_iLearnOutput<0)
         {
-          old_m_sSelectedLearnOutput = new String(m_sLearnOutputArc[0]);
+          // 저장된 arc가 지금 연결돼 있지 않아도 변경 판단 기준은 저장값 그대로 둡니다(SPEC-20261224-model-node-defects REQ-11).
           m_iLearnOutput=0;
         }
       }
@@ -1575,7 +1575,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
         }
         if(m_iTestData<0)
         {
-          old_m_sSelectedTestData = new String(m_sTestDataArc[0]);
+          // 저장된 arc가 지금 연결돼 있지 않아도 변경 판단 기준은 저장값 그대로 둡니다(SPEC-20261224-model-node-defects REQ-11).
           m_iTestData=1;
         }
       }
@@ -1632,7 +1632,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
         }
         if(m_iTestOutput<0)
         {
-          old_m_sSelectedTestOutput = new String(m_sTestOutputArc[0]);
+          // 저장된 arc가 지금 연결돼 있지 않아도 변경 판단 기준은 저장값 그대로 둡니다(SPEC-20261224-model-node-defects REQ-11).
           m_iTestOutput=1;
         }
       }
