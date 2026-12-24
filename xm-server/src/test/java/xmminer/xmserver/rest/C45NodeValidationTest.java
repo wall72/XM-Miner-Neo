@@ -62,8 +62,20 @@ class C45NodeValidationTest extends C45NodeTestBase {
         assertArrayEquals(par, bytes(meta(PAR)));
     }
 
+    // 매개변수 메타의 모델 이름은 상태·실행·트리와 같은 규칙입니다. 저장만 받으면 노드를 다시 열 수 없습니다.
     @Test
-    void theProjectPassIsTheServerValue() throws IOException {
+    void aModelNameThatCannotBeOpenedWritesNothing() throws IOException {
+        String h = openC45();
+        List<Path> before = tree();
+        for (String model : new String[] {".", "..", ""}) {
+            assertInvalidPath(write(h, PROJECT, file("arc2", value("x", "1")),
+                    file(model + "_par", value("CF", "0.5"))), "model '" + model + "'");
+            assertEquals(before, tree(), model);
+        }
+    }
+
+    @Test
+    void theProjectPassIsTheServerValue()throws IOException {
         String h = openC45();
         assertEquals(204, write(h, PROJECT, file(PAR, value("PROJECT_PASS", "/tmp/elsewhere/"))).status());
         assertEquals(List.of("[PROJECT_PASS]" + home + "/xmminer/user/"), lines(PAR));

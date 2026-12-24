@@ -168,6 +168,61 @@ class C45NodeDialogCancelTest {
         assertEquals(files.keySet(), files().keySet());
     }
 
+    // '.'·'..'은 저장할 수 있어도 다시 열 수 없는 모델 이름이므로 저장부터 거절합니다(REQ-4).
+    @Test
+    void aDotModelNameWritesNothing(@TempDir Path tmp) {
+        realServer(tmp);
+        C45NodeFields.Node node = new C45NodeFields.Node();
+        XMGraph graph = C45NodeFields.graph(node, dir);
+        Map<String, Object> state = C45NodeFields.state(node);
+        Map<String, byte[]> files = files();
+        for (String model : new String[] {".", ".."}) {
+            edit(node, graph, d -> {
+                C45NodeFields.text(d, "jTextField_modelname2", model);
+                ok(d);
+            });
+            assertFalse(node.last.isSaved(), model);
+            assertEquals(1, node.last.saveFailures, model);
+            assertEquals(state, C45NodeFields.state(node), model);
+            assertEquals(files.keySet(), files().keySet(), model);
+        }
+    }
+
+    // 상태를 한 번 읽은 노드에서 다음 조회가 실패하면, 지난 상태의 결과 항목을 넣지 않습니다(REQ-10).
+    @Test
+    void aFailedStatusReadAfterASuccessfulOneAddsNoResultItems(@TempDir Path tmp) throws IOException {
+        realServer(tmp);
+        Path par = home.projectDir("prj").resolve(PAR);
+        Files.writeString(par, "[METHODSTATUS]18\n");
+        C45NodeFields.Node node = new C45NodeFields.Node();
+        node.Setm_bParameterSetting(true);
+        QueryNodeFields.set(node, XMMNodeC45.class, "m_sProjectName", "prj");
+        List<String> common = List.of("Properties", "Rename", "-", "Add Data", "-", "Run alone", "Run to here");
+        List<String> withResults = new ArrayList<>(common);
+        withResults.addAll(List.of("-", "Show Tree", "Result Learn", "Result Test"));
+        BiConsumer<JFrame, String> original = XMMNodeC45.serverNotice;
+        List<String> notices = new ArrayList<>();
+        XMMNodeC45.serverNotice = (owner, message) -> notices.add(message);
+        try {
+            assertEquals(withResults, items(node));
+            assertEquals(List.of(), notices);
+            Files.delete(par);
+            assertEquals(common, items(node));
+            assertEquals(1, notices.size());
+        } finally {
+            XMMNodeC45.serverNotice = original;
+        }
+    }
+
+    // 팝업의 항목 글자입니다. 구분선은 "-"입니다.
+    private static List<String> items(XMMNodeC45 node) {
+        List<String> items = new ArrayList<>();
+        for (java.awt.Component c : node.CreatePopupMenu(null, new XMGraph()).getComponents()) {
+            items.add(c instanceof javax.swing.JMenuItem item ? item.getText() : "-");
+        }
+        return items;
+    }
+
     // 저장의 뒤쪽 파일(결과 arc 메타)에 쓰는 값이 거절되면, 앞의 매개변수 메타도 쓰지 않습니다(REQ-6).
     @Test
     void aRejectedResultMetaLeavesTheParameterMetaUnchanged(@TempDir Path tmp) throws IOException {
