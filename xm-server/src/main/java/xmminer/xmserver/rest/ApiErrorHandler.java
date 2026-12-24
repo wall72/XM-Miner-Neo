@@ -31,6 +31,13 @@ public class ApiErrorHandler {
         if (e instanceof InvalidNameException) {
             return ApiError.INVALID_PATH;
         }
+        // SPEC-20261224-rest-file-xnode REQ-4, REQ-5, REQ-10.
+        if (e instanceof InvalidFilePathException) {
+            return ApiError.INVALID_FILE_PATH;
+        }
+        if (e instanceof FileNodeFaultException f) {
+            return f.error;
+        }
         if (e instanceof RunActiveException) {
             return ApiError.RUN_ACTIVE;
         }

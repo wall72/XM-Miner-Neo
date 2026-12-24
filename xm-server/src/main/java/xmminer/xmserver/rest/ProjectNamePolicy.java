@@ -59,25 +59,38 @@ final class ProjectNamePolicy {
     }
 
     private static void segment(String name) {
-        if (name == null || name.isEmpty() || name.equals(".") || name.equals("..")) {
+        if (!isSegment(name)) {
             throw new InvalidNameException();
+        }
+    }
+
+    // 한 경로 조각인지 봅니다. 파일 X노드의 FilePathPolicy도 같은 규칙을 씁니다(SPEC-20261224-rest-file-xnode REQ-2, REQ-4).
+    static boolean isSegment(String name) {
+        if (name == null || name.isEmpty() || name.equals(".") || name.equals("..")) {
+            return false;
         }
         for (int i = 0; i < name.length(); i++) {
             char c = name.charAt(i);
             if (c == '/' || c == '\\' || c == ':' || c < 0x20 || c == 0x7f) {
-                throw new InvalidNameException();
+                return false;
             }
         }
+        return true;
     }
 
     private static void inside(Path realRoot, Path real) {
-        if (!real.startsWith(realRoot) || real.equals(realRoot)) {
+        if (!isInside(realRoot, real)) {
             throw new InvalidNameException();
         }
     }
 
+    // 루트 자체가 아니고 루트 아래입니다.
+    static boolean isInside(Path realRoot, Path real) {
+        return real.startsWith(realRoot) && !real.equals(realRoot);
+    }
+
     // 가장 깊은 기존 항목(링크는 따라가지 않고 링크 자체로 셈)의 실제 경로에 아직 없는 나머지 조각을 붙입니다.
-    private static Path realOf(Path path) throws IOException {
+    static Path realOf(Path path) throws IOException {
         Path existing = path;
         while (existing != null && !Files.exists(existing, LinkOption.NOFOLLOW_LINKS)) {
             existing = existing.getParent();

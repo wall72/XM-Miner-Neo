@@ -1,6 +1,8 @@
 package xmminer.xmserver.rest;
 
 import xmminer.xmserver.xmgraph.XMBDialogVNode;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmlib.XMBCORBAFTable;
 import xmminer.xmserver.xmlib.XMBCORBATable;
 
@@ -25,6 +27,20 @@ final class LegacyHandles {
 
         FTable(XMBCORBAFTable legacy) {
             this.legacy = legacy;
+        }
+    }
+
+    // 파일 X노드(SPEC-20261224-rest-file-xnode REQ-1, REQ-3, REQ-6, D-2). 레거시 필드는 package-private이라 REST가
+    // 읽지 못하므로, 프로젝트 이름(업로드 위치)과 지난 getLines의 검사한 파일(다음·이전 줄을 쓰는 때 다시 검사)을 둡니다.
+    static final class XNodeFile {
+        final XMBXNodeFile legacy;
+        final RunSlot run = new RunSlot();
+        volatile String project;
+        volatile FilePath previewFile;
+
+        XNodeFile(XMBXNodeFile legacy, String project) {
+            this.legacy = legacy;
+            this.project = project;
         }
     }
 

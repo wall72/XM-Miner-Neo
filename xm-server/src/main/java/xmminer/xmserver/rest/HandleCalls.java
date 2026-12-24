@@ -42,8 +42,22 @@ public class HandleCalls {
     // 표준 출력·오류에도 쓰지 않습니다(REQ-8).
     <H> void startRun(String sessionId, String handleId, Class<H> type, Function<H, RunSlot> slotOf,
             ToIntFunction<H> run) {
-        RunSlot slot = concurrent(sessionId, handleId, type, slotOf);
+        startRun(sessionId, handleId, type, slotOf, h -> { }, run);
+    }
+
+    // beforeStart는 슬롯을 RUNNING으로 둔 뒤(두 번째 시작이 409이면 부르지 않음), 202 전에 요청 스레드에서 돕니다.
+    // 파일 X노드는 여기서 새 Keeper를 둡니다(SPEC-20261224-rest-file-xnode REQ-6, D-3). 던지면 슬롯은 FAILED입니다.
+    <H> void startRun(String sessionId, String handleId, Class<H> type, Function<H, RunSlot> slotOf,
+            Consumer<H> beforeStart, ToIntFunction<H> run) {
+        H target = concurrent(sessionId, handleId, type, Function.identity());
+        RunSlot slot = slotOf.apply(target);
         slot.begin();
+        try {
+            beforeStart.accept(target);
+        } catch (RuntimeException e) {
+            slot.fail();
+            throw e;
+        }
         Thread worker = new Thread(() -> {
             try {
                 // 작업 스레드는 잠금 대기 시간 없이 기다립니다(SessionRegistry.exclusiveWaiting, D-12).

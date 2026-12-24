@@ -87,14 +87,15 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   // Paint
 
   //xmminer.xmvbj.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile m_sXNodeFile = null;
-  transient xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile m_sXNodeFile = null;
+  // 서버 객체 대신 REST 프록시입니다(SPEC-20261224-rest-file-xnode REQ-11).
+  transient xmminer.xmclient.rest.RemoteXNodeFile m_sXNodeFile = null;
 
   // CORBA
   private void SetCORBA()
   {
   	 		if (m_sXNodeFile == null) {
    				//m_sXNodeFile = XMBXNodeFileHelper.bind(XMMiner.m_orb, "/xmminer_poa", "XMXNodeFile".getBytes());
-   				m_sXNodeFile = new xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile();
+				m_sXNodeFile = new xmminer.xmclient.rest.RemoteXNodeFile();
 			}
   }// end of SetCorba
 

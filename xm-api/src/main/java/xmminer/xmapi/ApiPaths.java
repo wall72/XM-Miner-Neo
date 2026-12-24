@@ -37,6 +37,23 @@ public final class ApiPaths {
     public static final String UNIQUE_VALUE_COUNT = "unique-value-count";
     public static final String RESULT = "result";
 
+    // 파일 X노드(XMBXNodeFile) 핸들 종류와 메서드 경로 조각(SPEC-20261224-rest-file-xnode REQ-1~REQ-11, D-2).
+    // rows·run·run-status·stop-running은 위의 조각을 함께 씁니다.
+    public static final String XNODEFILES = "xnodefiles";
+    public static final String PROJECT_INFO = "project-info";
+    public static final String DIRECTORY_INFO = "directory-info";
+    public static final String DATE_PATTERNS = "date-patterns";
+    public static final String LINES = "lines";
+    public static final String NEXT_LINES = "next-lines";
+    public static final String PREVIOUS_LINES = "previous-lines";
+    public static final String PARSE_HEADER_FILE = "parse-header-file";
+    public static final String PARSE = "parse";
+    public static final String SET_ALL_INFO = "set-all-info";
+    public static final String ALL_INFO = "all-info";
+    public static final String CREATE_METAFILE = "create-metafile";
+    public static final String PROCESSED_RATE = "processed-rate";
+    public static final String UPLOAD = "upload";
+
     private ApiPaths() {
     }
 
