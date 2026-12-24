@@ -20,6 +20,7 @@ import xmminer.xmapi.IntValue;
 import xmminer.xmapi.NameRequest;
 import xmminer.xmapi.OutputRequest;
 import xmminer.xmapi.ParseRequest;
+import xmminer.xmapi.RunStates;
 import xmminer.xmapi.RunStatus;
 import xmminer.xmapi.StringArrayValue;
 import xmminer.xmapi.StringTableValue;
@@ -29,6 +30,7 @@ import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FaultDataException;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMXNodeFileInfo;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.filex.Keeper;
 
 // 파일 X노드(XMBXNodeFile) 핸들 엔드포인트(SPEC-20261224-rest-file-xnode REQ-1~REQ-10, D-2, D-3, D-5).
 // 클라이언트가 부르는 메서드 17개 가운데 disconnect는 프록시가 로컬에서 처리하고(D-2), 나머지는 메서드마다 경로 하나입니다.
@@ -231,25 +233,59 @@ public class FileNodeController {
         throw new UnsupportedOperationException("C8b skeleton");
     }
 
+    // 실행 중 진행률 상한과 끝난 뒤의 값(REQ-8, D-4). 클라이언트 진행 루프(XMXNodeFile.run)는 95 이상이면 창을 닫으므로
+    // 추출이 실제로 끝나기 전에는 94를 넘기지 않습니다.
+    static final int RUNNING_RATE_CAP = 94;
+    static final int ENDED_RATE = 100;
+
+    // 레거시 PerformRunning은 스스로 스레드를 띄우고 Keeper를 늦게 만들므로 쓰지 않습니다(D-3). 202 전에 새 Keeper를
+    // 두고, 작업 스레드가 exclusive 잠금을 잡은 채 info를 넣고 extract를 부른 뒤 Keeper를 멈춥니다(레거시 run()과 같음).
     @PostMapping(HANDLE + "/" + ApiPaths.RUN)
     public ResponseEntity<RunStatus> run(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody OutputRequest req) {
-        return todo();
+        XMXNodeFileInfo info = checkedSource(FileNodeDtos.fromDto(req.info()));
+        int outputId = req.outputId();
+        calls.startRun(sid, h, LegacyHandles.XNodeFile.class, x -> x.run, x -> x.legacy.keeper = new Keeper(),
+                x -> {
+                    x.legacy.setAllInfo(info);
+                    x.legacy.extract(outputId);
+                    x.legacy.keeper.setState(false);
+                    return 0;
+                });
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(runStatus(sid, h));
     }
 
+    // running은 실행 슬롯이 RUNNING인지입니다(레거시에 IsRunning이 없음).
     @PostMapping(HANDLE + "/" + ApiPaths.RUN_STATUS)
     public RunStatus runStatus(@PathVariable("sid") String sid, @PathVariable("h") String h) {
-        return todo();
+        return concurrent(sid, h, x -> {
+            RunStatus s = x.run.status(false);
+            return new RunStatus(s.state(), s.result(), RunStates.RUNNING.equals(s.state()));
+        });
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.PROCESSED_RATE)
     public IntValue processedRate(@PathVariable("sid") String sid, @PathVariable("h") String h) {
-        return todo();
+        return new IntValue(concurrent(sid, h, x -> {
+            int rate = x.legacy.getProcessedRate();
+            String state = x.run.status(false).state();
+            if (RunStates.RUNNING.equals(state)) {
+                return Math.min(rate, RUNNING_RATE_CAP);
+            }
+            if (RunStates.DONE.equals(state) || RunStates.FAILED.equals(state)) {
+                return ENDED_RATE;
+            }
+            return rate;
+        }));
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.STOP_RUNNING)
     public ResponseEntity<Void> stop(@PathVariable("sid") String sid, @PathVariable("h") String h) {
-        return todo();
+        concurrent(sid, h, x -> {
+            x.legacy.stop();
+            return null;
+        });
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.UPLOAD)
