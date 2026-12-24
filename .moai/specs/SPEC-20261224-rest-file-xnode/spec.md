@@ -121,4 +121,18 @@ parent: SPEC-20261222-java21-gradle-migration
 
 ## Result
 
-(구현 전)
+- 구현 head `d7b7d5dc196ef5dfbb151a51c340511ab074ac62`(base `8a5d26c`). 커밋: 골격 d858d1b·fae8c24, 레드 561f6d8, 구현 ca6e562·ce8ebc0·edc305c·18c6f22·3c36c21·57644c5·29089e8, 감사 후속 6b9a179(레드)·58eb28e, 보안 리뷰 후속 085036f(레드)·6acc292, rev 2 ac01866, 보강 d7b7d5d.
+- 레드 증거: 561f6d8에서 서버 26개 중 24개, 클라이언트 신규 9개가 어서션 실패(컴파일 오류 없음). 6b9a179에서 32개 중 6개, 085036f에서 14개 중 3개가 기대한 이유로 실패.
+- 검사(d7b7d5d): AC-1~AC-5 대상 테스트 exit 0, AC-6a·AC-6b 0줄, AC-7 `build --rerun-tasks` exit 0(xm-core 1, xm-server 232, xm-client 203, 실패·건너뜀 0), 골든·xm-core·xmlib·xmgraph diff 0, 직렬화 grep 일치 없음, 배포본 `timeout 15` → 124·남은 리스너 없음, `moai trailer-check main..HEAD` ok(17커밋), `git diff --check` 0.
+- 변이: 구현 단계 8개 모두 잡힘. 감사 후속에서 뮤턴트 8개, 보안 리뷰 후속에서 4개를 넣었고 모두 잡힘. 델타 감사의 뮤턴트 16개 가운데 살아남은 1개(두 번째 읽기 루프 비우기)도 d7b7d5d에서 잡힘.
+- 레거시와 미리 세기 비교: 2496건 차이 0, 샘플 12개 936건 거절 0.
+- 감사: 전체 29089e8 PASS(막지 않는 지적 11), 델타 29089e8..6acc292 PASS(7), 델타 6acc292..d7b7d5d PASS(정보 2). N1~N4·N6·N7·N9는 고침, N8·N10은 Risks, N5·N11은 상위 Plan 18.
+- AC-8 화면 확인(29089e8, 샘플을 넣은 앱 홈): 1~9번 모두 Pass. 첫 시도의 1번 Fail은 빈 앱 홈 `xmfiles`에 샘플이 없어서였음(샘플 복사 뒤 Pass). 7번 업로드와 표 미리보기 재확인(d7b7d5d 배포본): Pass.
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
