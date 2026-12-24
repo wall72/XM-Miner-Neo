@@ -468,6 +468,9 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   static DefaultMutableTreeNode buildDecisionTree(xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45 server,
       String project, String model, String rootLabel)
   {
+    // 팝업의 SetCORBA()는 이름이 빈 새 서버 객체를 만들 수 있으므로, 읽기 전에 이름을 넘깁니다.
+    server.Setm_sProjectName(project);
+    server.Setms_modelname(model);
     DefaultMutableTreeNode tree = new DefaultMutableTreeNode(rootLabel);
     DecisionTreeBuilder builder = new DecisionTreeBuilder();
     builder.Tree_String(server);
@@ -532,8 +535,16 @@ public class XMMNodeC45 extends XMMNode implements Serializable
     }
 
     public void actionPerformed(ActionEvent e){
-	  DefaultMutableTreeNode tree = buildDecisionTree(m_sXMMNodeC45, m_sProjectName, ms_modelname,
-	      m_sProjectName + " : " + ms_modelname);
+	  DefaultMutableTreeNode tree;
+	  try {
+	    tree = buildDecisionTree(m_sXMMNodeC45, m_sProjectName, ms_modelname,
+	        m_sProjectName + " : " + ms_modelname);
+	  } catch (RuntimeException ex) {
+	    // 트리를 읽지 못하면 EDT 예외 대신 안내를 띄우고 끝냅니다(SPEC-20261224-legacy-progress-tree-ui REQ-6).
+	    ex.printStackTrace();
+	    treeReadNotice.accept(m_frame, TREE_READ_FAILED);
+	    return;
+	  }
 
       TreeDLG  tree_box = new TreeDLG(m_frame,"Decision Tree : "+m_sProjectName,true, tree);
 
