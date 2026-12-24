@@ -245,7 +245,24 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
 
   public int Run(JFrame frame, XMGraph graph)
   {
+    // GraphElement Server
+    SetCORBA();
+    m_bStopped = false;
+    m_bSuccess = false;
+    m_pbMin = m_sDNodeCalculate.GetPBMin();
+    m_pbMax = m_sDNodeCalculate.GetPBMax();
 
+    showProgress(frame);
+    System.out.println("m_bStopped="+m_bStopped);
+    System.out.println("m_bSuccess="+m_bSuccess);
+
+    return(m_bStopped ? XMGESTAT_RUN_NORUN : XMGESTAT_RUN_SUCCESS);
+  }
+
+  // 진행 창을 만들고 실행·진행 스레드를 돌립니다. 창이 닫히면 돌아옵니다.
+  // protected: headless 테스트가 창 없이 ThreadRun만 돌리게 덮어씁니다(SPEC-20261224-rest-dnode-query AC-4).
+  protected void showProgress(JFrame frame)
+  {
     m_dialog = CreateDialog(frame);
     m_dialog.setSize(400, 120);
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
@@ -255,12 +272,6 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
     if (dialogSize.width > screenSize.width)
       dialogSize.width = screenSize.width;
     m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
-    // GraphElement Server
-    SetCORBA();
-    m_bStopped = false;
-    m_bSuccess = false;
-    m_pbMin = m_sDNodeCalculate.GetPBMin();
-    m_pbMax = m_sDNodeCalculate.GetPBMax();
 
     // Thread
     if (m_threadRun == null || !m_threadRun.isAlive())
@@ -275,10 +286,6 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
     }
 
     m_dialog.show();
-    System.out.println("m_bStopped="+m_bStopped);
-    System.out.println("m_bSuccess="+m_bSuccess);
-
-    return(m_bStopped ? XMGESTAT_RUN_NORUN : XMGESTAT_RUN_SUCCESS);
   }
 
 

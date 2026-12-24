@@ -3,6 +3,9 @@ package xmminer.xmserver.rest;
 import org.springframework.stereotype.Component;
 
 import xmminer.xmserver.xmgraph.XMBDialogVNode;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculate;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
@@ -38,5 +41,18 @@ public class LegacyFactory {
 
     public XMBDNodeSampling newSampling() {
         return new XMBDNodeSampling();
+    }
+
+    // 열 선택·계산·질의 데이터 노드(SPEC-20261224-rest-dnode-query REQ-1).
+    public XMBDNodeColumnSelect newColumnSelect() {
+        return new XMBDNodeColumnSelect();
+    }
+
+    public XMBDNodeCalculate newCalculate() {
+        return new XMBDNodeCalculate();
+    }
+
+    public XMBDNodeDataQuery newDataQuery() {
+        return new XMBDNodeDataQuery();
     }
 }

@@ -1,6 +1,9 @@
 package xmminer.xmserver.rest;
 
 import xmminer.xmserver.xmgraph.XMBDialogVNode;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculate;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
@@ -64,6 +67,37 @@ final class LegacyHandles {
         volatile boolean runReady;
 
         Sampling(XMBDNodeSampling legacy) {
+            this.legacy = legacy;
+        }
+    }
+
+    // 열 선택·계산·질의 데이터 노드(SPEC-20261224-rest-dnode-query REQ-1, REQ-5~REQ-7).
+    static final class ColumnSelect {
+        final XMBDNodeColumnSelect legacy;
+
+        ColumnSelect(XMBDNodeColumnSelect legacy) {
+            this.legacy = legacy;
+        }
+    }
+
+    // columns는 지난 setCalColumnList의 열 수입니다(setCalColumnType의 길이 검사, REQ-6). 없으면 -1입니다.
+    static final class Calculate {
+        final XMBDNodeCalculate legacy;
+        final RunSlot run = new RunSlot();
+        volatile int columns = -1;
+
+        Calculate(XMBDNodeCalculate legacy) {
+            this.legacy = legacy;
+        }
+    }
+
+    // columns는 지난 성공한 setFileStatus의 열 수입니다(질의 배열의 길이·열 번호 검사, REQ-6). 없으면 -1입니다.
+    static final class DataQuery {
+        final XMBDNodeDataQuery legacy;
+        final RunSlot run = new RunSlot();
+        volatile int columns = -1;
+
+        DataQuery(XMBDNodeDataQuery legacy) {
             this.legacy = legacy;
         }
     }

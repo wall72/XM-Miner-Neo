@@ -74,6 +74,37 @@ public final class ApiPaths {
     public static final String CHECK_BOX_VALUE = "check-box-value";
     public static final String CLUSTERING_NUMBER = "clustering-number";
 
+    // 열 선택·계산·질의 데이터 노드 핸들 종류와 메서드 경로 조각(SPEC-20261224-rest-dnode-query REQ-1~REQ-12).
+    // file-status·column-list·close·run·run-status·stop-running·pb-*는 위의 조각을 함께 씁니다.
+    public static final String COLUMNSELECTS = "columnselects";
+    public static final String CALCULATES = "calculates";
+    public static final String DATAQUERIES = "dataqueries";
+    public static final String COLUMN_TYPE = "column-type";
+    public static final String AVERAGE_VALUE = "average-value";
+    public static final String MAX_VALUE = "max-value";
+    public static final String MIN_VALUE = "min-value";
+    public static final String MAX_FREQ_VALUE = "max-freq-value";
+    public static final String MISS_PERCENT = "miss-percent";
+    public static final String NEW_COLUMN_LIST = "new-column-list";
+    public static final String CAL_DIALOG_OPEN = "cal-dialog-open";
+    public static final String CAL_COLUMN_LIST = "cal-column-list";
+    public static final String CAL_COLUMN_TYPE = "cal-column-type";
+    public static final String CAL_OPTION_LIST = "cal-option-list";
+    public static final String RESULT_VALUE = "result-value";
+    public static final String SAVE_META_DATA = "save-meta-data";
+    public static final String READ_STATUS = "read-status";
+    public static final String DATA = "data";
+    public static final String FILTER_VALUE_QUERY_INIT = "filter-value-query-init";
+    public static final String FILTER_VALUE_READ_STATUS = "filter-value-read-status";
+    public static final String SET_FILTER_VALUE = "set-filter-value";
+    public static final String FILTER_VALUE_QUERY_CLOSE = "filter-value-query-close";
+    public static final String FILTER_VALUE = "filter-value";
+    public static final String FREQUENCY_VALUE = "frequency-value";
+    public static final String PERCENT_VALUE = "percent-value";
+    public static final String QUERY_ARRAY = "query-array";
+    public static final String NEW_ROW_SET = "new-row-set";
+    public static final String TRANS_STATUS = "trans-status";
+
     private ApiPaths() {
     }
 

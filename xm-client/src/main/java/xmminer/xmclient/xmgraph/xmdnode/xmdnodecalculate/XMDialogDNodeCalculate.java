@@ -674,6 +674,13 @@ System.out.println("d12");
      dispose();
   }
 
+  // 실행 실패를 알립니다. protected: headless 테스트가 덮어씁니다(SPEC-20261224-rest-dnode-query AC-4).
+  protected void showRunFailure()
+  {
+     JOptionPane.showMessageDialog(this, "실행에 실패했습니다. 결과를 저장하지 않았습니다.", "실행 오류",
+         JOptionPane.ERROR_MESSAGE);
+  }
+
   private void getCalResult()
   {
   	String[] cal_result;

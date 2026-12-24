@@ -920,13 +920,26 @@ public class XMDialogDNodeDataQuery extends JDialog
       }
   }
 
-  private void openDeleteWarningDialog()
+  // 예/아니오 질문입니다. protected: headless 테스트가 덮어씁니다(SPEC-20261224-rest-dnode-query AC-4).
+  protected boolean confirm(String message, String title)
   {
         Object[] options = {"예","아니오"};
         int ops = optionPane.showOptionDialog
-        (this,"현재 입력된  검색 조건에 해당하는 데이터를 삭제하시겠습니까?","삭제 확인",
+        (this,message,title,
         JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,options,options[0]);
-        if (ops==0)
+        return ops==0;
+  }
+
+  // 실행 실패를 알립니다. protected: headless 테스트가 덮어씁니다(SPEC-20261224-rest-dnode-query AC-4).
+  protected void showRunFailure()
+  {
+     JOptionPane.showMessageDialog(this, "실행에 실패했습니다. 결과를 저장하지 않았습니다.", "실행 오류",
+         JOptionPane.ERROR_MESSAGE);
+  }
+
+  private void openDeleteWarningDialog()
+  {
+        if (confirm("현재 입력된  검색 조건에 해당하는 데이터를 삭제하시겠습니까?","삭제 확인"))
         {
             cdq.setTransStatus(0);
             cdq.Run(m_frame,null);
@@ -971,11 +984,7 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   private void execCalQuestionDialog()
   {
-        Object[] options = {"예","아니오"};
-        int ops = optionPane.showOptionDialog
-        (this,"칼럼 속성 정보를 새로 생성하시겠습니까?","칼럼 속성 정보 생성 확인",
-        JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,options,options[0]);
-        if (ops==0)
+        if (confirm("칼럼 속성 정보를 새로 생성하시겠습니까?","칼럼 속성 정보 생성 확인"))
         {
             XMDNodeCalculate graphElement = new XMDNodeCalculate(0);
             graphElement.setDialog(this,cdq.next_index,1);
@@ -985,11 +994,7 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   private void openSaveWarningDialog()
   {
-        Object[] options = {"예","아니오"};
-        int ops = optionPane.showOptionDialog
-        (this,"현재 입력된  검색 조건에 해당하는 데이터를 저장하시겠습니까?","저장 확인",
-        JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,options,options[0]);
-        if (ops==0)
+        if (confirm("현재 입력된  검색 조건에 해당하는 데이터를 저장하시겠습니까?","저장 확인"))
         {
             cdq.setTransStatus(1);
             cdq.Run(m_frame,null);
