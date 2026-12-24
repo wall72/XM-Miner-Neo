@@ -187,14 +187,20 @@ public class XMDialogDNodeSampling extends JDialog
       setPreviousArc();
       setNextArc();
       sds = server_module;
-      meta_status = sds.setFileStatus(cds.project_name,previous_arc,next_arc,"edit");
-      setInitStatus();
-	  getSamplingObjectStatus();
-	  save_action();
+      openServer();
     }
     catch (Exception e)
 	{}
     pack();
+  }
+
+  // 서버 객체를 열고 화면을 채운 뒤 노드의 상태를 저장합니다.
+  void openServer()
+  {
+      meta_status = sds.setFileStatus(cds.project_name,previous_arc,next_arc,"edit");
+      setInitStatus();
+      getSamplingObjectStatus();
+      save_action();
   }
 ///////////////////////////////////////////////////////////////////////////////////
 
@@ -578,7 +584,8 @@ public class XMDialogDNodeSampling extends JDialog
 	  optionPane.showMessageDialog(m_frame, msg, "입력에러", optionPane.WARNING_MESSAGE);
   }
 
-  private void showWarningDialog()
+  // protected: headless 테스트가 덮어씁니다.
+  protected void showWarningDialog()
   {
      optionPane.showMessageDialog(m_frame,"메타 정보가 존재하지 않습니다.","메타 정보 처리 확인", optionPane.WARNING_MESSAGE);
   }

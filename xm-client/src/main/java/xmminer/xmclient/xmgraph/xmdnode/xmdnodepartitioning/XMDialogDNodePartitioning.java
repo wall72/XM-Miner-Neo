@@ -121,17 +121,23 @@ public class XMDialogDNodePartitioning extends JDialog {
       setTrainingArc();
       setValidationArc();
       sdp = server_module;
-	  sdp.setFileStatus(cdp.project_name,previous_arc,training_arc,validation_arc,"edit");
-      meta_status = sdp.setFileStatus(cdp.project_name,previous_arc,training_arc,validation_arc,"edit");
-	  setInitStatus();
-	  getPartitioningObjectStatus();	// 객체의 상태정보 가져오기
-	  save_action();	// 파티셔닝 객체의 현재 상태를 서버에 저장한다.
+      openServer();
     }
     catch (Exception e) {
       e.printStackTrace();
     }
 
     pack();
+  }
+
+  // 서버 객체를 열고 화면을 채운 뒤 노드의 상태를 저장합니다.
+  void openServer()
+  {
+      sdp.setFileStatus(cdp.project_name,previous_arc,training_arc,validation_arc,"edit");
+      meta_status = sdp.setFileStatus(cdp.project_name,previous_arc,training_arc,validation_arc,"edit");
+      setInitStatus();
+      getPartitioningObjectStatus();	// 객체의 상태정보 가져오기
+      save_action();	// 파티셔닝 객체의 현재 상태를 서버에 저장한다.
   }
 //////////////////////////////////////////////////////////////////////////////////
 
@@ -573,7 +579,8 @@ public class XMDialogDNodePartitioning extends JDialog {
     tfp = new XMDNodeTextFieldParsing();
   }
 
-  private void showWarningDialog()
+  // protected: headless 테스트가 덮어씁니다.
+  protected void showWarningDialog()
   {
      optionPane.showMessageDialog(m_frame,"메타 정보가 존재하지 않습니다.","메타 정보 처리 확인", optionPane.WARNING_MESSAGE);
   }
