@@ -1,10 +1,15 @@
 package xmminer.xmserver.characterization;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -35,6 +40,11 @@ class C45CharacterizationTest {
 
     private static void writeParameters(XMBMNodeC45 node, String project, boolean treeGen, String[] inputs,
             String[] inputTypes) {
+        writeParameters(node, project, treeGen, inputs, inputTypes, "2");
+    }
+
+    private static void writeParameters(XMBMNodeC45 node, String project, boolean treeGen, String[] inputs,
+            String[] inputTypes, String minObs) {
         node.Write_setFileStatus(project, MODEL + "_par");
         node.Write_setProfile("PROJECT_PASS", "client-value-is-replaced");
         node.Write_setProfile("TREEGEN", Boolean.toString(treeGen));
@@ -45,7 +55,7 @@ class C45CharacterizationTest {
         node.Write_setProfile("LEARNRESULT", "arc2");
         node.Write_setProfile("TESTRESULT", "arc3");
         node.Write_setProfile("METHODSTATUS", "0");
-        node.Write_setProfile("MINOBS", "2");
+        node.Write_setProfile("MINOBS", minObs);
         node.Write_setProfile("CF", "0.25");
         node.Write_setProfile("SUBSET", "false");
         node.Write_setProfile("GAINRATIO", "false");
@@ -122,6 +132,68 @@ class C45CharacterizationTest {
             assertTrue(Files.isRegularFile(p.projectDir().resolve("data/" + MODEL + ".tree")));
             assertEquals(p.userDir() + "/", XmTestProject.readMetaValue(p.meta(MODEL + "_par"), "PROJECT_PASS"));
             Golden.assertMatches("c45/tree.txt", dump(p, node, true));
+        }
+    }
+
+    private static XMBMNodeC45 runTree(XmTestProject p, String minObs) {
+        XMBMNodeC45 node = new XMBMNodeC45();
+        writeParameters(node, p.name(), true, new String[] {"age", "workclass", "education", "sex",
+            "hours-per-week"}, new String[] {"INTEGER", "STRING", "STRING", "STRING", "INTEGER"}, minObs);
+        node.Setm_sProjectName(p.name());
+        node.Setms_modelname(MODEL);
+        node.GetPBMin();
+        node.GetPBMax();
+        assertEquals(0, node.Run());
+        return node;
+    }
+
+    private static List<String> treeLines(XMBMNodeC45 node) {
+        int size = node.GetTreeSize();
+        List<String> lines = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            lines.add(node.GetIndentNum(i) + " [" + node.GetTreeString(i) + "]");
+        }
+        return lines;
+    }
+
+    // SPEC-20261224-legacy-progress-tree-ui AC-2 (REQ-2)
+    // Run하지 않은 새 객체도 프로젝트·모델 이름만으로 <minerdir>/xmminer/user/<project>/data/<model>.tree를 읽습니다.
+    @Test
+    void treeViewFromFreshObject(@TempDir Path tmp) {
+        try (XmTestProject p = prepare(tmp)) {
+            List<String> expected = treeLines(runTree(p, "2"));
+            assertFalse(expected.isEmpty());
+            XMBMNodeC45 fresh = new XMBMNodeC45();
+            fresh.Setm_sProjectName(p.name());
+            fresh.Setms_modelname(MODEL);
+            List<String> actual = assertDoesNotThrow(() -> treeLines(fresh));
+            assertEquals(expected, actual);
+        }
+    }
+
+    // SPEC-20261224-legacy-progress-tree-ui AC-2 (REQ-3)
+    // 트리 파일을 읽지 못하면 비어 있는 트리 보기로 NPE를 내지 않고, 파일 경로를 담은 예외로 알립니다.
+    @Test
+    void treeViewOfUnknownModelFailsClearly(@TempDir Path tmp) {
+        try (XmTestProject p = prepare(tmp)) {
+            XMBMNodeC45 fresh = new XMBMNodeC45();
+            fresh.Setm_sProjectName(p.name());
+            fresh.Setms_modelname("nosuchmodel");
+            IllegalStateException e = assertThrows(IllegalStateException.class, fresh::GetTreeSize);
+            assertTrue(e.getMessage().contains("nosuchmodel.tree"), e.getMessage());
+        }
+    }
+
+    // SPEC-20261224-legacy-progress-tree-ui AC-3 (REQ-4)
+    // MINOBS가 행 수보다 크면 C4.5는 뿌리를 잎 하나로 둡니다. 그 트리는 들여쓰기 0의 한 줄입니다.
+    @Test
+    void singleLeafTree(@TempDir Path tmp) {
+        try (XmTestProject p = prepare(tmp)) {
+            XMBMNodeC45 node = runTree(p, "100000");
+            int size = assertDoesNotThrow(node::GetTreeSize);
+            assertEquals(1, size);
+            assertEquals(0, node.GetIndentNum(0));
+            assertTrue(node.GetTreeString(0).startsWith("   "), node.GetTreeString(0));
         }
     }
 
