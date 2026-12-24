@@ -89,6 +89,10 @@ public class PartitioningController {
         calls.startRun(sid, h, LegacyHandles.Partitioning.class, x -> x.run, x -> DNodePolicy.require(x.runReady),
                 x -> {
                     DNodePolicy.require(x.runReady);
+                    // Run의 반복 범위는 GetPBMin·GetPBMax만 갱신합니다. 호출자가 부르지 않았거나 그 뒤 메타가 바뀌어도
+                    // 마지막 setFileStatus를 따르게 여기서 부릅니다.
+                    x.legacy.GetPBMin();
+                    x.legacy.GetPBMax();
                     return x.legacy.Run();
                 });
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(runStatus(sid, h));
