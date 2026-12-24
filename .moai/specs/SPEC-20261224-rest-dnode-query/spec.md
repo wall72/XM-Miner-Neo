@@ -2,9 +2,9 @@
 id: SPEC-20261224-rest-dnode-query
 title: "C9b REST 전환 4: 열 선택·계산·질의 데이터 노드"
 status: approved
-revision: 1
+revision: 2
 created: 2026-12-24
-approval: {by: user, at: 2026-12-24, basis: "승인 (Recommended)", digest: "sha256:aa47d66ee0f2587d72907ba1857d5681dd0b415a31d6d8d173b211671f500f3d"}
+approval: {by: user, at: 2026-12-24, basis: "열마다 적용 (Recommended)", digest: "sha256:aeb9cd387722c28081bc3457f85768318e4ffc43b7051beca6bd6601fcbf109c"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -94,6 +94,7 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 | D-1 | C9a의 방식(지연 열기, 핸들 유지, 종류마다 컨트롤러, 실행 실패는 성공 아님, 저장 파일 호환 안 지킴)을 그대로 쓴다 | 사용자 답(C9a Interview Q1~Q4), 리더 결정 | C9a와 함께 바꿈 |
 | D-2 | 대화상자 안 실행이 실패하면 메타를 저장하지 않는다. 사용자가 실행 확인에서 "아니오"를 고른 경우는 레거시 그대로다 | 리더 결정: C9a D-2를 대화상자에 적용 | 레거시처럼 항상 저장 |
 | D-3 | 열 이름·조건 길이의 상한은 REQ-6 값으로 한다 | 리더 결정: 메타 줄 삽입 차단, 큰 문자열 차단 | 상한 변경 |
+| D-4 | 계산 옵션은 열마다 고른 값을 적용한다. 레거시가 배열 하나를 함께 써서 모든 열에 마지막 선택을 적용하던 결함의 수정이며 REQ-12의 예외다 | 사용자 답(Interview Q5) | 모든 열에 마지막 배열을 보냄 |
 
 ## Interview
 
@@ -101,3 +102,4 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 - Q2: 데이터 노드의 REST 실행이 실패하면 노드 Run은 무엇을 돌려줄까? → A: 실행 안 함 (Recommended)
 - Q3: 끝나지 않거나 메모리를 크게 잡는 값을 거절하도록 동작을 바꿔도 될까? → A: 거절 (Recommended)
 - Q4: 지금 판으로 저장한 프로젝트 파일이 계속 열려야 할까? → A: 호환 불필요 (Recommended)
+- Q5: 레거시는 계산 옵션 배열 하나를 함께 써서 모든 열에 마지막 선택을 적용한다. REST는 열마다 적용해 REQ-12와 다르다. 어느 쪽으로 할까? → A: 열마다 적용 (Recommended)
