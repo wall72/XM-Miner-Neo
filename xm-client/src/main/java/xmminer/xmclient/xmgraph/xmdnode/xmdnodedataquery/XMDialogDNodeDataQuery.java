@@ -182,11 +182,20 @@ public class XMDialogDNodeDataQuery extends JDialog
     pack();
   }
 
-  // 서버 객체를 열고 화면을 채웁니다.
+  // 서버 객체를 열고 화면을 채웁니다. meta_status가 0이 아니면 확인·조회·실행은 서버를 부르지 않습니다.
   void openServer()
   {
-      meta_status = sdq.setFileStatus(project_name,previous_arc,next_arc);
-      setInitStatus();
+      try
+      {
+          meta_status = sdq.setFileStatus(project_name,previous_arc,next_arc);
+          setInitStatus();
+      }
+      // 거절된 프록시에는 이전에 연 상태가 남아 있을 수 있어, 저장하면 메타를 덮어씁니다.
+      catch (RuntimeException e)
+      {
+          meta_status = -1;
+          throw e;
+      }
   }
 
   private void jbInit() throws Exception {
@@ -576,7 +585,7 @@ public class XMDialogDNodeDataQuery extends JDialog
   void button_ok_actionPerformed(ActionEvent e)
   {
      // 실패한 실행 뒤에는 메타를 저장하지 않고 닫습니다(SPEC-20261224-rest-dnode-query REQ-9).
-     if (!run_failed)
+     if (meta_status==0 && !run_failed)
      {
         if ((delete_flag||save_flag))
         {
@@ -598,6 +607,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton8_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if (delete_flag)
       {
           sdq.setReadStatus(0,3);
@@ -623,6 +636,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton5_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if (delete_flag)
       {
           sdq.setReadStatus(1,3);
@@ -648,6 +665,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton7_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if (delete_flag)
       {
           sdq.setReadStatus(2,3);
@@ -673,6 +694,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton6_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if (delete_flag)
       {
           sdq.setReadStatus(3,3);
@@ -744,6 +769,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton9_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       int r = sdq.setFilterValueQueryInitStatus(column_name);
       sdq.setFilterValueReadStatus(0);
       sdq.setFilterValue();
@@ -857,6 +886,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton2_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if ((!delete_flag)&&(!save_flag)&&(!query_flag))
       {
          qtp.setValidArray();
@@ -900,6 +933,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton4_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if (save_flag)
       {
           badSelectionWarningDialog();
@@ -983,6 +1020,10 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   void jButton3_actionPerformed(ActionEvent e)
   {
+      if (meta_status!=0)
+      {
+          return;
+      }
       if (delete_flag)
       {
           badSelectionWarningDialog();

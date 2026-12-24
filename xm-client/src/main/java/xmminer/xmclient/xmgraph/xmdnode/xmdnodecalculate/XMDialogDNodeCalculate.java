@@ -43,6 +43,7 @@ public class XMDialogDNodeCalculate extends JDialog
   int h_size;
   int pre_selected_row_number = -1;
   int dialog_status;
+  int meta_status;
   boolean select_opt;
   boolean pre_select_opt;
   boolean[] cal_opt = new boolean[5];
@@ -161,11 +162,20 @@ System.out.println("d12");
     pack();
   }
 
-  // 서버 객체를 열고 화면을 채웁니다.
+  // 서버 객체를 열고 화면을 채웁니다. meta_status가 0이 아니면 실행은 서버를 부르지 않습니다.
   void openServer(String project_name)
   {
-      sc.setFileStatus(project_name,previous_arc);
-      setInitStatus();
+      try
+      {
+          sc.setFileStatus(project_name,previous_arc);
+          setInitStatus();
+      }
+      // 거절된 프록시에는 이전에 연 상태가 남아 있을 수 있어, 저장하면 메타를 덮어씁니다.
+      catch (RuntimeException e)
+      {
+          meta_status = -1;
+          throw e;
+      }
   }
 
   private void jbInit() throws Exception {
@@ -655,6 +665,11 @@ System.out.println("d12");
 
   void jButton1_actionPerformed(ActionEvent e)
   {
+     if (meta_status!=0)
+     {
+        dispose();
+        return;
+     }
      setCalColumnListArray();
      setCalColumnTypeArray();
      sc.setCalColumnList(cal_column_list);

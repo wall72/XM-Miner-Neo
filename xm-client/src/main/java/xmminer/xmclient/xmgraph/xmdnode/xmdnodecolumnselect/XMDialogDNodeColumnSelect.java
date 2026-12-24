@@ -97,11 +97,20 @@ public class XMDialogDNodeColumnSelect extends JDialog
     pack();
   }
 
-  // 서버 객체를 열고 화면을 채웁니다.
+  // 서버 객체를 열고 화면을 채웁니다. meta_status가 0이 아니면 확인은 서버를 부르지 않습니다.
   void openServer()
   {
-      meta_status = scs.setFileStatus(project_name,previous_arc,next_arc);
-      setInitStatus();
+      try
+      {
+          meta_status = scs.setFileStatus(project_name,previous_arc,next_arc);
+          setInitStatus();
+      }
+      // 거절된 프록시에는 이전에 연 상태가 남아 있을 수 있어, 저장하면 메타를 덮어씁니다.
+      catch (RuntimeException e)
+      {
+          meta_status = -1;
+          throw e;
+      }
   }
 
   private void jbInit() throws Exception {
@@ -248,6 +257,11 @@ public class XMDialogDNodeColumnSelect extends JDialog
   // OK
   void button_ok_actionPerformed(ActionEvent e)
   {
+     if (meta_status!=0)
+     {
+        dispose();
+        return;
+     }
      new_column_list = new String[list_model.size()];
      for (int i=0; i<list_model.size(); i++)
      {
