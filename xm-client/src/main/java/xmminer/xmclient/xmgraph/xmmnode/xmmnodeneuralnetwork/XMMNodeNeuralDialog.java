@@ -952,8 +952,9 @@ return;
 		sOutputTransMethod[i] = (String)OutputTransMethod.elementAt(i);
 	}
 
-	// 입력도 출력도 없으면 아무것도 저장하기 전에 안내하고 창을 둡니다.
-    if (inputNum == 0 && outputNum == 0)
+	// 입력이나 출력이 하나라도 없으면 아무것도 저장하기 전에 안내하고 창을 둡니다. 빈 배열은 저장 도중에
+	// 거절되어 앞선 키만 덮어쓰게 됩니다.
+    if (inputNum == 0 || outputNum == 0)
     {    showInputError("  반드시 입력노드와 출력노드는 선택하여야 합니다.");
         return;
     }
