@@ -139,14 +139,15 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
 
   //CORBA
   //transient xmminer.xmvbj.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery m_sDNodeDataQuery = null;
-  transient xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery m_sDNodeDataQuery = null;
+  // 서버 객체의 REST 프록시입니다(SPEC-20261224-rest-dnode-query REQ-11). 노드와 대화상자가 함께 씁니다.
+  transient xmminer.xmclient.rest.RemoteDNodeDataQuery m_sDNodeDataQuery = null;
 
   private void SetCORBA()
   {
   	if(m_sDNodeDataQuery == null)
   	{
   		//m_sDNodeDataQuery = xmminer.xmvbj.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQueryHelper.bind(XMMiner.m_orb, "/xmminer_poa","XMDNodeDataQuery".getBytes());
-  		m_sDNodeDataQuery = new xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery();
+  		m_sDNodeDataQuery = new xmminer.xmclient.rest.RemoteDNodeDataQuery();
   	}
   }
 
@@ -220,6 +221,7 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
   JDialog m_dialog;
   boolean m_bStopped;
   boolean m_bSuccess;
+  transient boolean m_bFailed;
   int m_pbMin;
   int m_pbMax;
 
@@ -244,10 +246,19 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
         progressBar.setMinimum(m_pbMin);
         progressBar.setMaximum(m_pbMax);
         progressBar.setValue(x);
-        while(IsRunning())
+        // 실행 스레드가 끝날 때까지 창을 둡니다. IsRunning()을 보면 원격 실행이 시작되기 전에 창이 닫혀, 끝나지 않은
+        // 실행을 Run()이 실패로 읽을 수 있습니다. 진행 값을 못 읽어도 창은 실행이 끝나면 닫힙니다.
+        while(m_threadRun.isAlive())
         {
-            x = m_sDNodeDataQuery.GetPBValue();
-            progressBar.setValue(x);
+            try
+            {
+                x = m_sDNodeDataQuery.GetPBValue();
+                progressBar.setValue(x);
+            }
+            catch (xmminer.xmclient.rest.XmApiException e)
+            {
+                Thread.yield();
+            }
         }
         m_dialog.dispose();
     }
@@ -255,8 +266,25 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
 
   public class ThreadRun implements Runnable{
     public void run() {
-        m_bSuccess = (m_sDNodeDataQuery.Run() == 0) && !m_bStopped;
+        try
+        {
+            int r = m_sDNodeDataQuery.Run();
+            m_bFailed = r != 0;
+            m_bSuccess = (r == 0) && !m_bStopped;
+        }
+        // 거절(RUN_ACTIVE 등)과 연결 실패는 실패입니다. 원문은 출력하지 않습니다(SPEC-20261224-rest-dnode-query REQ-8).
+        catch (xmminer.xmclient.rest.XmApiException e)
+        {
+            m_bFailed = true;
+        }
     }
+  }
+
+  // 마지막 Run이 실패했습니다. 사용자가 중지한 실행은 실패가 아닙니다. 진행 창을 먼저 닫아 실행이 끝나지 않은 채
+  // 돌아온 경우도 실패로 봅니다(SPEC-20261224-rest-dnode-query REQ-9).
+  boolean hasRunFailed()
+  {
+    return m_bFailed || (!m_bSuccess && !m_bStopped);
   }
 
   public boolean IsRunning () {
@@ -274,14 +302,24 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
     SetCORBA();
     m_bStopped = false;
     m_bSuccess = false;
-    m_pbMin = m_sDNodeDataQuery.GetPBMin();
-    m_pbMax = m_sDNodeDataQuery.GetPBMax();
+    m_bFailed = false;
+    try
+    {
+      m_pbMin = m_sDNodeDataQuery.GetPBMin();
+      m_pbMax = m_sDNodeDataQuery.GetPBMax();
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      m_bFailed = true;
+      return XMGESTAT_RUN_NORUN;
+    }
 
     showProgress(frame);
     System.out.println("m_bStopped="+m_bStopped);
     System.out.println("m_bSuccess="+m_bSuccess);
 
-    return(m_bStopped ? XMGESTAT_RUN_NORUN : XMGESTAT_RUN_SUCCESS);
+    // 중지했거나 실행이 성공으로 끝나지 않았으면 "실행 안 함"입니다(SPEC-20261224-rest-dnode-query REQ-8).
+    return(m_bSuccess ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_NORUN);
   }
 
   // 진행 창을 만들고 실행·진행 스레드를 돌립니다. 창이 닫히면 돌아옵니다.

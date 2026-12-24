@@ -12,14 +12,13 @@ import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.XMDialogGraphElement;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect;
+import xmminer.xmclient.rest.RemoteDNodeColumnSelect;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.*;
 
 public class XMDialogDNodeColumnSelect extends JDialog
 {
   //*** developer declared class&variable
-  XMBDNodeColumnSelect scs;
+  RemoteDNodeColumnSelect scs;
   XMDNodeColumnSelect ccs;
   XMDNodeColumnSelectTableModel csm;
   JFrame m_frame;
@@ -79,7 +78,7 @@ public class XMDialogDNodeColumnSelect extends JDialog
   Border border2;
 
 
-  public XMDialogDNodeColumnSelect(JFrame frame, String title, boolean modal, XMBDNodeColumnSelect server_module, XMDNodeColumnSelect client_module)
+  public XMDialogDNodeColumnSelect(JFrame frame, String title, boolean modal, RemoteDNodeColumnSelect server_module,XMDNodeColumnSelect client_module)
   {
     super(frame, title, modal);
     try {

@@ -13,14 +13,13 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.*;
-import xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculate;
+import xmminer.xmclient.rest.RemoteDNodeCalculate;
 import java.beans.*;
 
 public class XMDialogDNodeCalculate extends JDialog
 {
   //*** developer declared class&variable
-  XMBDNodeCalculate sc;
+  RemoteDNodeCalculate sc;
   XMDNodeCalculate cc;
   XMDNodeCalculateTableModel ccm;
   XMDialogDNodeColumnSelect dcs;
@@ -96,7 +95,7 @@ public class XMDialogDNodeCalculate extends JDialog
 
 
  // public XMDialogDNodeCalculate(JFrame frame, String title, boolean modal, XMBDNodeCalculate server_module, XMDNodeCalculate client_module, String[] column_list, String[] column_type,XMDialogDNodeColumnSelect i_dialog)
-  public XMDialogDNodeCalculate(JFrame frame, String title, boolean modal, XMBDNodeCalculate server_module, XMDNodeCalculate client_module, XMDialogDNodeColumnSelect i_dialog)
+  public XMDialogDNodeCalculate(JFrame frame, String title, boolean modal, RemoteDNodeCalculate server_module, XMDNodeCalculate client_module, XMDialogDNodeColumnSelect i_dialog)
   {
     super(frame, title, modal);
     try {
@@ -142,7 +141,7 @@ System.out.println("d12");
     System.out.println("d13");
   }
 
-  public XMDialogDNodeCalculate(JFrame frame, String title, boolean modal, XMBDNodeCalculate server_module, XMDNodeCalculate client_module, XMDialogDNodeDataQuery i_dialog)
+  public XMDialogDNodeCalculate(JFrame frame, String title, boolean modal, RemoteDNodeCalculate server_module, XMDNodeCalculate client_module, XMDialogDNodeDataQuery i_dialog)
   {
     super(frame, title, modal);
     try {
@@ -663,6 +662,12 @@ System.out.println("d12");
         sc.setCalOptionList(cal_column_list[i],cal_option_list);
      }
      cc.Run(m_frame,null);
+     // 실패한 실행의 결과는 읽지도 저장하지도 않습니다(SPEC-20261224-rest-dnode-query REQ-9).
+     if (cc.hasRunFailed())
+     {
+        showRunFailure();
+        return;
+     }
      getCalResult();
      setCalResult();
      sc.close();
