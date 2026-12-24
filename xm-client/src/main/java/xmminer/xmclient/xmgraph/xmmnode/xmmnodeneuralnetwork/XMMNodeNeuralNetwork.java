@@ -383,6 +383,9 @@ public int getOutArcList(XMGraph graph)
   static java.awt.event.WindowListener stopOnClose(Runnable stop)
   {
     return new WindowAdapter() {
+      public void windowClosing(WindowEvent e) {
+        stop.run();
+      }
     };
   }
 
@@ -410,6 +413,10 @@ public int getOutArcList(XMGraph graph)
 	// Dialog
 
 	m_dialog = CreateDialog(frame);//, m_sXNodeDB);
+    // 창 닫기(X)는 창을 숨기지 않고 취소 버튼처럼 서버 학습에 중지를 요청합니다. 창은 학습이 멈춘 뒤
+    // ThreadProgress가 닫습니다(SPEC-20261224-model-node-defects REQ-10, D-8).
+    m_dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+    m_dialog.addWindowListener(stopOnClose(this::StopRunning));
     m_dialog.setSize(400, 150);
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension dialogSize = m_dialog.getSize();
@@ -441,8 +448,8 @@ public int getOutArcList(XMGraph graph)
 
     // 진행 창이 닫힌 뒤 실행 스레드를 기다려 서버 결과를 돌려줍니다. 0이 아니면 XMMinerFrame.ShowRunError가
     // "Running error at <노드 이름>." 안내를 띄웁니다(SPEC-20261224-model-node-defects REQ-7, D-5).
-    // @cc:careful 진행 창은 서버가 m_bAlive를 내린 뒤 닫히므로 보통 바로 끝납니다. 창을 X로 닫으면(HIDE_ON_CLOSE)
-    // 학습이 끝날 때까지 EDT가 여기서 기다립니다.
+    // @cc:careful 진행 창은 서버가 m_bAlive를 내린 뒤 닫히므로 보통 바로 끝납니다. 창 닫기(X)는 중지 요청이므로
+    // (REQ-10) 서버가 KeepRunning()을 다시 볼 때까지만 EDT가 여기서 기다립니다.
     try
     {
       m_threadRun.join();
