@@ -60,6 +60,9 @@ final class FakeDNodeServer implements AutoCloseable {
                 reply(ex, 409, "{\"code\":\"" + ErrorCodes.BUSY + "\",\"message\":\"Server is busy.\"}");
             } else if (method.equals(ApiPaths.FILE_STATUS)) {
                 reply(ex, 200, "{\"value\":" + (outcome == Outcome.NO_META ? 1 : 0) + "}");
+            } else if (method.equals(ApiPaths.K_VALUE) && body.contains("\"value\":0")) {
+                // 실제 서버처럼 샘플 수 0은 500입니다(레거시 calKValue가 0으로 나눕니다).
+                reply(ex, 500, "{\"code\":\"INTERNAL\",\"message\":\"Internal server error\"}");
             } else if (method.equals(ApiPaths.NUM_TO_PER) || method.equals(ApiPaths.K_VALUE)) {
                 reply(ex, 200, "{\"value\":1}");
             } else if (method.equals(ApiPaths.COLUMN_LIST)) {
