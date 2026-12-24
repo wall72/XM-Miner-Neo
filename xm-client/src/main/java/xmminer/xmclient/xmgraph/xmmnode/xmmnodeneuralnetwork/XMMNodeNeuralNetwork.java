@@ -378,22 +378,11 @@ public int getOutArcList(XMGraph graph)
     return serverResult == 0 ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_ERROR;
   }
 
-  // 진행 창을 창 닫기(X)로 닫으면 stop을 불러 서버 학습에 중지를 요청하는 리스너입니다
-  // (SPEC-20261224-model-node-defects REQ-10, D-8).
-  static java.awt.event.WindowListener stopOnClose(Runnable stop)
-  {
-    return new WindowAdapter() {
-      public void windowClosing(WindowEvent e) {
-        stop.run();
-      }
-    };
-  }
-
   // 진행 창 X를 눌렀을 때 창을 닫을지 정합니다. 서버가 실행 중이면 닫지 않고 중지만 요청하고, 실행이 이미
   // 끝났으면 창을 닫습니다(SPEC-20261224-model-node-defects REQ-10, REQ-12, D-10).
   static boolean shouldCloseOnX(boolean running)
   {
-    return false;
+    return !running;
   }
 
   // 진행 창 X 리스너입니다. running이 참이면 stop만, 거짓이면 close만 부릅니다(판단은 shouldCloseOnX)
