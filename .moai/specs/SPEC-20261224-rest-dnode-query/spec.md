@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261224-rest-dnode-query
 title: "C9b REST 전환 4: 열 선택·계산·질의 데이터 노드"
-status: approved
+status: completed
 revision: 3
 created: 2026-12-24
 approval: {by: user, at: 2026-12-24, basis: "레거시 한 줄 수정 (Recommended)", digest: "sha256:91cc96cddc44593b5493bc4b00df18727cf8fd911a672fbea73589d7544db9e4"}
