@@ -182,8 +182,12 @@ public class FileNodeController {
         FilePath file = FileNodeDtos.fromDto(req.file());
         FilePathPolicy.checkFile(file);
         XMXNodeFileInfo info = FileNodeDtos.fromDto(req.info());
-        // getRows가 info의 열 수로 new String[count][열]을 선할당합니다(감사 N1, D-10).
+        // getRows가 info의 열 수로 new String[count][열]을 선할당합니다(감사 N1, D-10). 곱도 칸 예산 안이어야 합니다
+        // (보안 리뷰 1).
         FilePathPolicy.checkInfo(info);
+        if (info != null) {
+            FilePathPolicy.checkCells(req.count(), info.numberOfColumns);
+        }
         return new StringTableValue(exclusive(sid, h, x -> {
             x.legacy.setAllInfo(info);
             return fault(FileNodeFaultException::columnsNotSet, () -> x.legacy.getRows(file, req.count()));
@@ -210,6 +214,10 @@ public class FileNodeController {
         // parcing이 info의 포인터를 이 두 값으로 바꿉니다(감사 N1).
         FilePathPolicy.checkLinePointer(req.columnNameLine());
         FilePathPolicy.checkLinePointer(req.ignoreLine());
+        // parcing은 열 수를 파일 줄에서 세어 readRows(머리 줄 + 1)로 선할당합니다. 레거시가 읽을 줄을 먼저 세어 묶습니다
+        // (보안 리뷰 2). info는 checkedSource를 지났으므로 null이 아닙니다.
+        ParsePrecount.check(FilePathPolicy.checkFile(info.srcdata), req.delimiter(), req.columnNameLine(),
+                req.ignoreLine());
         return exclusive(sid, h, x -> {
             x.legacy.setAllInfo(info);
             x.legacy.parcing(req.delimiter(), req.columnNameLine(), req.ignoreLine());

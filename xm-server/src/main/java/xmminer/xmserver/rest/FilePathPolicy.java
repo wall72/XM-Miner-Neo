@@ -86,8 +86,9 @@ final class FilePathPolicy {
         return project;
     }
 
-    // path[0]이 가리키는 루트 아래 실제 경로인지 봅니다. 거절은 InvalidFilePathException(400 INVALID_FILE_PATH)입니다.
-    static void checkFile(FilePath file) {
+    // path[0]이 가리키는 루트 아래 실제 경로인지 보고 검사한 경로를 돌려줍니다. 거절은 InvalidFilePathException
+    // (400 INVALID_FILE_PATH)입니다.
+    static Path checkFile(FilePath file) {
         if (file == null || file.path == null || file.path.length == 0) {
             throw new InvalidFilePathException();
         }
@@ -101,6 +102,7 @@ final class FilePathPolicy {
         }
         p = p.resolve(segment(file.filename));
         inside(root, p);
+        return p;
     }
 
     // 줄·행 수는 1~10000입니다. 거절은 400 BAD_REQUEST입니다(ResponseStatusException은 ApiErrorHandler가 상태로 고름).
@@ -119,6 +121,24 @@ final class FilePathPolicy {
     // 건너뜁니다(Integer.MAX_VALUE면 끝나지 않음). 거절은 400 BAD_REQUEST입니다.
     static void checkLinePointer(int pointer) {
         if (pointer < MIN_LINE_POINTER || pointer > MAX_LINE_POINTER) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    // 보안 리뷰 1: 레거시 readRows가 선할당하는 new String[행][열]의 칸 수 상한입니다. 행·열을 따로 10000으로 묶어도 곱은
+    // 1억 칸이 되므로 곱을 묶습니다. 클라이언트 HeaderSelectPanel·HeaderSetPanel은 getRows(줄 수 + 10)만 불러
+    // (미리보기 10줄이면 20행 안팎, adult.csv 15열이면 300칸) 예산보다 훨씬 작습니다.
+    static final long CELL_BUDGET = 1_000_000;
+
+    // 보안 리뷰 2: 서버가 미리 세며 읽는 한 줄의 최대 문자 수(1 MiB)입니다. 레거시 추출의 cidx는 줄당 16383바이트까지
+    // 열 위치를 적으므로(ExtractRunner.makeOutputColumnIndex, SPEC-20261223-file-data-encoding Risks) 그보다 64배 긴 줄은
+    // 정상 데이터가 아닙니다.
+    static final int MAX_LINE_CHARS = 1 << 20;
+
+    // 행 수 × 열 수가 칸 예산 안인지 봅니다. 1보다 작은 열 수는 레거시가 배열을 만들기 전에 409로 답하거나
+    // NegativeArraySizeException으로 끝나므로 막지 않습니다. 거절은 400 BAD_REQUEST입니다.
+    static void checkCells(long rows, int columns) {
+        if (rows * columns > CELL_BUDGET) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
     }
