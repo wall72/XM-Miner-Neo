@@ -66,7 +66,10 @@ final class FakeDNodeServer implements AutoCloseable {
                 reply(ex, 202, "{\"state\":\"" + state + "\",\"result\":" + result + ",\"running\":false}");
             } else if (method.equals(ApiPaths.CLOSE) && outcome == Outcome.CLOSE_FAILS) {
                 reply(ex, 500, "{\"code\":\"INTERNAL\",\"message\":\"Internal server error\"}");
-            } else if (method.equals(ApiPaths.CLOSE)) {
+            } else if (method.equals(ApiPaths.CLOSE) || method.equals(ApiPaths.SELECTED_INDEX)
+                    || method.equals(ApiPaths.TRAINING_NUMBER) || method.equals(ApiPaths.VALIDATION_NUMBER)
+                    || method.equals(ApiPaths.SAMPLING_NUMBER) || method.equals(ApiPaths.CHECK_BOX_VALUE)
+                    || method.equals(ApiPaths.CLUSTERING_NUMBER)) {
                 reply(ex, 204, null);
             } else {
                 reply(ex, 404, "{\"code\":\"NOT_FOUND\",\"message\":\"Not found\"}");
