@@ -107,3 +107,21 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 - Q2: 데이터 노드의 REST 실행이 실패하면 노드 Run은 무엇을 돌려줄까? → A: 실행 안 함 (Recommended)
 - Q3: 끝나지 않거나 메모리를 크게 잡는 값을 거절하도록 동작을 바꿔도 될까? → A: 거절 (Recommended)
 - Q4: 지금 판으로 저장한 프로젝트 파일이 계속 열려야 할까? → A: 호환 불필요 (Recommended)
+
+## Result
+
+- 구현 head `302307a`(base `647a2df`). 커밋: 골격 0d72991, 레드 8be7da3, 구현 e588fc3·8272cfa·2fa67db·01f026a·bc084fb, 감사 후속 6215cc6(레드)·88c8695, ceda1e3(레드)·302307a.
+- 레드 증거: 8be7da3에서 서버 20개 중 19개, 클라이언트 17개 중 16개가 어서션 실패. 6215cc6에서 5개 중 4개, ceda1e3에서 4개 중 4개가 실패.
+- 검사(302307a): `build --rerun-tasks` exit 0(xm-core 1, xm-server 256, xm-client 225, 실패·건너뜀 0), AC-6 0줄, 골든·xmfiles·xm-core·xmlib·xmgraph diff 0, 직렬화 grep 일치 없음, 배포본 `timeout 15` → 124, `moai trailer-check main..HEAD` ok.
+- 변이(구현 단계): 이름 검증, 실행 사전 조건, 블로킹 실행, 지연 열기, 실패 반환, 저장 실패 때 성공 유지, 샘플링 `runReady` 검사를 뺀 뮤턴트가 모두 잡힘.
+- 감사: 전체 647a2df..bc084fb 차단 없음(비차단 N1~N8), 델타 bc084fb..302307a 차단 없음(D1). N1·N2는 고침. 남은 것은 상위 Plan 18.
+- SPEC에 없던 변경: 진행 창 스레드의 종료 조건을 `IsRunning()`에서 실행 스레드 생존으로 바꿈(자동 테스트 없음, AC-8 4번으로 확인).
+- AC-8 화면 확인(302307a 배포본, 샘플을 넣은 앱 홈): 사용자 답 "1에서 6까지 모두 Pass". 항목은 (1) 분할 무작위·순차 Run과 행 수, (2) 샘플링 3종·복원·비복원, (3) Cancel·창 X와 설정 유지, (4) 큰 파일 진행 창과 중지, (5) 입력보다 큰 수 → 오류 창, (6) 종료.
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
