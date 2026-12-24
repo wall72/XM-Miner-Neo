@@ -389,6 +389,27 @@ public int getOutArcList(XMGraph graph)
     };
   }
 
+  // 진행 창 X를 눌렀을 때 창을 닫을지 정합니다. 서버가 실행 중이면 닫지 않고 중지만 요청하고, 실행이 이미
+  // 끝났으면 창을 닫습니다(SPEC-20261224-model-node-defects REQ-10, REQ-12, D-10).
+  static boolean shouldCloseOnX(boolean running)
+  {
+    return false;
+  }
+
+  // 진행 창 X 리스너입니다. running이 참이면 stop만, 거짓이면 close만 부릅니다(판단은 shouldCloseOnX)
+  // (SPEC-20261224-model-node-defects REQ-10, REQ-12, D-10).
+  static java.awt.event.WindowListener closeHandler(java.util.function.BooleanSupplier running, Runnable stop, Runnable close)
+  {
+    return new WindowAdapter() {
+      public void windowClosing(WindowEvent e) {
+        if (shouldCloseOnX(running.getAsBoolean()))
+          close.run();
+        else
+          stop.run();
+      }
+    };
+  }
+
   public boolean IsRunning () {
     return (m_sMNodeNeuralNetwork.IsRunning());
   }
@@ -415,8 +436,10 @@ public int getOutArcList(XMGraph graph)
 	m_dialog = CreateDialog(frame);//, m_sXNodeDB);
     // 창 닫기(X)는 창을 숨기지 않고 취소 버튼처럼 서버 학습에 중지를 요청합니다. 창은 학습이 멈춘 뒤
     // ThreadProgress가 닫습니다(SPEC-20261224-model-node-defects REQ-10, D-8).
+    // @cc:careful 서버가 m_dialog.show() 전에 끝나면 ThreadProgress의 dispose가 먼저 지나가 창이 남으므로,
+    // 실행이 끝난 뒤의 X는 창을 닫습니다(REQ-12, D-10: IsRunning()으로 판단).
     m_dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-    m_dialog.addWindowListener(stopOnClose(this::StopRunning));
+    m_dialog.addWindowListener(closeHandler(this::IsRunning, this::StopRunning, m_dialog::dispose));
     m_dialog.setSize(400, 150);
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension dialogSize = m_dialog.getSize();
