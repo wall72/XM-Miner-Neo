@@ -1,4 +1,4 @@
-## tree view (70)
+## tree view (71)
 0 [education = HS-grad :    <=50K  (192.0/31.03)]
 0 [education = 11th :    <=50K  (42.0/3.78)]
 0 [education = 9th :    <=50K  (12.0/1.3)]
@@ -69,6 +69,7 @@
 1 [workclass = Federal-gov :    >50K  (0.0)]
 0 [education = Prof-school : ]
 1 [age <= 33.0:   <=50K  (6.0/3.34)]
+1 [age > 33.0:   >50K  (12.0/4.66)]
 ## rows arc2 (732)
 73|Self-emp-not-inc|Some-college|Female|1|<=50K|<=50K
 54|?|Masters|Male|1|<=50K|<=50K

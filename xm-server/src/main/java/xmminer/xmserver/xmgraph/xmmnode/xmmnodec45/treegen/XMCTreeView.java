@@ -68,9 +68,10 @@ public class XMCTreeView
 //
 //
 ////////////////////////////////////////////////////////////////////////////////
+// 잎 줄을 쓴 뒤 m_iIndex를 늘리므로 m_iIndex가 만든 줄 수입니다. 옛 m_iIndex-1은 마지막 줄을 빠뜨렸습니다(SPEC-20261224-legacy-progress-tree-ui REQ-4, D-3).
 public int GetStringSize()
 {
-   return m_iIndex-1;
+   return m_iIndex;
 }
 public int GetIndentNum(int index)
 {
@@ -141,6 +142,8 @@ private void Show(XMCTree T,int Sh)
     {
       //Tree_data.writeBytes(CData.GetClassValName(T.Leaf));//+"("+T.Items); // ClassColName,T.Leaf
       //Tree_data.writeBytes("  "+"("+T.Items);
+      // 뿌리가 잎이면 가지 노드가 m_iIndex를 늘리지 않았으므로 첫 줄(0)에 씁니다(SPEC-20261224-legacy-progress-tree-ui REQ-4).
+      if (m_iIndex < 0) m_iIndex = 0;
       String m_sTempString = new String("");
       int m_iTempInt = (int)(T.Items*100);
       m_sTempString = Double.toString((double)m_iTempInt/100.0);

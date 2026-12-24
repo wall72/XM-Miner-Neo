@@ -556,6 +556,9 @@ public class XMBMNodeC45{
   ////////////////////////////////////////////////////////////////////////////////
   XMCTreeView m_cTreeView = null;
   public int ForViewTree(String m_sProjectName,String ms_modelname){
+    // 트리 경로는 Run에서만 채워지는 m_sProjectPass가 아니라 minerdir로 만듭니다(SPEC-20261224-legacy-progress-tree-ui REQ-2, D-2).
+    // Write_setProfile이 메타의 PROJECT_PASS에도 같은 값을 씁니다.
+    String treeFile = System.getProperty("minerdir") + "/xmminer/user/"+m_sProjectName+"/data/"+ms_modelname+".tree";
     try{
       XMCData m_cXMTree=new XMCData(m_sProjectName,ms_modelname);
       m_cXMTree.SetDataUsage(false);// for Learn
@@ -564,14 +567,15 @@ public class XMBMNodeC45{
       m_cXMTree.SettingValue();
       XMCTree Raw = new XMCTree((XMCData) m_cXMTree);
 	  System.out.println("트리를 출력합니다.");
-	  System.out.println(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
+	  System.out.println(treeFile);
 
-      Raw.GetTree(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
+      Raw.GetTree(treeFile);
       m_cTreeView= new  XMCTreeView( m_cXMTree,Raw);
       return 0;
     }catch(Exception e){
-  	  e.printStackTrace();
-   	  return(1);
+      // 실패를 삼키면 m_cTreeView가 null로 남아 GetTreeSize가 NPE를 냅니다. 호출자에게 알립니다(REQ-3).
+      m_cTreeView = null;
+      throw new IllegalStateException("The decision tree could not be read: " + treeFile, e);
     }
   }
 
