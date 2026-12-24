@@ -2,9 +2,9 @@
 id: SPEC-20261224-model-node-defects
 title: "모델 노드 레거시 결함 수정: C4.5 출력 노드 선택, 신경망 노드 한도·같은 arc 테스트·실패 안내"
 status: approved
-revision: 2
+revision: 3
 created: 2026-12-24
-approval: {by: user, at: 2026-12-24, basis: "Interview Q4: rev 2에 4개 모두 (Recommended)", digest: "sha256:2f5110f81a2664c964a71e3afdd1ac2bcd02e0037d3dffe6c8361b695bc533a2"}
+approval: {by: user, at: 2026-12-24, basis: "Interview Q7: rev 3로 지금 고침 (Recommended)", digest: "sha256:f661507d834fb94fdab73f211de740ab17f4e5d2b239829016e1b88676d79ac6"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -50,6 +50,7 @@ C8a와 레거시 UI SPEC 화면 확인(WSLg)에서 모델 노드 결함이 나�
 - REQ-8: When C4.5 서버가 결과 arc 행을 다 쓰면, 서버는 결과 arc 메타의 `NUMBER_OF_ROWS`를 그 실행에서 쓴 행 수로 기록해야 한다(shall). · failure: none — 같은 실행에서 이미 쓴 행 수를 적을 뿐 새 실패 경로가 없음
 - REQ-9: When 신경망 서버가 학습 또는 테스트 결과 arc 행을 다 쓰면, 서버는 결과 arc 메타의 `NUMBER_OF_ROWS`를 그 실행에서 쓴 행 수로 기록해야 한다(shall). · failure: none — 같은 이유
 - REQ-10: IF 사용자가 신경망 진행 창을 창 닫기(X)로 닫으면, THEN 클라이언트는 서버 학습에 중지(`StopRunning`)를 요청해야 한다(shall).
+- REQ-12 (REQ-10): IF 사용자가 신경망 진행 창을 X로 닫을 때 서버 실행이 이미 끝나 있으면, THEN 클라이언트는 진행 창을 닫아야 한다(shall).
 - REQ-11 (REQ-2): IF 저장된 arc가 지금 연결된 노드 중에 없으면, THEN C4.5 속성 창은 OK의 변경 판단에 저장된 arc 값을 그대로 기준으로 써야 한다(shall).
 
 ## Acceptance
@@ -66,12 +67,13 @@ C8a와 레거시 UI SPEC 화면 확인(WSLg)에서 모델 노드 결함이 나�
 - AC-8 (REQ-8): C4.5 결과 행 수 · verify: `$G :xm-server:test --tests '*C45ResultRowCountTest'` → exit 0(새 테스트: 추출 뒤 결과 arc 메타의 `NUMBER_OF_ROWS`를 추출 행 수+1로 미리 써서 파일 노드 임시 메타를 재현하고 학습·테스트 실행; 두 결과 메타 `NUMBER_OF_ROWS` = 추출 행 수, 2번째 행이 입력 2번째 행 + 추정값, 모든 행의 열 수 = 입력 열 + 추정값; 수정 전 레드 기록)
 - AC-9 (REQ-9): 신경망 결과 행 수 · verify: `$G :xm-server:test --tests '*NeuralNetworkInvariantTest'` → exit 0(새 테스트: `_par`의 `NUMBER_OF_LEARN/TEST_DATA_SET` = 행 수+1; 두 결과 메타 `NUMBER_OF_ROWS` = 행 수, 모든 행의 열 수 = 입력 + 출력, 2번째 행의 입력 열 = 입력 2번째 행; 수정 전 레드 기록)
 - AC-10 (REQ-10): 진행 창 닫기 · verify: `$G :xm-client:test --tests '*XMMNodeNeuralNetworkRunStatusTest'` → exit 0(새 테스트: `stopOnClose(r).windowClosing(null)` 뒤 r이 한 번 호출됨; 수정 전 레드 기록; `DO_NOTHING_ON_CLOSE` 설정과 EDT 응답은 AC-7 (5)로 판정)
+- AC-12 (REQ-12): 끝난 실행의 진행 창 닫기 · verify: `$G :xm-client:test --tests '*XMMNodeNeuralNetworkRunStatusTest'` → exit 0(새 테스트: 창 닫기 판단 도우미가 실행 중이면 중지 요청만, 실행이 끝났으면 창 닫기를 고름; 수정 전 레드 기록; 실제 창 동작은 AC-7 (5))
 - AC-11 (REQ-11): C4.5 기준값 유지 · verify: `/usr/bin/grep -a -c 'old_m_sSelected[A-Za-z]* = new String(m_s[A-Za-z]*Arc\[0\])' xm-client/src/main/java/xmminer/xmclient/xmgraph/xmmnode/xmmnodec45/XMMNodeC45DLG.java` → `4`(rev 1 head에서 7), 동작은 AC-7 (4)
 
 ## Scope
 
 - write: 이 SPEC, 상위 SPEC Plan 18 줄, `xm-client/src/main/java/xmminer/xmclient/xmgraph/xmmnode/xmmnodec45/XMMNodeC45DLG.java`, `xm-client/src/main/java/xmminer/xmclient/xmgraph/xmmnode/xmmnodeneuralnetwork/XMMNodeNeuralNetwork.java`, `xm-server/src/main/java/xmminer/xmserver/xmgraph/xmmnode/xmmnodeneuralnetwork/XMNeuralNetwork.java`, `xm-server/src/main/java/xmminer/xmserver/xmgraph/xmmnode/xmmnodeneuralnetwork/XMNNFile.java`, `xm-server/src/test/java/xmminer/xmserver/characterization/NeuralNetworkInvariantTest.java`, `xm-client/src/test/java/xmminer/xmclient/xmgraph/xmmnode/**`, rev 2: `xm-server/src/main/java/xmminer/xmserver/xmgraph/xmmnode/xmmnodec45/treegen/XMCData.java`, 새 파일 `xm-server/src/test/java/xmminer/xmserver/characterization/C45ResultRowCountTest.java`
-- read-only: 그 밖의 소스(`XMMNodeNeuralDialog.java`, `XMBMNodeNeuralNetwork.java`, `XMNNData.java`, `xm-core/**`, `XMVNode.java`, `XMDialogVNode.java`, `XMCData.java` 밖의 `treegen/**`, `XMBXNodeFile.java`, `NeuralProBar.java` 포함), 골든 파일, 빌드 스크립트
+- read-only: 그 밖의 소스(`XMMNodeNeuralDialog.java`, `XMBMNodeNeuralNetwork.java`, `XMNNData.java`, `xm-core/**`, `XMVNode.java`, `XMDialogVNode.java`, `treegen/**`(`XMCData.java` 제외), `XMBXNodeFile.java`, `NeuralProBar.java` 포함), 골든 파일, 빌드 스크립트
 - forbidden: `gradle/wrapper/**`, `gradle/libs.versions.toml`, `.moai/project.yaml`, `.claude/**`, `xm-client/src/main/java/xmminer/xmclient/rest/**`, `xm-server/src/main/java/xmminer/xmserver/rest/**`, 동시 진행 SPEC `SPEC-20261224-legacy-progress-tree-ui`의 write 파일(`XMMNodeC45.java`, `XMBMNodeC45.java`, `XMCTreeView.java`, 진행 창 11개, `xmlib/XMDialogFit.java`, `golden/c45/tree.txt`, `C45CharacterizationTest.java`)
 
 ## Plan
@@ -110,6 +112,7 @@ C8a와 레거시 UI SPEC 화면 확인(WSLg)에서 모델 노드 결함이 나�
 | D-7 | 결과 행 수는 결과를 쓰는 쪽(`XMCData.MakeResultTable`, `XMNNFile.closeNNOutputTableSaver`)에서 실행 시점 입력 arc의 `NUMBER_OF_ROWS`로 다시 기록한다 | 사용자 답(Interview Q4·Q5), 파일 노드 임시 행 수는 머리 줄·끝 줄바꿈·오류 행 때문에 맞추기 어려움 | 기록 줄 제거 |
 | D-8 | 진행 창 X는 `XMMNodeNeuralNetwork.Run`에서 `DO_NOTHING_ON_CLOSE`와 `StopRunning`을 부르는 리스너로 처리한다(`NeuralProBar.java`는 그대로) | 리더 결정: 감사 N-2 권고, `ProgressDialogSizeTest`가 `NeuralProBar.java` 소스를 읽음 | 리스너 제거 |
 | D-9 | 신경망 결과의 출력 열을 추정값으로 바꾸는 레거시 설계는 유지하고 사용 안내만 적는다 | 사용자 답(Interview Q6) | 새 기능 SPEC |
+| D-10 | 진행 창 X는 서버가 실행 중이면 중지만 요청하고, 실행이 끝났으면 창을 닫는다(`IsRunning()`으로 판단) | 사용자 답(Interview Q7), rev 2 감사 F-1 | 판단 분기 제거 |
 
 ## Interview
 
@@ -119,6 +122,7 @@ C8a와 레거시 UI SPEC 화면 확인(WSLg)에서 모델 노드 결함이 나�
 - Q4: rev 2에 결과 행 수 기록(C4.5·신경망), 진행 창 X로 중지(N-2), C4.5 출력 노드 교체 시 재실행(N-3)을 넣을까? → A: rev 2에 4개 모두 (Recommended)
 - Q5: 733의 근본 원인인 파일 노드 임시 메타 행 수도 고칠까? → A: 후속 SPEC (Recommended)
 - Q6: 신경망 결과에 C4.5처럼 `Estimate_Value` 열을 둘까? → A: 레거시 유지, 사용 안내만 (Recommended)
+- Q7: 감사 F-1(서버 실행이 진행 창보다 먼저 끝나면 X로도 창을 닫을 수 없음)을 머지 전에 어떻게 할까? → A: rev 3로 지금 고침 (Recommended)
 
 ## Result
 
