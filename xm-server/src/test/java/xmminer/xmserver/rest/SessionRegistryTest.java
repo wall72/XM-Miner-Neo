@@ -93,6 +93,88 @@ class SessionRegistryTest {
         }
     }
 
+    // SPEC-20261223-rest-table-vnode AC-3 (REQ-5, REQ-6)
+    // 종류가 다르면 없는 핸들과 같게 거절하고, 닫기는 종료 함수를 한 번 부른 뒤 핸들을 지웁니다.
+    @Test
+    void typedHandleRejectsAnotherKind() {
+        SessionRegistry registry = new SessionRegistry();
+        String sid = registry.create();
+        String h = registry.open(sid, () -> "a string handle");
+        assertEquals("a string handle", registry.handle(sid, h, String.class));
+        assertThrows(UnknownSessionException.class, () -> registry.handle(sid, h, Integer.class));
+        assertThrows(UnknownSessionException.class, () -> registry.handle(sid, "nope", String.class));
+    }
+
+    @Test
+    void closeHandleFinalizesOnceAndRemoves() {
+        SessionRegistry registry = new SessionRegistry(16, 1);
+        String sid = registry.create();
+        AtomicInteger finalized = new AtomicInteger();
+        String h = registry.open(sid, () -> "h");
+
+        assertThrows(UnknownSessionException.class,
+                () -> registry.closeHandle(sid, h, Integer.class, x -> finalized.incrementAndGet()));
+        assertThrows(UnknownSessionException.class,
+                () -> registry.closeHandle(sid, "nope", String.class, x -> finalized.incrementAndGet()));
+        assertThrows(UnknownSessionException.class,
+                () -> registry.closeHandle("nope", h, String.class, x -> finalized.incrementAndGet()));
+        assertEquals(0, finalized.get(), "finalizer calls on rejection");
+        assertEquals("h", registry.handle(sid, h, String.class));
+
+        registry.closeHandle(sid, h, String.class, x -> finalized.incrementAndGet());
+        assertEquals(1, finalized.get());
+        assertThrows(UnknownSessionException.class, () -> registry.handle(sid, h));
+        assertThrows(UnknownSessionException.class,
+                () -> registry.closeHandle(sid, h, String.class, x -> finalized.incrementAndGet()));
+        assertEquals(1, finalized.get());
+        // 한도 1에서 닫은 자리를 다시 쓸 수 있습니다.
+        assertTrue(registry.open(sid, () -> "next") != null);
+    }
+
+    @Test
+    void closeHandleRemovesEvenWhenFinalizeThrows() {
+        SessionRegistry registry = new SessionRegistry();
+        String sid = registry.create();
+        String h = registry.open(sid, () -> "h");
+        assertThrows(IllegalStateException.class, () -> registry.closeHandle(sid, h, String.class, x -> {
+            throw new IllegalStateException("x");
+        }));
+        assertThrows(UnknownSessionException.class, () -> registry.handle(sid, h));
+    }
+
+    @Test
+    void closeHandleRunsUnderTheExclusiveLock() throws Exception {
+        SessionRegistry registry = new SessionRegistry();
+        String sid = registry.create();
+        String h = registry.open(sid, () -> "h");
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<?> closing = pool.submit(() -> {
+                registry.closeHandle(sid, h, String.class, x -> {
+                    entered.countDown();
+                    try {
+                        release.await();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
+                return null;
+            });
+            assertTrue(entered.await(10, TimeUnit.SECONDS));
+            Future<String> other = pool.submit(() -> registry.exclusive(sid, () -> "other"));
+            assertThrows(java.util.concurrent.TimeoutException.class, () -> other.get(300, TimeUnit.MILLISECONDS),
+                    "exclusive call ran while a handle was being finalized");
+            release.countDown();
+            closing.get(10, TimeUnit.SECONDS);
+            assertEquals("other", other.get(10, TimeUnit.SECONDS));
+        } finally {
+            release.countDown();
+            pool.shutdownNow();
+        }
+    }
+
     @Test
     void exclusiveReleasesLockWhenCallThrows() throws Exception {
         SessionRegistry registry = new SessionRegistry();

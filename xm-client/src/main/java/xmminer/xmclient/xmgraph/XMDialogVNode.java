@@ -628,7 +628,8 @@ System.out.println("#4");
 
   // CORBA
   //transient xmminer.xmvbj.xmgraph.XMBDialogVNode m_sDialogVNode = null;
-  transient xmminer.xmserver.xmgraph.XMBDialogVNode m_sDialogVNode = null;
+  // 내장 서버의 REST 프록시입니다(SPEC-20261223-rest-table-vnode REQ-9).
+  transient xmminer.xmclient.rest.RemoteDialogVNode m_sDialogVNode = null;
 
   private void SetCORBA()
   {
@@ -637,7 +638,7 @@ System.out.println("#4");
       // Get the manager Id
       // Locate an account manager. Give the full POA name and the servant ID.
         //m_sDialogVNode = xmminer.xmvbj.xmgraph.XMBDialogVNodeHelper.bind(XMMiner.m_orb, "/xmminer_poa", "XMDialogVNode".getBytes());
-        m_sDialogVNode = new xmminer.xmserver.xmgraph.XMBDialogVNode();
+        m_sDialogVNode = new xmminer.xmclient.rest.RemoteDialogVNode();
     }
   }
 

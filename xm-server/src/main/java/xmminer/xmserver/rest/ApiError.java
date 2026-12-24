@@ -15,6 +15,11 @@ enum ApiError {
     PAYLOAD_TOO_LARGE(413, ErrorCodes.PAYLOAD_TOO_LARGE, "Request body too large"),
     UNSUPPORTED_MEDIA_TYPE(415, ErrorCodes.UNSUPPORTED_MEDIA_TYPE, "Content-Type must be application/json"),
     LIMIT_EXCEEDED(429, ErrorCodes.LIMIT_EXCEEDED, "Session or handle limit reached"),
+    // SPEC-20261223-rest-table-vnode REQ-4, REQ-8. forStatus는 앞의 항목을 먼저 고르므로 400은 BAD_REQUEST입니다.
+    INVALID_PATH(400, ErrorCodes.INVALID_PATH, "Project or table name is not allowed."),
+    RUN_ACTIVE(409, ErrorCodes.RUN_ACTIVE, "A run is already active for this handle."),
+    // SPEC-20261223-rest-table-vnode REQ-6, D-12. RUN_ACTIVE 뒤에 두어 forStatus(409)는 그대로 RUN_ACTIVE입니다.
+    BUSY(409, ErrorCodes.BUSY, "Server is busy."),
     INTERNAL(500, ErrorCodes.INTERNAL, "Internal server error");
 
     final int status;

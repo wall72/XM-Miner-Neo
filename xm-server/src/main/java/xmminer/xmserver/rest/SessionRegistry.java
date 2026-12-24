@@ -1,10 +1,13 @@
 package xmminer.xmserver.rest;
 
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import org.springframework.stereotype.Component;
@@ -18,6 +21,9 @@ public class SessionRegistry {
 
     public static final int DEFAULT_MAX_SESSIONS = 16;
     public static final int DEFAULT_MAX_HANDLES_PER_SESSION = 1024;
+
+    // 요청 스레드가 exclusive 잠금을 기다리는 최대 시간(SPEC-20261223-rest-table-vnode REQ-6, D-12).
+    public static final Duration LOCK_WAIT = Duration.ofSeconds(2);
 
     // 세션·핸들 ID는 SecureRandom 128비트를 패딩 없는 Base64url로 씁니다(22자).
     private static final int ID_BYTES = 16;
@@ -102,7 +108,56 @@ public class SessionRegistry {
         return h;
     }
 
+    // 종류까지 맞는 핸들을 돌려줍니다. 종류가 다르면 없는 핸들과 같게 404입니다(SPEC-20261223-rest-table-vnode REQ-6).
+    public <T> T handle(String sessionId, String handleId, Class<T> type) {
+        Object h = handle(sessionId, handleId);
+        if (!type.isInstance(h)) {
+            throw new UnknownSessionException();
+        }
+        return type.cast(h);
+    }
+
+    // 핸들을 exclusive 잠금 안에서 찾아 finalizer(레거시 Finalize)를 부른 뒤 지웁니다. finalizer가 던져도 지웁니다
+    // (SPEC-20261223-rest-table-vnode REQ-5, REQ-6).
+    public <T> void closeHandle(String sessionId, String handleId, Class<T> type, Consumer<? super T> finalizer) {
+        exclusive(sessionId, () -> {
+            Session s = session(sessionId);
+            T h = handle(sessionId, handleId, type);
+            try {
+                finalizer.accept(h);
+            } finally {
+                s.handles.remove(handleId, h);
+            }
+            return null;
+        });
+    }
+
+    // 요청 스레드의 exclusive: 잠금을 LOCK_WAIT까지만 기다리고, 못 잡으면 call을 부르지 않고 BusyException(409)입니다
+    // (SPEC-20261223-rest-table-vnode REQ-6, D-12). 시간이 있는 tryLock은 공정 잠금의 대기 순서를 지킵니다.
+    // @cc:careful 시간 제한이 없으면 클라이언트가 30초 뒤 포기한 요청이 잠금이 풀린 뒤에 실행됩니다(감사 N2).
     public <T> T exclusive(String sessionId, Supplier<T> call) {
+        session(sessionId);
+        boolean locked;
+        try {
+            locked = exclusiveLock.tryLock(LOCK_WAIT.toNanos(), TimeUnit.NANOSECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new BusyException();
+        }
+        if (!locked) {
+            throw new BusyException();
+        }
+        try {
+            return call.get();
+        } finally {
+            exclusiveLock.unlock();
+        }
+    }
+
+    // 실행 작업 스레드의 exclusive: 시간 제한 없이 기다립니다(D-12). 작업 스레드는 요청 스레드가 아니라서 포기한
+    // 클라이언트가 없고, 실행은 이미 202로 받아들였으며 클라이언트는 시간 제한 없이 상태를 폴링합니다(레거시 Run과 같음).
+    // 짧은 호출이나 다른 핸들의 실행이 잠금을 잡았다고 받아들인 실행을 FAILED로 끝내지 않습니다.
+    public <T> T exclusiveWaiting(String sessionId, Supplier<T> call) {
         session(sessionId);
         exclusiveLock.lock();
         try {
