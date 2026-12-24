@@ -100,3 +100,24 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 
 - Q1: C4.5 규칙 학습·테스트가 성공해도 1을 돌려주는 것은 어떻게 할까? → A: 레거시 수정 (Recommended)
 - Q2: 권장값(C4.5 진행 창 X는 실행 안 함 등)을 한 번에 정해도 될까? → A: 권장값 적용 (Recommended)
+
+## Result
+
+- 구현 head `5a8a58b`(base `cd9a1df`). 커밋: 골격 f53d13a, 레드 d89d0c9, 구현 569d522·7e7e92e·eba77be·5a08aac, 테스트 e294c42, 감사 후속 cc728a9(레드)·5a8a58b.
+- 레드 증거: d89d0c9에서 서버 17개, 클라이언트 19개 실패. cc728a9에서 3개 실패. e294c42의 저장 원자성 테스트는 레드 없이 추가했고 묶음 쓰기 제거 변이에서 실패함.
+- 검사(5a8a58b): `build --rerun-tasks` exit 0(테스트 614개, 실패·건너뜀 0), `git diff --check` 0.
+- 검사(e294c42): AC-6 numstat `2 2`, AC-8 0줄, AC-9 금지 경로 diff는 `XMBMNodeC45.java` 한 줄·직렬화 grep 일치 없음·배포본 `timeout 15` → 124, `moai trailer-check` ok.
+- 변이(구현 단계): 값·이름 검사, 블로킹 실행, 실패 처리, 진행 루프 판정, 레거시 반환값, 저장 실패 때 결과 메타 생성, 묶음 쓰기를 뺀 뮤턴트가 모두 잡힘.
+- 감사: 전체 cd9a1df..e294c42에서 B1(팝업 빈 항목)·B2(모델 이름 `.`·`..`)와 비차단 N1~N6, 델타 e294c42..5a8a58b 차단 없음.
+- 레드 커밋 뒤 바꾼 테스트: 실제 레거시 테스트의 결과 행 수 비교를 결과 파일 크기 확인으로 바꿔 약해짐.
+- AC-10 화면 확인(5a8a58b): 사용자 답 "1~6 은 pass, 7은 GradleDaemon 이 계속 떠있네?". 7번은 프로세스 목록에 `GradleDaemon`(PID 192836)만 있고 그 리스너 하나만 있어 앱 리스너가 남지 않은 것으로 판정.
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
+- AC-9: met
+- AC-10: met
