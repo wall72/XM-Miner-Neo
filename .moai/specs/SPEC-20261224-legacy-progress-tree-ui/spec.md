@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261224-legacy-progress-tree-ui
 title: "레거시 UI 결함 수정: 잘리는 진행 창과 뜨지 않는 C4.5 결정 트리"
-status: approved
+status: completed
 revision: 2
 created: 2026-12-24
 approval: {by: user, at: 2026-12-24, basis: "Interview Q3: 진행 창은 rev 2, 모델 결함은 별도 SPEC (Recommended)", digest: "sha256:862c14a7bf808c93ac05259528b036b921f7c5ad4e9d104013dc2453056aa930"}
