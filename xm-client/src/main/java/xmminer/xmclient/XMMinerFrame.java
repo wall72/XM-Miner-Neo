@@ -2191,10 +2191,12 @@ public class XMMinerFrame extends JFrame{
     }
   }
 
-  // SPEC-20261224-linux-popup-menu REQ-1: 마우스를 놓을 때 오른쪽 클릭 메뉴를 띄울지 정합니다.
+  // SPEC-20261224-linux-popup-menu REQ-1, D-1: 마우스를 놓을 때 오른쪽 클릭 메뉴를 띄울지 정합니다.
+  // Linux(X11)는 누를 때 팝업 트리거를 알려 놓을 때는 isPopupTrigger()가 늘 false이므로 오른쪽 버튼도 봅니다.
+  // 누를 때는 판정하지 않으므로, 두 번 다 알리는 플랫폼에서도 메뉴는 한 번만 뜹니다.
   static boolean isPopupRelease(MouseEvent e)
   {
-    return e.isPopupTrigger();
+    return e.isPopupTrigger() || SwingUtilities.isRightMouseButton(e);
   }
 
   // SPEC-20261224-linux-popup-menu REQ-3: 누를 때 시작한 끌기·연결 상태를 끝냅니다(왼쪽 버튼을 놓을 때와 같은 값).
@@ -2224,6 +2226,9 @@ public class XMMinerFrame extends JFrame{
       {
         popupOW.show(e.getComponent(), e.getX(), e.getY());
       }
+      // SPEC-20261224-linux-popup-menu REQ-3: 오른쪽 버튼 누르기도 클릭 상태를 시작하므로 메뉴를 띄운 뒤 끝냅니다.
+      // 메뉴 항목이 쓰는 m_clickNode·m_clickArc는 그대로 둡니다.
+      endGraphClick();
       Invalidate();
     }
     else if (m_bClickDown)
