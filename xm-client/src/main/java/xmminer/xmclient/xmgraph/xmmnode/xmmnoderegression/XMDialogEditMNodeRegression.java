@@ -192,11 +192,27 @@ public class XMDialogEditMNodeRegression extends JDialog
   {
     XMCORBATable corbaTable;
     int i, nColumns, nSeries;
-    String x[], variableSelection;
+    String y = null, x[], variableSelection;
 
+    // 지역 값으로 읽고 검사를 통과한 뒤에만 노드에 씁니다(SPEC-20261224-rest-mnode-regression REQ-11).
     try
     {
       corbaTable = new XMCORBATable(m_projectPath, m_projectName, m_metaFilename, m_node.GetUniqueId());
+      nColumns = corbaTable.GetColumnCount();
+      x = new String[nColumns];
+      for (i = nSeries = 0; i < nColumns; i++)
+      {
+        variableSelection = (String)m_editRegressionTableModel.getValueAt(i, 2);
+        if (variableSelection.equalsIgnoreCase(m_variableSelection[1]))
+        {
+          y = corbaTable.GetColumnName(i);
+        }
+        else if (variableSelection.equalsIgnoreCase(m_variableSelection[2]))
+        {
+          x[nSeries++] = corbaTable.GetColumnName(i);
+        }
+      }
+      corbaTable.Finalize();
     }
     catch (Exception exception)
     {
@@ -204,26 +220,7 @@ public class XMDialogEditMNodeRegression extends JDialog
       return;
     }
 
-    nColumns = corbaTable.GetColumnCount();
-    x = new String[nColumns];
-    m_node.m_y = null;
-    for (i = nSeries = 0; i < nColumns; i++)
-    {
-      variableSelection = (String)m_editRegressionTableModel.getValueAt(i, 2);
-      if (variableSelection.equalsIgnoreCase(m_variableSelection[1]))
-      {
-        m_node.m_y = corbaTable.GetColumnName(i);
-      }
-      else if (variableSelection.equalsIgnoreCase(m_variableSelection[2]))
-      {
-        x[nSeries++] = corbaTable.GetColumnName(i);
-      }
-    }
-    m_node.m_x = XMLib.SqueezeArray(x, nSeries);
-    m_node.m_bIntercept = checkBoxEditMNodeRegressionBasicCenterIntercept.isSelected();
-
-    corbaTable.Finalize();
-    if (m_node.m_y == null)
+    if (y == null)
     {
       showInputError("Variable Y is not specified.");
     }
@@ -233,6 +230,9 @@ public class XMDialogEditMNodeRegression extends JDialog
     }
     else
     {
+      m_node.m_y = y;
+      m_node.m_x = XMLib.SqueezeArray(x, nSeries);
+      m_node.m_bIntercept = checkBoxEditMNodeRegressionBasicCenterIntercept.isSelected();
       m_node.m_bEditOK = true;
       dispose();
     }
