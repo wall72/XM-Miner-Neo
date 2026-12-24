@@ -331,6 +331,94 @@ class FileNodeEndpointTest {
         }
     }
 
+    // 보안 리뷰 1: 행 수와 열 수를 따로 묶어도 곱은 1억 칸(new String[10000][10000])이 됩니다. rows는 행 수 × info 열 수가
+    // 칸 예산 1,000,000(FilePathPolicy.CELL_BUDGET)을 넘으면 레거시 readRows 전에 400 BAD_REQUEST입니다. 클라이언트
+    // HeaderSelectPanel·HeaderSetPanel은 getRows(줄 수 + 10)만 부르므로(미리보기 10줄이면 20행 안팎) 예산보다 훨씬 작습니다.
+    @Test
+    void rowsOverTheCellBudgetAre400AndCallNoLegacyMethod() throws Exception {
+        String h = open("prj");
+        FilePathDto src = FileNodeDtos.toDto(cosmetic());
+        for (int[] over : new int[][] {{101, 10000}, {10000, 101}, {10000, 10000}}) {
+            XMXNodeFileInfo wide = info(cosmetic());
+            wide.numberOfColumns = over[1];
+            assertError(post(call(h, ApiPaths.ROWS), new FileRowsRequest(FileNodeDtos.toDto(wide), src, over[0])),
+                    400, ErrorCodes.BAD_REQUEST, over[0] + " rows x " + over[1] + " columns");
+        }
+        assertEquals(0, recorder.fileCalls(), "legacy calls for rejected cell counts " + recorder.calls);
+
+        for (int[] fits : new int[][] {{100, 10000}, {10000, 100}}) {
+            XMXNodeFileInfo wide = info(cosmetic());
+            wide.numberOfColumns = fits[1];
+            RawHttp.Response r = post(call(h, ApiPaths.ROWS),
+                    new FileRowsRequest(FileNodeDtos.toDto(wide), src, fits[0]));
+            assertEquals(200, r.status(), fits[0] + " x " + fits[1]);
+            String[][] rows = JSON.readValue(r.body(), StringTableValue.class).value();
+            assertEquals(fits[0], rows.length);
+            assertEquals(fits[1], rows[0].length);
+        }
+    }
+
+    // 열 columns개짜리 줄(구분자 ,)을 lines번 쓴 DIR0 파일입니다.
+    private FilePathDto columnsFile(String name, int columns, int lines) throws IOException {
+        String line = "c" + ",c".repeat(columns - 1) + "\n";
+        Files.writeString(home.files.resolve(name), line.repeat(lines));
+        return dto(new String[] {"DIR0"}, name);
+    }
+
+    private RawHttp.Response parse(String h, FilePathDto src, String delimiter, int nameLine, int ignoreLine)
+            throws IOException {
+        return post(call(h, ApiPaths.PARSE), new ParseRequest(infoDto(src), delimiter, nameLine, ignoreLine));
+    }
+
+    // 보안 리뷰 2: parse의 열 수는 요청이 아니라 레거시 parcing이 파일 줄에서 셉니다(CXMDataFileReader.calNumberOfColumns).
+    // 서버가 레거시가 읽을 줄을 먼저 같은 규칙으로 세어, 열 수가 10000을 넘거나 (머리 줄 + 1)행 × 열 수가 칸 예산
+    // 1,000,000을 넘으면 레거시 호출 전에 400 BAD_REQUEST입니다.
+    @Test
+    void parseOfAFileWithTooManyColumnsIs400AndCallsNoLegacyMethod() throws Exception {
+        String h = open("prj");
+        FilePathDto c10001 = columnsFile("c10001.csv", 10001, 1);
+        FilePathDto c20000 = columnsFile("c20000.csv", 20000, 2);
+        for (FilePathDto f : List.of(c10001, c20000)) {
+            assertError(parse(h, f, ",", -1, -1), 400, ErrorCodes.BAD_REQUEST, f.filename() + " no name line");
+            assertError(parse(h, f, ",", 0, -1), 400, ErrorCodes.BAD_REQUEST, f.filename() + " name line 0");
+        }
+        // 머리 줄이 없으면(-1) 레거시는 건너뛸 줄(ignoreLine) 다음 줄을 셉니다.
+        Files.writeString(home.files.resolve("second.csv"), "a,b\n" + "c" + ",c".repeat(10000) + "\n");
+        FilePathDto second = dto(new String[] {"DIR0"}, "second.csv");
+        assertError(parse(h, second, ",", -1, 0), 400, ErrorCodes.BAD_REQUEST, "second line after ignoreLine 0");
+        // 200열 파일에서 머리 줄 5000(5001행 × 200열 > 1,000,000)과 9999는 예산을 넘습니다.
+        FilePathDto c200 = columnsFile("c200.csv", 200, 1);
+        for (int nameLine : new int[] {5000, 9999}) {
+            assertError(parse(h, c200, ",", nameLine, -1), 400, ErrorCodes.BAD_REQUEST, "c200 name line " + nameLine);
+        }
+        assertEquals(0, recorder.fileCalls(), "legacy calls for rejected parses " + recorder.calls);
+
+        // 10000열과 5000행 × 200열(= 1,000,000)은 통과합니다. 머리 줄이 있으면 레거시는 건너뛸 줄을 보지 않습니다.
+        assertEquals(200, parse(h, columnsFile("c10000.csv", 10000, 1), ",", -1, -1).status());
+        assertEquals(200, parse(h, c200, ",", 4999, -1).status());
+        assertEquals(200, parse(h, second, ",", 0, 0).status());
+        assertEquals(200, parse(h, second, ",", -1, -1).status());
+    }
+
+    // 보안 리뷰 2: 미리 세는 동안 한 줄은 1 MiB(1,048,576자, FilePathPolicy.MAX_LINE_CHARS)까지만 읽습니다. 레거시 추출의
+    // cidx는 줄당 16383바이트까지라 그보다 훨씬 긴 줄은 정상 데이터가 아닙니다. 넘으면 400 BAD_REQUEST입니다.
+    @Test
+    void parseOfAFileWithAnOverlongLineIs400AndCallsNoLegacyMethod() throws Exception {
+        String h = open("prj");
+        int max = 1_048_576;
+        Files.writeString(home.files.resolve("long.csv"), "x".repeat(max + 1) + "\n");
+        FilePathDto longFirst = dto(new String[] {"DIR0"}, "long.csv");
+        Files.writeString(home.files.resolve("skipped.csv"), "x".repeat(max + 1) + "\r\na,b\r\n");
+        FilePathDto longSkipped = dto(new String[] {"DIR0"}, "skipped.csv");
+        assertError(parse(h, longFirst, ",", -1, -1), 400, ErrorCodes.BAD_REQUEST, "first line");
+        assertError(parse(h, longFirst, ",", 0, -1), 400, ErrorCodes.BAD_REQUEST, "name line");
+        assertError(parse(h, longSkipped, ",", -1, 0), 400, ErrorCodes.BAD_REQUEST, "skipped line");
+        assertEquals(0, recorder.fileCalls(), "legacy calls for overlong lines " + recorder.calls);
+
+        Files.writeString(home.files.resolve("max.csv"), "x".repeat(max) + "\r\n");
+        assertEquals(200, parse(h, dto(new String[] {"DIR0"}, "max.csv"), ",", 0, -1).status());
+    }
+
     // 다음·이전 줄은 지난 getLines의 파일을 다시 읽으므로 쓰는 때 다시 검사합니다(D-6).
     @Test
     void nextAndPreviousLinesRecheckTheStoredPreviewFile() throws Exception {
