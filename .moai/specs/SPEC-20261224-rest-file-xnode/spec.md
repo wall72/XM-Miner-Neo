@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261224-rest-file-xnode
 title: "C8b REST 전환 2: 파일 X노드"
-status: approved
+status: completed
 revision: 2
 created: 2026-12-24
 approval: {by: user, at: 2026-12-24, basis: "승인 (Recommended)", digest: "sha256:1eb095e82f3dfdf642eba15d3884a4bc80b1a59c723bb092cae8c15c35e6fb89"}
