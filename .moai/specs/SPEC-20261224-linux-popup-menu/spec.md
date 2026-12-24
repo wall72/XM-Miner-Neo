@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261224-linux-popup-menu
 title: "Linux에서 그래프 패널 오른쪽 클릭 메뉴가 뜨지 않는 결함 수정"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-24
 approval: {by: user, at: 2026-12-24, basis: "승인 (Recommended)", digest: "sha256:22907f05503248afd9418c05b5151b0589e895dbb256fa648d8228ac44a73ebe"}
