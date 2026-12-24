@@ -45,7 +45,11 @@ public void Normalize_Learn()
 public void Normalize_Test()
 {
   //////=============create transfer _ & normalize ======/////
-   NNFileSaver.setFileStatus(NNData.project, NNData.m_sSelectedTestData,true);
+   // 테스트 arc가 학습 arc와 같으면 테스트 모드는 고유값 파일을 지운 뒤 그 파일을 자기 자신에게 복사해
+   // One of N 크기가 -1이 됩니다. 이때는 학습 모드로 고유값을 다시 계산합니다(SPEC-20261224-model-node-defects REQ-6, D-4).
+   // @cc:careful 같은 데이터에서 고유값 순서가 결정적이라는 가정에 기댑니다.
+   boolean testMode = !NNData.m_sSelectedTestData.equals(NNData.m_sSelectedLearnData);
+   NNFileSaver.setFileStatus(NNData.project, NNData.m_sSelectedTestData,testMode);
    NNFileSaver.setLearnedArcName(NNData.m_sSelectedLearnData);
 
    NNFileSaver.createNeuralNetworkFile(NNData.InputColumnList   , NNData.OutputColumnList,
