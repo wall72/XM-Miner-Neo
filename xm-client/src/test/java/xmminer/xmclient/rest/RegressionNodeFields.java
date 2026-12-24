@@ -64,6 +64,17 @@ final class RegressionNodeFields {
             throw new UncheckedIOException(e);
         }
         assertTrue(home.extract("prj", "reg.csv", types) > 0);
+        // 추출 도우미가 넘긴 형은 메타에 남지 않으므로, 속성 창이 숫자 열을 고를 수 있게 메타를 고칩니다.
+        Path meta = home.projectDir("prj").resolve("meta/arc1.meta");
+        try {
+            String text = Files.readString(meta, StandardCharsets.UTF_8);
+            for (Map.Entry<String, String> type : types.entrySet()) {
+                text = text.replace("[" + type.getKey() + "]STRING^", "[" + type.getKey() + "]" + type.getValue() + "^");
+            }
+            Files.writeString(meta, text, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     static class Progress extends XMDialogMNodeRegression {

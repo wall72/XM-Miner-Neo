@@ -175,7 +175,8 @@ class RegressionNodeDialogCancelTest {
 
         // 같은 설정으로 확인하면 지난 결과는 남습니다.
         markRun(node);
-        edit(node, graph, RegressionNodeFields::ok);
+        assertEquals(XMGraphElement.XMGESTAT_EDIT_CRITICALCHANGE, edit(node, graph, RegressionNodeFields::ok));
+        assertEquals(List.of(), node.last.inputErrors);
         assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, node.m_retRun);
         assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, node.GetStatRun());
 
