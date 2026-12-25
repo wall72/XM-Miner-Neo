@@ -2,9 +2,9 @@
 id: SPEC-20261225-db-password-crypto
 title: "C13: DB 비밀번호 저장 암호화"
 status: approved
-revision: 1
+revision: 2
 created: 2026-12-25
-approval: {by: user, at: 2026-12-25, basis: "승인 (Recommended)", digest: "sha256:6d52592533009318e6758b884ea43efc77e731498e10460726b94cb726d1bddf"}
+approval: {by: user, at: 2026-12-25, basis: "개정 승인 (Recommended)", digest: "sha256:dc06d2a1466851c0ba9161b2b9927e568307f65d1ab2188be810db097b7e36ae"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -32,12 +32,12 @@ README의 앱 홈 설명에 키 파일의 위치와 막는 것·못 막는 것�
 Rule 1: exactly one `shall` per requirement line; a second behavior goes on its own REQ line (spec check refuses it as req_gears).
 Rule 2: every When requirement needs an IF/THEN requirement that names it in parentheses, or its line ends with "· failure: none — reason" (spec check refuses it as req_failure_path).
 -->
-- REQ-1: When 접속 정보를 저장하면, 서버는 드라이버·URL·ID를 인증 데이터로 묶은 AES-256-GCM 암호문을 `driver^url^id^base64(IV+암호문+태그)^aesgcm1`의 다섯 칸으로 써야 한다(shall).
+- REQ-1: When 접속 정보를 저장하면, 서버는 드라이버·URL·ID를 인증 데이터로 묶은 AES-256-GCM 암호문을 `aesgcm1^driver^url^id^base64(IV+암호문+태그)`의 다섯 칸으로 써야 한다(shall).
 - REQ-2 (REQ-1, REQ-4): IF 키 읽기·만들기, 암호화, 저장 확인 중 하나가 실패하면, THEN 서버는 평문을 쓰지 않고 핸들을 미접속으로 둔 채 영문 저장 오류를 돌려줘야 한다(shall).
 - REQ-3: 서버는 키 파일을 앱 데이터 폴더 밖에 소유자만 읽고 쓸 수 있게 두어야 한다(shall).
 - REQ-4: When 암호화할 때 키 파일이 없으면, 서버는 기존 파일을 덮어쓰지 않고 32바이트 무작위 키 파일을 만들어야 한다(shall).
 - REQ-5: When 저장 정보 접속 요청을 받으면, 서버는 저장된 비밀번호를 복호화해 접속해야 한다(shall).
-- REQ-6 (REQ-5): IF 키 파일이 없거나 크기가 틀리거나, 저장값이 손상·변조됐거나, 버전 표시를 모르면, THEN 서버는 Oracle에 접속하지 않고 "Edit the node and log in again" 안내가 든 영문 오류를 돌려줘야 한다(shall).
+- REQ-6 (REQ-5): IF 키 파일이 없거나 크기가 틀리거나, 저장값이 손상·변조됐거나 잘렸거나, 버전 표시를 모르면, THEN 서버는 Oracle에 접속하지 않고 "Edit the node and log in again" 안내가 든 영문 오류를 돌려줘야 한다(shall).
 - REQ-7: When 네 칸짜리 평문 저장값을 읽으면, 서버는 그 값을 REQ-1의 다섯 칸으로 바꿔 써야 한다(shall).
 - REQ-8 (REQ-7): IF 바꿔 쓰기가 실패하면, THEN 서버는 읽은 값으로 요청을 계속 처리해야 한다(shall).
 - REQ-9: IF 접속 요청의 ID나 비밀번호가 비어 있으면, THEN 서버는 접속 전에 거절해야 한다(shall).
