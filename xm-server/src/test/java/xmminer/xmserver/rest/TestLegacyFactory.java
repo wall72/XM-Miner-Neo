@@ -11,7 +11,9 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodeassociationrule.XMBMNodeAssociationRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodesequencerule.XMBMNodeSequenceRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
@@ -106,8 +108,28 @@ public class TestLegacyFactory extends LegacyFactory {
         return s == null ? super.newRegression() : s.get();
     }
 
+    // 연관·순차 규칙 모델 노드(SPEC-20261225-rest-mnode-rules AC-1~AC-3).
+    static volatile Supplier<XMBMNodeAssociationRule> associationRules;
+    static volatile Supplier<XMBMNodeSequenceRule> sequenceRules;
+
+    @Override
+    public XMBMNodeAssociationRule newAssociationRule() {
+        CREATED.incrementAndGet();
+        Supplier<XMBMNodeAssociationRule> s = associationRules;
+        return s == null ? super.newAssociationRule() : s.get();
+    }
+
+    @Override
+    public XMBMNodeSequenceRule newSequenceRule() {
+        CREATED.incrementAndGet();
+        Supplier<XMBMNodeSequenceRule> s = sequenceRules;
+        return s == null ? super.newSequenceRule() : s.get();
+    }
+
     static void reset() {
         CREATED.set(0);
+        associationRules = null;
+        sequenceRules = null;
         regressions = null;
         c45s = null;
         neuralNetworks = null;

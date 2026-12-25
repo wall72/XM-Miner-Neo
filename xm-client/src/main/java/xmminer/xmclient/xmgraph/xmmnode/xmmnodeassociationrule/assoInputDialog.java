@@ -105,41 +105,15 @@ public class assoInputDialog extends JDialog {
   BorderLayout borderLayout5 = new BorderLayout();
 
   //constructor
-  public assoInputDialog(Frame frame, String title, boolean modal, XMMNodeAssociationRule xmmnode) {
+  // 입력 메타를 읽지 못하면 던집니다. 반쯤 만든 창에서 저장할 수 없습니다(SPEC-20261225-rest-mnode-rules REQ-11).
+  public assoInputDialog(Frame frame, String title, boolean modal, XMMNodeAssociationRule xmmnode,
+      String project, String projectPath, String metaFileName) throws Exception {
 
     super(frame, title, modal);
-    m_xmmassociation = xmmnode;
-
-    bSaved = m_xmmassociation.bSaved;
-
-    projectName = m_xmmassociation.ProjectName;
-    metaFile = m_xmmassociation.MetaFileName;
-    modelName = m_xmmassociation.model;
-
-    transNumber = m_xmmassociation.transNumber;    //transaction 수
-
-    min_sup = m_xmmassociation.min_sup;
-    min_conf = m_xmmassociation.min_conf;
-    min_sup_type = m_xmmassociation.min_sup_type;
-    dbType = m_xmmassociation.dbType;
-
-	if( dbType == 1){
-	  selAttributes = m_xmmassociation.selAttributes;   //table에서 선택된 Attributes(column name을 ^로 구분)
-	}else{
-      imsi_transNumber = m_xmmassociation.transNumber;
-	  transIDFld = m_xmmassociation.transIDFld;
-	  targetFld = m_xmmassociation.targetFld;  //dbType =2일 경우의 필드들..
-	}
-
-    try{
-      jbInit();
-      tableSetting();   //table setting
-	  setParameter();
-	  SwingUtilities.updateComponentTreeUI(this);
-      pack();
-    }catch(Exception ex){
-      ex.printStackTrace();
-    }
+    jbInit();
+    load(xmmnode, project, projectPath, metaFileName);
+    SwingUtilities.updateComponentTreeUI(this);
+    pack();
   }
 
   public assoInputDialog(Frame frame, String title, boolean modal) {
@@ -271,22 +245,24 @@ public class assoInputDialog extends JDialog {
     jPanel15.setPreferredSize(new Dimension(45, 80));
     jPanel16.setPreferredSize(new Dimension(160, 80));
 
-    jButton3.setPreferredSize(new Dimension(59, 29));
+    jButton3.setPreferredSize(new Dimension(64, 29));
+    jButton3.setMargin(new Insets(2, 2, 2, 2));
     jButton3.setText("All");
     jButton3.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton3_actionPerformed(e);
       }
     });
-    jButton4.setPreferredSize(new Dimension(59, 29));
-    jButton4.setMargin(new Insets(2, 10, 2, 10));
+    jButton4.setPreferredSize(new Dimension(64, 29));
+    jButton4.setMargin(new Insets(2, 2, 2, 2));
     jButton4.setText("None");
     jButton4.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton4_actionPerformed(e);
       }
     });
-    jButton5.setMargin(new Insets(2, 10, 2, 10));
+    jButton5.setPreferredSize(new Dimension(64, 29));
+    jButton5.setMargin(new Insets(2, 2, 2, 2));
     jButton5.setText("Invert");
     jButton5.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
@@ -294,16 +270,16 @@ public class assoInputDialog extends JDialog {
       }
     });
     jButton6.setPreferredSize(new Dimension(33, 22));
-    jButton6.setMargin(new Insets(2, 10, 2, 10));
-    jButton6.setText(">");
+    jButton6.setMargin(new Insets(2, 2, 2, 2));
+    jButton6.setText("→");
     jButton6.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton6_actionPerformed(e);
       }
     });
     jButton7.setPreferredSize(new Dimension(33, 22));
-    jButton7.setMargin(new Insets(2, 10, 2, 10));
-    jButton7.setText(">");
+    jButton7.setMargin(new Insets(2, 2, 2, 2));
+    jButton7.setText("→");
     jButton7.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton7_actionPerformed(e);
@@ -446,17 +422,73 @@ public class assoInputDialog extends JDialog {
   }
 
 
+  // 노드의 설정과 입력 메타를 화면에 채웁니다(SPEC-20261225-rest-mnode-rules REQ-11). 생성자와 headless 테스트가 부릅니다.
+  protected void load(XMMNodeAssociationRule xmmnode, String project, String projectPath, String metaFileName)
+      throws Exception {
+    m_xmmassociation = xmmnode;
+
+    bSaved = m_xmmassociation.bSaved;
+
+    projectName = project;
+    projectpath = projectPath;
+    metaFile = metaFileName;
+    modelName = m_xmmassociation.model;
+
+    transNumber = m_xmmassociation.transNumber;    //transaction 수
+    imsi_transNumber = -1;
+
+    min_sup = m_xmmassociation.min_sup;
+    min_conf = m_xmmassociation.min_conf;
+    min_sup_type = m_xmmassociation.min_sup_type;
+    dbType = m_xmmassociation.dbType;
+
+    if( dbType == 1){
+      selAttributes = m_xmmassociation.selAttributes;   //table에서 선택된 Attributes(column name을 ^로 구분)
+    }else{
+      imsi_transNumber = m_xmmassociation.transNumber;
+      transIDFld = m_xmmassociation.transIDFld;
+      targetFld = m_xmmassociation.targetFld;  //dbType =2일 경우의 필드들..
+    }
+
+    inputMeta = m_xmmassociation.m_sMNodeAssociation.readMeta(projectName, metaFile);
+    tableSetting();   //table setting
+    setParameter();
+  }
+
+  // 검사와 서버 거절 안내입니다. protected: headless 테스트가 기록기로 덮어씁니다.
+  protected void showInputError(String message){
+    MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 에러","  " + message);
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension frameSize = err_box.getSize();
+    if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
+    if (frameSize.width > screenSize.width) frameSize.width = screenSize.width;
+    err_box.setLocation((screenSize.width - frameSize.width) / 2, (screenSize.height - frameSize.height) / 2);
+    err_box.setVisible(true);
+  }
+
+  protected void showServerFailure(){
+    JOptionPane.showMessageDialog(this, "Data was not prepared.");
+  }
+
+  // 입력 메타입니다. 레거시 getProfile처럼 없거나 빈 값은 "null"입니다.
+  private java.util.Map<String, String> inputMeta;
+
+  private String profile(String key){
+    String value = inputMeta.get(key);
+    return value == null || value.isEmpty() ? "null" : value;
+  }
+
   private void getAttributesList(Vector attriName, Vector attriType){
     //meta파일을 읽어 num_attributes을 초기화한다.
-    String rowNumStr = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "NUMBER_OF_ROWS");
-    String colNumStr = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "NUMBER_OF_COLUMNS"); //attributes 수
-    String colList =  m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "COLUMN_LIST");
-    String colIndex = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "COLUMN_INDEX");
-    String newColList = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "NEW_COLUMN_LIST");
+    String rowNumStr = profile("NUMBER_OF_ROWS");
+    String colNumStr = profile("NUMBER_OF_COLUMNS"); //attributes 수
+    String colList =  profile("COLUMN_LIST");
+    String colIndex = profile("COLUMN_INDEX");
+    String newColList = profile("NEW_COLUMN_LIST");
     String newColIndex = new String();
 
     if(!newColList.equals("null")){
-      newColIndex = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile, "NEW_COLUMN_INDEX");
+      newColIndex = profile("NEW_COLUMN_INDEX");
     }
 
     //DB의 instances 수를 set한다.
@@ -492,7 +524,7 @@ public class assoInputDialog extends JDialog {
     int size = attriName.size();
     for(int i = 0; i < size; i++){
       colName = (String)attriName.elementAt(i);
-      colProperty = m_xmmassociation.m_sMNodeAssociation.getProfile(projectName ,metaFile,colName); //해당 column 속성을 읽는다.
+      colProperty = profile(colName); //해당 column 속성을 읽는다.
       StringTokenizer tokend_colProperty = new StringTokenizer(colProperty, "^");
       colType = (String)tokend_colProperty.nextElement(); //column 속성에서 column type을 얻는다.
       attriType.add(colType);
@@ -712,15 +744,20 @@ public class assoInputDialog extends JDialog {
     modelName = jTextField1.getText();
     String sup_temp = jTextField2.getText();  //min_sup
     min_sup_type = jComboBox1.getSelectedIndex(); //0 :개, 1: %
-    if( sup_temp.length() > 0 ){
-      min_sup = Float.parseFloat(sup_temp);
-      if(min_sup_type == 1) min_sup = min_sup/100f; //%
-    }
-
     String conf_temp = jTextField3.getText();     //min_conf
-    if( conf_temp.length() > 0 ){
-      min_conf = Float.parseFloat(conf_temp);
-      min_conf = min_conf/100f; //%
+    try{
+      if( sup_temp.length() > 0 ){
+        min_sup = Float.parseFloat(sup_temp);
+        if(!Float.isFinite(min_sup)) throw new NumberFormatException();
+        if(min_sup_type == 1) min_sup = min_sup/100f; //%
+      }
+      if( conf_temp.length() > 0 ){
+        min_conf = Float.parseFloat(conf_temp);
+        min_conf = min_conf/100f; //%
+      }
+    }catch(NumberFormatException ex){
+      showInputError("숫자를 입력하세요");
+      return;
     }
 
     if(dbType == 1){  //transaction based row
@@ -739,13 +776,7 @@ public class assoInputDialog extends JDialog {
 
       //비어있는 필드가 있으면 에러메시지 출력
       if((modelName.length() == 0) || (sup_temp.length() == 0) || (conf_temp.length() == 0) || (selAttributes.length() == 0)){
-        MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 에러","  비어있는 필드가 있습니다. 값을 입력하세요");
-        java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-        java.awt.Dimension frameSize = err_box.getSize();
-        if(frameSize.height > screenSize.height) frameSize.height = screenSize.height;
-        if(frameSize.width > screenSize.width) frameSize.width = screenSize.width;
-        err_box.setLocation((screenSize.width - frameSize.width) / 2, (screenSize.height - frameSize.height) / 2);
-        err_box.setVisible(true);
+        showInputError("비어있는 필드가 있습니다. 값을 입력하세요");
         return;
       }
     }else{   //dbType == 2
@@ -754,20 +785,16 @@ public class assoInputDialog extends JDialog {
 
       //비어있는 필드가 있으면 에러메시지 출력
       if((modelName.length() == 0) || (sup_temp.length() == 0) || (conf_temp.length() == 0) || (transIDFld.length() == 0) || (targetFld.length() == 0)){
-        MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 에러","  비어있는 필드가 있습니다. 값을 입력하시오 ");
-        java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-        java.awt.Dimension frameSize = err_box.getSize();
-        if(frameSize.height > screenSize.height) frameSize.height = screenSize.height;
-        if(frameSize.width > screenSize.width) frameSize.width = screenSize.width;
-        err_box.setLocation((screenSize.width - frameSize.width) / 2, (screenSize.height - frameSize.height) / 2);
-        err_box.setVisible(true);
+        showInputError("비어있는 필드가 있습니다. 값을 입력하세요");
         return;
       }
     }
 
     String parameterFile = modelName+"_asso_par";
+    // 저장은 요청 하나입니다. 서버가 거절하면 노드는 그대로이고 창은 열려 있습니다(SPEC-20261225-rest-mnode-rules REQ-5).
+    m_xmmassociation.m_sMNodeAssociation.beginWrites();
     m_xmmassociation.m_sMNodeAssociation.setProfile(projectName, parameterFile,"PROJECT_NAME", projectName);
-    m_xmmassociation.m_sMNodeAssociation.setProfile(projectName, parameterFile,"PROJECT_PATH", m_xmmassociation.ProjectPath);
+    m_xmmassociation.m_sMNodeAssociation.setProfile(projectName, parameterFile,"PROJECT_PATH", projectpath);
     m_xmmassociation.m_sMNodeAssociation.setProfile(projectName, parameterFile,"METAFILE_NAME", metaFile);
     m_xmmassociation.m_sMNodeAssociation.setProfile(projectName, parameterFile,"MODEL_NAME", modelName);
     m_xmmassociation.m_sMNodeAssociation.setProfile(projectName, parameterFile,"MIN_SUP_TYPE", int2Str(min_sup_type));
@@ -785,8 +812,17 @@ public class assoInputDialog extends JDialog {
       m_xmmassociation.m_sMNodeAssociation.setProfile(projectName, parameterFile,"TRANSID_FLD", transIDFld);
       m_xmmassociation.m_sMNodeAssociation.setProfile(projectName, parameterFile,"TARGET_FLD", targetFld);
     }
-    m_xmmassociation.m_sMNodeAssociation.setSchema(m_xmmassociation.ProjectName,modelName+"_asso_rule");
+    m_xmmassociation.m_sMNodeAssociation.setSchema(projectName,modelName+"_asso_rule");
+    try{
+      m_xmmassociation.m_sMNodeAssociation.commitWrites();
+    }catch(xmminer.xmclient.rest.XmApiException ex){
+      m_xmmassociation.m_sMNodeAssociation.abortWrites();
+      showServerFailure();
+      return;
+    }
     m_xmmassociation.setParameterName(parameterFile,true,modelName);
+    m_xmmassociation.m_bEditOK = true;
+    m_xmmassociation.ProjectPath = projectpath;
 
     //XMMNodeAssociationRule 클래스의 멤버변수에 값을 저장한다.
     m_xmmassociation.bSaved = true;

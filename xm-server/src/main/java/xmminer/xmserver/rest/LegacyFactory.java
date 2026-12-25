@@ -8,7 +8,9 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodeassociationrule.XMBMNodeAssociationRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodesequencerule.XMBMNodeSequenceRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
@@ -72,5 +74,14 @@ public class LegacyFactory {
     // 회귀 모델 노드(SPEC-20261224-rest-mnode-regression REQ-1).
     public XMBMNodeRegression newRegression() {
         return new XMBMNodeRegression();
+    }
+
+    // 연관·순차 규칙 모델 노드(SPEC-20261225-rest-mnode-rules REQ-1).
+    public XMBMNodeAssociationRule newAssociationRule() {
+        return new XMBMNodeAssociationRule();
+    }
+
+    public XMBMNodeSequenceRule newSequenceRule() {
+        return new XMBMNodeSequenceRule();
     }
 }

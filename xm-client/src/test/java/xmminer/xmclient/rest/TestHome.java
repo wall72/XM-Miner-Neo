@@ -67,13 +67,18 @@ final class TestHome implements AutoCloseable {
 
     // 샘플 CSV(헤더 있음)를 project의 arc1로 추출하고 행 수를 돌려줍니다. 없는 열 형식은 STRING입니다.
     long extract(String project, String sample, Map<String, String> types) {
+        return extract(project, sample, types, "yyyy-MM-dd");
+    }
+
+    // 날짜 열 형식이 다른 샘플(sequence.csv 등)은 datePattern을 줍니다.
+    long extract(String project, String sample, Map<String, String> types, String datePattern) {
         XMBXNodeFile node = new XMBXNodeFile();
         node.setProjectInfo(new FilePath(new String[] {"DIR1"}, project));
         XMXNodeFileInfo info = new XMXNodeFileInfo();
         info.srcdata = new FilePath(new String[] {"DIR0"}, sample);
         info.hdrdata = new FilePath(new String[] {"DIR0"}, "");
         info.nullvalue = "";
-        info.datePattern = "yyyy-MM-dd";
+        info.datePattern = datePattern;
         info.ignoreLinePointer = 0;
         info.columnNameLinePointer = 0;
         node.setAllInfo(info);

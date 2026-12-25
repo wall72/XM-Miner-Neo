@@ -97,38 +97,14 @@ public class seqInputDialog extends JDialog{
   BorderLayout borderLayout7 = new BorderLayout();
 
   //constructor
-  public seqInputDialog(Frame frame, String title, boolean modal, XMMNodeSequenceRule xmmnode) {
+  // 입력 메타를 읽지 못하면 던집니다. 반쯤 만든 창에서 저장할 수 없습니다(SPEC-20261225-rest-mnode-rules REQ-11).
+  public seqInputDialog(Frame frame, String title, boolean modal, XMMNodeSequenceRule xmmnode,
+      String project, String projectPath, String metaFileName) throws Exception {
     super(frame, title, modal);
-    num_columns = 3;
-    m_xmmsequence = xmmnode;
-
-    //XMMNodeAssociationRule 클래스의 멤버변수 값을 불러온다.
-    projectName = m_xmmsequence.ProjectName;
-	metaFile = m_xmmsequence.MetaFileName;
-    modelName = m_xmmsequence.model;
-
-    transNumber = m_xmmsequence.transNumber;    //transaction 수
-
-    min_sup = m_xmmsequence.min_sup;
-    min_conf = m_xmmsequence.min_conf;
-    min_sup_type = m_xmmsequence.min_sup_type;
-
-    transIDFld = m_xmmsequence.transIDFld;
-    targetFld = m_xmmsequence.targetFld;
-    timeFld = m_xmmsequence.timeFld;
-
-    try{
-      jbInit();
-
-      tableSetting();   //table setting
- 	  setParameter();
-
-      SwingUtilities.updateComponentTreeUI(this);
-
-      pack();
-    }catch(Exception ex){
-      ex.printStackTrace();
-    }
+    jbInit();
+    load(xmmnode, project, projectPath, metaFileName);
+    SwingUtilities.updateComponentTreeUI(this);
+    pack();
   }
 
 
@@ -242,8 +218,8 @@ public class seqInputDialog extends JDialog{
     jPanel16.setPreferredSize(new Dimension(150, 160));
     jButton6.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton6.setPreferredSize(new Dimension(33, 22));
-    jButton6.setMargin(new Insets(2, 10, 2, 10));
-    jButton6.setText(">");
+    jButton6.setMargin(new Insets(2, 2, 2, 2));
+    jButton6.setText("→");
     jButton6.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton6_actionPerformed(e);
@@ -251,8 +227,8 @@ public class seqInputDialog extends JDialog{
     });
     jButton7.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton7.setPreferredSize(new Dimension(33, 22));
-    jButton7.setMargin(new Insets(2, 10, 2, 10));
-    jButton7.setText(">");
+    jButton7.setMargin(new Insets(2, 2, 2, 2));
+    jButton7.setText("→");
     jButton7.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton7_actionPerformed(e);
@@ -264,8 +240,8 @@ public class seqInputDialog extends JDialog{
     jLabel3.setText("고객 ID");
     jButton8.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton8.setPreferredSize(new Dimension(33, 22));
-    jButton8.setMargin(new Insets(2, 10, 2, 10));
-    jButton8.setText(">");
+    jButton8.setMargin(new Insets(2, 2, 2, 2));
+    jButton8.setText("→");
     jButton8.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton8_actionPerformed(e);
@@ -402,19 +378,68 @@ public class seqInputDialog extends JDialog{
     }//end for
   }
 
+  // 노드의 설정과 입력 메타를 화면에 채웁니다(SPEC-20261225-rest-mnode-rules REQ-11). 생성자와 headless 테스트가 부릅니다.
+  protected void load(XMMNodeSequenceRule xmmnode, String project, String projectPath, String metaFileName)
+      throws Exception {
+    num_columns = 3;
+    m_xmmsequence = xmmnode;
+
+    projectName = project;
+    projectpath = projectPath;
+    metaFile = metaFileName;
+    modelName = m_xmmsequence.model;
+
+    transNumber = m_xmmsequence.transNumber;    //transaction 수
+
+    min_sup = m_xmmsequence.min_sup;
+    min_conf = m_xmmsequence.min_conf;
+    min_sup_type = m_xmmsequence.min_sup_type;
+
+    transIDFld = m_xmmsequence.transIDFld;
+    targetFld = m_xmmsequence.targetFld;
+    timeFld = m_xmmsequence.timeFld;
+
+    inputMeta = m_xmmsequence.m_sMNodeSequence.readMeta(projectName, metaFile);
+    tableSetting();   //table setting
+    setParameter();
+  }
+
+  // 검사와 서버 거절 안내입니다. protected: headless 테스트가 기록기로 덮어씁니다.
+  protected void showInputError(String message){
+    MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 에러","  " + message);
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension frameSize = err_box.getSize();
+    if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
+    if (frameSize.width > screenSize.width) frameSize.width = screenSize.width;
+    err_box.setLocation((screenSize.width - frameSize.width) / 2, (screenSize.height - frameSize.height) / 2);
+    err_box.setVisible(true);
+  }
+
+  protected void showServerFailure(){
+    JOptionPane.showMessageDialog(this, "Data was not prepared.");
+  }
+
+  // 입력 메타입니다. 레거시 getProfile처럼 없거나 빈 값은 "null"입니다.
+  private java.util.Map<String, String> inputMeta;
+
+  private String profile(String key){
+    String value = inputMeta.get(key);
+    return value == null || value.isEmpty() ? "null" : value;
+  }
+
   private void getAttributesList(Vector attriName, Vector attriType){
 
     //project에서 dataFile명을 가져온다.
 
     //meta파일을 읽어 num_rows와 num_columns을 초기화한다. (frolle)
-    String rowNumStr = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NUMBER_OF_ROWS");
-    String colNumStr = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NUMBER_OF_COLUMNS"); //attributes 수
-    String colList =  m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "COLUMN_LIST");
-    String newColList = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NEW_COLUMN_LIST");
-    String colIndex = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "COLUMN_INDEX");
+    String rowNumStr = profile("NUMBER_OF_ROWS");
+    String colNumStr = profile("NUMBER_OF_COLUMNS"); //attributes 수
+    String colList =  profile("COLUMN_LIST");
+    String newColList = profile("NEW_COLUMN_LIST");
+    String colIndex = profile("COLUMN_INDEX");
     String newColIndex = new String();
 
-    if(!newColList.equals("null")) newColIndex = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NEW_COLUMN_INDEX");
+    if(!newColList.equals("null")) newColIndex = profile("NEW_COLUMN_INDEX");
 
     //DB의 instances 수를 set한다.
     if(!rowNumStr.equals("null")) num_instances = Integer.parseInt(rowNumStr);
@@ -444,7 +469,7 @@ public class seqInputDialog extends JDialog{
     int size = attriName.size();
     for(int i = 0; i < size; i++){
       colName = (String)attriName.elementAt(i);
-      colProperty =  m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, colName);  //해당 column 속성을 읽는다.
+      colProperty =  profile(colName);  //해당 column 속성을 읽는다.
       StringTokenizer tokend_colProperty = new StringTokenizer(colProperty, "^");
       colType = (String)tokend_colProperty.nextElement(); //column 속성에서 column type을 얻는다.
       attriType.add(colType);
@@ -577,15 +602,20 @@ public class seqInputDialog extends JDialog{
     modelName = jTextField1.getText();
     String sup_temp = jTextField2.getText();  //min_sup
     min_sup_type = jComboBox1.getSelectedIndex(); //0 :개, 1: %
-    if( sup_temp.length() > 0 ){
-      min_sup = Float.parseFloat(sup_temp);
-      if(min_sup_type == 1) min_sup = min_sup/100f;
-    }
-
     String conf_temp = jTextField3.getText();     //min_conf
-    if( conf_temp.length() > 0 ){
-      min_conf = Float.parseFloat(conf_temp);
-      min_conf = min_conf/100f; //%
+    try{
+      if( sup_temp.length() > 0 ){
+        min_sup = Float.parseFloat(sup_temp);
+        if(!Float.isFinite(min_sup)) throw new NumberFormatException();
+        if(min_sup_type == 1) min_sup = min_sup/100f;
+      }
+      if( conf_temp.length() > 0 ){
+        min_conf = Float.parseFloat(conf_temp);
+        min_conf = min_conf/100f; //%
+      }
+    }catch(NumberFormatException ex){
+      showInputError("숫자를 입력하세요");
+      return;
     }
 
     transIDFld = jTextField4.getText();
@@ -594,19 +624,15 @@ public class seqInputDialog extends JDialog{
 
     //비어있는 필드가 있으면 에러메시지 출력
     if((modelName.length() == 0) || (sup_temp.length() == 0) || (conf_temp.length() == 0) || (transIDFld.length() == 0) || (targetFld.length() == 0) || (timeFld.length() == 0)){
-      MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 에러","  비어있는 필드가 있습니다. 값을 입력하세요");
-      java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-      java.awt.Dimension frameSize = err_box.getSize();
-      if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
-      if (frameSize.width > screenSize.width) frameSize.width = screenSize.width;
-      err_box.setLocation((screenSize.width - frameSize.width) / 2, (screenSize.height - frameSize.height) / 2);
-      err_box.setVisible(true);
+      showInputError("비어있는 필드가 있습니다. 값을 입력하세요");
       return;
     }
 
     String parameterFile = modelName+"_seq_par";
+    // 저장은 요청 하나입니다. 서버가 거절하면 노드는 그대로이고 창은 열려 있습니다(SPEC-20261225-rest-mnode-rules REQ-5).
+    m_xmmsequence.m_sMNodeSequence.beginWrites();
     m_xmmsequence.m_sMNodeSequence.setProfile(projectName, parameterFile,"PROJECT_NAME", projectName);
-    m_xmmsequence.m_sMNodeSequence.setProfile(projectName, parameterFile,"PROJECT_PATH", m_xmmsequence.ProjectPath);
+    m_xmmsequence.m_sMNodeSequence.setProfile(projectName, parameterFile,"PROJECT_PATH", projectpath);
     m_xmmsequence.m_sMNodeSequence.setProfile(projectName, parameterFile,"METAFILE_NAME", metaFile);
     m_xmmsequence.m_sMNodeSequence.setProfile(projectName, parameterFile,"MODEL_NAME", modelName);
     m_xmmsequence.m_sMNodeSequence.setProfile(projectName, parameterFile,"MIN_SUP_TYPE", int2Str(min_sup_type));
@@ -617,8 +643,17 @@ public class seqInputDialog extends JDialog{
     m_xmmsequence.m_sMNodeSequence.setProfile(projectName, parameterFile,"TRANSID_FLD", transIDFld);
     m_xmmsequence.m_sMNodeSequence.setProfile(projectName, parameterFile,"TARGET_FLD", targetFld);
     m_xmmsequence.m_sMNodeSequence.setProfile(projectName, parameterFile,"TIME_FLD", timeFld);
-    m_xmmsequence.m_sMNodeSequence.setSchema(m_xmmsequence.ProjectName,modelName+"_seq_rule");
+    m_xmmsequence.m_sMNodeSequence.setSchema(projectName,modelName+"_seq_rule");
+    try{
+      m_xmmsequence.m_sMNodeSequence.commitWrites();
+    }catch(xmminer.xmclient.rest.XmApiException ex){
+      m_xmmsequence.m_sMNodeSequence.abortWrites();
+      showServerFailure();
+      return;
+    }
     m_xmmsequence.setParameterName(parameterFile,true,modelName);
+    m_xmmsequence.m_bEditOK = true;
+    m_xmmsequence.ProjectPath = projectpath;
 
 
     //XMMNodeSequenceRule 클래스의 멤버변수에 값을 저장한다.

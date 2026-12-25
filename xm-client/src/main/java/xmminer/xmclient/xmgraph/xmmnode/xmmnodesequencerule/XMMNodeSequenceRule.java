@@ -97,15 +97,63 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
 
   //CORBA
   //transient xmminer.xmvbj.xmgraph.xmmnode.xmmnodesequencerule.XMBMNodeSequenceRule m_sMNodeSequence = null;
-  transient xmminer.xmserver.xmgraph.xmmnode.xmmnodesequencerule.XMBMNodeSequenceRule m_sMNodeSequence = null;
+  // 서버 객체의 REST 프록시입니다(SPEC-20261225-rest-mnode-rules REQ-1, REQ-12). 노드, 대화상자, 진행 창이 함께 씁니다.
+  transient xmminer.xmclient.rest.RemoteMNodeSequenceRule m_sMNodeSequence = null;
 
   private void SetCORBA(){
     if(m_sMNodeSequence == null) {
       //Get the manager Id
       //Locate an account manager. Give the full POA name and the servant ID.
       //m_sMNodeSequence = xmminer.xmvbj.xmgraph.xmmnode.xmmnodesequencerule.XMBMNodeSequenceRuleHelper.bind(XMMiner.m_orb,"/xmminer_poa","XMMNodeSequence".getBytes());
-      m_sMNodeSequence = new xmminer.xmserver.xmgraph.xmmnode.xmmnodesequencerule.XMBMNodeSequenceRule();
+      m_sMNodeSequence = new xmminer.xmclient.rest.RemoteMNodeSequenceRule();
     }
+  }
+
+  // 속성 창을 띄웁니다. protected: headless 테스트가 창 없는 대역으로 덮어씁니다(SPEC-20261225-rest-mnode-rules AC-4).
+  protected void showSettings(JFrame frame, String projectName, String projectPath, String metaFile) throws Exception {
+    seqInputDialog inputdlg = new seqInputDialog(frame,"Sequence Rule V1.0",true,this,
+        projectName, projectPath, metaFile);
+    inputdlg.setSize(atLeastLegacyDialogSize(inputdlg.getSize()));
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension dialogSize = inputdlg.getSize();
+
+    if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
+    if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
+    inputdlg.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    inputdlg.show();
+  }
+
+  protected void showNotice(JFrame frame, String message){
+    JOptionPane.showMessageDialog(frame, message);
+  }
+
+  // 진행 창을 만들고 크기와 위치를 정합니다. protected: headless 테스트가 창 없는 대역을 돌려줍니다.
+  protected JDialog openProgressDialog(JFrame frame){
+    JDialog dialog = CreateDialog(frame);
+    dialog.setSize(400, 120);
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension dialogSize = dialog.getSize();
+    if(dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
+    if(dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
+    dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    return dialog;
+  }
+
+  // 모달 진행 창을 띄웁니다. 사용자가 닫거나 진행 스레드가 dispose하면 돌아옵니다.
+  protected void showProgressDialog(JDialog dialog){
+    dialog.show();
+  }
+
+  // 규칙 표 창을 띄웁니다. protected: headless 테스트가 표 모델을 받습니다.
+  protected void showRuleDialog(JFrame frame, XMTableModel tableModel){
+    XMDialogTable dialog = new XMDialogTable(frame,"Data", tableModel,true,ProjectPath,ProjectName,GetUniqueId());
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension dialogSize = dialog.getSize();
+
+    if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
+    if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
+    dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    dialog.show();
   }
 
   // 연결 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구와 반환값을 확인합니다(SPEC-20261223-client-ui-english-dialogs REQ-3).
@@ -134,26 +182,25 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
       return(XMGESTAT_EDIT_NOCHANGE);
     }
 
-    MetaFileName =  "arc"+GetInElement(0, graph).GetUniqueId();
-    ProjectName = graph.GetProjectName();
-    ProjectPath = graph.GetDirectory();
-
-	boolean bSaved = false;
-	if(IsExistFile) bSaved = true;
+    // 노드 값은 저장이 받아들여진 뒤에 대화상자가 바꿉니다(SPEC-20261225-rest-mnode-rules REQ-11).
+    String metaFile = "arc"+GetInElement(0, graph).GetUniqueId();
 
     SetCORBA();
-    seqInputDialog inputdlg = new seqInputDialog(frame,"Sequence Rule V1.0",true,this);
-    inputdlg.setSize(atLeastLegacyDialogSize(inputdlg.getSize()));
-    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    Dimension dialogSize = inputdlg.getSize();
+    m_bEditOK = false;
+    try{
+      showSettings(frame, graph.GetProjectName(), graph.GetDirectory(), metaFile);
+    }catch(Exception e){
+      e.printStackTrace();
+      showNotice(frame, "Data was not prepared.");
+    }
 
-    if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
-    if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
-    inputdlg.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
-
-    inputdlg.show();
+    if (!m_bEditOK) return XMGESTAT_EDIT_NOCHANGE;
+    IsExistRule = "false";
     return XMGESTAT_EDIT_CRITICALCHANGE;
   }
+
+  // 이번 Edit에서 저장이 받아들여졌습니다.
+  transient boolean m_bEditOK;
 
   // Run
 
@@ -167,83 +214,104 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
     return(new XMDialogGraphElement(frame, this, "Sequence Rule Learning", true));
   }
 
-  public class ThreadProgress implements Runnable{
-    public void run(){
-      JProgressBar progressBar = ((XMDialogGraphElement)m_dialog).jProgressBar1;
-
-      int x = m_pbMin;
-      int prevx = x;
-      int gap = 100;
-      progressBar.setMinimum(m_pbMin);
-      progressBar.setMaximum(m_pbMax);
-      progressBar.setValue(x);
-      while(IsRunning()){
-        x = m_sMNodeSequence.GetPBValue();
-        progressBar.setValue(x);
-        try{
-          if(x == prevx && gap < 5000) gap += 100;
-          else if (x != prevx && gap > 100) gap -= 100;
-          Thread.sleep(gap);
-        }catch(InterruptedException e){
+  // 진행 창은 실행 스레드가 살아 있는 동안 남습니다. 진행 값 조회가 실패해도 쉬면서 계속 기다립니다
+  // (SPEC-20261225-rest-mnode-rules REQ-10).
+  private void followProgress(Thread worker, JDialog dialog){
+    xmminer.xmclient.rest.RemoteMNodeSequenceRule server = m_sMNodeSequence;
+    JProgressBar progressBar = ((XMDialogGraphElement)dialog).jProgressBar1;
+    boolean ranged = false;
+    int prevx = 0;
+    int gap = 100;
+    while(worker.isAlive()){
+      int x = prevx;
+      try{
+        if(!ranged){
+          m_pbMin = server.GetPBMin();
+          m_pbMax = server.GetPBMax();
+          progressBar.setMinimum(m_pbMin);
+          progressBar.setMaximum(m_pbMax);
+          ranged = true;
         }
-        prevx = x;
+        x = server.GetPBValue();
+        progressBar.setValue(x);
+      }catch(xmminer.xmclient.rest.XmApiException e){
+        // 다음에 다시 묻습니다.
       }
-      m_dialog.dispose();
+      if(x == prevx && gap < 5000) gap += 100;
+      else if (x != prevx && gap > 100) gap -= 100;
+      prevx = x;
+      try{
+        worker.join(gap);
+      }catch(InterruptedException e){
+      }
     }
-  }
-
-  //Need Implement
-  public class ThreadRun implements Runnable{
-    public void run(){
-      m_sMNodeSequence.Run();
-    }
+    SwingUtilities.invokeLater(dialog::dispose);
   }
 
   public boolean IsRunning () {
-    return(m_sMNodeSequence.IsRunning());
+    try{
+      return m_sMNodeSequence != null && m_sMNodeSequence.IsRunning();
+    }catch(xmminer.xmclient.rest.XmApiException e){
+      return false;
+    }
   }
 
   public void StopRunning(){
-    m_sMNodeSequence.StopRunning();
+    if (m_sMNodeSequence == null) return;
+    try{
+      m_sMNodeSequence.StopRunning();
+    }catch(xmminer.xmclient.rest.XmApiException e){
+      // 중지를 누른 사실은 프록시에 남습니다.
+    }
   }
 
-  // Need Implement
+  // 성공은 서버가 규칙 저장을 확인한 경우만입니다. 중지하거나 창을 닫으면 "실행 안 함"입니다
+  // (SPEC-20261225-rest-mnode-rules REQ-8, REQ-9).
   public int Run(JFrame frame, XMGraph graph){
-    if(!bEdit) return(1);
+    if(!bEdit) return(XMGESTAT_RUN_NORUN);
+    if(m_threadRun != null && m_threadRun.isAlive()) return(XMGESTAT_RUN_NORUN);
 
     SetCORBA();
+    IsExistRule = "false";
 
-    m_sMNodeSequence.setParameterFileName(ParameterFileName);
- 	m_sMNodeSequence.setProjectName(ProjectName, model+"_seq_rule");
+    xmminer.xmclient.rest.RemoteMNodeSequenceRule server = m_sMNodeSequence;
+    server.setParameterFileName(ParameterFileName);
+    server.setProjectName(ProjectName, model+"_seq_rule");
+    server.initializeRunning();
 
-    m_dialog = CreateDialog(frame);
-    m_dialog.setSize(400, 120);
-    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    Dimension dialogSize = m_dialog.getSize();
-    if(dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
-    if(dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
-    m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    JDialog dialog = openProgressDialog(frame);
+    m_dialog = dialog;
 
-    // GraphElement Server
-    SetCORBA();
-    m_pbMin = m_sMNodeSequence.GetPBMin();
-    m_pbMax = m_sMNodeSequence.GetPBMax();
+    int[] result = {XMGESTAT_RUN_ERROR};
+    Thread worker = new Thread(() -> {
+      try{
+        result[0] = server.Run();
+      }catch(xmminer.xmclient.rest.XmApiException e){
+        result[0] = XMGESTAT_RUN_ERROR;
+      }
+    });
+    m_threadRun = worker;
+    worker.start();
+    m_threadProgress = new Thread(() -> followProgress(worker, dialog));
+    m_threadProgress.start();
 
-    // Thread
-    if(m_threadRun == null || !m_threadRun.isAlive()){
-      m_threadRun = new Thread(new ThreadRun());
-      m_threadRun.start();
+    showProgressDialog(dialog);
+
+    if (worker.isAlive()){
+      StopRunning();
+      return(XMGESTAT_RUN_NORUN);
     }
-    if (m_threadProgress == null || !m_threadProgress.isAlive()){
-      m_threadProgress = new Thread(new ThreadProgress());
-      m_threadProgress.start();
+    if (server.stopRequested() || result[0] == XMGESTAT_RUN_NORUN) return(XMGESTAT_RUN_NORUN);
+    if (result[0] != XMGESTAT_RUN_SUCCESS){
+      showNotice(frame, "Error: while performing Sequence Rule Learning. Try a higher minimum support (최소 지지도를 높여 보라)");
+      return(XMGESTAT_RUN_ERROR);
     }
-
-    m_dialog.show();
-
-    transNumber = m_sMNodeSequence.getTransNumber(); //frolle
-
-    return(0);
+    try{
+      transNumber = server.getTransNumber(); //frolle
+    }catch(xmminer.xmclient.rest.XmApiException e){
+      // 거래 수는 화면 표시용입니다.
+    }
+    return(XMGESTAT_RUN_SUCCESS);
   }
 
   public void getIsRuleComplete(String _project ,String _parameterName){
@@ -275,25 +343,21 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
         i++;
       }
 
-      XMCORBATable corbaTable;
-
- 	  try{
- 	    corbaTable = new XMCORBATable(ProjectPath, ProjectName, model+"_seq_rule", GetUniqueId());
+      try{
+        XMCORBATable corbaTable = new XMCORBATable(ProjectPath, ProjectName, model+"_seq_rule", GetUniqueId());
+        corbaTable.Initialize(Attributes,50);
+        showRuleDialog(m_frame, new XMTableModel(corbaTable){
+          // 규칙이 0개면 표가 열 형식을 모릅니다(SPEC-20261225-rest-mnode-rules D-5).
+          public Class getColumnClass(int c){
+            return getRowCount() == 0 ? String.class : super.getColumnClass(c);
+          }
+        });
+        corbaTable.Finalize();
       }catch(Exception exception){
-        corbaTable = null;
+        exception.printStackTrace();
+        showNotice(m_frame, "Data was not prepared.");
       }
-      corbaTable.Initialize(Attributes,50);
-
-      XMDialogTable dialog = new XMDialogTable(m_frame,"Data", new XMTableModel(corbaTable),true,ProjectPath,ProjectName,GetUniqueId());
-      Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-      Dimension dialogSize = dialog.getSize();
-
-      if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
-      if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
-      dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
-      dialog.show();
-      corbaTable.Finalize();
-      ((XMMinerFrame)m_frame).Invalidate();
+      if (m_frame instanceof XMMinerFrame) ((XMMinerFrame)m_frame).Invalidate();
     }
   }//end class
  
@@ -321,8 +385,16 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
     popupNodeRun2Here.setText("Run to here");
     popupNodeRun2Here.addActionListener(new popupNodeRun2Here_actionPerformed(frame, graph, this));
 
-    SetCORBA();
-    getIsRuleComplete(ProjectName,ParameterFileName);
+    // 지난 상태는 쓰지 않고, 설정한 노드만 지금 상태를 묻습니다(SPEC-20261225-rest-mnode-rules REQ-11).
+    IsExistRule = "false";
+    if (bEdit){
+      SetCORBA();
+      try{
+        getIsRuleComplete(ProjectName,ParameterFileName);
+      }catch(xmminer.xmclient.rest.XmApiException e){
+        e.printStackTrace();
+      }
+    }
     if(IsExistRule.equals("true")){
       popupNodeShowResult.setMnemonic('S');
       popupNodeShowResult.setText("Show Rule");

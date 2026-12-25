@@ -127,6 +127,13 @@ public final class ApiPaths {
     // set-schema·run·run-status·stop-running·pb-*·result는 위의 조각을 함께 씁니다.
     public static final String REGRESSIONS = "regressions";
 
+    // 연관·순차 규칙 모델 노드 핸들 종류와 메서드 경로 조각(SPEC-20261225-rest-mnode-rules REQ-1~REQ-12).
+    // meta-read·meta-write·run·run-status·stop-running·pb-*는 위의 조각을 함께 씁니다.
+    public static final String ASSOCIATIONRULES = "associationrules";
+    public static final String SEQUENCERULES = "sequencerules";
+    public static final String RULE_STATUS = "rule-status";
+    public static final String TRANS_NUMBER = "trans-number";
+
     private ApiPaths() {
     }
 
