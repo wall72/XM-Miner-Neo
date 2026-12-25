@@ -2,6 +2,7 @@ package xmminer.xmserver.xmgraph.xmxnode.xmxnodedb;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
@@ -347,6 +348,16 @@ class DBExtractTest {
         assertValueRefused("SENTINEL;x");
         assertValueRefused("SENTINEL\nx");
         assertValueRefused("SENTINEL\rx");
+    }
+
+    // 값 검사와 따로, 만든 파일의 행 수가 읽은 행 수와 다르면 실패입니다(REQ-11).
+    @Test
+    void aFileWithADifferentRowCountFails() throws Exception {
+        CXMDataDBModule module = schema.connect()._CDDM;
+        module.ora_sqlExeStart(PROJECT);
+        module.FOS.write("a;b\n".getBytes(StandardCharsets.UTF_8));
+        JavaException e = assertThrows(JavaException.class, () -> module.ora_sqlExeEnd(2, PROJECT, ARC, 2));
+        assertTrue(FakeJdbc.isEnglishWithoutSentinel(e.getMessage()), e.getMessage());
     }
 
     /** arc.data와 arc.cidx(열마다 행 안 누적 끝 위치 2바이트, 7비트씩)로 행을 나눕니다. */

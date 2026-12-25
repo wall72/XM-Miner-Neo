@@ -51,12 +51,6 @@ public class CXMConvertType{
    	return f.floatValue();
   }
 
-  public String strCut(String str){
-    int i = str.indexOf(".");
-    str  = str.substring(i+1,str.length());
-    return str;
-  }
-
   // KSC5601 재변환(ascii2ksc)은 없앴습니다. Thin 드라이버가 이미 유니코드 문자열을 돌려줍니다
   // (SPEC-20261223-oracle19c-only REQ-9, D-6).
 

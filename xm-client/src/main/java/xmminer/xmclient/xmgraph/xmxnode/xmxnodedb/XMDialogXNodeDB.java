@@ -39,7 +39,6 @@ public class XMDialogXNodeDB extends JDialog {
   Vector _vec = new Vector();
   Vector _vec2 = new Vector();
   Vector _vec3 = new Vector();
-  String m_sql = "";
 
   JFrame m_frame;
   Thread t; // For thread
@@ -337,68 +336,59 @@ public class XMDialogXNodeDB extends JDialog {
     if(row != "") row = "2";
     pTree.jTree1.setSelectionRow(str2Int(row));
     jSplitPane4.setDividerLocation(400);
-
-    if(_vec.size() > 0) {
-      m_sql = DCM.sqlGen(_vec, _vec2);
-    }
   }
 
   void button_ok_actionPerformed(ActionEvent e){
     System.out.println("#[TRACE MSG: XMXNodeDB] Saving Meta files...");
 
-    if(_vec.size() > 0){
-// ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
-// ★ 2000.10.22 이창호 수정
-      DCM.XnodeDBMetaDataSave("colList",vec2Str(_vec), _XND.m_projectname);
-      DCM.XnodeDBMetaDataSave("colnum",int2Str(_vec.size()), _XND.m_projectname);
-      DCM.XnodeDBMetaDataSave("colType",vec2Str(_vec3), _XND.m_projectname);
-      // DB X노드는 Oracle만 지원합니다(SPEC-20261223-oracle19c-only REQ-2).
-      String sql = DCM.ora_realSqlGen(_vec, _vec2);
-      DCM.XnodeDBMetaDataSave("sql",sql, _XND.m_projectname);
-      DCM.MetaDataCreate(vec2Str(_vec), vec2Str(_vec3), _XND.m_index, _XND.m_projectname);
-    }else{
-      _vec.removeAllElements();
-      _vec2.removeAllElements();
-      _vec3.removeAllElements();
-      DCM.XnodeDBMetaDataSave("colList", "nonenull", _XND.m_projectname);
-      DCM.XnodeDBMetaDataSave("colnum","nonenull", _XND.m_projectname);
-      DCM.XnodeDBMetaDataSave("colType","nonenull", _XND.m_projectname);
-      DCM.XnodeDBMetaDataSave("sql","nonenull", _XND.m_projectname);
-    }
-    if(_vec2.size() > 0) DCM.XnodeDBMetaDataSave("tabList",vec2Str(_vec2), _XND.m_projectname);
-    else DCM.XnodeDBMetaDataSave("tabList", "nonenull", _XND.m_projectname);
-
     int[] treeRow = pTree.jTree1.getSelectionRows();
-    DCM.XnodeDBMetaDataSave("treeNode",int2Str(treeRow[0]), _XND.m_projectname);
-
-	_XND.SetChanged(true);
+    String error = save(DCM, _XND, _vec, _vec2, _vec3, treeRow[0]);
+    // 실패하면 창을 연 채로 영문 오류를 보입니다(SPEC-20261225-db-server-sql REQ-12).
+    if(error != null){
+      showError(error);
+      return;
+    }
     dispose();
   }
 
   public boolean SetSchema(){
-    if(_vec.size() > 0){
-      DCM.XnodeDBMetaDataSave("colList",vec2Str(_vec), _XND.m_projectname);
-      DCM.XnodeDBMetaDataSave("colnum",int2Str(_vec.size()), _XND.m_projectname);
-      DCM.XnodeDBMetaDataSave("colType",vec2Str(_vec3), _XND.m_projectname);
-      String sql = DCM.ora_realSqlGen(_vec, _vec2);
-        DCM.XnodeDBMetaDataSave("sql",sql, _XND.m_projectname);
-        DCM.MetaDataCreate(vec2Str(_vec), vec2Str(_vec3), _XND.m_index, _XND.m_projectname);
-    }else{
-      _vec.removeAllElements();
-      _vec2.removeAllElements();
-      _vec3.removeAllElements();
-      DCM.XnodeDBMetaDataSave("colList", "nonenull", _XND.m_projectname);
-      DCM.XnodeDBMetaDataSave("colnum","nonenull", _XND.m_projectname);
-      DCM.XnodeDBMetaDataSave("colType","nonenull", _XND.m_projectname);
-      DCM.XnodeDBMetaDataSave("sql","nonenull", _XND.m_projectname);
-    }
-
-    if(_vec2.size() > 0) DCM.XnodeDBMetaDataSave("tabList",vec2Str(_vec2), _XND.m_projectname);
-    else DCM.XnodeDBMetaDataSave("tabList", "nonenull", _XND.m_projectname);
-
     int[] treeRow = pTree.jTree1.getSelectionRows();
-    DCM.XnodeDBMetaDataSave("treeNode",int2Str(treeRow[0]), _XND.m_projectname);
+    String error = save(DCM, _XND, _vec, _vec2, _vec3, treeRow[0]);
+    if(error != null){
+      showError(error);
+      return false;
+    }
     return true;
+  }
+
+  // 화면 없이 테스트하는 이음새입니다. 성공하면 설정을 저장하고 노드를 "변경됨"으로 두고 null을 돌려줍니다.
+  // 메타 생성이 실패하면 아무것도 저장하지 않고 영문 오류를 돌려줍니다(SPEC-20261225-db-server-sql REQ-12).
+  static String save(DBExt_Client_Module dcm, XMXNodeDB node, Vector cols, Vector tabs, Vector types, int treeRow){
+    String project = node.m_projectname;
+    if(cols.size() > 0){
+      try{
+        dcm.MetaDataCreate(vec2Str(cols), vec2Str(tabs), vec2Str(types), node.m_index, project);
+      }catch(XNodeDBException e){
+        return "Could not save the settings. " + e.message;
+      }
+      dcm.XnodeDBMetaDataSave("colList",vec2Str(cols), project);
+      dcm.XnodeDBMetaDataSave("colnum",String.valueOf(cols.size()), project);
+      dcm.XnodeDBMetaDataSave("colType",vec2Str(types), project);
+    }else{
+      dcm.XnodeDBMetaDataSave("colList", "nonenull", project);
+      dcm.XnodeDBMetaDataSave("colnum","nonenull", project);
+      dcm.XnodeDBMetaDataSave("colType","nonenull", project);
+    }
+    if(cols.size() > 0 && tabs.size() > 0) dcm.XnodeDBMetaDataSave("tabList",vec2Str(tabs), project);
+    else dcm.XnodeDBMetaDataSave("tabList", "nonenull", project);
+
+    dcm.XnodeDBMetaDataSave("treeNode",String.valueOf(treeRow), project);
+    node.SetChanged(true);
+    return null;
+  }
+
+  private void showError(String message){
+    JOptionPane.showMessageDialog(this, message, "DB Extract", JOptionPane.ERROR_MESSAGE);
   }
 
   public String int2Str(int i){
@@ -411,11 +401,6 @@ public class XMDialogXNodeDB extends JDialog {
     return i.intValue();
   }
 
-  // 골격(SPEC-20261225-db-server-sql Plan 2)
-  static String save(DBExt_Client_Module dcm, XMXNodeDB node, Vector cols, Vector tabs, Vector types, int treeRow){
-    return null;
-  }
-
   private Vector str2Vec(String input[]){
     Vector v = new Vector(3,2);
     int size = input.length;
@@ -423,7 +408,7 @@ public class XMDialogXNodeDB extends JDialog {
     return v;
   }
 
-  private String[] vec2Str(Vector input)    {
+  private static String[] vec2Str(Vector input)    {
     int size = input.size();
     String s[] = new String[size];
     for (int i=0; i<size; i++) s[i] = (String)input.elementAt(i);
@@ -448,6 +433,10 @@ public class XMDialogXNodeDB extends JDialog {
     test = null;
     tabName = tab_name;
     test = DCM.getColumnAll(tabName);
+    if(test == null){
+      showError("Could not read the column list of the table.");
+      return;
+    }
     String val = "";
     int k = test.length;
     Object[][] str2Arr = new Object[k][5];
@@ -467,6 +456,10 @@ public class XMDialogXNodeDB extends JDialog {
     rowSet = 1;
     tableFirstPreview();
     String a[] = DCM.getFKTable(tabName);
+    if(a == null){
+      showError("Could not read the related tables.");
+      a = new String[0];
+    }
     pTree.jList1.setListData(a);
   }
 
@@ -493,11 +486,8 @@ public class XMDialogXNodeDB extends JDialog {
     rowNum = int2Str(rowSet+20);
     Object[][] obj = DCM.sqlGenView(rowNum ,tabName, rowSet);
     String strObj = (String)obj[0][0];
-    if(strObj.compareTo("none") == 0) {
-      String a[] = {"data"};
-      tb.setHeaderList(a,obj);
-      pt.jTable1.tableChanged(new TableModelEvent(tb));
-      pt.jTable1.setModel(tb);
+    if(strObj.compareTo("none") == 0 || tabList == null) {
+      showError("Could not read the table data.");
     }else if(strObj.compareTo("NONE") != 0) {
       tb.setHeaderList(tabList,obj);
       pt.jTable1.tableChanged(new TableModelEvent(tb));
@@ -516,7 +506,7 @@ public class XMDialogXNodeDB extends JDialog {
     tb2 = new TableModel();
     String rowNum = "";
     rowNum = int2Str(rowSet2+20);
-    Object[][] obj = DCM.sqlGenPreview(colList, tabList, m_sql, rowSet2);
+    Object[][] obj = DCM.sqlGenPreview(colList, tabList, rowSet2);
     String strObj = (String)obj[0][0];
     if(strObj.compareTo("none") == 0){
       String a[] = {"data"};
@@ -534,6 +524,10 @@ public class XMDialogXNodeDB extends JDialog {
     tb = new TableModel();
     String[] tabList = DCM.getColumnList(tabName);
     Object[][] obj = DCM.sqlQuery(tabName);
+    if(obj == null || tabList == null){
+      showError("Could not read the table data.");
+      return;
+    }
 
     String strObj = (String)obj[0][0];
     if(strObj.compareTo("none") == 0){
@@ -572,10 +566,6 @@ public class XMDialogXNodeDB extends JDialog {
       }
     }
     jList1.setListData(_vec);
-
-    if(_vec.size() > 0) {
-      m_sql = DCM.sqlGen(_vec, _vec2);
-    }
   }
 
   private void equalStrRemove(String val){
@@ -669,7 +659,15 @@ public class XMDialogXNodeDB extends JDialog {
   void jPanel_sqlMaker_ancestorAdded(AncestorEvent e) {
     Cursor oldCursor = getCursor();
     setCursor(new Cursor(Cursor.WAIT_CURSOR));
-    jTextArea1.setText(m_sql);
+    jTextArea1.setText("");
+    if(_vec.size() > 0){
+      try{
+        jTextArea1.setText(DCM.getSql(_vec, _vec2));
+      }catch(XNodeDBException xe){
+        jTextArea1.setText(xe.message);
+        showError(xe.message);
+      }
+    }
     jSplitPane4.setDividerLocation(jSplitPane4.getWidth());
     setCursor(oldCursor);
   }
@@ -682,6 +680,7 @@ public class XMDialogXNodeDB extends JDialog {
     try{
       tableDynamicPreview2();
     } catch(XNodeDBException xe){
+      showError(xe.message);
     }
   }
 
@@ -690,6 +689,7 @@ public class XMDialogXNodeDB extends JDialog {
     try{
       tableDynamicPreview2() ;
     }catch(XNodeDBException xe){
+      showError(xe.message);
     }
   }
 
@@ -708,7 +708,8 @@ public class XMDialogXNodeDB extends JDialog {
       jSplitPane3.setDividerLocation(jSplitPane3.getWidth());
     }catch(XNodeDBException xe){
       jSplitPane3.setDividerLocation(300);
-      jTextArea2.setText(xe.message);
+      jTextArea3.setText(xe.message);
+      showError(xe.message);
     }
     setCursor(oldCursor);
   }

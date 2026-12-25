@@ -15,8 +15,7 @@ public class CXMSQLManager {
   public Vector getFKColumn(String tableName, String conName) {return _V ;}
   public Vector getFKRKColumn(String tableName, String conName) {return _V ;}
   public String getPKColumns(){return null;}    // ? 1개: 테이블 이름
-  public String getExeSql(String[] col_list, String[] tab_list, String sql){return null;}    // ? 2개: 시작·끝 행 번호
+  String getForeignKeyColumns(){return null;}    // ? 1개: 테이블 이름
+  String getPagedSql(String[] names, String sql){return null;}    // ? 2개: 시작·끝 행 번호
   public String getColumnName(String tableName){return null;}
-  public String getSqlQuery(String query){return null;}
-  public String getRowCount(String query){return null;}
 }

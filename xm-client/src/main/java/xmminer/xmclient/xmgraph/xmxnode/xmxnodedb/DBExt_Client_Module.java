@@ -11,7 +11,6 @@ import java.awt.*;
 import java.awt.Dimension;
 import java.awt.Toolkit;
 import java.util.Vector;
-import java.util.Enumeration;
 
 public class DBExt_Client_Module {
 
@@ -20,7 +19,6 @@ public class DBExt_Client_Module {
   XMDialogXNodeDB _DD;
   JFrame _Frame;
   p_Tree pt;
-  Enumeration _vEum;
   boolean bb = false;
   //end of member variables declaration
 
@@ -49,61 +47,18 @@ public class DBExt_Client_Module {
     return pt;
   }
 
-  // sql문을 생성한다...
-  public String sqlGen(Vector a, Vector b){
-    try {
-      StringWriter sw = new StringWriter();
-      PrintWriter pw = new PrintWriter(sw);
-      pw.print("SELECT ");
-      _vEum = a.elements();
-      String val = "";
-      int indexCount = a.size();
-      int indexCnt = b.size();
-      int i = 1;
-
-      while(_vEum.hasMoreElements()){
-        val = (String)_vEum.nextElement();
-        pw.print("      ");
-        if(indexCount == i) pw.println(val);
-        else pw.println(val+",");
-        i++;
-      }
-
-      pw.print(" FROM ");
-      _vEum = b.elements();
-      String value = "";
-      String forign2 = "";
-      String[] forignList = null;
-      i = 1;
-
-      while(_vEum.hasMoreElements()){
-        value = (String)_vEum.nextElement();
-        forignList = _BND.getFKTable(value);
-        pw.print("      ");
-        if(indexCnt == i)    pw.println(value);
-        else pw.println(value+",");
-        if(forignList[0].compareTo("none") != 0){
-          for(int num = 0; num < forignList.length;num++){
-            String values = forignList[num].substring(0,forignList[num].indexOf("."));
-            if(b.contains(values)){
-              if(num == forignList.length - 1){
-                forign2 = forign2 + forignList[num]+" and "+"\n";
-              }else forign2 = forign2 + forignList[num]+" and "+"\n";
-            }
-          }
-        }else forign2 = forign2  + "";
-
-        i++;
-      }
-
-      if(forign2.compareTo("") != 0)  pw.print("where "+forign2.substring(0, forign2.length() - 5));
-      return sw.toString();
-    }catch(Exception e){
-      return "error";
-    }
+/*------------------------ / Server Module 호출하는 Function 모음 / ------------------------*/
+  // SQL은 서버가 열·테이블 목록에서 만듭니다(SPEC-20261225-db-server-sql REQ-1).
+  public String getSql(Vector columns, Vector tables) throws XNodeDBException{
+    return _BND.getSql(toArray(columns), toArray(tables));
   }
 
-/*------------------------ / Server Module 호출하는 Function 모음 / ------------------------*/
+  private static String[] toArray(Vector values){
+    String[] s = new String[values.size()];
+    for (int i=0; i<s.length; i++) s[i] = (String)values.elementAt(i);
+    return s;
+  }
+
   public String[] getColumnAll(String tab_name){
     return _BND.getColumnAll(tab_name);
   }
@@ -121,13 +76,13 @@ public class DBExt_Client_Module {
     return _BND.sqlGenView(rowNum, tabName, rowSet);
   }
 
-  //설정되어 있는 sql을 로우 단위로 부분 select 할때 쓰는 펑션
-  public Object[][] sqlGenPreview(String[] colList, String[] tabList, String sql, int rowSet) throws XNodeDBException{
-    return _BND.sqlGenPreview(colList, tabList, sql, rowSet);
+  //선택한 열·테이블의 결과를 로우 단위로 부분 select 할때 쓰는 펑션
+  public Object[][] sqlGenPreview(String[] colList, String[] tabList, int rowSet) throws XNodeDBException{
+    return _BND.sqlGenPreview(colList, tabList, rowSet);
   }
 
-  public String[][] sqlQuery(String sql){
-    return _BND.sqlQuery(sql);
+  public String[][] sqlQuery(String tabName){
+    return _BND.sqlQuery(tabName);
   }
 
 /*  public void sqlGenExe(String[] colList, String[] tabList, String sql, int index){
@@ -145,69 +100,6 @@ public class DBExt_Client_Module {
 
   public String[] getTableNames(){
     return _BND.getTableNames();
-  }
-
-  public String  ora_realSqlGen(Vector a, Vector b){
-    try {
-      StringWriter sw = new StringWriter();
-      PrintWriter pw = new PrintWriter(sw);
-      pw.print("SELECT ");
-      _vEum = a.elements();
-      String val = "";
-      String data_length = "";
-
-      int indexCount = a.size();
-      int indexCnt = b.size();
-      int i = 1;
-
-      while(_vEum.hasMoreElements()){
-        val = (String)_vEum.nextElement();
-//        val = val+" ||';'|| "; //이창호 삭제
-//        if(indexCount == i) pw.print(val.substring(0,val.length() - 9)); //이창호 수정
-        if(indexCount == i) pw.print(val);
-//        else if ((i% 30) == 0) pw.print(val+","); //이창호 삭제
-//        else pw.print(val+"+"); //이창호 수정
-        else pw.print(val+",");
-        i++;
-      }
-
-      pw.print(" FROM ");
-      _vEum = b.elements();
-      String value = "";
-      String forign = "";
-      String forign2 = "";
-      String[] forignList = null;
-      i = 1;
-
-      while(_vEum.hasMoreElements()) {
-        value = (String)_vEum.nextElement();
-        forignList = _BND.getFKTable(value);
-        pw.print('\t');
-        if(indexCnt == i) pw.print(value+" ");
-        else pw.print(value+",");
-        if(forignList[0].compareTo("none") != 0){
-          for(int num = 0; num < forignList.length;num++){
-            String values = forignList[num].substring(0,forignList[num].indexOf("."));
-            if(b.contains(values)) {
-              if(num == forignList.length - 1){
-                forign2 = forign2 + forignList[num]+" and "+" ";
-              }else forign2 = forign2 + forignList[num]+" and "+" ";
-            }
-          }
-        }else forign2 = "";
-
-        i++;
-      }
-
-      if(forign2.compareTo("") != 0) pw.print("where "+forign2.substring(0, forign2.length() - 5) );
-      return sw.toString();
-    }catch(Exception e){ return "error";}
-  }
-
-  public String[] ColumnOnlyOneSQLQuery(String tab, String col){
-    String query;
-    query = "Select Distinct "+ col+" from "+tab;
-    return this._BND.ColumnOnlyOnesqlQuery(query);
   }
 
   public boolean check(){
@@ -237,7 +129,8 @@ public class DBExt_Client_Module {
     return _BND.getProfiles(key, projectname);
   }
 
-  public boolean MetaDataCreate(String[] colList, String[] typeList, int index, String projectname){
-    return _BND.MetaDataCreate(colList, typeList, index, projectname);
+  public void MetaDataCreate(String[] colList, String[] tabList, String[] typeList, int index, String projectname)
+      throws XNodeDBException{
+    _BND.MetaDataCreate(colList, tabList, typeList, index, projectname);
   }
 }
