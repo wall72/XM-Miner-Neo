@@ -500,6 +500,8 @@ public class XMDialogXNodeDB extends JDialog {
     String[] colList = null;
     String[] tabList = null;
 
+    // 실패하거나 0행이면 지난 결과가 현재 결과처럼 남지 않게 먼저 비웁니다(SPEC-20261225-db-server-sql REQ-12).
+    clearPreview();
     if(_vec.size() > 0) {
       colList = vec2Str(_vec);
       tabList = vec2Str(_vec2);
@@ -519,6 +521,10 @@ public class XMDialogXNodeDB extends JDialog {
       pt_2.jTable1.tableChanged(new TableModelEvent(tb2));
       pt_2.jTable1.setModel(tb2);
     }
+  }
+
+  private void clearPreview(){
+    pt_2.jTable1.setModel(new DefaultTableModel());
   }
 
   private void tableFirstPreview(){
@@ -642,6 +648,9 @@ public class XMDialogXNodeDB extends JDialog {
     _vec3.removeAllElements();
     _vec2.removeAllElements();
     jList1.setListData(_vec2);
+    clearPreview();
+    jTextArea1.setText("");
+    jTextArea3.setText("");
   }
 
   void jButton5_actionPerformed(ActionEvent e){

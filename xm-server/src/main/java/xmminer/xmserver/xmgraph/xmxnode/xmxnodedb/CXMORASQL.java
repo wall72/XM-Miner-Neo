@@ -48,6 +48,8 @@ public class CXMORASQL extends CXMSQLManager{
     "FROM USER_CONSTRAINTS C, USER_CONS_COLUMNS A, USER_CONS_COLUMNS B "+
     "WHERE C.CONSTRAINT_TYPE = 'R' AND A.TABLE_NAME = ? "+
     "AND A.CONSTRAINT_NAME = C.CONSTRAINT_NAME "+
+    // 제약 이름은 스키마 안에서만 고유합니다. 다른 스키마를 가리키는 FK가 같은 이름의 제약에 붙지 않게 합니다.
+    "AND B.OWNER = C.R_OWNER "+
     "AND B.CONSTRAINT_NAME = C.R_CONSTRAINT_NAME "+
     "AND A.POSITION = B.POSITION "+
     "ORDER BY C.CONSTRAINT_NAME, A.POSITION";
