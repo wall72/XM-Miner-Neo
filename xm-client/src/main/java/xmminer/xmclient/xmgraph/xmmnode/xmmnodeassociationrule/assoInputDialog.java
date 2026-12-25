@@ -245,22 +245,24 @@ public class assoInputDialog extends JDialog {
     jPanel15.setPreferredSize(new Dimension(45, 80));
     jPanel16.setPreferredSize(new Dimension(160, 80));
 
-    jButton3.setPreferredSize(new Dimension(59, 29));
+    jButton3.setPreferredSize(new Dimension(64, 29));
+    jButton3.setMargin(new Insets(2, 2, 2, 2));
     jButton3.setText("All");
     jButton3.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton3_actionPerformed(e);
       }
     });
-    jButton4.setPreferredSize(new Dimension(59, 29));
-    jButton4.setMargin(new Insets(2, 10, 2, 10));
+    jButton4.setPreferredSize(new Dimension(64, 29));
+    jButton4.setMargin(new Insets(2, 2, 2, 2));
     jButton4.setText("None");
     jButton4.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton4_actionPerformed(e);
       }
     });
-    jButton5.setMargin(new Insets(2, 10, 2, 10));
+    jButton5.setPreferredSize(new Dimension(64, 29));
+    jButton5.setMargin(new Insets(2, 2, 2, 2));
     jButton5.setText("Invert");
     jButton5.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
