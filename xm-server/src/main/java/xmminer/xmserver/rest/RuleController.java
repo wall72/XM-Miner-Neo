@@ -161,6 +161,7 @@ abstract class RuleController<H extends LegacyHandles.Rule> {
         }
         boolean success = false;
         try {
+            deleteLeftovers(project, model);
             x.pbMin();
             x.pbMax();
             x.runLegacy();
@@ -181,6 +182,18 @@ abstract class RuleController<H extends LegacyHandles.Rule> {
         String par = kind.parameterFile(model);
         if (Files.isRegularFile(metaFile(project, par))) {
             x.setProfile(project, par, RULE, "false");
+        }
+    }
+
+    // 지우지 못하면 던집니다. Run을 부르지 않고 FAILED가 됩니다. 링크는 링크 자체만 지웁니다.
+    private void deleteLeftovers(String project, String model) {
+        ProjectNamePolicy.check(project, model);
+        for (String name : kind.leftovers(model)) {
+            try {
+                Files.deleteIfExists(ProjectNamePolicy.userRoot().resolve(project).resolve(name));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
         }
     }
 

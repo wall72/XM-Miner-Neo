@@ -53,6 +53,13 @@ final class RulePolicy {
         String transTable(String model) {
             return model + infix + "_trans";
         }
+
+        // 레거시가 자르지 않고 덮어써 지난 실행의 나머지가 남는 파일입니다. _nctrans.txt는 레거시가 통째로 다시 읽고,
+        // _maxLS.txt는 읽는 코드가 없습니다.
+        // @cc:careful 레거시 순차(SeqPattern)가 실행 사이에 남기는 파일이 늘면 여기에 더합니다.
+        List<String> leftovers(String model) {
+            return this == SEQUENCE ? List.of(model + "_nctrans.txt", model + "_maxLS.txt") : List.of();
+        }
     }
 
     private RulePolicy() {
