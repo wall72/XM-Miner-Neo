@@ -106,4 +106,20 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 
 ## Result
 
-(실행 뒤 기록)
+- 구현 head `473bc01`(base `bed63e2`). 커밋: 서버 레드 4ba9efb, `xnodedb` 차단 29f91ed, 서버 5ac0af8, 클라이언트 레드 beee78f, 클라이언트 전환 d399c50, 문구 고정 473bc01.
+- 레드 증거: 4ba9efb에서 서버 39개 중 39개, beee78f에서 클라이언트 36개 중 34개 실패(감사 재현). 구현 변이는 모두 테스트가 잡았고, 접속 확인 가드 변이는 473bc01의 문구 검사를 더한 뒤 잡음.
+- 검사: 473bc01에서 감사의 `build --rerun-tasks` exit 0(테스트 786개, 실패·건너뜀 0). AC-1 grep 일치 없음, AC-9 금지 경로 diff 0·직렬화 grep 일치 없음·`moai trailer-check` ok. `moai check affected`는 선언된 검사가 없어 `not_run`이고 전체 빌드로 확인함.
+- 감사: bdee3ae..473bc01 차단 없음(비차단 N1~N7, 주요 항목은 상위 Plan 18).
+- REQ-6의 한계: `xm-core`의 메타 읽기·쓰기는 I/O 오류의 원문(파일 경로)을 표준 출력에 씁니다(읽기 전용 범위).
+- AC-8은 단일 테이블·첫 페이지 범위에서 확인함.
+- AC-10 화면 확인: 안내한 1~6에 대한 사용자 답 "1~6번 all pass". 접속 성공 뒤의 화면과 실제 Oracle 19c는 확인하지 못함.
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
+- AC-9: met
+- AC-10: met
