@@ -16,8 +16,13 @@ import java.io.*;
 import xmminer.xmlib.*;
 import xmminer.xmclient.xmgraph.*;
 import java.util.ResourceBundle;
+import java.util.function.BiConsumer;
 
 public class XMMinerFrame extends JFrame{
+  // @cc:careful 노드의 대화상자 필드가 기본 직렬화 대상이라 저장본에 화면 객체가 섞일 수 있습니다. 112c609가 계산하던
+  // 값으로 고정합니다(SPEC-20261225-rest-cutover REQ-7).
+  private static final long serialVersionUID = -3291480481749689583L;
+
   static ResourceBundle res;
   Image imageMain;
   // Menu
@@ -1246,27 +1251,50 @@ public class XMMinerFrame extends JFrame{
     if (m_fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION
         && (file = m_fileChooser.getSelectedFile()) != null)
     {
-      if (file.exists())
+      XMGraph opened = openProject(m_graph, file, this::showOpenFailure);
+      if (opened != m_graph)
       {
-        try
-        {
-          FileInputStream fin = new FileInputStream(file);
-          ObjectInputStream objin = new ObjectInputStream(fin);
-          m_graph = (XMGraph)objin.readObject();
-        }
-        catch (Exception ioe)
-        {
-          ioe.printStackTrace(System.err);
-          System.out.println(res.getString("XM_Error_can_t_open") + file);
-        }
+        m_graph = opened;
+        setTitle("XM-Miner: " + file);
+        InvalidateAll();
       }
-      else
+    }
+  }
+
+  // 파일을 읽은 그래프(없는 파일이면 새 그래프)에 저장 경로를 담아 돌려줍니다. 읽기에 실패하면 current를 손대지 않고
+  // 그대로 돌려줍니다. 그래야 뒤이은 Save가 열지 못한 파일을 덮어쓰지 않습니다(SPEC-20261225-rest-cutover REQ-8).
+  static XMGraph openProject(XMGraph current, File file, BiConsumer<File, Exception> onFailure)
+  {
+    XMGraph graph;
+    if (file.exists())
+    {
+      try (FileInputStream fin = new FileInputStream(file);
+           ObjectInputStream objin = new ObjectInputStream(fin))
       {
-        m_graph = new XMGraph();
+        graph = (XMGraph)objin.readObject();
       }
-      m_graph.m_file = file;
-      setTitle("XM-Miner: " + file);
-      InvalidateAll();
+      catch (Exception e)
+      {
+        onFailure.accept(file, e);
+        return current;
+      }
+    }
+    else
+    {
+      graph = new XMGraph();
+    }
+    graph.m_file = file;
+    return graph;
+  }
+
+  private void showOpenFailure(File file, Exception cause)
+  {
+    cause.printStackTrace(System.err);
+    System.out.println(res.getString("XM_Error_can_t_open") + file);
+    if (!GraphicsEnvironment.isHeadless())
+    {
+      JOptionPane.showMessageDialog(this, res.getString("XM_Error_can_t_open") + file,
+                                    "XM-Miner", JOptionPane.ERROR_MESSAGE);
     }
   }
 

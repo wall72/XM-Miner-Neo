@@ -2,6 +2,8 @@ package xmminer.xmclient.rest;
 
 import java.awt.GraphicsEnvironment;
 import java.time.Duration;
+import java.util.ServiceConfigurationError;
+import java.util.ServiceLoader;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
@@ -9,7 +11,7 @@ import java.util.function.Supplier;
 import javax.swing.JOptionPane;
 
 import xmminer.xmapi.ErrorCodes;
-import xmminer.xmserver.rest.XmServer;
+import xmminer.xmapi.LocalServer;
 
 // 앱 시작 때 내장 서버를 띄우고 세션 하나를 엽니다(SPEC-20261223-rest-table-vnode REQ-1, REQ-2, D-7, D-9).
 // 토큰은 메모리로만 넘기고 출력하지 않습니다. 실패하면 토큰·예외 원문 없이 고정 영문 메시지만 보입니다.
@@ -26,7 +28,26 @@ public final class XmRemote {
     record Backend(Supplier<String> newToken, Function<String, String> start, Runnable stop) {
 
         static Backend embedded() {
-            return new Backend(XmServer::newToken, XmServer::start, XmServer::stop);
+            return embedded(XmRemote.class.getClassLoader());
+        }
+
+        // @cc:careful 구현 조회는 각 함수 안에서 합니다. 그래야 못 찾거나 못 만든 실패가 connect의 catch로 가서
+        // 안내와 종료 코드 1이 됩니다(SPEC-20261225-rest-cutover REQ-4).
+        static Backend embedded(ClassLoader loader) {
+            Supplier<LocalServer> server = new Supplier<>() {
+                private LocalServer found;
+
+                @Override
+                public LocalServer get() {
+                    if (found == null) {
+                        found = ServiceLoader.load(LocalServer.class, loader).findFirst()
+                                .orElseThrow(() -> new IllegalStateException("no local server"));
+                    }
+                    return found;
+                }
+            };
+            return new Backend(() -> server.get().newToken(), token -> server.get().start(token),
+                    () -> server.get().stop());
         }
     }
 
@@ -90,7 +111,7 @@ public final class XmRemote {
                 hookAdded = true;
             }
             return true;
-        } catch (RuntimeException | LinkageError e) {
+        } catch (RuntimeException | LinkageError | ServiceConfigurationError e) {
             // 원인에는 토큰이나 설정 값이 실릴 수 있어 쓰지 않습니다(REQ-2).
             if (client != null) {
                 client.close();
