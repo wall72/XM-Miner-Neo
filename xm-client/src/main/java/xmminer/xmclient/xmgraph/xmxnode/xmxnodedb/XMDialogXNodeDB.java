@@ -341,8 +341,7 @@ public class XMDialogXNodeDB extends JDialog {
   void button_ok_actionPerformed(ActionEvent e){
     System.out.println("#[TRACE MSG: XMXNodeDB] Saving Meta files...");
 
-    int[] treeRow = pTree.jTree1.getSelectionRows();
-    String error = save(DCM, _XND, _vec, _vec2, _vec3, treeRow[0]);
+    String error = save(DCM, _XND, _vec, _vec2, _vec3, selectedTreeRow());
     // 실패하면 창을 연 채로 영문 오류를 보입니다(SPEC-20261225-db-server-sql REQ-12).
     if(error != null){
       showError(error);
@@ -351,9 +350,14 @@ public class XMDialogXNodeDB extends JDialog {
     dispose();
   }
 
+  // 테이블 목록을 못 읽은 창은 고른 줄이 없습니다.
+  private int selectedTreeRow(){
+    int[] rows = pTree.jTree1.getSelectionRows();
+    return rows == null ? 2 : rows[0];
+  }
+
   public boolean SetSchema(){
-    int[] treeRow = pTree.jTree1.getSelectionRows();
-    String error = save(DCM, _XND, _vec, _vec2, _vec3, treeRow[0]);
+    String error = save(DCM, _XND, _vec, _vec2, _vec3, selectedTreeRow());
     if(error != null){
       showError(error);
       return false;

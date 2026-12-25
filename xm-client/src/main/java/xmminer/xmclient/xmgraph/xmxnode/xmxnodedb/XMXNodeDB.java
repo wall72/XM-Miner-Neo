@@ -164,24 +164,33 @@ public class XMXNodeDB extends XMXNode implements Serializable{
   }
 
 
+  // 진행 조회나 중지 요청이 실패해 이번 실행의 결과를 확인할 수 없습니다(SPEC-20261225-rest-db-node REQ-12).
+  private transient volatile boolean m_runUnconfirmed;
+  private static final String UNCONFIRMED = "DB Extract failed: The run status could not be confirmed.";
+
   // 진행 창은 실행 스레드가 살아 있는 동안 남습니다. 최대값(행 수)은 실행 스레드가 센 뒤에 알 수 있습니다.
   private void followProgress(Thread worker, XNodeDBDialogPrgBar dialog){
     int prevx = 0;
     int gap = 100;
     dialog.jProgressBar1.setMinimum(m_pbMin);
-    while(worker.isAlive()){
-      m_pbMax = m_sXNodeDB.GetPBMax();
-      int x = m_sXNodeDB.GetPBValue();
-      dialog.jProgressBar1.setMaximum(m_pbMax);
-      dialog.jProgressBar1.setValue(x);
-      dialog.jLabel2.setText("("+x+"/"+m_pbMax+")");
+    try{
+      while(worker.isAlive() && !m_runUnconfirmed){
+        m_pbMax = m_sXNodeDB.GetPBMax();
+        int x = m_sXNodeDB.GetPBValue();
+        dialog.jProgressBar1.setMaximum(m_pbMax);
+        dialog.jProgressBar1.setValue(x);
+        dialog.jLabel2.setText("("+x+"/"+m_pbMax+")");
 
-      if(x == prevx && gap < 5000) gap += 100;
-      else if (x != prevx && gap > 100) gap -= 100;
-      prevx = x;
-      try{
-        worker.join(gap);
-      }catch (InterruptedException e){}
+        if(x == prevx && gap < 5000) gap += 100;
+        else if (x != prevx && gap > 100) gap -= 100;
+        prevx = x;
+        try{
+          worker.join(gap);
+        }catch (InterruptedException e){}
+      }
+    }catch(XmApiException e){
+      m_runUnconfirmed = true;
+      StopRunning();
     }
     // 창이 뜨기 전에 실행이 끝나도 닫히도록 이벤트 스레드에서 닫습니다.
     SwingUtilities.invokeLater(dialog::dispose);
@@ -191,13 +200,18 @@ public class XMXNodeDB extends XMXNode implements Serializable{
     return (m_sXNodeDB.IsRunning());
   }
 
-  // 진행 창의 Cancel입니다.
+  // 진행 창의 Cancel입니다. 중지를 확인하지 못하면 창을 닫고 Run이 실패를 알립니다.
   void cancelRun(JDialog dialog){
-    m_sXNodeDB.StopRunning();
+    StopRunning();
+    if(m_runUnconfirmed) dialog.dispose();
   }
 
   public void StopRunning(){
-    m_sXNodeDB.StopRunning();
+    try{
+      m_sXNodeDB.StopRunning();
+    }catch(XmApiException e){
+      m_runUnconfirmed = true;
+    }
   }
 
   // 돌려주는 값은 이번 실행 스레드가 낸 값입니다. 설정·접속·실행 실패는 ERROR이고, 진행 창의 Cancel이나
@@ -225,8 +239,14 @@ public class XMXNodeDB extends XMXNode implements Serializable{
     }
 
     // 중지 표시는 실행 스레드를 띄우기 전에 지웁니다.
-    server.InitRunning();
-    m_pbMin = server.GetPBMin();
+    m_runUnconfirmed = false;
+    try{
+      server.InitRunning();
+      m_pbMin = server.GetPBMin();
+    }catch(XmApiException e){
+      showNotice(frame,"DB Extract failed: The run could not be started.");
+      return(XMGESTAT_RUN_ERROR);
+    }
     JDialog dialog = openProgressDialog(frame);
     m_dialog = dialog;
 
@@ -241,11 +261,22 @@ public class XMXNodeDB extends XMXNode implements Serializable{
     SetChanged(false);
 
     // 창을 닫아 실행이 끝나기 전에 돌아왔으면 중지합니다. 서버가 파일을 바꾸기 시작했으면 끝까지 기다립니다.
-    if (worker.isAlive() && server.StopRunning()) return(XMGESTAT_RUN_NORUN);
     try{
-      worker.join();
-    }catch (InterruptedException e){
-      Thread.currentThread().interrupt();
+      if (!m_runUnconfirmed && worker.isAlive() && server.StopRunning()) return(XMGESTAT_RUN_NORUN);
+    }catch(XmApiException e){
+      m_runUnconfirmed = true;
+    }
+    // 확인할 수 없는 실행은 기다리지 않습니다. 실행 스레드가 살아 있는 동안 다음 Run은 "실행 안 함"입니다.
+    if (!m_runUnconfirmed){
+      try{
+        worker.join();
+      }catch (InterruptedException e){
+        Thread.currentThread().interrupt();
+        return(XMGESTAT_RUN_ERROR);
+      }
+    }
+    if (m_runUnconfirmed){
+      showNotice(frame, UNCONFIRMED);
       return(XMGESTAT_RUN_ERROR);
     }
     if (result[0] == XMGESTAT_RUN_ERROR){

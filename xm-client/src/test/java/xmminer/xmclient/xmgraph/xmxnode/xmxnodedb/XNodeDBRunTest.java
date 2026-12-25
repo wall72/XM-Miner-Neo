@@ -54,8 +54,19 @@ class XNodeDBRunTest {
         server.start();
     }
 
+    private final List<Node> nodes = new ArrayList<>();
+
+    // 확인하지 못한 실행의 실행 스레드는 계속 상태를 묻습니다. 다음 테스트의 서버에 섞이지 않게 끝냅니다.
     @AfterEach
-    void stop() {
+    void stop() throws Exception {
+        server.slow = false;
+        for (Node node : nodes) {
+            Thread worker = node.worker();
+            if (worker != null) {
+                worker.join(20_000);
+                assertFalse(worker.isAlive(), "실행 스레드가 끝나지 않았습니다");
+            }
+        }
         FakeDbServer.stopEmbedded();
         server.close();
     }
@@ -109,6 +120,10 @@ class XNodeDBRunTest {
             m_sXNodeDB = new RemoteXNodeDB();
         }
 
+        Thread worker() {
+            return m_threadRun;
+        }
+
         @Override
         public XMGraphElement GetOutElement(int index, XMGraph graph) {
             return new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL);
@@ -150,7 +165,9 @@ class XNodeDBRunTest {
     }
 
     private Node node() {
-        return new Node(server);
+        Node node = new Node(server);
+        nodes.add(node);
+        return node;
     }
 
     private static void assertEnglishNotice(Node node) {
