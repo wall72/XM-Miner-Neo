@@ -102,3 +102,5 @@ xmminer.xmclient.xmgraph.xmdnode.xmdnodesampling.DNodeDialogPrgBar
 xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.NeuralProBar
 # 창을 화면에 띄운 채 저장하면 java.awt.Container가 함께 쓰는 객체입니다.
 java.awt.LightweightDispatcher
+# 실제 화면에서는 창 배경에 SystemColor가 붙습니다. 되읽으면 readResolve가 색 번호로 JDK의 상수를 돌려줍니다.
+java.awt.SystemColor
