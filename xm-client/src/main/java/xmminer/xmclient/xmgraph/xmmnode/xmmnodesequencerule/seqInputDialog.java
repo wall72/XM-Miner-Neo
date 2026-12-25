@@ -218,8 +218,8 @@ public class seqInputDialog extends JDialog{
     jPanel16.setPreferredSize(new Dimension(150, 160));
     jButton6.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton6.setPreferredSize(new Dimension(33, 22));
-    jButton6.setMargin(new Insets(2, 10, 2, 10));
-    jButton6.setText(">");
+    jButton6.setMargin(new Insets(2, 2, 2, 2));
+    jButton6.setText("→");
     jButton6.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton6_actionPerformed(e);
@@ -227,8 +227,8 @@ public class seqInputDialog extends JDialog{
     });
     jButton7.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton7.setPreferredSize(new Dimension(33, 22));
-    jButton7.setMargin(new Insets(2, 10, 2, 10));
-    jButton7.setText(">");
+    jButton7.setMargin(new Insets(2, 2, 2, 2));
+    jButton7.setText("→");
     jButton7.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton7_actionPerformed(e);
@@ -240,8 +240,8 @@ public class seqInputDialog extends JDialog{
     jLabel3.setText("고객 ID");
     jButton8.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton8.setPreferredSize(new Dimension(33, 22));
-    jButton8.setMargin(new Insets(2, 10, 2, 10));
-    jButton8.setText(">");
+    jButton8.setMargin(new Insets(2, 2, 2, 2));
+    jButton8.setText("→");
     jButton8.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton8_actionPerformed(e);

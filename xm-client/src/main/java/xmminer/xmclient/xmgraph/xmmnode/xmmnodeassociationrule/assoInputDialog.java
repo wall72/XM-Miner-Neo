@@ -268,16 +268,16 @@ public class assoInputDialog extends JDialog {
       }
     });
     jButton6.setPreferredSize(new Dimension(33, 22));
-    jButton6.setMargin(new Insets(2, 10, 2, 10));
-    jButton6.setText(">");
+    jButton6.setMargin(new Insets(2, 2, 2, 2));
+    jButton6.setText("→");
     jButton6.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton6_actionPerformed(e);
       }
     });
     jButton7.setPreferredSize(new Dimension(33, 22));
-    jButton7.setMargin(new Insets(2, 10, 2, 10));
-    jButton7.setText(">");
+    jButton7.setMargin(new Insets(2, 2, 2, 2));
+    jButton7.setText("→");
     jButton7.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton7_actionPerformed(e);
