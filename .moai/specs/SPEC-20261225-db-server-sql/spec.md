@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261225-db-server-sql
 title: "C11c: DB X노드의 SQL을 서버가 생성"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-25
 approval: {by: user, at: 2026-12-25, basis: "승인 (Recommended)", digest: "sha256:5c9ef90b4454512d9d2e278e108c1f37a680b4b6ed0371b98b64db5dcc8e37de"}
