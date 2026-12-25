@@ -88,8 +88,8 @@ class RemoteXNodeDBEquivalenceTest {
             assertArrayEquals(login, loginFields(home, "prjA"));
             String[] sealed = loginFields(home, "prjB");
             assertEquals(5, sealed.length);
-            assertArrayEquals(java.util.Arrays.copyOf(login, 3), java.util.Arrays.copyOf(sealed, 3));
-            assertEquals("aesgcm1", sealed[4]);
+            assertEquals("aesgcm1", sealed[0]);
+            assertArrayEquals(java.util.Arrays.copyOf(login, 3), java.util.Arrays.copyOfRange(sealed, 1, 4));
             assertArrayEquals(COLUMNS, proxy.settings("prjB").columns());
             assertArrayEquals(read(home, "prjA", "meta/arc3.meta"), read(home, "prjB", "meta/arc3.meta"));
 

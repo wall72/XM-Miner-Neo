@@ -24,7 +24,7 @@ import xmminer.xmclient.rest.RemoteXNodeDB;
 
 // SPEC-20261223-oracle19c-only AC-4, SPEC-20261225-rest-db-node AC-3 (REQ-4, REQ-5)
 // 로그인 대화상자의 접속 동작: 실패하면 자격 증명과 URL이 없는 영문 메시지를 돌려주고 Login_info를 저장하지 않으며,
-// 성공하면 [Login_info] 한 줄을 드라이버^URL^ID^암호문^버전 5칸으로 저장하는지 봅니다(저장은 내장 서버가 합니다).
+// 성공하면 [Login_info] 한 줄을 버전^드라이버^URL^ID^암호문 5칸으로 저장하는지 봅니다(저장은 내장 서버가 합니다).
 // 실제 DB에는 접속하지 않습니다.
 class DBLoginActionTest {
 
@@ -133,10 +133,9 @@ class DBLoginActionTest {
         List<String> lines = metaLines("Login_info");
         assertEquals(1, lines.size(), lines.size() + " lines");
         String[] fields = lines.get(0).substring("[Login_info]".length()).split("\\^", -1);
-        // 비밀번호 칸은 암호문이고 끝에 버전 표시가 붙습니다(SPEC-20261225-db-password-crypto REQ-1).
+        // 버전 표시가 첫 칸이고 비밀번호 칸은 암호문입니다(SPEC-20261225-db-password-crypto REQ-1).
         assertEquals(5, fields.length);
-        assertEquals(List.of(DRIVER, URL, ID), List.of(fields[0], fields[1], fields[2]));
-        assertEquals("aesgcm1", fields[4]);
+        assertEquals(List.of("aesgcm1", DRIVER, URL, ID), List.of(fields[0], fields[1], fields[2], fields[3]));
         assertFalse(lines.get(0).contains(PW), "the password is stored in plain text");
     }
 

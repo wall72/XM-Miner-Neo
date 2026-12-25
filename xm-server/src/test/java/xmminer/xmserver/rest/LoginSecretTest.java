@@ -106,6 +106,81 @@ class LoginSecretTest {
         assertArrayEquals(first, Files.readAllBytes(key));
     }
 
+    // 키 자리에는 다 쓴 파일만 놓입니다. 쓰는 도중에 프로세스가 죽어도 0바이트나 부분 키가 남지 않습니다.
+    @Test
+    void theKeyAppearsOnlyWhenItIsComplete() throws IOException {
+        List<Boolean> visibleWhileWriting = new ArrayList<>();
+        LoginSecret.createKey(key, (target, bytes) -> {
+            Files.write(target, java.util.Arrays.copyOf(bytes, 5));
+            visibleWhileWriting.add(Files.exists(key));
+            Files.write(target, bytes);
+        });
+        assertEquals(List.of(false), visibleWhileWriting);
+        assertEquals(32, Files.size(key));
+        assertOnlyTheKey();
+        if (posix()) {
+            assertEquals("rw-------", mode(key));
+        }
+    }
+
+    private void assertOnlyTheKey() throws IOException {
+        try (java.util.stream.Stream<Path> files = Files.list(key.getParent())) {
+            assertEquals(List.of(key), files.toList());
+        }
+    }
+
+    @Test
+    void aFailedWriteLeavesNoFile() throws IOException {
+        assertThrows(IllegalStateException.class, () -> LoginSecret.createKey(key, (target, bytes) -> {
+            Files.write(target, java.util.Arrays.copyOf(bytes, 5));
+            throw new IOException("disk full");
+        }));
+        try (java.util.stream.Stream<Path> files = Files.list(key.getParent())) {
+            assertEquals(List.of(), files.toList());
+        }
+    }
+
+    // 쓰는 사이에 다른 프로세스가 키를 놓았으면 그 키를 덮어쓰지 않습니다.
+    @Test
+    void aKeyPlacedWhileWritingIsNotOverwritten() throws IOException {
+        byte[] other = new byte[32];
+        java.util.Arrays.fill(other, (byte) 'O');
+        LoginSecret.createKey(key, (target, bytes) -> {
+            Files.write(target, bytes);
+            if (!target.equals(key)) {
+                Files.write(key, other);
+            }
+        });
+        assertArrayEquals(other, Files.readAllBytes(key));
+        assertOnlyTheKey();
+    }
+
+    private static void chmod(Path path, String permissions) throws IOException {
+        Files.setPosixFilePermissions(path, PosixFilePermissions.fromString(permissions));
+    }
+
+    // 이미 있는 키와 폴더의 느슨한 권한은 읽을 때 좁힙니다. 저장과 접속 두 길 모두입니다.
+    @Test
+    void loosePermissionsAreNarrowed() throws IOException {
+        assumeTrue(posix());
+        String sealed = LoginSecret.encrypt(PW, "a");
+        for (boolean reading : new boolean[] {false, true}) {
+            chmod(key, "rw-r--r--");
+            chmod(key.getParent(), "rwxr-xr-x");
+            if (reading) {
+                assertEquals(PW, LoginSecret.decrypt(sealed, "a"));
+            } else {
+                LoginSecret.encrypt(PW, "a");
+            }
+            assertEquals("rw-------", mode(key), "reading " + reading);
+            assertEquals("rwx------", mode(key.getParent()), "reading " + reading);
+        }
+        // 소유자 권한은 넓히지 않습니다.
+        chmod(key, "r--r-----");
+        LoginSecret.decrypt(sealed, "a");
+        assertEquals("r--------", mode(key));
+    }
+
     @Test
     void twoKeysAreNotTheSame() throws IOException {
         LoginSecret.createKey(key);

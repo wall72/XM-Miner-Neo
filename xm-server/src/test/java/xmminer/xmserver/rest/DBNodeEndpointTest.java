@@ -178,7 +178,7 @@ class DBNodeEndpointTest extends DbNodeTestBase {
     void aConnectionSavesTheLoginAndLoginInfoHasNoPassword() throws IOException {
         String h = connected();
         assertTrue(dbMetaLines().stream().anyMatch(l -> l.startsWith(
-                "[Login_info]oracle.jdbc.OracleDriver^" + URL + "^" + ID + "^") && l.endsWith("^aesgcm1")
+                "[Login_info]aesgcm1^oracle.jdbc.OracleDriver^" + URL + "^" + ID + "^")
                 && !l.contains(PW)), "Login_info");
         assertTrue(dbMetaLines().contains("[DB_info]oracle.jdbc.OracleDriver"), "DB_info");
         RawHttp.Response r = call(h, ApiPaths.LOGIN_INFO, named(PROJECT));
@@ -301,7 +301,7 @@ class DBNodeEndpointTest extends DbNodeTestBase {
     void connectingWithoutASavedLoginIsNotConfigured() throws IOException {
         String h = open();
         String message = assertDbFailed(call(h, ApiPaths.CONNECT_SAVED, named(PROJECT)), "no file");
-        assertEquals("DB Extract is not configured. Edit the node first.", message);
+        assertEquals("DB Extract is not configured. Open the node's Properties first.", message);
         Files.writeString(dbMeta(), "[colList]EMP.ENAME\n");
         assertEquals(message, assertDbFailed(call(h, ApiPaths.CONNECT_SAVED, named(PROJECT)), "no key"));
         Files.writeString(dbMeta(), "[Login_info]driver^url^id\n");

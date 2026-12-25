@@ -126,7 +126,7 @@ class DBNodeSecretTest extends DbNodeTestBase {
         String h = connected();
         byte[] key = Files.readAllBytes(keyFile());
         String sealed = dbMetaLines().stream().filter(l -> l.startsWith("[Login_info]")).findFirst().orElseThrow()
-                .split("\\^")[3];
+                .split("\\^")[4];
         byte[] otherKey = new byte[32];
         java.util.Arrays.fill(otherKey, (byte) 'K');
         bodies.clear();

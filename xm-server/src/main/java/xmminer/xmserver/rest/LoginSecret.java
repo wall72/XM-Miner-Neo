@@ -50,8 +50,17 @@ final class LoginSecret {
                 : new FileAttribute<?>[0];
     }
 
-    // 이미 있는 파일은 건드리지 않습니다.
+    // 키 바이트를 파일에 쓰는 방법입니다. 테스트가 쓰는 도중에 끊긴 경우를 만듭니다.
+    interface KeyWriter {
+        void write(Path target, byte[] key) throws IOException;
+    }
+
     static void createKey(Path file) {
+        createKey(file, Files::write);
+    }
+
+    // 이미 있는 파일은 건드리지 않습니다.
+    static void createKey(Path file, KeyWriter writer) {
         try {
             Path folder = file.toAbsolutePath().getParent();
             if (!Files.isDirectory(folder)) {
@@ -65,7 +74,7 @@ final class LoginSecret {
             byte[] key = new byte[KEY_BYTES];
             RANDOM.nextBytes(key);
             try {
-                Files.write(file, key);
+                writer.write(file, key);
             } catch (IOException e) {
                 // 방금 만든 빈 파일이 남으면 다음에도 키를 만들 수 없습니다.
                 Files.deleteIfExists(file);

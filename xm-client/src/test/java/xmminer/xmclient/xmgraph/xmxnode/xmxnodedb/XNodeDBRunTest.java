@@ -200,7 +200,7 @@ class XNodeDBRunTest {
 
     @Test
     void anUnconfiguredNodeFails() {
-        server.dbFailed(ApiPaths.CONNECT_SAVED, "DB Extract is not configured. Edit the node first.");
+        server.dbFailed(ApiPaths.CONNECT_SAVED, "DB Extract is not configured. Open the node's Properties first.");
         Node node = node();
         assertError(node);
         assertTrue(node.notices.get(0).contains("is not configured"), node.notices.get(0));

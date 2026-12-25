@@ -42,10 +42,9 @@ class DBNodePasswordTest extends DbNodeTestBase {
     private void assertSealed() {
         String[] f = fields();
         assertEquals(5, f.length, "fields");
-        assertArrayEquals(new String[] {DRIVER, URL, ID}, Arrays.copyOf(f, 3));
-        assertEquals("aesgcm1", f[4]);
+        assertArrayEquals(new String[] {"aesgcm1", DRIVER, URL, ID}, Arrays.copyOf(f, 4));
         // IV 12바이트, 암호문, 태그 16바이트입니다.
-        assertEquals(12 + PW.length() + 16, Base64.getDecoder().decode(f[3]).length);
+        assertEquals(12 + PW.length() + 16, Base64.getDecoder().decode(f[4]).length);
         assertNoPlaintext();
     }
 
@@ -71,9 +70,9 @@ class DBNodePasswordTest extends DbNodeTestBase {
     @Test
     void savingTwiceGivesAnotherCipherText() throws IOException {
         connected();
-        String first = fields()[3];
+        String first = fields()[4];
         connected();
-        assertNotEquals(first, fields()[3]);
+        assertNotEquals(first, fields()[4]);
     }
 
     @Test
@@ -158,23 +157,61 @@ class DBNodePasswordTest extends DbNodeTestBase {
     @Test
     void aDamagedOrAlteredValueDoesNotConnect() throws IOException {
         connected();
-        String sealed = fields()[3];
+        String sealed = fields()[4];
         byte[] key = Files.readAllBytes(keyFile());
         String[][] bad = {
-            {DRIVER, URL, ID, flipLastByte(sealed), "aesgcm1"},
-            {DRIVER, URL + "X", ID, sealed, "aesgcm1"},
-            {DRIVER, URL, ID + "X", sealed, "aesgcm1"},
-            {DRIVER + "X", URL, ID, sealed, "aesgcm1"},
-            {DRIVER, URL, ID, "not base64!", "aesgcm1"},
-            {DRIVER, URL, ID, "AAAA", "aesgcm1"},
-            {DRIVER, URL, ID, sealed, "aesgcm2"},
-            {DRIVER, URL, ID, sealed, "aesgcm1", "more"},
+            {"aesgcm1", DRIVER, URL, ID, flipLastByte(sealed)},
+            {"aesgcm1", DRIVER, URL + "X", ID, sealed},
+            {"aesgcm1", DRIVER, URL, ID + "X", sealed},
+            {"aesgcm1", DRIVER + "X", URL, ID, sealed},
+            {"aesgcm1", DRIVER, URL, ID, "not base64!"},
+            {"aesgcm1", DRIVER, URL, ID, "AAAA"},
+            // 채움 문자 '='만 잘린 값은 같은 바이트로 풀리지만 잘린 저장값입니다.
+            {"aesgcm1", DRIVER, URL, ID, sealed.replace("=", "")},
+            {"aesgcm2", DRIVER, URL, ID, sealed},
+            {"aesgcm1x", DRIVER, URL, ID, sealed},
+            {"aesgcm1", DRIVER, URL, ID, sealed, "more"},
+            // 출시하지 않은 표시가 뒤인 형식은 읽지 않습니다.
+            {DRIVER, URL, ID, sealed, "aesgcm1"},
         };
+        assertTrue(sealed.endsWith("="), "the padded case needs a padded value");
         for (String[] fields : bad) {
             writeLogin(fields);
             assertUnreadable(String.join("^", fields));
         }
         assertArrayEquals(key, Files.readAllBytes(keyFile()));
+    }
+
+    // 저장 줄이 어디서 잘려도 평문으로 읽지 않습니다. 접속하지 않고 메타를 바꾸지 않습니다(REQ-6, AC-3).
+    @Test
+    void noPrefixOfTheSavedLineIsReadAsPlaintext() throws IOException {
+        connected();
+        String line = loginLine();
+        int value = "[Login_info]".length();
+        String h = open();
+        for (int length = 0; length < line.length(); length++) {
+            String what = "length " + length;
+            Files.writeString(dbMeta(), line.substring(0, length));
+            byte[] before = Files.readAllBytes(dbMeta());
+
+            String message = assertDbFailed(call(h, ApiPaths.CONNECT_SAVED, named(PROJECT)), what);
+            if (length > value) {
+                assertEquals(DbNodeController.UNREADABLE_LOGIN, message, what);
+            }
+            RawHttp.Response r = call(h, ApiPaths.LOGIN_INFO, named(PROJECT));
+            if (length > value) {
+                // URL과 ID는 온전할 때만 돌려줍니다.
+                DbLoginInfo info = ok(r, DbLoginInfo.class);
+                assertTrue(info.url() == null || info.url().equals(URL), what + " " + info.url());
+                assertTrue(info.loginId() == null || info.loginId().equals(ID), what + " " + info.loginId());
+            }
+
+            assertEquals(1, db.connects(), what);
+            assertArrayEquals(before, Files.readAllBytes(dbMeta()), what);
+        }
+        Files.writeString(dbMeta(), line);
+        assertNoContent(call(h, ApiPaths.CONNECT_SAVED, named(PROJECT)));
+        assertEquals(PW, db.properties().get(1).getProperty("password"));
     }
 
     // ---- 평문 변환(AC-4) ----
