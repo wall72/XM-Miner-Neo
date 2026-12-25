@@ -94,7 +94,7 @@ class DBIdentifierCheckTest {
             assertArrayEquals(new String[][] {{"none"}}, node.sqlGenView("21", bad, 1), bad);
             assertNull(node.sqlQuery(bad), bad);
             XNodeDBException xe = assertThrows(XNodeDBException.class, () -> node.sqlGenPreview(
-                    new String[] {bad + ".ENAME"}, new String[] {bad}, "SELECT " + bad + ".ENAME FROM " + bad, 1), bad);
+                    new String[] {bad + ".ENAME"}, new String[] {bad}, 1), bad);
             assertEnglish(xe.message);
             assertEquals(List.of(), fake.touching(bad), "목록에 없는 이름으로 SQL을 실행했습니다: " + bad);
         }
@@ -105,7 +105,7 @@ class DBIdentifierCheckTest {
         for (String bad : BAD_COLUMNS) {
             assertEnglish(assertThrows(JavaException.class, () -> module.checkColumn("EMP", bad), bad).getMessage());
             XNodeDBException xe = assertThrows(XNodeDBException.class, () -> node.sqlGenPreview(
-                    new String[] {"EMP." + bad}, new String[] {"EMP"}, "SELECT EMP." + bad + " FROM EMP", 1), bad);
+                    new String[] {"EMP." + bad}, new String[] {"EMP"}, 1), bad);
             assertEnglish(xe.message);
             assertEquals(List.of(), fake.touching(bad), "목록에 없는 열 이름으로 SQL을 실행했습니다: " + bad);
         }
@@ -115,7 +115,7 @@ class DBIdentifierCheckTest {
     void columnOfTableOutsideTableListIsRefused() {
         // DEPT는 접속의 테이블 목록에는 있지만 이 미리보기의 테이블 목록에는 없습니다.
         XNodeDBException xe = assertThrows(XNodeDBException.class, () -> node.sqlGenPreview(
-                new String[] {"DEPT.ENAME"}, new String[] {"EMP"}, "SELECT DEPT.ENAME FROM EMP", 1));
+                new String[] {"DEPT.ENAME"}, new String[] {"EMP"}, 1));
         assertEnglish(xe.message);
         assertEquals(List.of(), fake.touching("DEPT"), "미리보기 테이블 목록 밖의 이름으로 SQL을 실행했습니다");
     }
@@ -127,7 +127,7 @@ class DBIdentifierCheckTest {
         assertArrayEquals(new String[] {"ENAME", "JOB"}, module.getColumnList("EMP"));
         assertEquals(2, module.getColumnAll("EMP").length);
         assertArrayEquals(new String[][] {{"NONE"}},
-                node.sqlGenPreview(new String[] {"EMP.ENAME"}, new String[] {"EMP"}, "SELECT EMP.ENAME FROM EMP", 1));
+                node.sqlGenPreview(new String[] {"EMP.ENAME"}, new String[] {"EMP"}, 1));
         assertTrue(fake.touching("from EMP where rownum = 1").size() > 0, fake.executions.toString());
     }
 
@@ -139,7 +139,7 @@ class DBIdentifierCheckTest {
             assertNull(node.sqlQuery(bad), bad);
             assertArrayEquals(new String[][] {{"none"}}, node.sqlGenView("21", bad, 1), bad);
             XNodeDBException xe = assertThrows(XNodeDBException.class, () -> node.sqlGenPreview(
-                    new String[] {bad + ".ENAME"}, new String[] {bad}, "SELECT X FROM DUAL", 1), bad);
+                    new String[] {bad + ".ENAME"}, new String[] {bad}, 1), bad);
             assertEnglish(xe.message);
             assertEquals(List.of(), fake.touching(bad), "목록에 있지만 안전하지 않은 이름으로 SQL을 실행했습니다: " + bad);
         }
@@ -150,7 +150,7 @@ class DBIdentifierCheckTest {
         for (String bad : LISTED_UNSAFE_COLUMNS) {
             assertEnglish(assertThrows(JavaException.class, () -> module.checkColumn(KOREAN_TABLE, bad), bad).getMessage());
             XNodeDBException xe = assertThrows(XNodeDBException.class, () -> node.sqlGenPreview(
-                    new String[] {KOREAN_TABLE + "." + bad}, new String[] {KOREAN_TABLE}, "SELECT X FROM DUAL", 1), bad);
+                    new String[] {KOREAN_TABLE + "." + bad}, new String[] {KOREAN_TABLE}, 1), bad);
             assertEnglish(xe.message);
         }
         // 테이블 전체 보기도 메타데이터의 열 이름을 SQL에 넣으므로 같은 규칙을 씁니다.
@@ -169,10 +169,11 @@ class DBIdentifierCheckTest {
 
     @Test
     void countQueryKeepsTextExactly() throws Exception {
-        // 대문자로 바꾸면 대조한 이름이나 문자열 값이 다른 것이 됩니다.
-        module.getRowCount("SELECT EMP.ENAME FROM EMP WHERE EMP.JOB = 'clerk'");
+        // 대문자로 바꾸면 대조한 이름이 다른 것이 됩니다. 행 수 질의는 생성기의 FROM 절을 그대로 씁니다
+        // (SPEC-20261225-db-server-sql: 행 수 질의는 SQL 문자열을 받지 않습니다).
+        module.getRowCount(module.extractQuery(new String[] {"EMP.ENAME"}, new String[] {"EMP"}));
         String sql = fake.last("count(*)").sql;
-        assertTrue(sql.contains("'clerk'"), sql);
+        assertTrue(sql.endsWith("FROM \"EMP\""), sql);
     }
 
     private static void assertEnglish(String message) {

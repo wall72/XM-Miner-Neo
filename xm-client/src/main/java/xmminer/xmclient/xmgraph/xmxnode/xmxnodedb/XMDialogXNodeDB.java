@@ -411,6 +411,11 @@ public class XMDialogXNodeDB extends JDialog {
     return i.intValue();
   }
 
+  // 골격(SPEC-20261225-db-server-sql Plan 2)
+  static String save(DBExt_Client_Module dcm, XMXNodeDB node, Vector cols, Vector tabs, Vector types, int treeRow){
+    return null;
+  }
+
   private Vector str2Vec(String input[]){
     Vector v = new Vector(3,2);
     int size = input.length;

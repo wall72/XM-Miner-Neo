@@ -104,6 +104,15 @@ final class FakeJdbc {
         };
     }
 
+    /** {@code Statement.cancel}을 부른 횟수와, 부를 때 돌릴 동작입니다(SPEC-20261225-db-server-sql AC-6). */
+    final java.util.concurrent.atomic.AtomicInteger cancels = new java.util.concurrent.atomic.AtomicInteger();
+    volatile Runnable onCancel = () -> { };
+
+    private void cancel() {
+        cancels.incrementAndGet();
+        onCancel.run();
+    }
+
     /** 대소문자를 가리지 않고 text가 든 SQL이나 바인딩 값이 있는 실행들입니다. */
     List<Execution> touching(String text) {
         String needle = text.toUpperCase(Locale.ROOT);
@@ -165,6 +174,9 @@ final class FakeJdbc {
                 case "execute":
                     execute((String) a[0], Collections.emptyList());
                     return false;
+                case "cancel":
+                    cancel();
+                    return null;
                 case "close":
                     return null;
                 default:
@@ -191,6 +203,9 @@ final class FakeJdbc {
                         throw new SQLException("FakeJdbc: PreparedStatement.executeQuery(String)는 쓰지 않습니다");
                     }
                     return execute(sql, new ArrayList<>(binds.values()));
+                case "cancel":
+                    cancel();
+                    return null;
                 case "close":
                     return null;
                 default:

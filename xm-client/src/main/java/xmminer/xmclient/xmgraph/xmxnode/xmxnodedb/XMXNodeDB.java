@@ -212,13 +212,7 @@ public class XMXNodeDB extends XMXNode implements Serializable{
       DBExt_Client_Module dcm = new DBExt_Client_Module(frame, m_sXNodeDB);
       String[] val = dcm.XnodeDBMetaDataReads("Login_info", m_projectname);
       dcm.dbConnect(val[0],val[1],val[2],val[3]);
-      m_dialog = CreateDialog(frame);
-      m_dialog.setSize(400, 120);
-      Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-      Dimension dialogSize = m_dialog.getSize();
-      if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
-      if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
-      m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+      m_dialog = openProgressDialog(frame);
 
       // GraphElement Server
       m_pbMin = m_sXNodeDB.GetPBMin();
@@ -235,17 +229,37 @@ public class XMXNodeDB extends XMXNode implements Serializable{
         m_threadProgress.start();
       }
 
-      m_dialog.show();
+      showProgressDialog(m_dialog);
       SetChanged(false);
     }catch(NullPointerException ne){
-      JOptionPane.showMessageDialog(frame,"출력할 Data Node가 없습니다!");
+      showNotice(frame,"출력할 Data Node가 없습니다!");
       return(0);
     }catch(Exception e333){
 	  e333.printStackTrace();
-      JOptionPane.showMessageDialog(frame,"Edit를 먼저 하세요!");
+      showNotice(frame,"Edit를 먼저 하세요!");
       return(-1);
     }
 
     return(m_RunCheck);
+  }
+
+  // protected: headless 테스트가 창 없는 대역을 돌려줍니다.
+  protected JDialog openProgressDialog(JFrame frame){
+    JDialog dialog = CreateDialog(frame);
+    dialog.setSize(400, 120);
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension dialogSize = dialog.getSize();
+    if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
+    if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
+    dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    return dialog;
+  }
+
+  protected void showProgressDialog(JDialog dialog){
+    dialog.show();
+  }
+
+  protected void showNotice(JFrame frame, String message){
+    JOptionPane.showMessageDialog(frame, message);
   }
 }

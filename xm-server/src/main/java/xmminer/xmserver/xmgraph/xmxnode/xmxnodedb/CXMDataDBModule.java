@@ -122,6 +122,19 @@ public class CXMDataDBModule {
     }
   }
 
+  // 골격(SPEC-20261225-db-server-sql Plan 2)
+  CXMExtractQuery extractQuery(String[] colList, String[] tabList) throws JavaException{
+    return new CXMExtractQuery("");
+  }
+
+  int getRowCount(CXMExtractQuery query) throws JavaException{
+    return 0;
+  }
+
+  String[][] ora_sqlGenSection(CXMExtractQuery query, int rowSet, int rowCnt) throws JavaException{
+    return new String[][] {{"NONE"}};
+  }
+
   public void ora_sqlVerifyCheck (String sql) throws JavaException{
     try{
       int idx = sql.indexOf("where");

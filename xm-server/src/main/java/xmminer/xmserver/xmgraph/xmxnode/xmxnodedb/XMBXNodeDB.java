@@ -242,8 +242,34 @@ public class XMBXNodeDB{
   }
 
 
+  // 골격(SPEC-20261225-db-server-sql Plan 2)
+  public void InitRunning() {
+  }
+
+  public String GetRunError() {
+    return null;
+  }
+
+  public int GetPBMax() {
+    return m_pbMax;
+  }
+
+  public String getSql(String[] colList, String[] tabList) throws XNodeDBException {
+    return "";
+  }
+
+  public String[][] sqlGenPreview(String[] colList, String[] tabList, int rowSet) throws XNodeDBException {
+    return new String[][] {{"NONE"}};
+  }
+
+  public boolean MetaDataCreate(String[] colList, String[] tabList, String[] typeList, int index, String projectname)
+      throws XNodeDBException {
+    return true;
+  }
+
   public int Run (int index, String projectpath, String projectname) {
     // IMPLEMENT:
+    SetPBMax(index, projectname);
     m_bStop = false;
     m_bAlive = true;
     int r = PerformRunning(index, projectpath, projectname);
@@ -257,9 +283,10 @@ public class XMBXNodeDB{
     return(!m_bStop);
   }
 
-  public void StopRunning () {
+  public boolean StopRunning () {
     // IMPLEMENT:
     m_bStop = true;
+    return true;
   }
 
   public boolean IsRunning () {

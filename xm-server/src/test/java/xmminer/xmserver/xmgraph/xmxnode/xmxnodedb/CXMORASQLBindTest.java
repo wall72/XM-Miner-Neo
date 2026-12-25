@@ -73,7 +73,7 @@ class CXMORASQLBindTest {
     @Test
     void pagingQueryBindsRowNumbers() throws Exception {
         // 21번째 행부터 20개: num > 20 and num < 41
-        module.ora_sqlGenSection(new String[] {"EMP.ENAME"}, new String[] {"EMP"}, "SELECT EMP.ENAME FROM EMP", 21, 100);
+        module.ora_sqlGenSection(module.extractQuery(new String[] {"EMP.ENAME"}, new String[] {"EMP"}), 21, 100);
         FakeJdbc.Execution e = fake.last("ROWNUM NUM");
         assertTrue(e.sql.contains("?"), e.sql);
         assertFalse(e.sql.contains("20") || e.sql.contains("41"), "행 번호가 SQL에 들어 있습니다: " + e.sql);
