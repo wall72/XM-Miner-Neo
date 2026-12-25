@@ -74,33 +74,33 @@ public class ExtractRunner
     		return count;  	
   	}// end of calculateNumberOfLines
 
-  	// 같은 설정으로 끝까지 추출할 때 데이터 행이 되는 줄의 수입니다. 원본을 읽지 못하면 0입니다.
-  	// extract의 줄 판정을 그대로 쓰고 파일은 쓰지 않습니다(SPEC-20261225-file-node-row-count REQ-1~REQ-3).
-  	// 판정이 상태(enumList, dateCount)를 쌓으므로 새 인스턴스에서 한 번만 부릅니다.
-  	public long countRows(String datafilename, CXMColumnInfoManager colsInfo, byte[] inColumnDelimiter,
-  									byte[] nullvalue, String datePattern, int ignoreLinePointer)
-  	{
-  			try {
-  					return extract(datafilename, null, null, colsInfo, inColumnDelimiter, nullvalue, new Keeper(),
-  							dateFormatter(datePattern), ignoreLinePointer, "count");
-  			} catch (RuntimeException e) {
-  					e.printStackTrace();
-  					return 0;
-  			}
-  	}
+	// 같은 설정으로 끝까지 추출할 때 데이터 행이 되는 줄의 수입니다. 원본을 읽지 못하면 0입니다.
+	// extract의 줄 판정을 그대로 쓰고 파일은 쓰지 않습니다(SPEC-20261225-file-node-row-count REQ-1~REQ-3).
+	// 판정이 상태(enumList, dateCount)를 쌓으므로 새 인스턴스에서 한 번만 부릅니다.
+	public long countRows(String datafilename, CXMColumnInfoManager colsInfo, byte[] inColumnDelimiter,
+			byte[] nullvalue, String datePattern, int ignoreLinePointer)
+	{
+		try {
+			return extract(datafilename, null, null, colsInfo, inColumnDelimiter, nullvalue, new Keeper(),
+					dateFormatter(datePattern), ignoreLinePointer, "count");
+		} catch (RuntimeException e) {
+			e.printStackTrace();
+			return 0;
+		}
+	}
 
-  	public static SimpleDateFormat dateFormatter(String datePattern)
-  	{
-  			return new SimpleDateFormat(datePattern, java.util.Locale.KOREA);
-  	}
+	public static SimpleDateFormat dateFormatter(String datePattern)
+	{
+		return new SimpleDateFormat(datePattern, java.util.Locale.KOREA);
+	}
 
-  	// outfilepath가 null이면 세기 전용이라 버립니다.
-  	private static OutputStream output(String outfilepath, String folder, String name, String extension)
-  									throws FileNotFoundException
-  	{
-  			if (outfilepath == null) return OutputStream.nullOutputStream();
-  			return new FileOutputStream(outfilepath + folder + name + extension);
-  	}
+	// outfilepath가 null이면 세기 전용이라 버립니다.
+	private static OutputStream output(String outfilepath, String folder, String name, String extension)
+			throws FileNotFoundException
+	{
+		if (outfilepath == null) return OutputStream.nullOutputStream();
+		return new FileOutputStream(outfilepath + folder + name + extension);
+	}
 
   	public long extract(String datafilename, 								// source data filename
   									String outfilepath,						// new filename for extracted data
@@ -124,12 +124,12 @@ public class ExtractRunner
     		
     		try {
         			initNewEnumerationList(colsInfo);
-        			// 진행률용 줄 수입니다. 세기 전용에는 진행률이 없어 원본을 한 번 덜 읽습니다.
-        			if (outfilepath != null) {
-        				numberOfLines = calculateNumberOfLines(datafilename) - ignoreLinePointer + 1;
-        				System.out.println("\n number of all lines is " + numberOfLines);
-        				keeper.initCalculateRate(numberOfLines);
-        			}
+			// 진행률용 줄 수입니다. 세기 전용에는 진행률이 없어 원본을 한 번 덜 읽습니다.
+			if (outfilepath != null) {
+				numberOfLines = calculateNumberOfLines(datafilename) - ignoreLinePointer + 1;
+				System.out.println("\n number of all lines is " + numberOfLines);
+				keeper.initCalculateRate(numberOfLines);
+			}
     		} catch (Exception e) {
        			System.out.print("initialize new enumeration list...");
        			e.printStackTrace();
@@ -256,10 +256,10 @@ public class ExtractRunner
         			foutCidx.close();
         			foutRidx.close();
         			fouterr.close();
-        			fin.close();
+			fin.close();
 
-        			// 세기 전용은 여기서 끝냅니다. 아래는 index/와 meta/를 씁니다.
-        			if (outfilepath == null) return lineCount;
+			// 세기 전용은 여기서 끝냅니다. 아래는 index/와 meta/를 씁니다.
+			if (outfilepath == null) return lineCount;
 
 					createNumberIndex(outfilepath+"index/"+outputnodename+".nidx", lineCount);
         			unifyColumnInfo(colsInfo);
