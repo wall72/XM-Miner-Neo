@@ -72,6 +72,6 @@ public class XNodeDBDialogPrgBar extends JDialog {
 
   //event listener Stop Button: stopp running...
   void jButton1_actionPerformed(ActionEvent e){
-     _XND.m_sXNodeDB.StopRunning();
+     _XND.cancelRun(this);
   }
 }

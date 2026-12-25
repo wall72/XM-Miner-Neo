@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -16,12 +17,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XNodeDBException;
+import xmminer.xmapi.ApiPaths;
+import xmminer.xmclient.rest.FakeClientJdbc;
+import xmminer.xmclient.rest.FakeDbServer;
+import xmminer.xmclient.rest.RemoteXNodeDB;
 
-// SPEC-20261223-oracle19c-only AC-4
+// SPEC-20261223-oracle19c-only AC-4, SPEC-20261225-rest-db-node AC-3 (REQ-4, REQ-5)
 // 로그인 대화상자의 접속 동작: 실패하면 자격 증명과 URL이 없는 영문 메시지를 돌려주고 Login_info를 저장하지 않으며,
-// 성공하면 [Login_info] 한 줄을 드라이버^URL^ID^비밀번호 4칸 형식 그대로 저장하는지 봅니다. 실제 DB에는 접속하지 않습니다.
+// 성공하면 [Login_info] 한 줄을 드라이버^URL^ID^비밀번호 4칸 형식 그대로 저장하는지 봅니다(저장은 내장 서버가 합니다).
+// 실제 DB에는 접속하지 않습니다.
 class DBLoginActionTest {
 
     // 테스트 전용 센티널 값입니다. 실제 자격 증명이 아닙니다.
@@ -35,44 +39,25 @@ class DBLoginActionTest {
     Path home;
 
     private String previousMinerdir;
+    private FakeClientJdbc jdbc;
 
     @BeforeEach
     void setUp() throws Exception {
         previousMinerdir = System.getProperty("minerdir");
         System.setProperty("minerdir", home.toString());
         Files.createDirectories(home.resolve("xmminer/user").resolve(PROJECT).resolve("meta"));
+        jdbc = new FakeClientJdbc();
+        FakeDbServer.startEmbedded();
     }
 
     @AfterEach
     void restore() {
+        FakeDbServer.stopEmbedded();
+        jdbc.close();
         if (previousMinerdir == null) {
             System.clearProperty("minerdir");
         } else {
             System.setProperty("minerdir", previousMinerdir);
-        }
-    }
-
-    /** 서버 노드 대신 쓰는 가짜: 접속만 바꿔 끼우고 메타 저장은 실제 코드를 씁니다. */
-    static final class FakeNode extends XMBXNodeDB {
-        final String failure;
-        int connects;
-
-        FakeNode(String failure) {
-            this.failure = failure;
-        }
-
-        @Override
-        public boolean dbConnect(String driver, String url, String loginID, String password) throws XNodeDBException {
-            connects++;
-            if (failure != null) {
-                throw new XNodeDBException(failure);
-            }
-            return true;
-        }
-
-        @Override
-        public boolean dbDisConnect() {
-            return true;
         }
     }
 
@@ -85,31 +70,89 @@ class DBLoginActionTest {
                 .filter(l -> l.startsWith("[" + key + "]")).collect(Collectors.toList());
     }
 
-    @Test
-    void failedLoginReturnsEnglishMessageWithoutCredentials() throws Exception {
-        // 서버 예외 문구에 URL과 ID가 섞여 오는 경우도 화면 문구에는 나오지 않아야 합니다(REQ-4, Risks).
-        FakeNode node = new FakeNode("ORA-01017: invalid username/password " + URL + " " + ID + " " + PW);
-        DBExt_Client_Module dcm = new DBExt_Client_Module(null, node);
+    private static DBExt_Client_Module module() {
+        return new DBExt_Client_Module(null, new RemoteXNodeDB());
+    }
 
-        String message = DBLogin_Dialog.connectAndSave(dcm, new String[] {DRIVER, URL, ID, PW}, true, PROJECT);
+    private static String login(DBExt_Client_Module dcm, String url, String password, boolean keep) {
+        return DBLogin_Dialog.connectAndSave(dcm, url, ID, password, keep, PROJECT);
+    }
 
-        assertEquals(1, node.connects);
+    private static void assertEnglishWithoutCredentials(String message) {
         assertTrue(message != null && !message.isBlank(), "실패 메시지가 없습니다: [" + message + "]");
         assertTrue(message.chars().allMatch(c -> c >= 0x20 && c <= 0x7E), "영문 메시지가 아닙니다: " + message);
         assertFalse(message.contains("SENTINEL"), "메시지에 자격 증명이나 URL이 있습니다: " + message);
+    }
+
+    @Test
+    void failedLoginReturnsEnglishMessageWithoutCredentials() throws Exception {
+        jdbc.connectFailure = new SQLException("ORA-01017: " + URL + " " + ID + " " + PW, "72000", 1017);
+        DBExt_Client_Module dcm = module();
+
+        String message = login(dcm, URL, PW, true);
+
+        assertEquals(1, jdbc.connects.size());
+        assertEnglishWithoutCredentials(message);
+        assertFalse(dcm.check());
         assertEquals(List.of(), metaLines("Login_info"));
+    }
+
+    // 서버 문구에 URL과 ID가 섞여 오는 경우도 화면 문구에는 나오지 않아야 합니다.
+    @Test
+    void aServerMessageWithCredentialsIsNotShown() throws Exception {
+        FakeDbServer.stopEmbedded();
+        try (FakeDbServer fake = new FakeDbServer()) {
+            fake.dbFailed(ApiPaths.CONNECT, "ORA-01017 " + URL + " " + ID + " " + PW);
+            fake.start();
+            DBExt_Client_Module dcm = module();
+
+            String message = login(dcm, URL, PW, true);
+
+            assertEquals(1, fake.count(ApiPaths.CONNECT));
+            assertEnglishWithoutCredentials(message);
+            assertFalse(dcm.check());
+        }
+    }
+
+    @Test
+    void anUnreachableServerIsNotALogin() {
+        DBExt_Client_Module dcm = module();
+        FakeDbServer.stopEmbedded();
+
+        assertEnglishWithoutCredentials(login(dcm, URL, PW, true));
+        assertFalse(dcm.check());
     }
 
     @Test
     void successfulLoginSavesFourFieldLoginInfo() throws Exception {
-        FakeNode node = new FakeNode(null);
-        DBExt_Client_Module dcm = new DBExt_Client_Module(null, node);
+        DBExt_Client_Module dcm = module();
 
-        assertNull(DBLogin_Dialog.connectAndSave(dcm, new String[] {DRIVER, URL, ID, PW}, true, PROJECT));
+        assertNull(login(dcm, URL, PW, true));
 
+        assertTrue(dcm.check());
         List<String> lines = metaLines("Login_info");
-        assertEquals(1, lines.size(), lines.toString());
+        assertEquals(1, lines.size(), lines.size() + " lines");
         String[] fields = lines.get(0).substring("[Login_info]".length()).split("\\^", -1);
         assertEquals(List.of(DRIVER, URL, ID, PW), List.of(fields));
+    }
+
+    @Test
+    void aNewLoginClearsTheStoredSettings() throws Exception {
+        Path meta = home.resolve("xmminer/user").resolve(PROJECT).resolve("meta/xnodedb.meta");
+        Files.writeString(meta, "[colList]EMP.OLD\n");
+        assertNull(login(module(), URL, PW, true));
+        assertEquals(List.of("[colList]EMP.OLD"), metaLines("colList"));
+        assertNull(login(module(), URL, PW, false));
+        assertEquals(List.of("[colList]nonenull"), metaLines("colList"));
+    }
+
+    // 저장 형식을 깨는 값은 접속하지 않고 이유를 알립니다(SPEC-20261225-rest-db-node D-3).
+    @Test
+    void delimitersAndLineBreaksAreRefusedWithTheReason() throws Exception {
+        for (String[] bad : new String[][] {{URL + "^", PW}, {URL, "a\nb"}, {URL, "a\rb"}}) {
+            assertEquals(DBLogin_Dialog.BAD_LOGIN_TEXT, login(module(), bad[0], bad[1], true));
+        }
+        assertEquals(List.of(), jdbc.connects);
+        assertEquals(List.of(), metaLines("Login_info"));
     }
 }

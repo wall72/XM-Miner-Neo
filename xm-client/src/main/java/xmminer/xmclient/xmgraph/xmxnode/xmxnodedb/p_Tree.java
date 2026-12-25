@@ -106,6 +106,11 @@ public class p_Tree extends JPanel {
     String val;
     test = null;
     test = _DCM.getTableNames();
+    // 목록을 못 읽으면 빈 트리를 두고 알립니다(SPEC-20261225-rest-db-node REQ-9).
+    if(test == null){
+      if(frame1 != null) frame1.showError("Could not read the table list of the database.");
+      return;
+    }
 
     int k = test.length;
     int i;

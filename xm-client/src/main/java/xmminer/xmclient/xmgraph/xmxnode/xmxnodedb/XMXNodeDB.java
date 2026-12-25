@@ -10,7 +10,10 @@ import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodedb.*;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.*;
+import xmminer.xmapi.DbSettings;
+import xmminer.xmclient.rest.DbNodeException;
+import xmminer.xmclient.rest.RemoteXNodeDB;
+import xmminer.xmclient.rest.XmApiException;
 
 public class XMXNodeDB extends XMXNode implements Serializable{
 
@@ -78,16 +81,22 @@ public class XMXNodeDB extends XMXNode implements Serializable{
 
   private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException{}
 
-  //CORBA
-  //transient xmminer.xmvbj.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB m_sXNodeDB = null;
-  transient xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB m_sXNodeDB = null;
+  // 서버 객체는 내장 REST 서버로만 부릅니다(SPEC-20261225-rest-db-node REQ-1).
+  transient RemoteXNodeDB m_sXNodeDB = null;
 
   private void SetCORBA(){
     if(m_sXNodeDB == null) {
-      //Get the manager Id
-      //Locate an account manager. Give the full POA name and the servant ID.
-      //m_sXNodeDB = xmminer.xmvbj.xmgraph.xmxnode.xmxnodedb.XMBXNodeDBHelper.bind(XMMiner.m_orb,"/xmminer_poa","XMXNodeDB".getBytes());
-      m_sXNodeDB = new xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB();
+      m_sXNodeDB = new RemoteXNodeDB();
+    }
+  }
+
+  // 저장된 설정입니다. 읽지 못하면 알리고 null입니다(REQ-9).
+  DbSettings readSettings(JFrame frame, DBExt_Client_Module dcm){
+    try{
+      return dcm.settings(m_projectname);
+    }catch(DbNodeException e){
+      showNotice(frame,"Could not read the saved settings. " + e.getMessage());
+      return null;
     }
   }
 
@@ -116,7 +125,9 @@ public class XMXNodeDB extends XMXNode implements Serializable{
         showNotice(frame,"Could not read the table list of the database.");
         return XMGESTAT_EDIT_NOCHANGE;
       }
-      m_XMDialogXNodeDB = new XMDialogXNodeDB(frame, "DB Extractor V0.9", true, dcm, this, graph);
+      DbSettings settings = readSettings(frame, dcm);
+      if(settings == null) return XMGESTAT_EDIT_NOCHANGE;
+      m_XMDialogXNodeDB = new XMDialogXNodeDB(frame, "DB Extractor V0.9", true, dcm, this, graph, settings);
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension frameSize = m_XMDialogXNodeDB.getSize();
       if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -180,6 +191,11 @@ public class XMXNodeDB extends XMXNode implements Serializable{
     return (m_sXNodeDB.IsRunning());
   }
 
+  // 진행 창의 Cancel입니다.
+  void cancelRun(JDialog dialog){
+    m_sXNodeDB.StopRunning();
+  }
+
   public void StopRunning(){
     m_sXNodeDB.StopRunning();
   }
@@ -199,17 +215,12 @@ public class XMXNodeDB extends XMXNode implements Serializable{
     m_projectname = graph.GetProjectName();
     m_projectpath = graph.GetDirectory();
 
-    xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB server = m_sXNodeDB;
+    RemoteXNodeDB server = m_sXNodeDB;
     DBExt_Client_Module dcm = new DBExt_Client_Module(frame, server);
     try{
-      String[] val = dcm.XnodeDBMetaDataReads("Login_info", m_projectname);
-      dcm.dbConnect(val[0],val[1],val[2],val[3]);
-    }catch(XNodeDBException e){
-      showNotice(frame,"DB Extract failed: " + e.message);
-      return(XMGESTAT_RUN_ERROR);
-    }catch(RuntimeException e){
-      // 접속 정보가 저장되어 있지 않습니다.
-      showNotice(frame,"DB Extract is not configured. Edit the node first.");
+      dcm.connectSaved(m_projectname);
+    }catch(DbNodeException e){
+      showNotice(frame,"DB Extract failed: " + e.getMessage());
       return(XMGESTAT_RUN_ERROR);
     }
 
@@ -220,7 +231,7 @@ public class XMXNodeDB extends XMXNode implements Serializable{
     m_dialog = dialog;
 
     int[] result = {XMGESTAT_RUN_ERROR};
-    Thread worker = new Thread(() -> result[0] = server.Run(m_index, m_projectpath, m_projectname));
+    Thread worker = new Thread(() -> result[0] = server.Run(m_projectname, m_index));
     m_threadRun = worker;
     worker.start();
     m_threadProgress = new Thread(() -> followProgress(worker, (XNodeDBDialogPrgBar)dialog));

@@ -4,7 +4,7 @@ import java.awt.*;
 import javax.swing.*;
 import java.awt.event.*;
 import java.sql.*;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XNodeDBException;
+import xmminer.xmclient.rest.DbNodeException;
 
 public class DBLogin_Dialog extends JDialog {
 
@@ -36,14 +36,14 @@ public class DBLogin_Dialog extends JDialog {
   JPasswordField jPasswordField1 = new JPasswordField();
   JButton jButton4 = new JButton();
 
-  // Login_info[0]에 남기는 드라이버 이름입니다. 서버는 이 값을 보지 않고 늘 Oracle로 접속합니다(D-3).
-  static final String ORACLE_DRIVER = "oracle.jdbc.OracleDriver";
-
   // New를 누를 때의 URL 틀: 서비스 이름 형식(D-1). SID·기술자 형식도 받습니다.
   static final String URL_TEMPLATE = "jdbc:oracle:thin:@//127.0.0.1:1521/ORCL";
 
   // 접속 실패 문구(REQ-4). 드라이버 오류 문구는 URL이나 자격 증명을 담을 수 있어 보이지 않습니다.
   static final String LOGIN_FAILED = "Could not connect to the database. Check the URL, login ID and password.";
+
+  // 저장 형식(^ 구분 한 줄)을 깨는 값은 접속 때 거절합니다(SPEC-20261225-rest-db-node D-3). 서버도 거절합니다.
+  static final String BAD_LOGIN_TEXT = "The URL, login ID and password must not contain '^' or a line break.";
 
   //Constructor
   public DBLogin_Dialog(JFrame frame, String title, boolean modal, DBExt_Client_Module d, String projectname) {
@@ -155,16 +155,20 @@ public class DBLogin_Dialog extends JDialog {
 
     // 드라이버 콤보와 드라이버별 기본값(M*·O*) 저장 줄은 없앴습니다(SPEC-20261223-oracle19c-only REQ-2, D-2).
     // 저장된 Login_info의 드라이버 이름은 보지 않습니다(D-3).
+    // 비밀번호는 서버만 읽으므로 URL과 로그인 ID만 받습니다(SPEC-20261225-rest-db-node REQ-7).
     try{
-	  String[] LoginInfo = _DCM.XnodeDBMetaDataReads("Login_info", m_projectname);
-      if(LoginInfo[0] != null){
-        jTextField1.setText(LoginInfo[1]);
+      String[] saved = _DCM.loginInfo(m_projectname);
+      if(saved != null){
+        jTextField1.setText(saved[0]);
         jTextField1.setEditable(false);
-        jTextField2.setText(LoginInfo[2]);
+        jTextField2.setText(saved[1]);
         jTextField2.setEditable(false);
         jPasswordField1.setText("");
       }
-	}catch(Exception e){}
+    }catch(DbNodeException e){
+      JOptionPane.showMessageDialog(this, "Could not read the saved login. " + e.getMessage(), "DB Login",
+          JOptionPane.ERROR_MESSAGE);
+    }
 
     jTextField1.setEditable(false);
     jTextField2.setEditable(false);
@@ -175,34 +179,25 @@ public class DBLogin_Dialog extends JDialog {
     setCursor(new Cursor(Cursor.WAIT_CURSOR));
     _DCM.dbDisConnect();
 
-    String[] LoginInfo = new String[4];
-    LoginInfo[0] = ORACLE_DRIVER;
-    LoginInfo[1] = jTextField1.getText();
-    LoginInfo[2] = jTextField2.getText();
-    LoginInfo[3] = new String(jPasswordField1.getPassword());
-    String error = connectAndSave(_DCM, LoginInfo, checkboolean, m_projectname);
+    String error = connectAndSave(_DCM, jTextField1.getText(), jTextField2.getText(),
+        new String(jPasswordField1.getPassword()), checkboolean, m_projectname);
     setCursor(oldCursor);
     if(error == null) dispose();
     // 실패하면 대화상자를 연 채로 영문 오류를 보입니다(SPEC-20261223-oracle19c-only REQ-4).
     else JOptionPane.showMessageDialog(this, error, "DB Login", JOptionPane.ERROR_MESSAGE);
   }
 
-  // 접속하고 성공하면 접속 정보를 메타에 저장합니다. 성공하면 null, 실패하면 오류 문구를 돌려줍니다.
-  // 화면 없이 테스트하는 이음새입니다(SPEC-20261223-oracle19c-only Plan 2, AC-4).
-  static String connectAndSave(DBExt_Client_Module dcm, String[] LoginInfo, boolean checkboolean, String projectname) {
+  // 접속합니다. 접속 정보 저장과 (New일 때) 설정 비우기는 서버가 합니다. 성공하면 null, 실패하면 오류 문구를
+  // 돌려줍니다. 화면 없이 테스트하는 이음새입니다(SPEC-20261223-oracle19c-only Plan 2, AC-4).
+  static String connectAndSave(DBExt_Client_Module dcm, String url, String loginID, String password,
+      boolean checkboolean, String projectname) {
+    for(String value : new String[] {url, loginID, password}){
+      if(value.indexOf('^') >= 0 || value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0) return BAD_LOGIN_TEXT;
+    }
     try{
-      dcm.dbConnect(LoginInfo[0],LoginInfo[1],LoginInfo[2],LoginInfo[3]);
-      dcm.XnodeDBMetaDataSave("DB_info",LoginInfo[0], projectname);
-      dcm.XnodeDBMetaDataSave("Login_info",LoginInfo, projectname);
-
-      if(checkboolean == false){
-        dcm.XnodeDBMetaDataSave("colList", "nonenull", projectname);
-        dcm.XnodeDBMetaDataSave("colType", "nonenull", projectname);
-        dcm.XnodeDBMetaDataSave("tabList", "nonenull", projectname);
-        dcm.XnodeDBMetaDataSave("treeNode", "2", projectname);
-      }
+      dcm.dbConnect(projectname, url, loginID, password, !checkboolean);
       return null;
-    }catch(XNodeDBException xe){
+    }catch(DbNodeException e){
       return LOGIN_FAILED;
     }
   }
