@@ -234,7 +234,8 @@ class DBNodeEndpointTest extends DbNodeTestBase {
         assertEquals(2, db.closes());
         assertNoContent(call(h, ApiPaths.DISCONNECT, null));
         assertEquals(3, db.closes());
-        assertDbFailed(call(h, ApiPaths.TABLE_NAMES, null), "disconnected");
+        assertEquals("Not connected to the database.",
+                assertDbFailed(call(h, ApiPaths.TABLE_NAMES, null), "disconnected"));
     }
 
     @Test
