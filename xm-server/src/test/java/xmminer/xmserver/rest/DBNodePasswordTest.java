@@ -134,6 +134,13 @@ class DBNodePasswordTest extends DbNodeTestBase {
         assertArrayEquals(before, Files.readAllBytes(dbMeta()), what);
     }
 
+    // REQ-6이 인용한 안내입니다. 다른 테스트는 상수와 비교하므로 문구는 여기서 고정합니다.
+    @Test
+    void theUnreadableMessageTellsWhereToLogInAgain() {
+        assertTrue(DbNodeController.UNREADABLE_LOGIN.contains("Open the node's Properties and log in again"),
+                DbNodeController.UNREADABLE_LOGIN);
+    }
+
     @Test
     void aMissingOrOtherKeyDoesNotConnect() throws IOException {
         connected();

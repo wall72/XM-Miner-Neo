@@ -55,7 +55,7 @@ public class DbNodeController {
     static final String LOGIN_NOT_SAVED = "Could not save the login information.";
     static final String SETTINGS_NOT_SAVED = "Could not write the settings file.";
     static final String EMPTY_LOGIN = "Enter the login ID and password.";
-    static final String UNREADABLE_LOGIN = "Could not read the saved password. Edit the node and log in again.";
+    static final String UNREADABLE_LOGIN = "Could not read the saved password. Open the node's Properties and log in again.";
 
     private final HandleCalls calls;
     private final LegacyFactory factory;
