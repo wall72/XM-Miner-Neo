@@ -120,6 +120,36 @@ class DBNodeSecretTest extends DbNodeTestBase {
         assertNoSecret(String.join("\n", bodies));
     }
 
+    // SPEC-20261225-db-password-crypto AC-6 (REQ-10): 비밀번호, 키, 복호화 실패의 원인이 응답과 로그에 없습니다.
+    @Test
+    void cryptoFailuresCarryNoPasswordKeyOrCause() throws Exception {
+        String h = connected();
+        byte[] key = Files.readAllBytes(keyFile());
+        String sealed = dbMetaLines().stream().filter(l -> l.startsWith("[Login_info]")).findFirst().orElseThrow()
+                .split("\\^")[3];
+        byte[] otherKey = new byte[32];
+        java.util.Arrays.fill(otherKey, (byte) 'K');
+        bodies.clear();
+        String logs = captured(() -> {
+            // 태그 검증 실패, 키 크기 오류, 저장할 때의 키 오류입니다.
+            Files.write(keyFile(), otherKey);
+            assertEquals(DbNodeController.UNREADABLE_LOGIN,
+                    assertDbFailed(call(h, ApiPaths.CONNECT_SAVED, named(PROJECT)), "tag"));
+            Files.write(keyFile(), new byte[] {'S', 'E', 'C', 'R', 'E', 'T'});
+            assertEquals(DbNodeController.UNREADABLE_LOGIN,
+                    assertDbFailed(call(h, ApiPaths.CONNECT_SAVED, named(PROJECT)), "size"));
+            assertEquals(DbNodeController.LOGIN_NOT_SAVED,
+                    assertDbFailed(call(h, ApiPaths.CONNECT, login()), "save"));
+            assertEquals(200, call(h, ApiPaths.LOGIN_INFO, named(PROJECT)).status());
+        });
+        String all = logs + String.join("\n", bodies);
+        java.util.Base64.Encoder base64 = java.util.Base64.getEncoder();
+        for (String secret : new String[] {PW, sealed, base64.encodeToString(key), base64.encodeToString(otherKey),
+            "KKKKKKKK", "SECRET", "Tag", "AEAD", "Exception", keyFile().toString()}) {
+            assertFalse(all.contains(secret), secret + " in " + all);
+        }
+    }
+
     @Test
     void successfulResponsesCarryNoPassword() throws Exception {
         String h = connected();
