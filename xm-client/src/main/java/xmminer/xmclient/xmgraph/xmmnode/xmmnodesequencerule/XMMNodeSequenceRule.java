@@ -14,6 +14,8 @@ import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.*;
 
 public class XMMNodeSequenceRule extends XMMNode implements Serializable{
+  // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-open-project-guard REQ-6).
+  private static final long serialVersionUID = -7693923857424041246L;
   boolean IsExistFile;   //이전에 파라미터 세팅을 했는지에 대한 정보
   public String IsExistRule = "false";
   public String next_node;
@@ -206,7 +208,7 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
 
   transient Thread m_threadRun = null;
   transient Thread m_threadProgress = null;
-  JDialog m_dialog;
+  transient JDialog m_dialog;
   int m_pbMin;
   int m_pbMax;
 

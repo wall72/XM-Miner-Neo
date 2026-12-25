@@ -1,10 +1,6 @@
 package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.filex;
 
 import java.io.Serializable;
-import java.io.ObjectInputStream;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.ObjectOutputStream;
 import java.util.Hashtable;
 import java.util.Iterator;
 import java.util.TreeSet;
@@ -27,28 +23,6 @@ public class CXMColumnInfoManager implements Serializable {
   public int getNumberOfColumns() { return numberOfColumns; }
   public void setColumnInfoList(ColumnInfoType[] cInfoList) { colsInfoList = cInfoList; }
   public ColumnInfoType[] getColumnInfoList() { return colsInfoList; }
-  public static CXMColumnInfoManager readObjectColumnInfo(String filename)
-  {
-      try {
-          ObjectInputStream inStream = new ObjectInputStream(new FileInputStream(filename));
-          CXMColumnInfoManager ci = (CXMColumnInfoManager)inStream.readObject();
-          inStream.close();
-          return ci;
-      } catch (Exception e) {
-          e.printStackTrace();  return null;
-      }
-  }
-  public void writeObjectColumnInfo(String filename)
-  {
-      try {
-          ObjectOutputStream outStream = new ObjectOutputStream(new FileOutputStream(filename));
-          outStream.writeObject(this);
-          outStream.close();
-      } catch (Exception e) {
-          e.printStackTrace();
-      }
-  }
-  
   public void setEnumerationList(EnumerationType[] enumList)
   {
   		for (int i=0; i<enumList.length; i++) {

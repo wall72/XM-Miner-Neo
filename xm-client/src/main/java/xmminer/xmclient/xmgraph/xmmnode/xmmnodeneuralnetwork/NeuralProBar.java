@@ -14,6 +14,8 @@ import javax.swing.Icon;
 import java.awt.event.*;
 
 public class NeuralProBar extends JDialog {
+  // @cc:careful 옛 저장본에 든 값입니다(SPEC-20261225-open-project-guard REQ-6).
+  private static final long serialVersionUID = -2841795847327317055L;
   //start member variables declaraion
   XMMNodeNeuralNetwork NN;    //수정할것!!
   //end of member variables declaration

@@ -19,6 +19,8 @@ import xmminer.xmclient.xmgraph.*;
 
 public class XMDialogGraphElement extends JDialog
 {
+  // @cc:careful 옛 저장본에 든 값입니다(SPEC-20261225-open-project-guard REQ-6).
+  private static final long serialVersionUID = 8461533257263769400L;
   JPanel panelMain = new JPanel();
   JPanel panelCenter = new JPanel();
   JButton buttonStop = new JButton();

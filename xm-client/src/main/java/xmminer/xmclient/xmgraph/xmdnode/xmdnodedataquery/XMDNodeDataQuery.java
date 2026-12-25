@@ -21,6 +21,8 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.*;
 
 public class XMDNodeDataQuery extends XMDNode implements Serializable
 {
+  // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-open-project-guard REQ-6).
+  private static final long serialVersionUID = 1023272925534370753L;
 
   public int previous_index;
   public int next_index;
@@ -218,7 +220,7 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
 
   transient Thread m_threadRun = null;
   transient Thread m_threadProgress = null;
-  JDialog m_dialog;
+  transient JDialog m_dialog;
   boolean m_bStopped;
   boolean m_bSuccess;
   transient boolean m_bFailed;

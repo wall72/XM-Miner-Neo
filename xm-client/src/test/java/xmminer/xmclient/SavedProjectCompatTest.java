@@ -2,14 +2,28 @@ package xmminer.xmclient;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.File;
 import java.io.InputStream;
+import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import xmminer.xmclient.xmgraph.XMGraph;
 import xmminer.xmclient.xmgraph.XMGraphElement;
@@ -89,6 +103,146 @@ class SavedProjectCompatTest {
     void frameKeepsTheSerialVersionOfTheSavingBuild() {
         assertEquals(-3291480481749689583L,
                 java.io.ObjectStreamClass.lookup(XMMinerFrame.class).getSerialVersionUID());
+    }
+
+    // SPEC-20261225-open-project-guard AC-5 (REQ-6)
+    // 변경 전 코드(0d61b04)에서 serialver가 계산한 값입니다. 노드 8개와 저장본에 들어가는 대화상자 6개이고,
+    // 값이 바뀌면 옛 저장본이 열리지 않습니다.
+    private static final Map<String, Long> PINNED_UIDS = Map.ofEntries(
+            Map.entry("xmdnode.xmdnodesampling.XMDNodeSampling", 4575285335040279826L),
+            Map.entry("xmdnode.xmdnodepartitioning.XMDNodePartitioning", -6493695464238069784L),
+            Map.entry("xmdnode.xmdnodecalculate.XMDNodeCalculate", 2473130703129113106L),
+            Map.entry("xmdnode.xmdnodedataquery.XMDNodeDataQuery", 1023272925534370753L),
+            Map.entry("xmmnode.xmmnodeassociationrule.XMMNodeAssociationRule", -1350209483523709403L),
+            Map.entry("xmmnode.xmmnodesequencerule.XMMNodeSequenceRule", -7693923857424041246L),
+            Map.entry("xmmnode.xmmnodec45.XMMNodeC45", -6932503070334165876L),
+            Map.entry("xmmnode.xmmnodeneuralnetwork.XMMNodeNeuralNetwork", 6702440813465259158L),
+            Map.entry("XMDialogGraphElement", 8461533257263769400L),
+            Map.entry("xmdnode.xmdnodesampling.DNodeDialogPrgBar", -3102498916982629965L),
+            Map.entry("xmdnode.xmdnodepartitioning.DNodeDialogPrgBar", 6343473865121788161L),
+            Map.entry("xmdnode.xmdnodecalculate.DNodeDialogPrgBar", -2424357603908696791L),
+            Map.entry("xmdnode.xmdnodedataquery.DNodeDialogPrgBar", -2362693974937104701L),
+            Map.entry("xmmnode.xmmnodeneuralnetwork.NeuralProBar", -2841795847327317055L));
+
+    @Test
+    void savedClassesKeepTheSerialVersionOfTheSavingBuild() throws Exception {
+        Map<String, Long> actual = new HashMap<>();
+        for (String name : PINNED_UIDS.keySet()) {
+            Class<?> type = Class.forName("xmminer.xmclient.xmgraph." + name, false, getClass().getClassLoader());
+            actual.put(name, java.io.ObjectStreamClass.lookup(type).getSerialVersionUID());
+        }
+        assertEquals(14, actual.size());
+        assertEquals(PINNED_UIDS, actual);
+    }
+
+    // SPEC-20261225-open-project-guard AC-5 (REQ-5): 메뉴의 Open이 쓰는 경로로도 열립니다.
+    @Test
+    void savedProjectOpensThroughTheMenuPath() {
+        List<Exception> failures = new ArrayList<>();
+        XMGraph current = new XMGraph();
+
+        XMGraph graph = XMMinerFrame.openProject(current, fixtureFile(FIXTURE), (file, cause) -> failures.add(cause));
+
+        assertEquals(List.of(), failures);
+        assertEquals(13, graph.GetNodeSize());
+        assertEquals(10, graph.GetArcSize());
+    }
+
+    // SPEC-20261225-open-project-guard AC-5 (REQ-4, REQ-5): 지금 판이 새로 저장한 노드 13종과 연결 10개도
+    // 제품 필터(메뉴의 Open 경로)로 열립니다.
+    @Test
+    void newlySavedProjectOpensThroughTheMenuPath(@TempDir Path tmp) throws Exception {
+        List<Exception> failures = new ArrayList<>();
+        File saved = tmp.resolve("resaved.xmf").toFile();
+        XMMinerFrame.writeProject(open(), saved);
+        XMGraph current = new XMGraph();
+
+        XMGraph graph = XMMinerFrame.openProject(current, saved, (file, cause) -> failures.add(cause));
+
+        assertEquals(List.of(), failures);
+        assertEquals(13, graph.GetNodeSize());
+        assertEquals(10, graph.GetArcSize());
+    }
+
+    static File fixtureFile(String name) {
+        try {
+            return new File(SavedProjectCompatTest.class.getResource(name).toURI());
+        } catch (java.net.URISyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // SPEC-20261225-open-project-guard AC-5 (REQ-5)
+    // saved-by-c11d-progress.xmf는 변경 전 코드(0d61b04)가 진행 창을 m_dialog에 둔 노드 8개를 저장한 테스트
+    // 데이터입니다(가짜 AWT peer로 만들었고 도구는 저장소에 없습니다). headless에서는 Window를 되읽을 수 없어
+    // 객체를 만들지 않고, 스트림에 적힌 클래스 기술자를 모두 필터에 넣어 봅니다.
+    private static final String PROGRESS_FIXTURE = "saved-by-c11d-progress.xmf";
+
+    private static final Pattern CLASS_NAME = Pattern.compile(
+            "\\[+L[\\w.$]+;|\\[+[BCDFIJSZ]|[A-Za-z_][\\w$]*(\\.[\\w$]+)+");
+
+    // TC_CLASSDESC(0x72), 이름(2바이트 길이 + UTF), serialVersionUID(8바이트), 플래그 순서를 찾습니다.
+    private static Set<String> classDescriptors(String fixture) throws Exception {
+        byte[] bytes = Files.readAllBytes(fixtureFile(fixture).toPath());
+        Set<String> names = new TreeSet<>();
+        for (int i = 0; i + 12 < bytes.length; i++) {
+            if (bytes[i] != 0x72) {
+                continue;
+            }
+            int length = ((bytes[i + 1] & 0xff) << 8) | (bytes[i + 2] & 0xff);
+            int flags = i + 3 + length + 8;
+            if (length == 0 || flags >= bytes.length || (bytes[flags] & ~0x1f) != 0 || (bytes[flags] & 0x06) == 0) {
+                continue;
+            }
+            String name = new String(bytes, i + 3, length, StandardCharsets.UTF_8);
+            if (CLASS_NAME.matcher(name).matches()) {
+                names.add(name);
+            }
+        }
+        return names;
+    }
+
+    // 위의 훑기가 JDK가 읽는 클래스를 빠뜨리지 않는지, headless에서 읽을 수 있는 픽스처로 확인합니다.
+    @Test
+    void descriptorScanFindsEveryClassTheReaderSees() throws Exception {
+        Set<String> seen = new TreeSet<>();
+        try (ObjectInputStream objects = new ObjectInputStream(
+                Files.newInputStream(fixtureFile(FIXTURE).toPath()))) {
+            objects.setObjectInputFilter(info -> {
+                if (info.serialClass() != null) {
+                    seen.add(info.serialClass().getName());
+                }
+                return ObjectInputFilter.Status.UNDECIDED;
+            });
+            objects.readObject();
+        }
+        seen.remove("[Ljava.util.Map$Entry;");
+        Set<String> scanned = classDescriptors(FIXTURE);
+        assertTrue(scanned.containsAll(seen), () -> "not found by the scan: " + seen);
+    }
+
+    // saved-by-c11d-progress-display.xmf는 같은 변경 전 코드의 진행 창 8개를 실제 화면(X11)에서 pack()까지만
+    // 하고 저장한 것입니다. 화면 도구 모음이 붙인 java.awt.SystemColor가 들어 있습니다.
+    @ParameterizedTest
+    @ValueSource(strings = {PROGRESS_FIXTURE, "saved-by-c11d-progress-display.xmf"})
+    void everyClassInTheProgressDialogFixtureIsAllowed(String fixture) throws Exception {
+        Set<String> scanned = classDescriptors(fixture);
+        // 진행 창이 정말 들어 있는 픽스처여야 합니다.
+        for (String dialog : List.of("XMDialogGraphElement", "xmdnode.xmdnodesampling.DNodeDialogPrgBar",
+                "xmdnode.xmdnodepartitioning.DNodeDialogPrgBar", "xmdnode.xmdnodecalculate.DNodeDialogPrgBar",
+                "xmdnode.xmdnodedataquery.DNodeDialogPrgBar", "xmmnode.xmmnodeneuralnetwork.NeuralProBar")) {
+            assertTrue(scanned.contains("xmminer.xmclient.xmgraph." + dialog), dialog);
+        }
+        Set<String> allowed = new TreeSet<>();
+        for (String list : ProjectStreams.PROJECT_LISTS) {
+            allowed.addAll(ProjectStreams.classNames(list));
+        }
+        Set<String> refused = new TreeSet<>(scanned);
+        refused.removeAll(allowed);
+        refused.removeIf(name -> name.matches("\\[+[BCDFIJSZ]"));
+        assertEquals(Set.of(), refused);
+        // Hashtable과 HashSet은 읽을 때 이 배열 타입을 필터에 묻습니다. 스트림에는 기술자가 없습니다.
+        assertTrue(allowed.contains("[Ljava.util.Map$Entry;"));
     }
 
     @Test

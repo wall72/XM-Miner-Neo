@@ -119,12 +119,11 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   }
   private void restore(String filename)
   {
-      try {
-          FileInputStream fin = new FileInputStream(filename);
-          ObjectInputStream in = new ObjectInputStream(fin);
-          info = (XMXNodeFileInfo)in.readObject();
-          in.close();
-      } catch (Exception e) {}
+      // null·거절·실패는 메모리의 info를 둡니다(SPEC-20261225-open-project-guard REQ-8).
+      try (FileInputStream fin = new FileInputStream(filename);
+           ObjectInputStream in = ProjectStreams.tempInfo(fin)) {
+          if (in.readObject() instanceof XMXNodeFileInfo read) info = read;
+      } catch (Exception | StackOverflowError | OutOfMemoryError e) {}
   }
   private void delete(String filename)
   {

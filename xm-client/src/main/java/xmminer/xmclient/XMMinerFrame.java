@@ -1269,13 +1269,26 @@ public class XMMinerFrame extends JFrame{
     if (file.exists())
     {
       try (FileInputStream fin = new FileInputStream(file);
-           ObjectInputStream objin = new ObjectInputStream(fin))
+           ObjectInputStream objin = ProjectStreams.project(fin))
       {
-        graph = (XMGraph)objin.readObject();
+        Object read = objin.readObject();
+        // null이나 다른 타입을 그래프로 받으면 현재 작업이 상합니다(SPEC-20261225-open-project-guard REQ-2).
+        if (!(read instanceof XMGraph))
+        {
+          throw new InvalidObjectException("not a project file");
+        }
+        graph = (XMGraph)read;
       }
       catch (Exception e)
       {
         onFailure.accept(file, e);
+        return current;
+      }
+      // 조작한 파일은 허용한 클래스만으로도 읽기를 Error로 끝낼 수 있습니다. 읽던 객체는 버려지므로 같은
+      // 열기 실패로 다룹니다(SPEC-20261225-open-project-guard REQ-2).
+      catch (StackOverflowError | OutOfMemoryError e)
+      {
+        onFailure.accept(file, new IOException("cannot read the project file", e));
         return current;
       }
     }

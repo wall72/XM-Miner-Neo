@@ -79,6 +79,50 @@ class OpenProjectFailureTest {
         assertOpenFailureKeepsTheCurrentProject(broken);
     }
 
+    private Path objectFile(String name, Object value) throws IOException {
+        Path file = tmp.resolve(name);
+        try (OutputStream out = Files.newOutputStream(file);
+                ObjectOutputStream objects = new ObjectOutputStream(out)) {
+            objects.writeObject(value);
+        }
+        return file;
+    }
+
+    // SPEC-20261225-open-project-guard AC-2 (REQ-2): 읽은 값이 null이어도 현재 작업을 지킵니다.
+    @Test
+    void nullObjectKeepsTheCurrentProject() throws IOException {
+        assertOpenFailureKeepsTheCurrentProject(objectFile("null.xmf", null));
+    }
+
+    // SPEC-20261225-open-project-guard AC-2 (REQ-2): 필터가 거절한 파일입니다.
+    @Test
+    void refusedClassKeepsTheCurrentProject() throws Exception {
+        XMGraph graph = new XMGraph();
+        java.lang.reflect.Field nodes = XMGraph.class.getDeclaredField("m_allNodes");
+        nodes.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        java.util.Vector<Object> vector = (java.util.Vector<Object>) nodes.get(graph);
+        vector.add(new java.util.HashMap<String, String>());
+        assertOpenFailureKeepsTheCurrentProject(objectFile("refused.xmf", graph));
+    }
+
+    // SPEC-20261225-open-project-guard AC-2 (REQ-2): 허용한 클래스만으로도 읽기가 Error로 끝날 수 있습니다.
+    // HashSet은 되읽을 때 원소의 hashCode를 부르고, 자기 자신을 담은 Vector의 hashCode는 StackOverflowError입니다.
+    @Test
+    void stackOverflowWhileReadingKeepsTheCurrentProject() throws Exception {
+        java.util.Vector<Object> self = new java.util.Vector<>();
+        java.util.HashSet<Object> set = new java.util.HashSet<>();
+        set.add(self);
+        self.add(self);
+        XMGraph graph = new XMGraph();
+        java.lang.reflect.Field nodes = XMGraph.class.getDeclaredField("m_allNodes");
+        nodes.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        java.util.Vector<Object> vector = (java.util.Vector<Object>) nodes.get(graph);
+        vector.add(set);
+        assertOpenFailureKeepsTheCurrentProject(objectFile("overflow.xmf", graph));
+    }
+
     @Test
     void savedProjectReplacesTheCurrentOne() throws IOException {
         XMGraph saved = new XMGraph();

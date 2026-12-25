@@ -9,6 +9,7 @@ import javax.swing.table.TableModel;
 import javax.swing.tree.DefaultMutableTreeNode;
 import java.io.*;
 
+import xmminer.xmclient.ProjectStreams;
 import xmminer.xmclient.XMAppHome;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
@@ -529,21 +530,15 @@ public class ModifyPanel extends JPanel {
   }
   public void restore(String filename)
   {
-      try {
-          FileInputStream fin = new FileInputStream(filename);
-          ObjectInputStream in = new ObjectInputStream(fin);
-          info = (XMXNodeFileInfo)in.readObject();
-          in.close();
-      } catch (Exception e) {}
+      // null·거절·실패는 메모리의 info를 둡니다(SPEC-20261225-open-project-guard REQ-8).
+      try (FileInputStream fin = new FileInputStream(filename);
+           ObjectInputStream in = ProjectStreams.tempInfo(fin)) {
+          if (in.readObject() instanceof XMXNodeFileInfo read) info = read;
+      } catch (Exception | StackOverflowError | OutOfMemoryError e) {}
   }
   public void restore()
   {
-      try {
-          FileInputStream fin = new FileInputStream(tmpfilename1);
-          ObjectInputStream in = new ObjectInputStream(fin);
-          info = (XMXNodeFileInfo)in.readObject();
-          in.close();
-      } catch (Exception e) {}
+      restore(tmpfilename1);
   }
   public void setAllInfo() {
       agent.setAllInfo(info);
