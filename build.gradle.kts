@@ -1,5 +1,7 @@
 // 모든 Java 모듈 공통 설정: Java 21 툴체인, UTF-8 소스, JUnit Platform.
 subprojects {
+    version = "2.0.0"
+
     plugins.withType<JavaPlugin> {
         extensions.configure<JavaPluginExtension> {
             toolchain {
