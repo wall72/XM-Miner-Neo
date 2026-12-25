@@ -102,6 +102,15 @@ final class FilePathPolicy {
         }
         p = p.resolve(segment(file.filename));
         inside(root, p);
+        // 줄 미리보기와 추출은 파일 내용을 돌려주므로 DB 접속 비밀번호를 담은 메타는 고를 수 없습니다
+        // (SPEC-20261225-rest-db-node REQ-7).
+        try {
+            if (ProjectNamePolicy.isDbMetaFile(ProjectNamePolicy.realOf(p))) {
+                throw new InvalidFilePathException();
+            }
+        } catch (IOException e) {
+            throw new InvalidFilePathException();
+        }
         return p;
     }
 
