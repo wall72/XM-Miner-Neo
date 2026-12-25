@@ -114,7 +114,8 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
 
   // 속성 창을 띄웁니다. protected: headless 테스트가 창 없는 대역으로 덮어씁니다(SPEC-20261225-rest-mnode-rules AC-4).
   protected void showSettings(JFrame frame, String projectName, String projectPath, String metaFile) throws Exception {
-    assoInputDialog inputdlg  = new assoInputDialog(frame,"Association Rule V1.0",true,this);
+    assoInputDialog inputdlg  = new assoInputDialog(frame,"Association Rule V1.0",true,this,
+        projectName, projectPath, metaFile);
     inputdlg.setSize(atLeastLegacyDialogSize(inputdlg.getSize()));
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension dialogSize = inputdlg.getSize();
@@ -184,22 +185,25 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
       return(XMGESTAT_EDIT_NOCHANGE);
     }
 
-    MetaFileName =  "arc"+GetInElement(0, graph).GetUniqueId();
-    ProjectName = graph.GetProjectName();
-    ProjectPath = graph.GetDirectory();
-	
-	boolean bSaved = false;
-	if(IsExistFile) bSaved = true;
+    // 노드 값은 저장이 받아들여진 뒤에 대화상자가 바꿉니다(SPEC-20261225-rest-mnode-rules REQ-11).
+    String metaFile = "arc"+GetInElement(0, graph).GetUniqueId();
 
     SetCORBA();
+    m_bEditOK = false;
     try{
-      showSettings(frame, ProjectName, ProjectPath, MetaFileName);
+      showSettings(frame, graph.GetProjectName(), graph.GetDirectory(), metaFile);
     }catch(Exception e){
       e.printStackTrace();
+      showNotice(frame, "Data was not prepared.");
     }
 
+    if (!m_bEditOK) return XMGESTAT_EDIT_NOCHANGE;
+    IsExistRule = "false";
     return XMGESTAT_EDIT_CRITICALCHANGE;
   }
+
+  // 이번 Edit에서 저장이 받아들여졌습니다.
+  transient boolean m_bEditOK;
 
   // Run
   transient Thread m_threadRun = null;
@@ -212,79 +216,106 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
     return(new XMDialogGraphElement(frame, this, "Association Rule Learning...", true));
   }
 
-  public class ThreadProgress implements Runnable {
-    public void run(){
-      JProgressBar progressBar = ((XMDialogGraphElement)m_dialog).jProgressBar1;
-
-      int x = m_pbMin;
-      int prevx = x;
-      int gap = 100;
-      progressBar.setMinimum(m_pbMin);
-      progressBar.setMaximum(m_pbMax);
-      progressBar.setValue(x);
-      while(IsRunning()){
-        x = m_sMNodeAssociation.GetPBValue();
+  // 진행 창은 실행 스레드가 살아 있는 동안 남습니다. 진행 값 조회가 실패해도 쉬면서 계속 기다립니다
+  // (SPEC-20261225-rest-mnode-rules REQ-10).
+  private void followProgress(Thread worker, JDialog dialog){
+    xmminer.xmclient.rest.RemoteMNodeAssociationRule server = m_sMNodeAssociation;
+    JProgressBar progressBar = ((XMDialogGraphElement)dialog).jProgressBar1;
+    boolean ranged = false;
+    int prevx = 0;
+    int gap = 100;
+    while(worker.isAlive()){
+      int x = prevx;
+      try{
+        if(!ranged){
+          m_pbMin = server.GetPBMin();
+          m_pbMax = server.GetPBMax();
+          progressBar.setMinimum(m_pbMin);
+          progressBar.setMaximum(m_pbMax);
+          ranged = true;
+        }
+        x = server.GetPBValue();
         progressBar.setValue(x);
-        try{
-          if(x == prevx && gap < 5000){
-            gap += 100;
-          }else if (x != prevx && gap > 100){
-            gap -= 100;
-          }
-          Thread.sleep(gap);
-        }catch (InterruptedException e){}
-        prevx = x;
+      }catch(xmminer.xmclient.rest.XmApiException e){
+        // 다음에 다시 묻습니다.
       }
-      m_dialog.dispose();
+      if(x == prevx && gap < 5000){
+        gap += 100;
+      }else if (x != prevx && gap > 100){
+        gap -= 100;
+      }
+      prevx = x;
+      try{
+        worker.join(gap);
+      }catch (InterruptedException e){}
     }
-  }
-
-  //Need Implement
-  public class ThreadRun implements Runnable{
-    public void run() {
-      m_sMNodeAssociation.Run();
-    }
+    SwingUtilities.invokeLater(dialog::dispose);
   }
 
   public boolean IsRunning () {
-    return (m_sMNodeAssociation.IsRunning());
+    try{
+      return m_sMNodeAssociation != null && m_sMNodeAssociation.IsRunning();
+    }catch(xmminer.xmclient.rest.XmApiException e){
+      return false;
+    }
   }
 
   public void StopRunning(){
-    m_sMNodeAssociation.StopRunning();
+    if (m_sMNodeAssociation == null) return;
+    try{
+      m_sMNodeAssociation.StopRunning();
+    }catch(xmminer.xmclient.rest.XmApiException e){
+      // 중지를 누른 사실은 프록시에 남습니다.
+    }
   }
 
-  // Need Implement
+  // 성공은 서버가 규칙 저장을 확인한 경우만입니다. 중지하거나 창을 닫으면 "실행 안 함"입니다
+  // (SPEC-20261225-rest-mnode-rules REQ-8, REQ-9).
   public int Run(JFrame frame, XMGraph graph){
-    if (!bEdit) return(1);
+    if (!bEdit) return(XMGESTAT_RUN_NORUN);
+    if (m_threadRun != null && m_threadRun.isAlive()) return(XMGESTAT_RUN_NORUN);
 
     SetCORBA();
+    IsExistRule = "false";
 
-    m_sMNodeAssociation.setParameterFileName(ParameterFileName);
-    m_sMNodeAssociation.setProjectName(ProjectName, model+"_asso_rule");
+    xmminer.xmclient.rest.RemoteMNodeAssociationRule server = m_sMNodeAssociation;
+    server.setParameterFileName(ParameterFileName);
+    server.setProjectName(ProjectName, model+"_asso_rule");
+    server.initializeRunning();
 
-	m_dialog = openProgressDialog(frame);
+    JDialog dialog = openProgressDialog(frame);
+    m_dialog = dialog;
 
-    SetCORBA();
+    int[] result = {XMGESTAT_RUN_ERROR};
+    Thread worker = new Thread(() -> {
+      try{
+        result[0] = server.Run();
+      }catch(xmminer.xmclient.rest.XmApiException e){
+        result[0] = XMGESTAT_RUN_ERROR;
+      }
+    });
+    m_threadRun = worker;
+    worker.start();
+    m_threadProgress = new Thread(() -> followProgress(worker, dialog));
+    m_threadProgress.start();
 
-    m_pbMin = m_sMNodeAssociation.GetPBMin();
-    m_pbMax = m_sMNodeAssociation.GetPBMax();
+    showProgressDialog(dialog);
 
-    // Thread
-    if (m_threadRun == null || !m_threadRun.isAlive()){
-      m_threadRun = new Thread(new ThreadRun());
-      m_threadRun.start();
+    if (worker.isAlive()){
+      StopRunning();
+      return(XMGESTAT_RUN_NORUN);
     }
-    if (m_threadProgress == null || !m_threadProgress.isAlive()){
-      m_threadProgress = new Thread(new ThreadProgress());
-      m_threadProgress.start();
+    if (server.stopRequested() || result[0] == XMGESTAT_RUN_NORUN) return(XMGESTAT_RUN_NORUN);
+    if (result[0] != XMGESTAT_RUN_SUCCESS){
+      showNotice(frame, "Error: while performing Association Rule Learning");
+      return(XMGESTAT_RUN_ERROR);
     }
-
-    showProgressDialog(m_dialog);
-
-    transNumber = m_sMNodeAssociation.getTransNumber(); //frolle
-
-    return(0);
+    try{
+      transNumber = server.getTransNumber(); //frolle
+    }catch(xmminer.xmclient.rest.XmApiException e){
+      // 거래 수는 화면 표시용입니다.
+    }
+    return(XMGESTAT_RUN_SUCCESS);
   }
 
   public void getIsRuleComplete(String _project ,String _parameterName){
@@ -316,20 +347,21 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
         i++;
       }
 
-      XMCORBATable corbaTable;
-
       try{
-	    corbaTable = new XMCORBATable(ProjectPath, ProjectName, model+"_asso_rule", GetUniqueId());
+        XMCORBATable corbaTable = new XMCORBATable(ProjectPath, ProjectName, model+"_asso_rule", GetUniqueId());
+        corbaTable.Initialize(Attributes,50);
+        showRuleDialog(m_frame, new XMTableModel(corbaTable){
+          // 규칙이 0개면 표가 열 형식을 모릅니다(SPEC-20261225-rest-mnode-rules D-5).
+          public Class getColumnClass(int c){
+            return getRowCount() == 0 ? String.class : super.getColumnClass(c);
+          }
+        });
+        corbaTable.Finalize();
       }catch(Exception exception){
-		  exception.printStackTrace();
-        corbaTable = null;
+        exception.printStackTrace();
+        showNotice(m_frame, "Data was not prepared.");
       }
-
-      corbaTable.Initialize(Attributes,50);
-
-      showRuleDialog(m_frame, new XMTableModel(corbaTable));
-      corbaTable.Finalize();
-      ((XMMinerFrame)m_frame).Invalidate();
+      if (m_frame instanceof XMMinerFrame) ((XMMinerFrame)m_frame).Invalidate();
     }
 
   }//end class
@@ -358,8 +390,16 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
     popupNodeRun2Here.setText("Run to here");
     popupNodeRun2Here.addActionListener(new popupNodeRun2Here_actionPerformed(frame, graph, this));
 
-    SetCORBA();
-    getIsRuleComplete(ProjectName,ParameterFileName);
+    // 지난 상태는 쓰지 않고, 설정한 노드만 지금 상태를 묻습니다(SPEC-20261225-rest-mnode-rules REQ-11).
+    IsExistRule = "false";
+    if (bEdit){
+      SetCORBA();
+      try{
+        getIsRuleComplete(ProjectName,ParameterFileName);
+      }catch(xmminer.xmclient.rest.XmApiException e){
+        e.printStackTrace();
+      }
+    }
 
 	if(IsExistRule.equals("true")){
       popupNodeShowResult.setMnemonic('S');

@@ -29,6 +29,8 @@ final class RemoteRun {
     // 테스트 전용 지점: 원격 실행이 끝난 것을 본 뒤, Run이 돌아오기 전에 부릅니다.
     volatile Runnable remoteEnded = () -> { };
     volatile Sleeper sleeper = Thread::sleep;
+    // 실행 요청이 접수된 뒤 폴링 전에 부릅니다. 규칙 프록시가 일찍 누른 중지를 다시 보냅니다.
+    volatile Runnable started = () -> { };
 
     RemoteRun(RemoteHandle handle) {
         this.handle = handle;
@@ -43,6 +45,7 @@ final class RemoteRun {
         abandoned = false;
         try {
             RunStatus s = handle.call(ApiPaths.RUN, body, RunStatus.class, XmRemote.SHORT_CALL);
+            started.run();
             long delay = POLL_START_MILLIS;
             while (RunStates.RUNNING.equals(s.state())) {
                 sleeper.sleep(delay);

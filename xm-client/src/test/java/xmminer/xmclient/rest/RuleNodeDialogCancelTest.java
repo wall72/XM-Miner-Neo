@@ -114,9 +114,10 @@ class RuleNodeDialogCancelTest {
         cancelAndClose(node, graph, s -> node.screen.script = s);
         assertEquals(List.of(), node.screen.notices);
 
+        int disposed = node.screen.disposals;
         node.screen.script = RuleNodeDialogCancelTest::chooseAndOk;
         assertEquals(CHANGED, edit(node, graph));
-        assertEquals(1, node.screen.disposals);
+        assertEquals(disposed + 1, node.screen.disposals);
         assertEquals(List.of(), node.screen.inputErrors);
         assertEquals(List.of(), node.screen.notices);
         assertEquals("TID", RuleNodeFields.get(node, "transIDFld"));
@@ -208,7 +209,11 @@ class RuleNodeDialogCancelTest {
                     RuleNodeFields.support(d, 0, "many");
                     RuleNodeFields.ok(d);
                 },
-                RuleNodeFields::ok,
+                // 열 단위의 기본값은 모두 체크이므로 모두 풉니다.
+                d -> {
+                    RuleNodeFields.chooseColumns(d);
+                    RuleNodeFields.ok(d);
+                },
                 d -> {
                     RuleNodeFields.chooseTransactions(d, "TID", "Items");
                     RuleNodeFields.text(d, "jTextField1", "");
@@ -220,6 +225,7 @@ class RuleNodeDialogCancelTest {
             assertEquals(NOCHANGE, edit(node, graph));
             assertEquals(1, node.screen.inputErrors.size(), node.screen.inputErrors.toString());
         }
+        assertEquals(0, node.screen.disposals);
         // 서버가 거절하는 값: 모델 이름 ".."과 0건입니다.
         for (String[] rejected : new String[][] {{"..", "2"}, {"model01", "0"}}) {
             node.screen.serverFailures = 0;

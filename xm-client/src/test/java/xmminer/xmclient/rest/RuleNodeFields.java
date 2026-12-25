@@ -442,11 +442,13 @@ final class RuleNodeFields {
         assertTrue(home.extract("prj", "sequence.csv", Map.of("date", "DATE"), "yyyy-MM-dd HH:mm") > 0);
     }
 
-    // 한 고객이 서로 다른 날 서로 다른 품목 8개를 산 표입니다. 지지도 1건이면 순차 길이가 7을 넘어갑니다.
+    // 한 고객이 서로 다른 날 서로 다른 품목 8개를 산 표입니다. 지지도 1건이면 순차 길이가 7을 넘어갑니다. 품목 순서는
+    // 서버 RuleNodeTestBase.LONG_ITEMS와 같습니다: 레거시 거래 표에서 품목 번호가 차례로 커지는 순서입니다.
     static void extractLongSequence(TestHome home, Path dir) {
+        String[] items = {"i7", "i6", "i5", "i1", "i3", "i2", "i4", "i8"};
         StringBuilder csv = new StringBuilder("date,cid,pid\n");
-        for (int i = 1; i <= 8; i++) {
-            csv.append("2000-01-0").append(i).append(" 10:00,Kim,item").append(i).append('\n');
+        for (int i = 0; i < items.length; i++) {
+            csv.append("2000-01-0").append(i + 1).append(" 10:00,Kim,").append(items[i]).append('\n');
         }
         try {
             Files.writeString(dir.resolve(XMAppHome.FILES_DIR).resolve("long.csv"), csv, StandardCharsets.US_ASCII);
