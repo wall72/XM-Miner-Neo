@@ -84,6 +84,12 @@ class ProjectStreamFilterTest {
         assertOpens(new Object[] {new byte[3], new int[2][2], new char[] {'a'}});
     }
 
+    // 실제 화면에서 저장한 옛 진행 창의 색입니다. readResolve는 색 번호로 JDK의 상수를 돌려줍니다.
+    @Test
+    void systemColorOpens() throws Exception {
+        assertOpens(java.awt.SystemColor.window);
+    }
+
     private static Object[] nested(int levels) {
         Object[] top = new Object[0];
         for (int i = 1; i < levels; i++) {

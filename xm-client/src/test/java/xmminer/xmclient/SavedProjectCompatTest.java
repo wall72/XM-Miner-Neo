@@ -22,6 +22,8 @@ import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import xmminer.xmclient.xmgraph.XMGraph;
 import xmminer.xmclient.xmgraph.XMGraphElement;
@@ -219,9 +221,12 @@ class SavedProjectCompatTest {
         assertTrue(scanned.containsAll(seen), () -> "not found by the scan: " + seen);
     }
 
-    @Test
-    void everyClassInTheProgressDialogFixtureIsAllowed() throws Exception {
-        Set<String> scanned = classDescriptors(PROGRESS_FIXTURE);
+    // saved-by-c11d-progress-display.xmf는 같은 변경 전 코드의 진행 창 8개를 실제 화면(X11)에서 pack()까지만
+    // 하고 저장한 것입니다. 화면 도구 모음이 붙인 java.awt.SystemColor가 들어 있습니다.
+    @ParameterizedTest
+    @ValueSource(strings = {PROGRESS_FIXTURE, "saved-by-c11d-progress-display.xmf"})
+    void everyClassInTheProgressDialogFixtureIsAllowed(String fixture) throws Exception {
+        Set<String> scanned = classDescriptors(fixture);
         // 진행 창이 정말 들어 있는 픽스처여야 합니다.
         for (String dialog : List.of("XMDialogGraphElement", "xmdnode.xmdnodesampling.DNodeDialogPrgBar",
                 "xmdnode.xmdnodepartitioning.DNodeDialogPrgBar", "xmdnode.xmdnodecalculate.DNodeDialogPrgBar",
