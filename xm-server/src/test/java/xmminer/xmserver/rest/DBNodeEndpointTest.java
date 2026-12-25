@@ -175,10 +175,11 @@ class DBNodeEndpointTest extends DbNodeTestBase {
     // ---- 접속(REQ-4, REQ-5) ----
 
     @Test
-    void aConnectionSavesTheFourFieldsAndLoginInfoHasNoPassword() throws IOException {
+    void aConnectionSavesTheLoginAndLoginInfoHasNoPassword() throws IOException {
         String h = connected();
-        assertTrue(dbMetaLines().contains("[Login_info]oracle.jdbc.OracleDriver^" + URL + "^" + ID + "^" + PW),
-                "Login_info");
+        assertTrue(dbMetaLines().stream().anyMatch(l -> l.startsWith(
+                "[Login_info]aesgcm1^oracle.jdbc.OracleDriver^" + URL + "^" + ID + "^")
+                && !l.contains(PW)), "Login_info");
         assertTrue(dbMetaLines().contains("[DB_info]oracle.jdbc.OracleDriver"), "DB_info");
         RawHttp.Response r = call(h, ApiPaths.LOGIN_INFO, named(PROJECT));
         DbLoginInfo info = ok(r, DbLoginInfo.class);
@@ -274,12 +275,16 @@ class DBNodeEndpointTest extends DbNodeTestBase {
         assertDbFailed(call(h, ApiPaths.TABLE_NAMES, null), "disconnected");
     }
 
-    // 빈 값은 메타 형식에서 칸이 사라지므로 다시 읽은 값이 달라 저장 확인에 실패합니다.
+    // SPEC-20261225-db-password-crypto AC-5 (REQ-9)
     @Test
-    void aLoginThatCannotBeReadBackIsAnError() throws IOException {
+    void anEmptyLoginIdOrPasswordIsRejectedBeforeConnecting() throws IOException {
         String h = open();
-        assertDbFailed(call(h, ApiPaths.CONNECT, new DbConnectRequest(PROJECT, URL, ID, "", false)), "empty");
-        assertDbFailed(call(h, ApiPaths.TABLE_NAMES, null), "disconnected");
+        for (DbConnectRequest bad : new DbConnectRequest[] {new DbConnectRequest(PROJECT, URL, "", PW, false),
+            new DbConnectRequest(PROJECT, URL, ID, "", false), new DbConnectRequest(PROJECT, URL, "", "", true)}) {
+            assertEquals(DbNodeController.EMPTY_LOGIN, assertDbFailed(call(h, ApiPaths.CONNECT, bad), "empty"));
+        }
+        assertEquals(0, db.connects());
+        assertFalse(Files.exists(dbMeta()));
     }
 
     @Test
@@ -296,7 +301,7 @@ class DBNodeEndpointTest extends DbNodeTestBase {
     void connectingWithoutASavedLoginIsNotConfigured() throws IOException {
         String h = open();
         String message = assertDbFailed(call(h, ApiPaths.CONNECT_SAVED, named(PROJECT)), "no file");
-        assertEquals("DB Extract is not configured. Edit the node first.", message);
+        assertEquals("DB Extract is not configured. Open the node's Properties first.", message);
         Files.writeString(dbMeta(), "[colList]EMP.ENAME\n");
         assertEquals(message, assertDbFailed(call(h, ApiPaths.CONNECT_SAVED, named(PROJECT)), "no key"));
         Files.writeString(dbMeta(), "[Login_info]driver^url^id\n");

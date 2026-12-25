@@ -49,6 +49,15 @@ XM-Miner는 기존의 Mining Tool 과는 차별화 된 비즈니스 영역별, �
 
 앱 홈을 바꾸려면 시스템 속성 `minerdir`를 넘깁니다. Gradle로 실행할 때는 `-PminerDir=<폴더>`, 배포본으로 실행할 때는 `JAVA_OPTS="-Dminerdir=<폴더>" bin/xm-client`처럼 씁니다. 앱 홈을 만들 수 없으면 경로와 원인을 알리고 종료 코드 1로 끝납니다.
 
+DB Extract 노드에 저장하는 DB 비밀번호는 AES-256-GCM 암호문으로 프로젝트의 메타 파일에 씁니다. 키 파일은 앱 홈 밖의 `~/.xmminer-secret/secret.key`이고, 비밀번호를 처음 암호화할 때 만들며 소유자만 읽고 쓸 수 있습니다. 앱 홈을 바꿔도 키 파일 위치는 그대로입니다.
+
++ 막는 것: 메타 파일, 프로젝트 폴더, 앱 홈만 유출됐을 때 비밀번호가 읽히는 것
++ 못 막는 것: 같은 계정의 다른 프로그램, 관리자, 사용자 홈이나 디스크 전체의 유출, 앱과 Oracle 사이의 도청
++ 접속 URL과 로그인 ID는 평문입니다. `/mnt/c`처럼 POSIX 권한이 적용되지 않는 곳에서는 키 파일의 소유자 전용 권한이 보장되지 않습니다.
++ 키 파일을 잃거나 PC를 옮기면 저장한 비밀번호를 읽지 못합니다. 노드의 Properties를 열어 다시 로그인하면 됩니다.
++ 이전 판에서 평문으로 저장한 비밀번호는 그 프로젝트의 DB Extract 노드의 Properties를 열거나 실행할 때 암호문으로 바뀝니다. 그 전에 복사해 둔 사본에는 평문이 남으니, 걱정되면 DB 비밀번호를 바꿉니다.
++ 암호문으로 바뀐 프로젝트를 이전 판에서 열면 다시 로그인해야 합니다. 로그인 창에서 New를 눌러야 입력할 수 있고, 이때 선택해 둔 열은 초기화됩니다.
+
 ### 1.5 라이선스
 XM-Miner는 MIT 라이선스(`LICENSE`)입니다. 차트에 쓰는 JFreeChart 1.5.6은 LGPL 라이브러리이고 고치지 않은 jar로 함께 배포합니다. 고지는 `NOTICE`, LGPL 원문은 `licenses/jfreechart-licence-LGPL.txt`에 있고, 배포본 루트에도 같은 파일이 들어갑니다. DB X노드가 쓰는 Oracle JDBC 드라이버(ojdbc17)도 고치지 않은 jar로 함께 배포하며, Oracle Free Use Terms and Conditions 원문은 `licenses/FUTC-ojdbc.txt`에 있습니다.
 

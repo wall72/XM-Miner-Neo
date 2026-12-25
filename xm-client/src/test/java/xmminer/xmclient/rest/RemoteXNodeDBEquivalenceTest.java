@@ -39,9 +39,16 @@ class RemoteXNodeDBEquivalenceTest {
         return Files.readAllBytes(home.projectDir(project).resolve(file));
     }
 
+    // Login_info는 따로 비교합니다. REST 저장은 비밀번호를 암호문으로 쓰고 레거시 직접 저장은 평문입니다.
     private static java.util.List<String> sortedSettings(TestHome home, String project) throws IOException {
         return Files.readAllLines(home.projectDir(project).resolve("meta/xnodedb.meta"), StandardCharsets.UTF_8)
-                .stream().sorted().toList();
+                .stream().filter(l -> !l.startsWith("[Login_info]")).sorted().toList();
+    }
+
+    private static String[] loginFields(TestHome home, String project) throws IOException {
+        return Files.readAllLines(home.projectDir(project).resolve("meta/xnodedb.meta"), StandardCharsets.UTF_8)
+                .stream().filter(l -> l.startsWith("[Login_info]")).findFirst().orElseThrow()
+                .substring("[Login_info]".length()).split("\\^", -1);
     }
 
     @Test
@@ -78,6 +85,11 @@ class RemoteXNodeDBEquivalenceTest {
             legacy.setProfile("treeNode", "2", "prjA");
             proxy.saveSettings("prjB", COLUMNS, TYPES, TABLES, ARC, 2);
             assertEquals(sortedSettings(home, "prjA"), sortedSettings(home, "prjB"));
+            assertArrayEquals(login, loginFields(home, "prjA"));
+            String[] sealed = loginFields(home, "prjB");
+            assertEquals(5, sealed.length);
+            assertEquals("aesgcm1", sealed[0]);
+            assertArrayEquals(java.util.Arrays.copyOf(login, 3), java.util.Arrays.copyOfRange(sealed, 1, 4));
             assertArrayEquals(COLUMNS, proxy.settings("prjB").columns());
             assertArrayEquals(read(home, "prjA", "meta/arc3.meta"), read(home, "prjB", "meta/arc3.meta"));
 

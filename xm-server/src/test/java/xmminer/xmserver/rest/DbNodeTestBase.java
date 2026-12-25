@@ -59,6 +59,16 @@ abstract class DbNodeTestBase {
     @TempDir
     Path home;
 
+    // 테스트마다 새 DB 비밀번호 키를 앱 홈 밖 임시 폴더에 둡니다(SPEC-20261225-db-password-crypto).
+    @TempDir
+    Path keys;
+
+    private String previousKeyFile;
+
+    Path keyFile() {
+        return keys.resolve("secret.key");
+    }
+
     @BeforeAll
     static void startServer() {
         port = RawHttp.port(XmServer.start(RawHttp.TOKEN));
@@ -73,6 +83,8 @@ abstract class DbNodeTestBase {
     void openSession() throws IOException {
         previousMinerdir = System.getProperty("minerdir");
         System.setProperty("minerdir", home.toString());
+        previousKeyFile = System.getProperty("xmminer.keyfile");
+        System.setProperty("xmminer.keyfile", keyFile().toString());
         for (String d : new String[] {"meta", "data", "index"}) {
             Files.createDirectories(projectDir().resolve(d));
         }
@@ -93,6 +105,11 @@ abstract class DbNodeTestBase {
             System.clearProperty("minerdir");
         } else {
             System.setProperty("minerdir", previousMinerdir);
+        }
+        if (previousKeyFile == null) {
+            System.clearProperty("xmminer.keyfile");
+        } else {
+            System.setProperty("xmminer.keyfile", previousKeyFile);
         }
     }
 

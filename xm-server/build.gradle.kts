@@ -49,6 +49,10 @@ tasks.test {
     systemProperty("xm.golden.dir", goldenDir.absolutePath)
     systemProperty("xm.golden.update", updateGolden)
     systemProperty("xm.invariant.selftest", invariantSelftest)
+    // 테스트가 사용자 홈의 DB 비밀번호 키(~/.xmminer-secret)를 만들거나 읽지 않게 build 폴더 아래로 둡니다
+    // (SPEC-20261225-db-password-crypto Plan 2).
+    systemProperty("xmminer.keyfile",
+        layout.buildDirectory.file("xmminer-test-secret/secret.key").get().asFile.absolutePath)
 
     maxParallelForks = 1
 }
