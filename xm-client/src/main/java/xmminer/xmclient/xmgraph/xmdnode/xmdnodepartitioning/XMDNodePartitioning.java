@@ -52,7 +52,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 	private String partitioning_range_of_training;
 	private String partitioning_range_of_testing;
 
-	private transient JOptionPane optionPane;	// 에러 메세지 출력을위한 
+	private transient JOptionPane optionPane;	// 에러 메세지 출력을위한
 
 	public void setColumnCount(int tmp)
 	{
