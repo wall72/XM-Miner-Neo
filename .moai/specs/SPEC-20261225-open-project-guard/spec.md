@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261225-open-project-guard
 title: "C12b: 프로젝트 파일 역직렬화 허용 목록"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-25
 approval: {by: user, at: 2026-12-25, basis: "승인 (Recommended)", digest: "sha256:b0491c437a305148ff65ad2478a754dc51439931aa75c232bc8e9615b3b939a8"}
