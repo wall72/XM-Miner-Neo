@@ -100,4 +100,19 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 
 ## Result
 
-(실행 뒤 기록)
+- 구현 head `50d93da`(base `112c609`). 커밋: 호환 픽스처 9be958c, `serialVersionUID` d860cd0, 열기 실패 레드 0454efd·수정 a7f9e52, 시작 실패 레드 4a61f06, 타입 이동 12331e0, ServiceLoader 4ca9097, 스텁 제거 9a5bbe8, 의존 전환 4b585d5, `XMMinerFrame` 버전 고정 50d93da.
+- 레드 증거: 0454efd 6개 중 4개, 4a61f06 10개 중 4개 실패(감사 재현). 변이 4개 모두 검사가 잡음.
+- 검사: 50d93da에서 감사의 `build --rerun-tasks` exit 0(테스트 800개, 실패·건너뜀 0), golden·xmfiles·gradle diff 0, `moai trailer-check` ok, 배포본 `timeout 15` → 124. 직렬화 가능 클래스 137개의 UID·필드가 변경 전과 같음.
+- AC-1의 verify 명령은 Gradle 9.9.4의 따옴표 출력(`project ':xm-server'`)을 못 잡아 항상 0입니다. `project '?:?xm-server'?` 패턴으로 compileClasspath 0, runtimeClasspath 1을 확인했습니다.
+- SPEC과 다른 점: `FileNodeDtos`는 AC-2의 위치를 따라 패키지가 `xmxnodefile`로 바뀜(직렬화 대상 아님). `XMMinerFrame`에도 `serialVersionUID`를 명시. 저장 확장자는 `.xmg`가 아니라 `.xmf`. 기본 `XMGraphElement.Run`은 0을 돌려줌(노드는 `XMNode.Run`을 씀).
+- 감사: 89e2261..50d93da 차단 없음, 비차단 N1~N5(상위 Plan 18).
+- AC-9 화면 확인: 안내한 1~7에 대한 사용자 답 "1~7번까지 all pass".
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
+- AC-9: met
