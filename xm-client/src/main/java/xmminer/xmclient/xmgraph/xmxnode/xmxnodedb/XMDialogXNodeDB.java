@@ -495,8 +495,8 @@ public class XMDialogXNodeDB extends JDialog {
     }else rowSet = rowSet - 20;
   }
 
-  // package: 화면 없이 테스트합니다.
-  void tableDynamicPreview2()  throws XNodeDBException {
+  // package: 화면 없이 테스트합니다. 서버가 그 위치에 행이 없다고 하면(NONE) false입니다.
+  boolean tableDynamicPreview2()  throws XNodeDBException {
     String[] colList = null;
     String[] tabList = null;
 
@@ -505,7 +505,7 @@ public class XMDialogXNodeDB extends JDialog {
     if(_vec.size() > 0) {
       colList = vec2Str(_vec);
       tabList = vec2Str(_vec2);
-    }else return;
+    }else return true;
     tb2 = new TableModel();
     String rowNum = "";
     rowNum = int2Str(rowSet2+20);
@@ -520,7 +520,8 @@ public class XMDialogXNodeDB extends JDialog {
       tb2.setHeaderList(colList,obj);
       pt_2.jTable1.tableChanged(new TableModelEvent(tb2));
       pt_2.jTable1.setModel(tb2);
-    }
+    }else return false;
+    return true;
   }
 
   private void clearPreview(){
@@ -695,9 +696,14 @@ public class XMDialogXNodeDB extends JDialog {
   }
 
   void jButton7_actionPerformed(ActionEvent e) {
+    javax.swing.table.TableModel shown = pt_2.jTable1.getModel();
     rowSet2 = rowSet2+20;
     try{
-      tableDynamicPreview2() ;
+      // 마지막 페이지 뒤에는 행이 없으므로 위치를 되돌리고 보던 페이지를 그대로 둡니다.
+      if(!tableDynamicPreview2()){
+        rowSet2 = rowSet2-20;
+        pt_2.jTable1.setModel(shown);
+      }
     }catch(XNodeDBException xe){
       showError(xe.message);
     }
