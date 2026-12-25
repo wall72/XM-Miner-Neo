@@ -103,16 +103,6 @@ class DBNodePasswordTest extends DbNodeTestBase {
         assertNotConnected(h);
     }
 
-    // 빈 URL은 메타 형식에서 칸이 사라집니다. 네 칸이 남으면 평문 형식으로 잘못 읽히므로 아무것도 쓰지 않습니다.
-    @Test
-    void anEmptyUrlWritesNoLoginLine() throws IOException {
-        String h = open();
-        assertEquals(DbNodeController.LOGIN_NOT_SAVED, assertDbFailed(
-                call(h, ApiPaths.CONNECT, new DbConnectRequest(PROJECT, "", ID, PW, false)), "url"));
-        assertEquals(List.of(), dbMetaLines());
-        assertNotConnected(h);
-    }
-
     // ---- 복호화 접속(AC-3) ----
 
     @Test

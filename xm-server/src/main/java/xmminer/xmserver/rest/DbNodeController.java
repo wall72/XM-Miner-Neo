@@ -135,8 +135,17 @@ public class DbNodeController {
         }
     }
 
+    // 드라이버, URL, ID, 비밀번호 네 칸을 저장 형식(비밀번호 암호문과 버전 표시)의 다섯 칸으로 바꿉니다
+    // (SPEC-20261225-db-password-crypto REQ-1).
+    private static String[] sealed(String[] plain) {
+        return new String[] {plain[0], plain[1], plain[2],
+            LoginSecret.encrypt(plain[3], plain[0], plain[1], plain[2]), LoginSecret.VERSION};
+    }
+
     // CXMMetaDataSaver는 쓰기 실패를 알리지 않아 다시 읽어 확인합니다.
-    private static void saveLogin(XMBXNodeDB node, String project, String[] login, boolean reset) {
+    // 암호화에 실패하면 아무것도 쓰지 않습니다(REQ-2).
+    private static void saveLogin(XMBXNodeDB node, String project, String[] plain, boolean reset) {
+        String[] login = sealed(plain);
         node.setProfile("DB_info", DRIVER, project);
         node.setProfiles("Login_info", login, project);
         if (reset) {
@@ -157,6 +166,9 @@ public class DbNodeController {
         checkProject(req.projectName());
         if (!plainLoginText(req.url()) || !plainLoginText(req.loginId()) || !plainLoginText(req.password())) {
             throw new DbFailedException(BAD_LOGIN_TEXT);
+        }
+        if (req.loginId().isEmpty() || req.password().isEmpty()) {
+            throw new DbFailedException(EMPTY_LOGIN);
         }
         exclusive(sid, h, node -> {
             node.dbDisConnect();
@@ -181,13 +193,39 @@ public class DbNodeController {
                 .resolve(ProjectNamePolicy.DB_META + ".meta"));
     }
 
-    // 저장된 Login_info 4칸(드라이버, URL, ID, 비밀번호)이 없으면 null입니다.
+    // 저장된 Login_info 칸(드라이버, URL, ID, …)이 네 칸보다 적거나 없으면 null입니다. 네 칸은 옛 평문이라
+    // 읽은 김에 다섯 칸으로 바꿔 씁니다(SPEC-20261225-db-password-crypto REQ-7). 돌려주는 값은 읽은 그대로입니다.
     private static String[] storedLogin(XMBXNodeDB node, String project) {
         if (!hasDbMeta(project)) {
             return null;
         }
         String[] login = node.getProfiles("Login_info", project);
-        return login == null || login.length != 4 ? null : login;
+        if (login == null || login.length < 4) {
+            return null;
+        }
+        if (login.length == 4) {
+            try {
+                node.setProfiles("Login_info", sealed(login), project);
+            } catch (RuntimeException e) {
+                // 바꿔 쓰지 못해도 읽은 값으로 요청을 계속합니다(REQ-8).
+            }
+        }
+        return login;
+    }
+
+    // 저장 칸에서 접속에 쓸 비밀번호를 꺼냅니다. 모르는 형식과 복호화 실패는 원인 없이 같은 문구입니다(REQ-5, REQ-6).
+    private static String password(String[] login) {
+        if (login.length == 4) {
+            return login[3];
+        }
+        if (login.length == 5 && LoginSecret.VERSION.equals(login[4])) {
+            try {
+                return LoginSecret.decrypt(login[3], login[0], login[1], login[2]);
+            } catch (RuntimeException e) {
+                throw new DbFailedException(UNREADABLE_LOGIN);
+            }
+        }
+        throw new DbFailedException(UNREADABLE_LOGIN);
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.CONNECT_SAVED)
@@ -200,7 +238,7 @@ public class DbNodeController {
             if (login == null) {
                 throw new DbFailedException(NOT_CONFIGURED);
             }
-            connectTo(node, login[1], login[2], login[3]);
+            connectTo(node, login[1], login[2], password(login));
             return null;
         });
         return noContent();
