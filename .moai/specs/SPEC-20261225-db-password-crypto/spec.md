@@ -100,4 +100,19 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 
 ## Result
 
-(실행 뒤 기록)
+- 구현 head `d072f7a`(base `8b6aa30`). 커밋: 테스트 격리 3c1be6e, 레드 ffbcaa0, 구현 0239c9b, README f30a88e, 개정 2 d65b9f9·4c79fb6, 레드 20f9bfb, 수정 bfcfa21, 문구 d072f7a.
+- 레드 증거: ffbcaa0에서 server 24개·client 2개 실패, 20f9bfb에서 server 11개·client 2개 실패(감사 재현). 안내 문구 테스트 1개는 d072f7a 구현 전에 실패.
+- 검사: d072f7a에서 감사의 `build --rerun-tasks` exit 0(server 435, client 430, core 1, 실패·건너뜀 0), AC-7 일치, AC-8 diff 0, `moai trailer-check` ok.
+- 감사: 322b23b..f30a88e 차단 1건(잘린 저장 줄이 네 칸 평문으로 읽힘) → 개정 2로 수정, f30a88e..d072f7a 차단 없음.
+- SPEC 외 동작: 읽을 때 키 파일·폴더의 느슨한 권한을 좁힘(실패해도 계속), 키는 임시 파일에 쓴 뒤 하드 링크로 둠, base64 길이가 4의 배수가 아니면 거절.
+- 확인하지 못한 것: 실제 Oracle 19c, Windows와 `/mnt/c`의 권한 동작.
+- AC-9 화면 확인: 임시 앱 홈과 임시 키 경로에서 사용자 답 "1~9 all pass 했어".
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
+- AC-9: met
