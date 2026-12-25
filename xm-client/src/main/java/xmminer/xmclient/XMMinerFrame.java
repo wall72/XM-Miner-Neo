@@ -19,6 +19,10 @@ import java.util.ResourceBundle;
 import java.util.function.BiConsumer;
 
 public class XMMinerFrame extends JFrame{
+  // @cc:careful 노드의 대화상자 필드가 기본 직렬화 대상이라 저장본에 화면 객체가 섞일 수 있습니다. 112c609가 계산하던
+  // 값으로 고정합니다(SPEC-20261225-rest-cutover REQ-7).
+  private static final long serialVersionUID = -3291480481749689583L;
+
   static ResourceBundle res;
   Image imageMain;
   // Menu

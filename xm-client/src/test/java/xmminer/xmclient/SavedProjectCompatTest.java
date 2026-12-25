@@ -83,6 +83,14 @@ class SavedProjectCompatTest {
         assertEquals(ARCS, arcs);
     }
 
+    // 노드의 대화상자 필드는 기본 직렬화 대상이라 저장본에 화면 객체가 섞일 수 있습니다. 그래서 XMMinerFrame의
+    // 직렬화 버전도 112c609가 계산하던 값이어야 합니다.
+    @Test
+    void frameKeepsTheSerialVersionOfTheSavingBuild() {
+        assertEquals(-3291480481749689583L,
+                java.io.ObjectStreamClass.lookup(XMMinerFrame.class).getSerialVersionUID());
+    }
+
     @Test
     void savedProjectKeepsNodeSettings() throws Exception {
         XMGraph graph = open();
