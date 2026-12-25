@@ -1,12 +1,10 @@
 package xmminer.xmclient.xmgraph.xmxnode.xmxnodedb;
 
-import xmminer.xmclient.*;
-import xmminer.xmclient.xmgraph.xmxnode.xmxnodedb.*;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.*;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB;
+import xmminer.xmapi.DbSettings;
+import xmminer.xmclient.rest.DbNodeException;
+import xmminer.xmclient.rest.RemoteXNodeDB;
 
 import javax.swing.*;
-import java.io.*;
 import java.awt.*;
 import java.awt.Dimension;
 import java.awt.Toolkit;
@@ -15,7 +13,7 @@ import java.util.Vector;
 public class DBExt_Client_Module {
 
   //start member variables declaration
-  XMBXNodeDB _BND ;
+  RemoteXNodeDB _BND ;
   XMDialogXNodeDB _DD;
   JFrame _Frame;
   p_Tree pt;
@@ -23,12 +21,12 @@ public class DBExt_Client_Module {
   //end of member variables declaration
 
   //Constructor
-  public DBExt_Client_Module(JFrame frame, XMBXNodeDB bnd){
+  public DBExt_Client_Module(JFrame frame, RemoteXNodeDB bnd){
     _Frame = frame;
     _BND = bnd;
   }
 
-  public void setCORBA(XMBXNodeDB bnd){
+  public void setCORBA(RemoteXNodeDB bnd){
     _BND = bnd;
   }
 
@@ -49,7 +47,7 @@ public class DBExt_Client_Module {
 
 /*------------------------ / Server Module 호출하는 Function 모음 / ------------------------*/
   // SQL은 서버가 열·테이블 목록에서 만듭니다(SPEC-20261225-db-server-sql REQ-1).
-  public String getSql(Vector columns, Vector tables) throws XNodeDBException{
+  public String getSql(Vector columns, Vector tables) throws DbNodeException{
     return _BND.getSql(toArray(columns), toArray(tables));
   }
 
@@ -73,11 +71,11 @@ public class DBExt_Client_Module {
 
   //한개 테이블의 모든 컬럼을 로우 단위로 부분 select 할때 쓰는 펑션
   public Object[][] sqlGenView(String rowNum, String tabName, int rowSet){
-    return _BND.sqlGenView(rowNum, tabName, rowSet);
+    return _BND.sqlGenView(tabName, rowSet);
   }
 
   //선택한 열·테이블의 결과를 로우 단위로 부분 select 할때 쓰는 펑션
-  public Object[][] sqlGenPreview(String[] colList, String[] tabList, int rowSet) throws XNodeDBException{
+  public Object[][] sqlGenPreview(String[] colList, String[] tabList, int rowSet) throws DbNodeException{
     return _BND.sqlGenPreview(colList, tabList, rowSet);
   }
 
@@ -85,12 +83,16 @@ public class DBExt_Client_Module {
     return _BND.sqlQuery(tabName);
   }
 
-/*  public void sqlGenExe(String[] colList, String[] tabList, String sql, int index){
-    _BND.sqlGenExe(colList, tabList,sql, index);
-  }*/
+  // 접속에 성공하면 서버가 접속 정보를 저장합니다(SPEC-20261225-rest-db-node REQ-4).
+  public void dbConnect(String projectname, String url, String loginID, String password, boolean resetSettings)
+      throws DbNodeException{
+    _BND.connect(projectname, url, loginID, password, resetSettings);
+    bb = true;
+  }
 
-  public void dbConnect(String driver, String url, String loginID, String password)  throws XNodeDBException{
-    _BND.dbConnect(driver, url, loginID, password);
+  // 저장된 접속 정보로 접속합니다. 비밀번호는 서버만 읽습니다(REQ-7).
+  public void connectSaved(String projectname) throws DbNodeException{
+    _BND.connectSaved(projectname);
     bb = true;
   }
 
@@ -113,24 +115,17 @@ public class DBExt_Client_Module {
     return v;
   }
 
-  public void XnodeDBMetaDataSave(String key, String val, String projectname){
-    _BND.setProfile(key, val, projectname);
+  // 저장된 URL과 로그인 ID입니다. 없으면 null입니다.
+  public String[] loginInfo(String projectname) throws DbNodeException{
+    return _BND.loginInfo(projectname);
   }
 
-  public void XnodeDBMetaDataSave(String key, String[] val, String projectname){
-    _BND.setProfiles(key, val, projectname);
+  public DbSettings settings(String projectname) throws DbNodeException{
+    return _BND.settings(projectname);
   }
 
-  public String XnodeDBMetaDataRead(String key, String projectname){
-    return _BND.getProfile(key, projectname);
-  }
-
-  public String[] XnodeDBMetaDataReads(String key, String projectname){
-    return _BND.getProfiles(key, projectname);
-  }
-
-  public void MetaDataCreate(String[] colList, String[] tabList, String[] typeList, int index, String projectname)
-      throws XNodeDBException{
-    _BND.MetaDataCreate(colList, tabList, typeList, index, projectname);
+  public void saveSettings(String projectname, String[] colList, String[] typeList, String[] tabList, int index,
+      int treeRow) throws DbNodeException{
+    _BND.saveSettings(projectname, colList, typeList, tabList, index, treeRow);
   }
 }

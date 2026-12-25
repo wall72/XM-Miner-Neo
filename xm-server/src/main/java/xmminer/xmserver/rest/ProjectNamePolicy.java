@@ -17,6 +17,7 @@ import java.nio.file.Paths;
 final class ProjectNamePolicy {
 
     static final String USER_DIR = "/xmminer/user/";
+    static final String DB_META = "xnodedb";
 
     private ProjectNamePolicy() {
     }
@@ -45,14 +46,38 @@ final class ProjectNamePolicy {
     }
 
     static void check(Path userRoot, String projectName, String metaFilename) {
-        segment(projectName);
         segment(metaFilename);
+        // DB X노드의 메타는 접속 비밀번호를 담으므로 어떤 REST 요청도 이름으로 고를 수 없습니다
+        // (SPEC-20261225-rest-db-node REQ-7, D-2).
+        if (DB_META.equalsIgnoreCase(metaFilename)) {
+            throw new InvalidNameException();
+        }
+        Path real = checkedMeta(userRoot, projectName, metaFilename);
+        if (isDbMetaFile(real)) {
+            throw new InvalidNameException();
+        }
+    }
+
+    // DB X노드 자신의 호출: 프로젝트 이름과 DB 메타 경로가 앱 홈 안인지 봅니다.
+    static void checkDbProject(String projectName) {
+        checkedMeta(userRoot(), projectName, DB_META);
+    }
+
+    // 링크를 따라간 실제 파일 이름이 DB 메타인지 봅니다(대소문자를 가리지 않는 파일 시스템 포함).
+    static boolean isDbMetaFile(Path real) {
+        return real.getFileName() != null && real.getFileName().toString().equalsIgnoreCase(DB_META + ".meta");
+    }
+
+    private static Path checkedMeta(Path userRoot, String projectName, String metaFilename) {
+        segment(projectName);
         try {
             Path root = userRoot.toAbsolutePath().normalize();
             Path realRoot = realOf(root);
             Path project = root.resolve(projectName);
             inside(realRoot, realOf(project));
-            inside(realRoot, realOf(project.resolve("meta").resolve(metaFilename + ".meta")));
+            Path meta = realOf(project.resolve("meta").resolve(metaFilename + ".meta"));
+            inside(realRoot, meta);
+            return meta;
         } catch (IOException | InvalidPathException e) {
             throw new InvalidNameException();
         }

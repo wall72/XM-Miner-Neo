@@ -13,6 +13,7 @@ import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodesequencerule.XMBMNodeSequenceRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmlib.XMBCORBAFTable;
 import xmminer.xmserver.xmlib.XMBCORBATable;
@@ -83,5 +84,10 @@ public class LegacyFactory {
 
     public XMBMNodeSequenceRule newSequenceRule() {
         return new XMBMNodeSequenceRule();
+    }
+
+    // DB X노드(SPEC-20261225-rest-db-node REQ-2).
+    public XMBXNodeDB newDbNode() {
+        return new XMBXNodeDB();
     }
 }

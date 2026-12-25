@@ -134,6 +134,24 @@ public final class ApiPaths {
     public static final String RULE_STATUS = "rule-status";
     public static final String TRANS_NUMBER = "trans-number";
 
+    // DB X노드(XMBXNodeDB) 핸들 종류와 메서드 경로 조각(SPEC-20261225-rest-db-node REQ-1~REQ-12).
+    // column-list·initialize-running·run·run-status·stop-running·pb-*는 위의 조각을 함께 씁니다.
+    public static final String DBNODES = "dbnodes";
+    public static final String CONNECT = "connect";
+    public static final String CONNECT_SAVED = "connect-saved";
+    public static final String DISCONNECT = "disconnect";
+    public static final String LOGIN_INFO = "login-info";
+    public static final String TABLE_NAMES = "table-names";
+    public static final String COLUMN_DETAILS = "column-details";
+    public static final String RELATED_TABLES = "related-tables";
+    public static final String TABLE_VIEW = "table-view";
+    public static final String TABLE_ROWS = "table-rows";
+    public static final String SQL = "sql";
+    public static final String PREVIEW = "preview";
+    public static final String SETTINGS = "settings";
+    public static final String SAVE_SETTINGS = "save-settings";
+    public static final String RUN_ERROR = "run-error";
+
     private ApiPaths() {
     }
 

@@ -15,9 +15,12 @@ import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.XMDialogGraphElement;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodedb.*;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XNodeDBException;
+import xmminer.xmapi.DbSettings;
+import xmminer.xmclient.rest.DbNodeException;
 
 public class XMDialogXNodeDB extends JDialog {
+  // 창을 열기 전에 읽은 저장 설정입니다. 읽지 못하면 창을 열지 않습니다(SPEC-20261225-rest-db-node REQ-9).
+  private DbSettings m_settings;
 
   //start member variables declaration
   DBExt_Client_Module DCM;
@@ -104,12 +107,14 @@ public class XMDialogXNodeDB extends JDialog {
   JTextArea jTextArea3 = new JTextArea();
 
   //Constructor
-  public XMDialogXNodeDB(JFrame frame,  String title, boolean modal, DBExt_Client_Module dcm, XMXNodeDB xnd, XMGraph graph) {
+  public XMDialogXNodeDB(JFrame frame,  String title, boolean modal, DBExt_Client_Module dcm, XMXNodeDB xnd, XMGraph graph,
+      DbSettings settings) {
     super(frame, title, modal);
     m_frame = frame;
     DCM = dcm;
     _XND = xnd;
     m_graph = graph;
+    m_settings = settings;
     try{
       jbInit();
     }catch(Exception e){
@@ -321,28 +326,22 @@ public class XMDialogXNodeDB extends JDialog {
     jSplitPane1.setDividerLocation(200);
     jSplitPane2.setDividerLocation(100);
 
-    String[] col  = DCM.XnodeDBMetaDataReads("colList", _XND.m_projectname);
-    String[] type  = DCM.XnodeDBMetaDataReads("colType", _XND.m_projectname);
-    if(col[0].compareTo("nonenull") != 0) {
-        _vec = str2Vec(col);
-        _vec3 = str2Vec(type);
+    if(m_settings.columns().length > 0) {
+        _vec = str2Vec(m_settings.columns());
+        _vec3 = str2Vec(m_settings.types());
         jList1.setListData(_vec);
     }
+    if(m_settings.tables().length > 0) _vec2 = str2Vec(m_settings.tables());
 
-    String[] tab  = DCM.XnodeDBMetaDataReads("tabList", _XND.m_projectname);
-    if(tab[0].compareTo("nonenull") != 0 ) _vec2 = str2Vec(tab);
-
-    String row  = DCM.XnodeDBMetaDataRead("treeNode", _XND.m_projectname);
-    if(row != "") row = "2";
-    pTree.jTree1.setSelectionRow(str2Int(row));
+    // 늘 첫 테이블 줄을 고릅니다(저장한 treeNode 값은 전에도 쓰지 않았습니다).
+    pTree.jTree1.setSelectionRow(2);
     jSplitPane4.setDividerLocation(400);
   }
 
   void button_ok_actionPerformed(ActionEvent e){
     System.out.println("#[TRACE MSG: XMXNodeDB] Saving Meta files...");
 
-    int[] treeRow = pTree.jTree1.getSelectionRows();
-    String error = save(DCM, _XND, _vec, _vec2, _vec3, treeRow[0]);
+    String error = save(DCM, _XND, _vec, _vec2, _vec3, selectedTreeRow());
     // 실패하면 창을 연 채로 영문 오류를 보입니다(SPEC-20261225-db-server-sql REQ-12).
     if(error != null){
       showError(error);
@@ -351,9 +350,14 @@ public class XMDialogXNodeDB extends JDialog {
     dispose();
   }
 
+  // 테이블 목록을 못 읽은 창은 고른 줄이 없습니다.
+  private int selectedTreeRow(){
+    int[] rows = pTree.jTree1.getSelectionRows();
+    return rows == null ? 2 : rows[0];
+  }
+
   public boolean SetSchema(){
-    int[] treeRow = pTree.jTree1.getSelectionRows();
-    String error = save(DCM, _XND, _vec, _vec2, _vec3, treeRow[0]);
+    String error = save(DCM, _XND, _vec, _vec2, _vec3, selectedTreeRow());
     if(error != null){
       showError(error);
       return false;
@@ -362,32 +366,19 @@ public class XMDialogXNodeDB extends JDialog {
   }
 
   // 화면 없이 테스트하는 이음새입니다. 성공하면 설정을 저장하고 노드를 "변경됨"으로 두고 null을 돌려줍니다.
-  // 메타 생성이 실패하면 아무것도 저장하지 않고 영문 오류를 돌려줍니다(SPEC-20261225-db-server-sql REQ-12).
+  // 메타 생성과 설정 저장은 서버가 요청 하나로 합니다. 실패하면 영문 오류를 돌려주고 "변경됨"으로 두지 않습니다
+  // (SPEC-20261225-db-server-sql REQ-12, SPEC-20261225-rest-db-node REQ-8, REQ-9).
   static String save(DBExt_Client_Module dcm, XMXNodeDB node, Vector cols, Vector tabs, Vector types, int treeRow){
-    String project = node.m_projectname;
-    if(cols.size() > 0){
-      try{
-        dcm.MetaDataCreate(vec2Str(cols), vec2Str(tabs), vec2Str(types), node.m_index, project);
-      }catch(XNodeDBException e){
-        return "Could not save the settings. " + e.message;
-      }
-      dcm.XnodeDBMetaDataSave("colList",vec2Str(cols), project);
-      dcm.XnodeDBMetaDataSave("colnum",String.valueOf(cols.size()), project);
-      dcm.XnodeDBMetaDataSave("colType",vec2Str(types), project);
-    }else{
-      dcm.XnodeDBMetaDataSave("colList", "nonenull", project);
-      dcm.XnodeDBMetaDataSave("colnum","nonenull", project);
-      dcm.XnodeDBMetaDataSave("colType","nonenull", project);
+    try{
+      dcm.saveSettings(node.m_projectname, vec2Str(cols), vec2Str(types), vec2Str(tabs), node.m_index, treeRow);
+    }catch(DbNodeException e){
+      return "Could not save the settings. " + e.getMessage();
     }
-    if(cols.size() > 0 && tabs.size() > 0) dcm.XnodeDBMetaDataSave("tabList",vec2Str(tabs), project);
-    else dcm.XnodeDBMetaDataSave("tabList", "nonenull", project);
-
-    dcm.XnodeDBMetaDataSave("treeNode",String.valueOf(treeRow), project);
     node.SetChanged(true);
     return null;
   }
 
-  private void showError(String message){
+  void showError(String message){
     JOptionPane.showMessageDialog(this, message, "DB Extract", JOptionPane.ERROR_MESSAGE);
   }
 
@@ -496,7 +487,7 @@ public class XMDialogXNodeDB extends JDialog {
   }
 
   // package: 화면 없이 테스트합니다. 서버가 그 위치에 행이 없다고 하면(NONE) false입니다.
-  boolean tableDynamicPreview2()  throws XNodeDBException {
+  boolean tableDynamicPreview2()  throws DbNodeException {
     String[] colList = null;
     String[] tabList = null;
 
@@ -674,9 +665,9 @@ public class XMDialogXNodeDB extends JDialog {
     if(_vec.size() > 0){
       try{
         jTextArea1.setText(DCM.getSql(_vec, _vec2));
-      }catch(XNodeDBException xe){
-        jTextArea1.setText(xe.message);
-        showError(xe.message);
+      }catch(DbNodeException xe){
+        jTextArea1.setText(xe.getMessage());
+        showError(xe.getMessage());
       }
     }
     jSplitPane4.setDividerLocation(jSplitPane4.getWidth());
@@ -690,8 +681,8 @@ public class XMDialogXNodeDB extends JDialog {
     rowSet2 = rowSet2-20;
     try{
       tableDynamicPreview2();
-    } catch(XNodeDBException xe){
-      showError(xe.message);
+    } catch(DbNodeException xe){
+      showError(xe.getMessage());
     }
   }
 
@@ -704,8 +695,8 @@ public class XMDialogXNodeDB extends JDialog {
         rowSet2 = rowSet2-20;
         pt_2.jTable1.setModel(shown);
       }
-    }catch(XNodeDBException xe){
-      showError(xe.message);
+    }catch(DbNodeException xe){
+      showError(xe.getMessage());
     }
   }
 
@@ -722,10 +713,10 @@ public class XMDialogXNodeDB extends JDialog {
       jTextArea3.setText("");
       tableDynamicPreview2() ;
       jSplitPane3.setDividerLocation(jSplitPane3.getWidth());
-    }catch(XNodeDBException xe){
+    }catch(DbNodeException xe){
       jSplitPane3.setDividerLocation(300);
-      jTextArea3.setText(xe.message);
-      showError(xe.message);
+      jTextArea3.setText(xe.getMessage());
+      showError(xe.getMessage());
     }
     setCursor(oldCursor);
   }

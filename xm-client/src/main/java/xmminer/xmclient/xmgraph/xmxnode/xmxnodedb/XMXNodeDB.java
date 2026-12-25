@@ -10,7 +10,10 @@ import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodedb.*;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.*;
+import xmminer.xmapi.DbSettings;
+import xmminer.xmclient.rest.DbNodeException;
+import xmminer.xmclient.rest.RemoteXNodeDB;
+import xmminer.xmclient.rest.XmApiException;
 
 public class XMXNodeDB extends XMXNode implements Serializable{
 
@@ -78,16 +81,22 @@ public class XMXNodeDB extends XMXNode implements Serializable{
 
   private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException{}
 
-  //CORBA
-  //transient xmminer.xmvbj.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB m_sXNodeDB = null;
-  transient xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB m_sXNodeDB = null;
+  // 서버 객체는 내장 REST 서버로만 부릅니다(SPEC-20261225-rest-db-node REQ-1).
+  transient RemoteXNodeDB m_sXNodeDB = null;
 
   private void SetCORBA(){
     if(m_sXNodeDB == null) {
-      //Get the manager Id
-      //Locate an account manager. Give the full POA name and the servant ID.
-      //m_sXNodeDB = xmminer.xmvbj.xmgraph.xmxnode.xmxnodedb.XMBXNodeDBHelper.bind(XMMiner.m_orb,"/xmminer_poa","XMXNodeDB".getBytes());
-      m_sXNodeDB = new xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB();
+      m_sXNodeDB = new RemoteXNodeDB();
+    }
+  }
+
+  // 저장된 설정입니다. 읽지 못하면 알리고 null입니다(REQ-9).
+  DbSettings readSettings(JFrame frame, DBExt_Client_Module dcm){
+    try{
+      return dcm.settings(m_projectname);
+    }catch(DbNodeException e){
+      showNotice(frame,"Could not read the saved settings. " + e.getMessage());
+      return null;
     }
   }
 
@@ -116,7 +125,9 @@ public class XMXNodeDB extends XMXNode implements Serializable{
         showNotice(frame,"Could not read the table list of the database.");
         return XMGESTAT_EDIT_NOCHANGE;
       }
-      m_XMDialogXNodeDB = new XMDialogXNodeDB(frame, "DB Extractor V0.9", true, dcm, this, graph);
+      DbSettings settings = readSettings(frame, dcm);
+      if(settings == null) return XMGESTAT_EDIT_NOCHANGE;
+      m_XMDialogXNodeDB = new XMDialogXNodeDB(frame, "DB Extractor V0.9", true, dcm, this, graph, settings);
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension frameSize = m_XMDialogXNodeDB.getSize();
       if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -153,24 +164,33 @@ public class XMXNodeDB extends XMXNode implements Serializable{
   }
 
 
+  // 진행 조회나 중지 요청이 실패해 이번 실행의 결과를 확인할 수 없습니다(SPEC-20261225-rest-db-node REQ-12).
+  private transient volatile boolean m_runUnconfirmed;
+  private static final String UNCONFIRMED = "DB Extract failed: The run status could not be confirmed.";
+
   // 진행 창은 실행 스레드가 살아 있는 동안 남습니다. 최대값(행 수)은 실행 스레드가 센 뒤에 알 수 있습니다.
   private void followProgress(Thread worker, XNodeDBDialogPrgBar dialog){
     int prevx = 0;
     int gap = 100;
     dialog.jProgressBar1.setMinimum(m_pbMin);
-    while(worker.isAlive()){
-      m_pbMax = m_sXNodeDB.GetPBMax();
-      int x = m_sXNodeDB.GetPBValue();
-      dialog.jProgressBar1.setMaximum(m_pbMax);
-      dialog.jProgressBar1.setValue(x);
-      dialog.jLabel2.setText("("+x+"/"+m_pbMax+")");
+    try{
+      while(worker.isAlive() && !m_runUnconfirmed){
+        m_pbMax = m_sXNodeDB.GetPBMax();
+        int x = m_sXNodeDB.GetPBValue();
+        dialog.jProgressBar1.setMaximum(m_pbMax);
+        dialog.jProgressBar1.setValue(x);
+        dialog.jLabel2.setText("("+x+"/"+m_pbMax+")");
 
-      if(x == prevx && gap < 5000) gap += 100;
-      else if (x != prevx && gap > 100) gap -= 100;
-      prevx = x;
-      try{
-        worker.join(gap);
-      }catch (InterruptedException e){}
+        if(x == prevx && gap < 5000) gap += 100;
+        else if (x != prevx && gap > 100) gap -= 100;
+        prevx = x;
+        try{
+          worker.join(gap);
+        }catch (InterruptedException e){}
+      }
+    }catch(XmApiException e){
+      m_runUnconfirmed = true;
+      StopRunning();
     }
     // 창이 뜨기 전에 실행이 끝나도 닫히도록 이벤트 스레드에서 닫습니다.
     SwingUtilities.invokeLater(dialog::dispose);
@@ -180,8 +200,18 @@ public class XMXNodeDB extends XMXNode implements Serializable{
     return (m_sXNodeDB.IsRunning());
   }
 
+  // 진행 창의 Cancel입니다. 중지를 확인하지 못하면 창을 닫고 Run이 실패를 알립니다.
+  void cancelRun(JDialog dialog){
+    StopRunning();
+    if(m_runUnconfirmed) dialog.dispose();
+  }
+
   public void StopRunning(){
-    m_sXNodeDB.StopRunning();
+    try{
+      m_sXNodeDB.StopRunning();
+    }catch(XmApiException e){
+      m_runUnconfirmed = true;
+    }
   }
 
   // 돌려주는 값은 이번 실행 스레드가 낸 값입니다. 설정·접속·실행 실패는 ERROR이고, 진행 창의 Cancel이나
@@ -199,28 +229,29 @@ public class XMXNodeDB extends XMXNode implements Serializable{
     m_projectname = graph.GetProjectName();
     m_projectpath = graph.GetDirectory();
 
-    xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB server = m_sXNodeDB;
+    RemoteXNodeDB server = m_sXNodeDB;
     DBExt_Client_Module dcm = new DBExt_Client_Module(frame, server);
     try{
-      String[] val = dcm.XnodeDBMetaDataReads("Login_info", m_projectname);
-      dcm.dbConnect(val[0],val[1],val[2],val[3]);
-    }catch(XNodeDBException e){
-      showNotice(frame,"DB Extract failed: " + e.message);
-      return(XMGESTAT_RUN_ERROR);
-    }catch(RuntimeException e){
-      // 접속 정보가 저장되어 있지 않습니다.
-      showNotice(frame,"DB Extract is not configured. Edit the node first.");
+      dcm.connectSaved(m_projectname);
+    }catch(DbNodeException e){
+      showNotice(frame,"DB Extract failed: " + e.getMessage());
       return(XMGESTAT_RUN_ERROR);
     }
 
     // 중지 표시는 실행 스레드를 띄우기 전에 지웁니다.
-    server.InitRunning();
-    m_pbMin = server.GetPBMin();
+    m_runUnconfirmed = false;
+    try{
+      server.InitRunning();
+      m_pbMin = server.GetPBMin();
+    }catch(XmApiException e){
+      showNotice(frame,"DB Extract failed: The run could not be started.");
+      return(XMGESTAT_RUN_ERROR);
+    }
     JDialog dialog = openProgressDialog(frame);
     m_dialog = dialog;
 
     int[] result = {XMGESTAT_RUN_ERROR};
-    Thread worker = new Thread(() -> result[0] = server.Run(m_index, m_projectpath, m_projectname));
+    Thread worker = new Thread(() -> result[0] = server.Run(m_projectname, m_index));
     m_threadRun = worker;
     worker.start();
     m_threadProgress = new Thread(() -> followProgress(worker, (XNodeDBDialogPrgBar)dialog));
@@ -230,11 +261,22 @@ public class XMXNodeDB extends XMXNode implements Serializable{
     SetChanged(false);
 
     // 창을 닫아 실행이 끝나기 전에 돌아왔으면 중지합니다. 서버가 파일을 바꾸기 시작했으면 끝까지 기다립니다.
-    if (worker.isAlive() && server.StopRunning()) return(XMGESTAT_RUN_NORUN);
     try{
-      worker.join();
-    }catch (InterruptedException e){
-      Thread.currentThread().interrupt();
+      if (!m_runUnconfirmed && worker.isAlive() && server.StopRunning()) return(XMGESTAT_RUN_NORUN);
+    }catch(XmApiException e){
+      m_runUnconfirmed = true;
+    }
+    // 확인할 수 없는 실행은 기다리지 않습니다. 실행 스레드가 살아 있는 동안 다음 Run은 "실행 안 함"입니다.
+    if (!m_runUnconfirmed){
+      try{
+        worker.join();
+      }catch (InterruptedException e){
+        Thread.currentThread().interrupt();
+        return(XMGESTAT_RUN_ERROR);
+      }
+    }
+    if (m_runUnconfirmed){
+      showNotice(frame, UNCONFIRMED);
       return(XMGESTAT_RUN_ERROR);
     }
     if (result[0] == XMGESTAT_RUN_ERROR){
