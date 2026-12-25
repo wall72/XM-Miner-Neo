@@ -56,7 +56,7 @@ class DBNodeEndpointTest extends DbNodeTestBase {
     @Test
     void anUnknownHandleOrAHandleOfAnotherKindIs404() throws IOException {
         assertEquals(404, call("AAAAAAAAAAAAAAAAAAAAAA", ApiPaths.TABLE_NAMES, null).status());
-        RawHttp.Response table = post(ApiPaths.handles(sessionId, ApiPaths.TABLES), null);
+        RawHttp.Response table = post(ApiPaths.handles(sessionId, ApiPaths.NEURALNETWORKS), null);
         String other = JSON.readValue(table.body(), xmminer.xmapi.HandleResponse.class).handle();
         RawHttp.Response r = call(other, ApiPaths.CONNECT, login());
         assertEquals(404, r.status(), r.body());
@@ -124,7 +124,8 @@ class DBNodeEndpointTest extends DbNodeTestBase {
         assertArrayEquals(new String[] {"DEPTNO,VARCHAR2,20,NULL", "DNAME,VARCHAR2,20,NULL"}, details);
         assertArrayEquals(new String[] {"DEPTNO", "DNAME"},
                 ok(call(h, ApiPaths.COLUMN_LIST, named("DEPT")), StringArrayValue.class).value());
-        assertArrayEquals(new String[] {"none"},
+        // 관련 테이블 질의는 가짜 DB에서 데이터 행의 첫 칸을 돌려줍니다.
+        assertArrayEquals(new String[] {"KIM", "LEE"},
                 ok(call(h, ApiPaths.RELATED_TABLES, named("DEPT")), StringArrayValue.class).value());
         assertEquals("KIM", ok(call(h, ApiPaths.TABLE_ROWS, named("BONUS")), StringTableValue.class).value()[0][0]);
         assertEquals("LEE",

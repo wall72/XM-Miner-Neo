@@ -118,9 +118,18 @@ public class XMBXNodeDB{
     }
   }
 
+  // 닫기가 실패해도 이 노드는 미접속이 됩니다(SPEC-20261225-rest-db-node REQ-4, REQ-5).
   public boolean dbDisConnect(){
     try{ return _CDC.dbDisConnect(); }
     catch(JavaException je){ return false; }
+    finally{
+      _CDC = new CXMDBConn();
+      _CDDM = null;
+    }
+  }
+
+  public boolean isConnected(){
+    return _CDC.ConCheck();
   }
 
   public String[] getTableNames(){
@@ -362,7 +371,8 @@ public class XMBXNodeDB{
       String type = typeList[i] == null ? null : types.getProfile(typeList[i].toUpperCase());
       String[] property = type == null ? null : types.getProfiles(type + "_TYPE");
       if(property == null || property.length < 3){
-        throw new JavaException("Unsupported column type: " + typeList[i]);
+        // 요청 값은 문구에 넣지 않습니다(SPEC-20261225-rest-db-node REQ-6).
+        throw new JavaException("Unsupported column type.");
       }
     }
     types.close();

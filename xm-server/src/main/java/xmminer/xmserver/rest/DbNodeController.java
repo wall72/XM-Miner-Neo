@@ -1,20 +1,59 @@
 package xmminer.xmserver.rest;
 
+import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import xmminer.xmapi.ApiPaths;
+import xmminer.xmapi.BooleanValue;
+import xmminer.xmapi.DbConnectRequest;
+import xmminer.xmapi.DbLoginInfo;
+import xmminer.xmapi.DbQueryRequest;
+import xmminer.xmapi.DbRunRequest;
+import xmminer.xmapi.DbSaveRequest;
+import xmminer.xmapi.DbSettings;
+import xmminer.xmapi.DbTableViewRequest;
 import xmminer.xmapi.HandleResponse;
+import xmminer.xmapi.IntValue;
+import xmminer.xmapi.NameRequest;
+import xmminer.xmapi.RunStates;
+import xmminer.xmapi.RunStatus;
+import xmminer.xmapi.StringArrayValue;
+import xmminer.xmapi.StringTableValue;
+import xmminer.xmapi.StringValue;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XNodeDBException;
 
-// DB X노드(XMBXNodeDB) 핸들 엔드포인트의 골격(SPEC-20261225-rest-db-node Plan 2).
+// DB X노드(XMBXNodeDB) 핸들 엔드포인트(SPEC-20261225-rest-db-node REQ-2~REQ-6, REQ-8, REQ-10, REQ-11, D-4, D-5).
+// 레거시 호출은 exclusive이고, 실행 초기화·상태·진행·중지만 concurrent입니다. 실패는 409 DB_FAILED와 서버 문구입니다.
+// 저장된 Login_info는 여기서만 읽고, 비밀번호는 어떤 응답에도 싣지 않습니다(REQ-7).
+// @cc:careful DB_FAILED 문구는 응답에 그대로 나갑니다. 레거시 XNodeDBException·JavaException의 고정 문구만 넘기고,
+// 요청 값이나 런타임 예외의 문구는 넘기지 않습니다.
 @RestController
 public class DbNodeController {
 
     static final String HANDLES = ApiPaths.SESSIONS + "/{sid}/" + ApiPaths.DBNODES;
     static final String HANDLE = HANDLES + "/{h}";
+
+    // 저장 값의 드라이버 이름. 서버는 이 값을 읽어 쓰지 않고 늘 Oracle로 접속합니다(oracle19c-only D-3).
+    private static final String DRIVER = "oracle.jdbc.OracleDriver";
+    private static final String NONE = "nonenull";
+    private static final String TREE_ROW = "2";
+
+    static final String NOT_CONNECTED = "Not connected to the database.";
+    static final String NOT_CONFIGURED = "DB Extract is not configured. Edit the node first.";
+    static final String BAD_LOGIN_TEXT = "The URL, login ID and password must not contain '^' or a line break.";
+    static final String LOGIN_NOT_SAVED = "Could not save the login information.";
+    static final String SETTINGS_NOT_SAVED = "Could not write the settings file.";
 
     private final HandleCalls calls;
     private final LegacyFactory factory;
@@ -28,5 +67,377 @@ public class DbNodeController {
     public ResponseEntity<HandleResponse> open(@PathVariable("sid") String sid) {
         String h = calls.open(sid, () -> new LegacyHandles.DbNode(factory.newDbNode()));
         return ResponseEntity.status(HttpStatus.CREATED).body(new HandleResponse(h, 0));
+    }
+
+    @DeleteMapping(HANDLE)
+    public ResponseEntity<Void> close(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        calls.close(sid, h, LegacyHandles.DbNode.class, x -> x.legacy.dbDisConnect());
+        return ResponseEntity.noContent().build();
+    }
+
+    private <R> R exclusive(String sid, String h, Function<XMBXNodeDB, R> f) {
+        return calls.exclusive(sid, h, LegacyHandles.DbNode.class, x -> f.apply(x.legacy));
+    }
+
+    private <R> R concurrent(String sid, String h, Function<LegacyHandles.DbNode, R> f) {
+        return calls.concurrent(sid, h, LegacyHandles.DbNode.class, f);
+    }
+
+    private static ResponseEntity<Void> noContent() {
+        return ResponseEntity.noContent().build();
+    }
+
+    // 런타임 예외(드라이버, 메타 읽기)의 문구는 버리고 고정 문구로 바꿉니다(REQ-3, REQ-6).
+    private static <R> R guarded(String failure, Supplier<R> call) {
+        try {
+            return call.get();
+        } catch (DbFailedException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            throw new DbFailedException(failure);
+        }
+    }
+
+    // 접속한 핸들에서만 부릅니다. 레거시가 null로 알리는 실패는 failure입니다.
+    private <R> R query(String sid, String h, String failure, Function<XMBXNodeDB, R> f) {
+        return exclusive(sid, h, node -> {
+            if (!node.isConnected()) {
+                throw new DbFailedException(NOT_CONNECTED);
+            }
+            R value = guarded(failure, () -> f.apply(node));
+            if (value == null) {
+                throw new DbFailedException(failure);
+            }
+            return value;
+        });
+    }
+
+    private static void checkProject(String projectName) {
+        DNodePolicy.require(projectName != null);
+        ProjectNamePolicy.checkDbProject(projectName);
+    }
+
+    // ---- 접속(REQ-4, REQ-5) ----
+
+    private static boolean plainLoginText(String value) {
+        return value != null && value.indexOf('^') < 0 && value.indexOf('\n') < 0 && value.indexOf('\r') < 0;
+    }
+
+    private static void connectTo(XMBXNodeDB node, String url, String loginId, String password) {
+        try {
+            node.dbConnect(DRIVER, url, loginId, password);
+        } catch (XNodeDBException e) {
+            throw new DbFailedException(e.message);
+        } catch (RuntimeException e) {
+            throw new DbFailedException("Could not connect to the Oracle database.");
+        }
+    }
+
+    // CXMMetaDataSaver는 쓰기 실패를 알리지 않아 다시 읽어 확인합니다.
+    private static void saveLogin(XMBXNodeDB node, String project, String[] login, boolean reset) {
+        node.setProfile("DB_info", DRIVER, project);
+        node.setProfiles("Login_info", login, project);
+        if (reset) {
+            for (String key : new String[] {"colList", "colType", "tabList"}) {
+                node.setProfile(key, NONE, project);
+            }
+            node.setProfile("treeNode", TREE_ROW, project);
+        }
+        if (!Arrays.equals(login, node.getProfiles("Login_info", project))
+                || (reset && !NONE.equals(node.getProfile("colList", project)))) {
+            throw new DbFailedException(LOGIN_NOT_SAVED);
+        }
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.CONNECT)
+    public ResponseEntity<Void> connect(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody DbConnectRequest req) {
+        checkProject(req.projectName());
+        if (!plainLoginText(req.url()) || !plainLoginText(req.loginId()) || !plainLoginText(req.password())) {
+            throw new DbFailedException(BAD_LOGIN_TEXT);
+        }
+        exclusive(sid, h, node -> {
+            node.dbDisConnect();
+            connectTo(node, req.url(), req.loginId(), req.password());
+            try {
+                guarded(LOGIN_NOT_SAVED, () -> {
+                    saveLogin(node, req.projectName(),
+                            new String[] {DRIVER, req.url(), req.loginId(), req.password()}, req.resetSettings());
+                    return null;
+                });
+            } catch (DbFailedException e) {
+                node.dbDisConnect();
+                throw e;
+            }
+            return null;
+        });
+        return noContent();
+    }
+
+    private static boolean hasDbMeta(String project) {
+        return Files.isRegularFile(ProjectNamePolicy.userRoot().resolve(project).resolve("meta")
+                .resolve(ProjectNamePolicy.DB_META + ".meta"));
+    }
+
+    // 저장된 Login_info 4칸(드라이버, URL, ID, 비밀번호)이 없으면 null입니다.
+    private static String[] storedLogin(XMBXNodeDB node, String project) {
+        if (!hasDbMeta(project)) {
+            return null;
+        }
+        String[] login = node.getProfiles("Login_info", project);
+        return login == null || login.length != 4 ? null : login;
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.CONNECT_SAVED)
+    public ResponseEntity<Void> connectSaved(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody NameRequest req) {
+        checkProject(req.name());
+        exclusive(sid, h, node -> {
+            node.dbDisConnect();
+            String[] login = guarded(NOT_CONFIGURED, () -> storedLogin(node, req.name()));
+            if (login == null) {
+                throw new DbFailedException(NOT_CONFIGURED);
+            }
+            connectTo(node, login[1], login[2], login[3]);
+            return null;
+        });
+        return noContent();
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.DISCONNECT)
+    public ResponseEntity<Void> disconnect(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        exclusive(sid, h, XMBXNodeDB::dbDisConnect);
+        return noContent();
+    }
+
+    // 비밀번호 칸은 응답에 싣지 않습니다(REQ-7).
+    @PostMapping(HANDLE + "/" + ApiPaths.LOGIN_INFO)
+    public DbLoginInfo loginInfo(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody NameRequest req) {
+        checkProject(req.name());
+        return exclusive(sid, h, node -> {
+            String[] login = guarded("Could not read the settings file.", () -> storedLogin(node, req.name()));
+            return login == null ? new DbLoginInfo(null, null) : new DbLoginInfo(login[1], login[2]);
+        });
+    }
+
+    // ---- 조회(REQ-2, REQ-3) ----
+
+    @PostMapping(HANDLE + "/" + ApiPaths.TABLE_NAMES)
+    public StringArrayValue tableNames(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        return new StringArrayValue(
+                query(sid, h, "Could not read the table list of the database.", XMBXNodeDB::getTableNames));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.COLUMN_DETAILS)
+    public StringArrayValue columnDetails(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody NameRequest req) {
+        return new StringArrayValue(query(sid, h, "Could not read the column list of the table.", node -> {
+            node.classInit();
+            return node.getColumnAll(req.name());
+        }));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.COLUMN_LIST)
+    public StringArrayValue columnList(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody NameRequest req) {
+        return new StringArrayValue(query(sid, h, "Could not read the column list of the table.", node -> {
+            node.classInit();
+            return node.getColumnList(req.name());
+        }));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.RELATED_TABLES)
+    public StringArrayValue relatedTables(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody NameRequest req) {
+        return new StringArrayValue(query(sid, h, "Could not read the related tables.", node -> {
+            node.classInit();
+            return node.getFKTable(req.name());
+        }));
+    }
+
+    // 레거시는 실패를 "none" 한 칸으로 알립니다.
+    @PostMapping(HANDLE + "/" + ApiPaths.TABLE_VIEW)
+    public StringTableValue tableView(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody DbTableViewRequest req) {
+        DNodePolicy.require(req.rowSet() >= 1 && req.rowSet() <= Integer.MAX_VALUE - 20);
+        return new StringTableValue(query(sid, h, "Could not read the table data.", node -> {
+            node.classInit();
+            String[][] rows = node.sqlGenView(null, req.table(), req.rowSet());
+            return "none".equals(rows[0][0]) ? null : rows;
+        }));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.TABLE_ROWS)
+    public StringTableValue tableRows(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody NameRequest req) {
+        return new StringTableValue(
+                query(sid, h, "Could not read the table data.", node -> node.sqlQuery(req.name())));
+    }
+
+    private interface Generated<R> {
+        R run() throws XNodeDBException;
+    }
+
+    private static <R> R generated(Generated<R> call) {
+        try {
+            return call.run();
+        } catch (XNodeDBException e) {
+            throw new DbFailedException(e.message);
+        }
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.SQL)
+    public StringValue sql(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody DbQueryRequest req) {
+        return new StringValue(query(sid, h, "Could not create the SQL.",
+                node -> generated(() -> node.getSql(req.columns(), req.tables()))));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.PREVIEW)
+    public StringTableValue preview(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody DbQueryRequest req) {
+        DNodePolicy.require(req.rowSet() >= 1 && req.rowSet() <= Integer.MAX_VALUE - 20);
+        return new StringTableValue(query(sid, h, "Could not read the preview.",
+                node -> generated(() -> node.sqlGenPreview(req.columns(), req.tables(), req.rowSet()))));
+    }
+
+    // ---- 설정(REQ-8, REQ-9) ----
+
+    private static String[] list(XMBXNodeDB node, String key, String project) {
+        String[] values = node.getProfiles(key, project);
+        if (values == null || (values.length == 1 && NONE.equals(values[0]))) {
+            return new String[0];
+        }
+        return values;
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.SETTINGS)
+    public DbSettings settings(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody NameRequest req) {
+        String project = req.name();
+        checkProject(project);
+        String failure = "Could not read the settings file.";
+        return exclusive(sid, h, node -> guarded(failure, () -> {
+            if (!hasDbMeta(project)) {
+                throw new DbFailedException(failure);
+            }
+            return new DbSettings(list(node, "colList", project), list(node, "colType", project),
+                    list(node, "tabList", project));
+        }));
+    }
+
+    private static boolean saved(XMBXNodeDB node, String key, String[] values, String project) {
+        return Arrays.equals(values, node.getProfiles(key, project));
+    }
+
+    // 열이 있으면 arc 메타를 먼저 만들고, 그것이 성공해야 설정을 씁니다. 쓴 값은 다시 읽어 확인합니다.
+    private static void saveSettings(XMBXNodeDB node, DbSaveRequest req) {
+        String project = req.projectName();
+        boolean empty = req.columns().length == 0;
+        if (!empty) {
+            if (!node.isConnected()) {
+                throw new DbFailedException(NOT_CONNECTED);
+            }
+            generated(() -> node.MetaDataCreate(req.columns(), req.tables(), req.types(), req.index(), project));
+        }
+        String[] none = {NONE};
+        String[] columns = empty ? none : req.columns();
+        String[] types = empty ? none : req.types();
+        String[] tables = empty || req.tables().length == 0 ? none : req.tables();
+        String count = empty ? NONE : String.valueOf(req.columns().length);
+        String treeRow = String.valueOf(req.treeRow());
+        node.setProfiles("colList", columns, project);
+        node.setProfile("colnum", count, project);
+        node.setProfiles("colType", types, project);
+        node.setProfiles("tabList", tables, project);
+        node.setProfile("treeNode", treeRow, project);
+        if (!saved(node, "colList", columns, project) || !saved(node, "colType", types, project)
+                || !saved(node, "tabList", tables, project) || !count.equals(node.getProfile("colnum", project))
+                || !treeRow.equals(node.getProfile("treeNode", project))) {
+            throw new DbFailedException(SETTINGS_NOT_SAVED);
+        }
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.SAVE_SETTINGS)
+    public ResponseEntity<Void> save(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody DbSaveRequest req) {
+        checkProject(req.projectName());
+        DNodePolicy.require(req.columns() != null && req.types() != null && req.tables() != null
+                && req.index() >= 0);
+        exclusive(sid, h, node -> guarded(SETTINGS_NOT_SAVED, () -> {
+            saveSettings(node, req);
+            return null;
+        }));
+        return noContent();
+    }
+
+    // ---- 실행(REQ-10, REQ-11) ----
+
+    // run과 따로 불러, 실행 요청보다 먼저 누른 중지가 남게 합니다. 실행 중이면 그 실행의 중지 표시를 지우지 않습니다.
+    @PostMapping(HANDLE + "/" + ApiPaths.INITIALIZE_RUNNING)
+    public ResponseEntity<Void> initializeRunning(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        concurrent(sid, h, x -> {
+            if (RunStates.RUNNING.equals(x.run.status(false).state())) {
+                throw new RunActiveException();
+            }
+            x.legacy.InitRunning();
+            x.run.reset();
+            return null;
+        });
+        return noContent();
+    }
+
+    // 202로 바로 돌아옵니다. 접속은 실행이 끝나면 닫습니다(D-4).
+    @PostMapping(HANDLE + "/" + ApiPaths.RUN)
+    public ResponseEntity<RunStatus> run(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody DbRunRequest req) {
+        checkProject(req.projectName());
+        DNodePolicy.require(req.index() >= 0);
+        ProjectNamePolicy.check(req.projectName(), "arc" + req.index());
+        calls.startRun(sid, h, LegacyHandles.DbNode.class, x -> x.run, x -> {
+            if (!x.legacy.isConnected()) {
+                throw new DbFailedException(NOT_CONNECTED);
+            }
+        }, x -> {
+            try {
+                return x.legacy.Run(req.index(), ProjectNamePolicy.userPath() + req.projectName() + "/",
+                        req.projectName());
+            } finally {
+                x.legacy.dbDisConnect();
+            }
+        });
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(runStatus(sid, h));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.RUN_STATUS)
+    public RunStatus runStatus(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        return concurrent(sid, h, x -> x.run.status(x.legacy.IsRunning()));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.RUN_ERROR)
+    public StringValue runError(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        return new StringValue(concurrent(sid, h, x -> x.legacy.GetRunError()));
+    }
+
+    // false면 이미 파일을 바꾸기 시작해 중지를 받지 않았습니다.
+    @PostMapping(HANDLE + "/" + ApiPaths.STOP_RUNNING)
+    public BooleanValue stopRunning(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        return new BooleanValue(concurrent(sid, h, x -> x.legacy.StopRunning()));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.PB_MIN)
+    public IntValue pbMin(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        return new IntValue(concurrent(sid, h, x -> x.legacy.GetPBMin()));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.PB_MAX)
+    public IntValue pbMax(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        return new IntValue(concurrent(sid, h, x -> x.legacy.GetPBMax()));
+    }
+
+    @PostMapping(HANDLE + "/" + ApiPaths.PB_VALUE)
+    public IntValue pbValue(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        return new IntValue(concurrent(sid, h, x -> x.legacy.GetPBValue()));
     }
 }
