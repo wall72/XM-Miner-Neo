@@ -79,6 +79,33 @@ class OpenProjectFailureTest {
         assertOpenFailureKeepsTheCurrentProject(broken);
     }
 
+    private Path objectFile(String name, Object value) throws IOException {
+        Path file = tmp.resolve(name);
+        try (OutputStream out = Files.newOutputStream(file);
+                ObjectOutputStream objects = new ObjectOutputStream(out)) {
+            objects.writeObject(value);
+        }
+        return file;
+    }
+
+    // SPEC-20261225-open-project-guard AC-2 (REQ-2): 읽은 값이 null이어도 현재 작업을 지킵니다.
+    @Test
+    void nullObjectKeepsTheCurrentProject() throws IOException {
+        assertOpenFailureKeepsTheCurrentProject(objectFile("null.xmf", null));
+    }
+
+    // SPEC-20261225-open-project-guard AC-2 (REQ-2): 필터가 거절한 파일입니다.
+    @Test
+    void refusedClassKeepsTheCurrentProject() throws Exception {
+        XMGraph graph = new XMGraph();
+        java.lang.reflect.Field nodes = XMGraph.class.getDeclaredField("m_allNodes");
+        nodes.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        java.util.Vector<Object> vector = (java.util.Vector<Object>) nodes.get(graph);
+        vector.add(new java.util.HashMap<String, String>());
+        assertOpenFailureKeepsTheCurrentProject(objectFile("refused.xmf", graph));
+    }
+
     @Test
     void savedProjectReplacesTheCurrentOne() throws IOException {
         XMGraph saved = new XMGraph();
