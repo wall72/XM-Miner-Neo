@@ -102,3 +102,22 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 - Q2: 길이 7인 빈발 순차가 있으면 규칙 없이 성공으로 끝나는 것은? → A: 실패로 안내 (Recommended)
 - Q3: 0건이 되는 비율 지지도는 실패, 저장·실패 뒤 지난 규칙은 버림을 적용할까? → A: 권장값 적용 (Recommended)
 - Q4: 순차 입력의 시간순 가정은 언제 다룰까? → A: 후속으로 확인 (Recommended)
+
+## Result
+
+- 구현 head는 이 문서 커밋의 부모(base `1f10461`). 커밋: 골격 e654102, 레드 77d363f, 구현 1172993·19c8741, 순차 재실행 수정 51c41dc(레드)·26b8b67·b412f5d, 화면 확인 요청 4fda2bd(화살표)와 버튼 크기 커밋.
+- 레드 증거: 77d363f에서 서버 17개 중 16개, 클라이언트 17개 중 15개 실패. 순차 재실행 테스트는 수정 전에 2개 실패. 51c41dc의 규칙 수 고정값은 잘못이어서 26b8b67에서 새 모델과의 비교로 바꿈.
+- 검사: b412f5d에서 감사의 `build --rerun-tasks` exit 0(테스트 684개, 실패·건너뜀 0). 4fda2bd와 버튼 크기 수정 뒤 `build --rerun-tasks` exit 0, `git diff --check` 0.
+- AC-6 0줄, AC-7 금지 경로 diff 0·직렬화 grep 일치 없음·배포본 `timeout 15` → 124(19c8741에서).
+- SPEC에 더한 것: 사용자 답으로 순차 실행 전에 `_nctrans.txt`·`_maxLS.txt`를 지움. REQ-7에 없는 거절 하나(저장된 `PROJECT_PATH`가 서버 경로와 다르면 실패, C4.5·신경망과 같음).
+- REQ-11 해석: 취소·저장 거절 뒤에는 설정이 그대로라 기존 규칙의 Show Rule을 남김.
+- 감사: 1f10461..19c8741 차단 없음(N1~N8), 19c8741..b412f5d 차단 없음, b412f5d..4fda2bd 차단 없음. 마지막 버튼 크기 수정은 창을 이미지로 그려 확인했고 별도 감사는 하지 않음.
+- AC-8 화면 확인: 첫 답은 1~7 pass이나 연관은 열 설정을 못 해 확인 불가(안내에 "열을 기준" 선택이 빠짐). 다시 확인한 답 "1. pass 2. pass 3. pass".
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
