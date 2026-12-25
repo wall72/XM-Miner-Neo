@@ -20,6 +20,10 @@ import xmminer.xmclient.xmgraph.*;
 
 public class XMGraphElement implements Serializable
 {
+  // @cc:careful 저장본(.xmf) 호환을 위해 112c609가 계산하던 값으로 고정합니다(SPEC-20261225-rest-cutover REQ-7).
+  // 바꾸면 이미 저장한 프로젝트가 InvalidClassException으로 열리지 않습니다.
+  private static final long serialVersionUID = -3875230691506787414L;
+
   int m_stat;
   public static final int XMGEFLAG_GRAPHELEMENT               = 0xF000;
   public static final int XMGESTAT_ARC                        = 0x1000;
