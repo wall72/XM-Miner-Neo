@@ -11,6 +11,7 @@ import java.io.ObjectInputStream;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import xmminer.xmclient.xmgraph.XMGraph;
 import xmminer.xmclient.xmgraph.XMGraphElement;
@@ -138,6 +140,22 @@ class SavedProjectCompatTest {
         XMGraph current = new XMGraph();
 
         XMGraph graph = XMMinerFrame.openProject(current, fixtureFile(FIXTURE), (file, cause) -> failures.add(cause));
+
+        assertEquals(List.of(), failures);
+        assertEquals(13, graph.GetNodeSize());
+        assertEquals(10, graph.GetArcSize());
+    }
+
+    // SPEC-20261225-open-project-guard AC-5 (REQ-4, REQ-5): 지금 판이 새로 저장한 노드 13종과 연결 10개도
+    // 제품 필터(메뉴의 Open 경로)로 열립니다.
+    @Test
+    void newlySavedProjectOpensThroughTheMenuPath(@TempDir Path tmp) throws Exception {
+        List<Exception> failures = new ArrayList<>();
+        File saved = tmp.resolve("resaved.xmf").toFile();
+        XMMinerFrame.writeProject(open(), saved);
+        XMGraph current = new XMGraph();
+
+        XMGraph graph = XMMinerFrame.openProject(current, saved, (file, cause) -> failures.add(cause));
 
         assertEquals(List.of(), failures);
         assertEquals(13, graph.GetNodeSize());
