@@ -117,7 +117,8 @@ class ProjectStreamFilterTest {
         Object[] groups = new Object[11];
         int value = 1000;
         for (int g = 0; g < groups.length; g++) {
-            Integer[] numbers = new Integer[100_000];
+            // 배열 타입은 목록에 있는 Object[]여야 합니다. 아니면 참조 수가 아니라 이름 때문에 거절됩니다.
+            Object[] numbers = new Object[100_000];
             for (int i = 0; i < numbers.length; i++) {
                 numbers[i] = value++;
             }
