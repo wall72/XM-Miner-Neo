@@ -98,4 +98,20 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 
 ## Result
 
-(실행 뒤 기록)
+- 구현 head `9a17ac1`(base `0d61b04`). 커밋: 기준선 9d544be, 레드 b6856b9, 수정 e2fc6ae, 서버 죽은 코드 8908e70, 테스트·공백 f952bd3·d0e7bed, `Error` 처리 275b611·2d7525c, `SystemColor` 61fad52·9a17ac1.
+- 레드 증거: b6856b9 26개 중 16개, 275b611 17개 중 1개, 61fad52 25개 중 2개 실패(감사 재현).
+- 검사: 9a17ac1에서 감사의 `build --rerun-tasks` exit 0(client 430, server 404, core 1, 실패·건너뜀 0), AC-7 일치 없음, AC-8 1, golden·xmfiles·gradle diff 0, `moai trailer-check` ok.
+- 감사: 8ab9c0b..d0e7bed, d0e7bed..2d7525c, 2d7525c..9a17ac1 모두 차단 없음.
+- SPEC과 다른 점: 허용 목록은 134개(조사 132개에 `java.awt.LightweightDispatcher`, 화면 확인에서 거절된 `java.awt.SystemColor`를 더함). 열기와 임시 파일 되읽기는 `StackOverflowError`·`OutOfMemoryError`도 실패로 처리.
+- AC 검사의 한계: 진행 창 픽스처는 headless에서 끝까지 읽지 못해 클래스 기술자를 대조함. AC-6의 앞 두 테스트는 경로만, AC-8은 생성 지점 수만 봄.
+- AC-10 화면 확인: 변경 전 판에서 만든 `old.xmf`가 첫 시도에서 `Refused class: java.awt.SystemColor`로 거절됨. 9a17ac1에서 B 1~5에 대한 사용자 답 "all pass 했어".
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
+- AC-9: met
+- AC-10: met
