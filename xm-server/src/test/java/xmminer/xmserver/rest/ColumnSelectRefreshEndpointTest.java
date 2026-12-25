@@ -133,6 +133,10 @@ class ColumnSelectRefreshEndpointTest extends QueryNodeTestBase {
         // 읽을 수 없는 원본(폴더)입니다.
         Files.createDirectory(index.resolve("arc1.nidx"));
         assertFailsAndChangesNothing("source is a folder");
+        // 출력 색인이 아직 없으면 폴더가 그대로 옮겨질 수 있습니다.
+        Files.delete(index.resolve("arc2.nidx"));
+        assertFailsAndChangesNothing("source is a folder, no target yet");
+        Files.write(index.resolve("arc2.nidx"), new byte[] {9, 9});
         Files.delete(index.resolve("arc1.nidx"));
         Files.write(index.resolve("arc1.nidx"), new byte[] {1});
         // 쓸 수 없는 대상(비어 있지 않은 폴더)입니다.
