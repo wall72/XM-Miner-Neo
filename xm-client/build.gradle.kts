@@ -28,8 +28,10 @@ distributions {
 }
 
 dependencies {
-    // 클라이언트는 서버 클래스를 같은 프로세스에서 직접 부릅니다(SPEC-20261222-client-build-jfreechart D-1).
-    implementation(project(":xm-server"))
+    // 서버는 같은 프로세스에서 뜨지만 클라이언트 코드는 컴파일 의존 없이 HTTP와 xm-api의 LocalServer로만 씁니다
+    // (SPEC-20261225-rest-cutover REQ-1, REQ-3). 테스트는 서버 클래스를 직접 부릅니다.
+    runtimeOnly(project(":xm-server"))
+    testImplementation(project(":xm-server"))
     implementation(project(":xm-core"))
     implementation(libs.jfreechart)
     // REST 클라이언트(SPEC-20261223-rest-foundation REQ-11): 계약 모듈과 Jackson 3, 버전은 Boot BOM이 정합니다.
