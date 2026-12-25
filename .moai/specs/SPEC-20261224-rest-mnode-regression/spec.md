@@ -97,3 +97,20 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 
 - Q1: C11을 네 단계(회귀 → 연관+순차 → DB SQL을 서버가 만들기 → DB 노드 REST)로 나눌까? → A: 회귀부터 4분할 (Recommended)
 - Q2: 회귀 설정을 바꾸면 지난 결과는 어떻게 할까? → A: 지난 결과 버림 (Recommended)
+
+## Result
+
+- 구현 head `cd04cc3`(base `3eadf80`). 커밋: 골격 acae8cb, 레드 d44901c, 구현 c542a33·0e9fcd6·b89d8d4·cd04cc3, 테스트 수정 2a35c66.
+- 레드 증거: d44901c에서 서버 11개 중 11개, 클라이언트 22개 중 19개 어서션 실패. 2a35c66의 고친 테스트는 옛 노드 코드에서 실패(감사에서 확인).
+- 검사(cd04cc3): `build --rerun-tasks` exit 0(감사의 복사본, 테스트 647개, 실패·건너뜀 0), AC-6 0줄, AC-7 금지 경로 diff 0·직렬화 grep 일치 없음·배포본 `timeout 15` → 124, `git diff --check` 0, `moai trailer-check` ok.
+- 변이(구현 단계): 9개 중 8개가 잡힘. 서버 결과 초기값을 성공으로 바꾸는 변이는 살아남음(실패하면 결과 읽기도 실패해 이중 방어).
+- 감사: 3eadf80..cd04cc3 차단 없음, 비차단 N1~N6.
+- AC-8 화면 확인(cd04cc3): 사용자 답 "1번~7번 All Pass".
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
