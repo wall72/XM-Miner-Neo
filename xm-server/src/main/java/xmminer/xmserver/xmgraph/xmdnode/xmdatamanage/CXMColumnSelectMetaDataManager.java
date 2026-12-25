@@ -128,8 +128,26 @@ public class CXMColumnSelectMetaDataManager
      CXMFileCopy cfc = new CXMFileCopy();     
      cfc.fileCopy(set_meta_path+p_arc+".meta",set_meta_path+n_arc+".meta");          
      setNextArcMetaData();    
-     cfc.fileCopy(set_index_path+p_arc+".nidx",set_index_path+n_arc+".nidx");     
-  }    
+     copyRowIndex(cfc);
+  }
+
+  // 입력은 자기 이름이 아닌 .nidx를 가리킬 수 있으므로(ROW_INDEX) 그 파일을 복사합니다. 아직 없으면 설정만 남습니다
+  // (SPEC-20261225-file-node-row-count REQ-4, REQ-5). 같은 파일이면 복사가 비우므로 건너뜁니다.
+  private void copyRowIndex(CXMFileCopy cfc)
+  {
+     CXMMetaDataReader input = new CXMMetaDataReader();
+     input.setFileStatus(project,p_arc);
+     String rowIndex = input.getProfile("ROW_INDEX");
+     input.close();
+     if (rowIndex == null)
+     {
+         rowIndex = p_arc;
+     }
+     if (!rowIndex.equals(n_arc))
+     {
+         cfc.fileCopy(set_index_path+rowIndex+".nidx",set_index_path+n_arc+".nidx");
+     }
+  }
 
  private void setArrayInit(String[] i_arr)
  {

@@ -21,7 +21,9 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.*;
 
 public class XMDNodeColumnSelect extends XMDNode implements Serializable
 {
-  
+  // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-file-node-row-count REQ-11).
+  private static final long serialVersionUID = 3760287864428566622L;
+
   public int previous_index;
   public int next_index;  
   public String project_name;
@@ -172,6 +174,35 @@ public class XMDNodeColumnSelect extends XMDNode implements Serializable
   // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
   public static java.util.function.BiConsumer<JFrame, String> connectionNotice =
       (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Initialization Error", JOptionPane.WARNING_MESSAGE);
+
+  // Run
+  // 서버 출력의 행 색인을 지금 입력에 맞춥니다. 거절·연결 실패와 서버의 실패 값은 Run 오류입니다
+  // (SPEC-20261225-file-node-row-count REQ-9, REQ-10).
+  public int Run(JFrame frame, XMGraph graph)
+  {
+    // 연결 안내와 반환값 1은 샘플링·분할 Run과 같습니다.
+    if (GetInElement(0, graph) == null)
+    {
+      connectionNotice.accept(frame, "No input node is connected.");
+      return(1);
+    }
+    if (GetOutElement(0, graph) == null)
+    {
+      connectionNotice.accept(frame, "No output node is connected.");
+      return(1);
+    }
+    SetCORBA();
+    try
+    {
+      int result = m_sDNodeColumnSelect.refreshRowIndex(graph.GetProjectName(),
+          arc + GetInElement(0, graph).GetUniqueId(), arc + GetOutElement(0, graph).GetUniqueId());
+      return(result == 0 ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_ERROR);
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      return(XMGESTAT_RUN_ERROR);
+    }
+  }
 
   // Edit
   public int Edit(JFrame frame, XMGraph graph)

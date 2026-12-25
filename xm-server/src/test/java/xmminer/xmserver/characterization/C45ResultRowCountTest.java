@@ -16,7 +16,8 @@ import xmminer.xmserver.xmlib.XMBCORBATable;
 
 // SPEC-20261224-model-node-defects AC-8 (REQ-8)
 // 파일 노드를 Run하기 전에 C4.5 속성을 설정하면 클라이언트(XMMNodeC45DLG.MakeMetaFileForLearnData/TestData)가
-// 파일 노드 임시 메타의 행 수(머리 줄 포함, 실제보다 1 많음)를 결과 arc 메타에 복사합니다.
+// 파일 노드 임시 메타의 행 수를 결과 arc 메타에 복사합니다. 옛 판의 임시 값은 머리 줄을 포함해 1 많았고, 지금도
+// 설정 뒤 원본이 바뀌면 추출 행 수와 다를 수 있습니다.
 // 이 테스트는 결과 arc 메타의 NUMBER_OF_ROWS를 추출 행 수+1로 미리 써서 그 상태를 재현합니다.
 // 수정 전에는 결과 메타가 행 수+1로 남아 CXMDataQuerier가 .nidx 항목 크기를 잘못 계산해 행이 뒤섞였습니다.
 // _par 키와 결과 arc 메타는 C45CharacterizationTest와 같은 순서로 씁니다.

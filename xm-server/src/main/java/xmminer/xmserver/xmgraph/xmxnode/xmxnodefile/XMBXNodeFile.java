@@ -151,7 +151,10 @@ public class XMBXNodeFile implements Runnable
 
 			ExtractRunner runner = new ExtractRunner();
 			
-			file.setProfile("NUMBER_OF_ROWS", String.valueOf(runner.calculateNumberOfLines(makeFilePath(_info.srcdata))));
+			// 임시 행 수는 추출과 같은 규칙으로 셉니다(SPEC-20261225-file-node-row-count REQ-1).
+			long rows = runner.countRows(makeFilePath(_info.srcdata), _cman, del, nullValue,
+					_info.datePattern, _info.ignoreLinePointer);
+			file.setProfile("NUMBER_OF_ROWS", String.valueOf(rows));
    			file.close();
    	}
   	
@@ -197,7 +200,7 @@ public class XMBXNodeFile implements Runnable
             _info.delimiter.getBytes(),         //컬럼 구분자
             _info.nullvalue.getBytes(),        //널값 표시 기호
             keeper,
-             new java.text.SimpleDateFormat(_info.datePattern, java.util.Locale.KOREA),
+             ExtractRunner.dateFormatter(_info.datePattern),
              _info.ignoreLinePointer,  
             _projectname);
     

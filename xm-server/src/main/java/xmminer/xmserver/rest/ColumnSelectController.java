@@ -64,6 +64,15 @@ public class ColumnSelectController {
                 legacy -> legacy.setFileStatus(req.projectName(), req.previousArc(), req.nextArc())));
     }
 
+    // Run이 부르는 색인 갱신(SPEC-20261225-file-node-row-count REQ-6~REQ-8). 0 성공, 1 실패입니다.
+    @PostMapping(HANDLE + "/" + ApiPaths.REFRESH_ROW_INDEX)
+    public IntValue refreshRowIndex(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody NextArcStatusRequest req) {
+        DNodePolicy.checkNames(req.projectName(), req.previousArc(), req.nextArc());
+        return new IntValue(exclusive(sid, h,
+                legacy -> legacy.refreshRowIndex(req.projectName(), req.previousArc(), req.nextArc())));
+    }
+
     @PostMapping(HANDLE + "/" + ApiPaths.CLOSE)
     public ResponseEntity<Void> close(@PathVariable("sid") String sid, @PathVariable("h") String h) {
         return apply(sid, h, XMBDNodeColumnSelect::close);

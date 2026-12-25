@@ -27,8 +27,6 @@ import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XmTestProject;
 // refresh-row-index는 설정된 Column Select 출력의 .nidx와 NUMBER_OF_ROWS를 입력의 것으로 바꿉니다.
 class ColumnSelectRefreshEndpointTest extends QueryNodeTestBase {
 
-    private static final String REFRESH = "refresh-row-index";
-
     private static final String OUTPUT_META = "[PREVIOUS_NODE]XMDNodeColumnSelect\n[NUMBER_OF_ROWS]9\n"
             + "[COLUMN_LIST]a^b\n[ROW_INDEX]arc2\n[a]INTEGER^한글\n";
 
@@ -46,7 +44,8 @@ class ColumnSelectRefreshEndpointTest extends QueryNodeTestBase {
     }
 
     private RawHttp.Response refresh(String project, String in, String out) throws IOException {
-        return post(path(ApiPaths.COLUMNSELECTS, handle, REFRESH), new NextArcStatusRequest(project, in, out));
+        return post(path(ApiPaths.COLUMNSELECTS, handle, ApiPaths.REFRESH_ROW_INDEX),
+                new NextArcStatusRequest(project, in, out));
     }
 
     // 앱 홈 안팎의 모든 파일과 그 내용입니다.
@@ -151,7 +150,7 @@ class ColumnSelectRefreshEndpointTest extends QueryNodeTestBase {
             for (NextArcStatusRequest req : List.of(new NextArcStatusRequest(bad, "arc1", "arc2"),
                     new NextArcStatusRequest(PROJECT, bad, "arc2"), new NextArcStatusRequest(PROJECT, "arc1", bad))) {
                 Map<Path, String> before = contents();
-                RawHttp.Response r = post(path(ApiPaths.COLUMNSELECTS, handle, REFRESH), req);
+                RawHttp.Response r = post(path(ApiPaths.COLUMNSELECTS, handle, ApiPaths.REFRESH_ROW_INDEX), req);
                 assertEquals(400, r.status(), req + " " + r.body());
                 assertEquals(ErrorCodes.INVALID_PATH, r.error().code(), String.valueOf(req));
                 assertEquals(before, contents(), String.valueOf(req));
