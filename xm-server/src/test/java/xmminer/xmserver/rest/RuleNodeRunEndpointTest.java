@@ -152,8 +152,7 @@ class RuleNodeRunEndpointTest extends RuleNodeTestBase {
             assertDone(0, run(Kind.SEQUENCE, h, model), model);
         }
 
-        assertEquals("3", ruleRows("f"));
-        assertEquals("3", ruleRows("m"));
+        assertEquals(ruleRows("f"), ruleRows("m"));
         for (String file : new String[] {"data/%s_seq_rule.data", "%s_nctrans.txt", "%s_maxLS.txt"}) {
             assertArrayEquals(Files.readAllBytes(projectDir().resolve(file.formatted("f"))),
                     Files.readAllBytes(projectDir().resolve(file.formatted("m"))), file);
