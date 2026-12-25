@@ -344,25 +344,6 @@ public class XMBXNodeFile implements Runnable
     		}
   	}
   	
-  	private DirectoryType[] readDirectoryInfo(File file) throws Exception
-  	{
-  			ObjectInputStream in = new ObjectInputStream(new FileInputStream(file));
-  			int count = in.readInt();
-  			DirectoryType[] dirList = new DirectoryType[count];
-  			for (int i=0; i<count; i++) {
-  					dirList[i] = (DirectoryType)in.readObject();
-  			}
-  			return dirList;
-   }// end of readDirectoryInfo
-  	private void writeDirectoryInfo(File file, DirectoryType[] dirList) throws Exception
-  	{
-  			ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file));
-  			out.writeInt(dirList.length);
-  			for (int i=0; i<dirList.length; i++) {
-  					out.writeObject(dirList[i]);
-  			}
-   }// end of readDirectoryInfo
-  
   	public DirectoryType[] getInitDirectoryInfo()
 	{
       		System.out.println("getInitDirectoryInfo is called... ");
