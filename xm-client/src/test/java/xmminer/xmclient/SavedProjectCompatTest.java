@@ -113,6 +113,8 @@ class SavedProjectCompatTest {
             Map.entry("xmdnode.xmdnodepartitioning.XMDNodePartitioning", -6493695464238069784L),
             Map.entry("xmdnode.xmdnodecalculate.XMDNodeCalculate", 2473130703129113106L),
             Map.entry("xmdnode.xmdnodedataquery.XMDNodeDataQuery", 1023272925534370753L),
+            // SPEC-20261225-file-node-row-count AC-7 (REQ-11): 1587786판에서 serialver가 계산한 값입니다.
+            Map.entry("xmdnode.xmdnodecolumnselect.XMDNodeColumnSelect", 3760287864428566622L),
             Map.entry("xmmnode.xmmnodeassociationrule.XMMNodeAssociationRule", -1350209483523709403L),
             Map.entry("xmmnode.xmmnodesequencerule.XMMNodeSequenceRule", -7693923857424041246L),
             Map.entry("xmmnode.xmmnodec45.XMMNodeC45", -6932503070334165876L),
@@ -131,7 +133,7 @@ class SavedProjectCompatTest {
             Class<?> type = Class.forName("xmminer.xmclient.xmgraph." + name, false, getClass().getClassLoader());
             actual.put(name, java.io.ObjectStreamClass.lookup(type).getSerialVersionUID());
         }
-        assertEquals(14, actual.size());
+        assertEquals(15, actual.size());
         assertEquals(PINNED_UIDS, actual);
     }
 

@@ -101,7 +101,7 @@ public final class RemoteXNodeFile {
     public void disconnect() {
     }
 
-    // 원본 전체를 읽어 행 수를 셉니다(D-11: 긴 호출).
+    // 원본 전체를 읽어 데이터 행을 셉니다(D-11: 긴 호출).
     public void createMetafile(int outputID) {
         call(ApiPaths.CREATE_METAFILE, new OutputRequest(sharedDto(), outputID), null, XmRemote.LONG_CALL);
     }

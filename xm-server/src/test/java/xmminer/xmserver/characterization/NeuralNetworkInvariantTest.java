@@ -120,7 +120,7 @@ class NeuralNetworkInvariantTest {
 
     // SPEC-20261224-model-node-defects AC-9 (REQ-9)
     // 파일 노드를 Run하기 전에 신경망 속성을 설정하면 클라이언트(XMMNodeNeuralDialog)가 파일 노드 임시 메타의 행 수
-    // (머리 줄 포함, 실제보다 1 많음)를 _par NUMBER_OF_LEARN/TEST_DATA_SET에 넣고, 서버 setSchema가 그 값을
+    // (옛 판은 머리 줄을 포함해 1 많았음)를 _par NUMBER_OF_LEARN/TEST_DATA_SET에 넣고, 서버 setSchema가 그 값을
     // 결과 arc 메타 NUMBER_OF_ROWS로 씁니다. 수정 전에는 결과 메타가 행 수+1로 남아 행이 뒤섞였습니다.
     @Test
     void resultMetasCountWrittenRowsWhenParameterRowsAreOff(@TempDir Path tmp) {

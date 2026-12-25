@@ -82,7 +82,8 @@ public  void closeNNOutputTableSaver()
 
 // 결과 arc 메타의 NUMBER_OF_ROWS를 이번 실행에서 쓴 행 수로 다시 씁니다(SPEC-20261224-model-node-defects REQ-9, D-7).
 // CXMNeuralNetworkOutputTableSaver는 입력 arc 메타의 NUMBER_OF_ROWS만큼 행을 씁니다. setSchema는 _par의
-// NUMBER_OF_LEARN/TEST_DATA_SET(파일 노드 임시 행 수일 수 있음)을 결과 메타에 넣으므로 여기서 실제 값으로 고칩니다.
+// NUMBER_OF_LEARN/TEST_DATA_SET(설정할 때의 값이라 그 뒤 원본이 바뀌었거나 옛 판의 값이면 다름)을 결과 메타에
+// 넣으므로 여기서 실제 값으로 고칩니다.
 void writeResultRowCount()
 {
   int rows = getNumberOfRow(outputInArc);

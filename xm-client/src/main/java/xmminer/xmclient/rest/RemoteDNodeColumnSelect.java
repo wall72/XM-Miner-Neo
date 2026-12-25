@@ -18,6 +18,12 @@ public final class RemoteDNodeColumnSelect extends RemoteDNode {
                 XmRemote.LONG_CALL);
     }
 
+    // 0 성공, 1 실패(SPEC-20261225-file-node-row-count REQ-9).
+    public int refreshRowIndex(String projectName, String previousArc, String nextArc) {
+        return intCall(ApiPaths.REFRESH_ROW_INDEX, new NextArcStatusRequest(projectName, previousArc, nextArc),
+                XmRemote.LONG_CALL);
+    }
+
     public String[] getColumnType() {
         return strings(ApiPaths.COLUMN_TYPE);
     }

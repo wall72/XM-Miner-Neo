@@ -79,6 +79,8 @@ public final class ApiPaths {
     public static final String COLUMNSELECTS = "columnselects";
     public static final String CALCULATES = "calculates";
     public static final String DATAQUERIES = "dataqueries";
+    // 열 선택 노드 Run의 색인 갱신(SPEC-20261225-file-node-row-count REQ-6).
+    public static final String REFRESH_ROW_INDEX = "refresh-row-index";
     public static final String COLUMN_TYPE = "column-type";
     public static final String AVERAGE_VALUE = "average-value";
     public static final String MAX_VALUE = "max-value";

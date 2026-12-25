@@ -1,5 +1,10 @@
 package xmminer.xmserver.xmgraph.xmdnode.xmdatamanage;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.Vector;
 import xmminer.xmlib.xmfileprocess.*;
@@ -128,8 +133,67 @@ public class CXMColumnSelectMetaDataManager
      CXMFileCopy cfc = new CXMFileCopy();     
      cfc.fileCopy(set_meta_path+p_arc+".meta",set_meta_path+n_arc+".meta");          
      setNextArcMetaData();    
-     cfc.fileCopy(set_index_path+p_arc+".nidx",set_index_path+n_arc+".nidx");     
-  }    
+     copyRowIndex(cfc);
+  }
+
+  // 입력은 자기 이름이 아닌 .nidx를 가리킬 수 있으므로(ROW_INDEX) 그 파일을 복사합니다. 아직 없으면 설정만 남습니다
+  // (SPEC-20261225-file-node-row-count REQ-4, REQ-5). 같은 파일이면 복사가 비우므로 건너뜁니다.
+  private void copyRowIndex(CXMFileCopy cfc)
+  {
+     CXMMetaDataReader input = new CXMMetaDataReader();
+     input.setFileStatus(project,p_arc);
+     String rowIndex = input.getProfile("ROW_INDEX");
+     input.close();
+     if (rowIndex == null)
+     {
+         rowIndex = p_arc;
+     }
+     Path source = rowIndexSource(Paths.get(set_index_path), rowIndex);
+     Path target = Paths.get(set_index_path, n_arc+".nidx");
+     // 출력이 링크이면 복사가 링크를 따라가 다른 파일을 덮습니다.
+     if (source == null || Files.isSymbolicLink(target) || isSame(source, target))
+     {
+         return;
+     }
+     cfc.fileCopy(source.toString(), target.toString());
+  }
+
+  private static boolean isSame(Path source, Path target)
+  {
+     try
+     {
+         return Files.exists(target) && Files.isSameFile(source, target);
+     }
+     catch (IOException e)
+     {
+         return true;
+     }
+  }
+
+  // 메타의 ROW_INDEX가 가리키는 .nidx입니다. 설정 저장과 Run의 색인 갱신이 함께 씁니다. 파일 이름 하나가 아니거나,
+  // 일반 파일이 아니거나(아직 없음 포함), 실제 경로가 index 폴더 밖이면 null입니다
+  // (SPEC-20261225-file-node-row-count REQ-5, REQ-7).
+  public static Path rowIndexSource(Path index, String rowIndex)
+  {
+     if (rowIndex.isEmpty() || rowIndex.equals(".") || rowIndex.equals("..")
+             || rowIndex.chars().anyMatch(c -> c == '/' || c == '\\' || c == ':' || Character.isISOControl(c)))
+     {
+         return null;
+     }
+     try
+     {
+         Path source = index.resolve(rowIndex + ".nidx");
+         if (!Files.isRegularFile(source) || !source.toRealPath().getParent().equals(index.toRealPath()))
+         {
+             return null;
+         }
+         return source;
+     }
+     catch (IOException | InvalidPathException e)
+     {
+         return null;
+     }
+  }
 
  private void setArrayInit(String[] i_arr)
  {
