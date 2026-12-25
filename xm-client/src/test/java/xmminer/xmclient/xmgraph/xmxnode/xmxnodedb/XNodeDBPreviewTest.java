@@ -24,15 +24,23 @@ import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XNodeDBException;
 class XNodeDBPreviewTest {
 
     static final class Server extends XMBXNodeDB {
-        String[][] rows = {{"a"}, {"b"}};
+        int total = 2;
         String failure;
 
+        // 서버처럼 rowSet번째 행부터 20개를 돌려주고, 행이 없으면 NONE입니다.
         @Override
         public String[][] sqlGenPreview(String[] colList, String[] tabList, int rowSet) throws XNodeDBException {
             if (failure != null) {
                 throw new XNodeDBException(failure);
             }
-            return rows;
+            if (rowSet > total) {
+                return new String[][] {{"NONE"}};
+            }
+            String[][] page = new String[Math.min(20, total - rowSet + 1)][1];
+            for (int i = 0; i < page.length; i++) {
+                page[i][0] = "row" + (rowSet + i);
+            }
+            return page;
         }
     }
 
@@ -71,9 +79,45 @@ class XNodeDBPreviewTest {
 
     @Test
     void anEmptyPreviewLeavesNoOldRows() throws Exception {
-        server.rows = new String[][] {{"NONE"}};
+        server.total = 0;
         dialog.tableDynamicPreview2();
         assertEquals(0, shown());
+    }
+
+    private Object firstShown() {
+        return dialog.pt_2.jTable1.getValueAt(0, 0);
+    }
+
+    private void openFirstPage(int total) throws Exception {
+        server.total = total;
+        dialog.tableDynamicPreview2();
+    }
+
+    @Test
+    void nextAndPreviousMoveBetweenPages() throws Exception {
+        openFirstPage(25);
+        dialog.jButton7_actionPerformed(null);
+        assertEquals(5, shown());
+        assertEquals("row21", firstShown());
+        dialog.jButton6_actionPerformed(null);
+        assertEquals(20, shown());
+        assertEquals("row1", firstShown());
+        dialog.jButton6_actionPerformed(null);
+        assertEquals(1, dialog.rowSet2);
+        assertEquals("row1", firstShown());
+    }
+
+    @Test
+    void nextPastTheLastPageKeepsTheLastPage() throws Exception {
+        openFirstPage(25);
+        dialog.jButton7_actionPerformed(null);
+        dialog.jButton7_actionPerformed(null);
+        dialog.jButton7_actionPerformed(null);
+        assertEquals(21, dialog.rowSet2);
+        assertEquals(5, shown());
+        assertEquals("row21", firstShown());
+        dialog.jButton6_actionPerformed(null);
+        assertEquals("row1", firstShown());
     }
 
     @Test
