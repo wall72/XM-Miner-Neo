@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.ObjectInputFilter;
 import java.lang.reflect.Field;
 import java.net.URI;
 import java.nio.file.Path;
@@ -132,6 +133,54 @@ class ProjectStreamFilterTest {
             blocks[i] = new byte[100_000];
         }
         assertRefused(blocks);
+    }
+
+    // 필터에 값만 넣어 경계를 봅니다.
+    private record Info(Class<?> serialClass, long arrayLength, long depth, long references, long streamBytes)
+            implements ObjectInputFilter.FilterInfo {
+    }
+
+    private static ObjectInputFilter.Status check(Class<?> type, long arrayLength, long depth, long references,
+            long streamBytes) {
+        return ProjectStreams.projectFilter()
+                .checkInput(new Info(type, arrayLength, depth, references, streamBytes));
+    }
+
+    @Test
+    void everyListedNameIsAllowed() throws Exception {
+        List<String> names = new ArrayList<>();
+        for (String list : ProjectStreams.PROJECT_LISTS) {
+            names.addAll(ProjectStreams.classNames(list));
+        }
+        // 조사한 132개와 java.awt.LightweightDispatcher입니다.
+        assertEquals(133, names.size(), "duplicated or lost names");
+        for (String name : names) {
+            Class<?> type = Class.forName(name, false, getClass().getClassLoader());
+            assertEquals(ObjectInputFilter.Status.ALLOWED, check(type, -1, 1, 1, 1), name);
+        }
+    }
+
+    @Test
+    void onlyPrimitiveArraysAreAllowedWithoutBeingListed() {
+        assertEquals(ObjectInputFilter.Status.ALLOWED, check(long[][].class, 1, 1, 1, 1));
+        assertEquals(ObjectInputFilter.Status.REJECTED, check(java.net.URL[].class, 1, 1, 1, 1));
+        assertEquals(ObjectInputFilter.Status.REJECTED, check(java.net.URL.class, -1, 1, 1, 1));
+    }
+
+    @Test
+    void eachLimitAllowsItsValueAndRefusesOneMore() {
+        ObjectInputFilter.Status undecided = ObjectInputFilter.Status.UNDECIDED;
+        ObjectInputFilter.Status rejected = ObjectInputFilter.Status.REJECTED;
+        long bytes = 64L * 1024 * 1024;
+        assertEquals(undecided, check(null, -1, 0, 0, 0));
+        assertEquals(undecided, check(null, -1, 100, 0, 0));
+        assertEquals(rejected, check(null, -1, 101, 0, 0));
+        assertEquals(undecided, check(null, -1, 1, 1_000_000, 0));
+        assertEquals(rejected, check(null, -1, 1, 1_000_001, 0));
+        assertEquals(ObjectInputFilter.Status.ALLOWED, check(byte[].class, 100_000, 1, 1, 0));
+        assertEquals(rejected, check(byte[].class, 100_001, 1, 1, 0));
+        assertEquals(undecided, check(null, -1, 1, 1, bytes));
+        assertEquals(rejected, check(null, -1, 1, 1, bytes + 1));
     }
 
     @Test

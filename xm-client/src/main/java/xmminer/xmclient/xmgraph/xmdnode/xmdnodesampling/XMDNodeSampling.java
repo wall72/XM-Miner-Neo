@@ -34,6 +34,8 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodesampling.*;
 
 public class XMDNodeSampling extends XMDNode implements Serializable
 {
+  // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-open-project-guard REQ-6).
+  private static final long serialVersionUID = 4575285335040279826L;
 
   //XMDialogDNodeSampling xds;
   public int previous_index;
@@ -54,7 +56,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
   private String next_arc;
   private String arc = "arc";
 
-  private JOptionPane optionPane;	// 에러 메세지 출력을 위한것.
+  private transient JOptionPane optionPane;	// 에러 메세지 출력을 위한것.
 
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////
   // Constructors (생성자)
@@ -368,7 +370,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 
   transient Thread m_threadRun = null;
   transient Thread m_threadProgress = null;
-  JDialog m_dialog;
+  transient JDialog m_dialog;
   boolean m_bStopped;
   boolean m_bSuccess;
   int m_pbMin;

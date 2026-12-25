@@ -20,6 +20,8 @@ import xmminer.xmlib.*;
 public class XMMNodeNeuralNetwork extends XMMNode implements Serializable
 ////*****************수정************************///
 {
+  // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-open-project-guard REQ-6).
+  private static final long serialVersionUID = 6702440813465259158L;
   public  String m_Projectpath;
   public  String ProjectName ; 
   public  String MetaFileName ;
@@ -348,7 +350,7 @@ public int getOutArcList(XMGraph graph)
 
   transient Thread m_threadRun = null;
   transient Thread m_threadProgress = null;
-  JDialog m_dialog;
+  transient JDialog m_dialog;
   int m_pbMin;
   int m_pbMax;
 

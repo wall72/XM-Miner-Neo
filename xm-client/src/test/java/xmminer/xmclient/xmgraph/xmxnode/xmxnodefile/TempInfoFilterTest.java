@@ -1,9 +1,13 @@
 package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
+import java.io.InvalidClassException;
+import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
@@ -15,10 +19,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import xmminer.xmclient.ProjectStreams;
 import xmminer.xmclient.XMAppHome;
+import xmminer.xmclient.xmgraph.XMGraph;
 import xmminer.xmclient.xmgraph.XMGraphElement;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filexscr.HeaderSetPanel;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filexscr.ModifyPanel;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMXNodeFileInfo;
 
 // SPEC-20261225-open-project-guard AC-6 (REQ-7, REQ-8)
@@ -58,6 +65,61 @@ class TempInfoFilterTest {
         Method restore = XMXNodeFile.class.getDeclaredMethod("restore", String.class);
         restore.setAccessible(true);
         restore.invoke(node, file);
+    }
+
+    private Object readTempInfo(Object value) throws Exception {
+        Path file = objectFile(home.resolve("value.tmp"), value);
+        try (ObjectInputStream in = ProjectStreams.tempInfo(Files.newInputStream(file))) {
+            return in.readObject();
+        }
+    }
+
+    @Test
+    void infoTypesAndTheirArraysAreRead() throws Exception {
+        XMXNodeFile node = new XMXNodeFile(XMGraphElement.XMGESTAT_XNODE_FILE);
+
+        assertEquals(node.info, readTempInfo(node.info));
+        assertNotNull(readTempInfo(new FilePath[] {new FilePath(new String[] {"a"}, "b")}));
+        assertNotNull(readTempInfo(new XMXNodeFileInfo[] {node.info}));
+        assertNotNull(readTempInfo(node.info.columnInfo));
+        assertNotNull(readTempInfo(node.info.enumList));
+    }
+
+    // 프로젝트 파일에는 허용되는 클래스도 임시 info 파일에서는 거절합니다.
+    @Test
+    void otherClassesAreRefused() {
+        assertThrows(InvalidClassException.class, () -> readTempInfo(new XMGraph()));
+        assertThrows(InvalidClassException.class, () -> readTempInfo(new java.awt.Point()));
+        assertThrows(InvalidClassException.class, () -> readTempInfo(new Object[0]));
+    }
+
+    @Test
+    void nodeRestoresAValidFile() throws Exception {
+        XMXNodeFile node = new XMXNodeFile(XMGraphElement.XMGESTAT_XNODE_FILE);
+        XMXNodeFileInfo saved = node.info;
+        String file = objectFile(home.resolve("valid.tmp"), saved).toString();
+        node.info = new XMXNodeFileInfo();
+
+        restore(node, file);
+
+        assertEquals(saved, node.info);
+    }
+
+    @Test
+    void panelsRestoreAValidFile() throws Exception {
+        XMXNodeFileInfo saved = new XMXNodeFile(XMGraphElement.XMGESTAT_XNODE_FILE).info;
+        String file = objectFile(home.resolve("valid.tmp"), saved).toString();
+        HeaderSetPanel header = new HeaderSetPanel(null, null);
+        ModifyPanel modify = new ModifyPanel(null, null, null, null);
+        objectFile(home.resolve(XMAppHome.USER_DIR).resolve("xmxnodefile.tmp"), saved);
+
+        header.restore(file);
+        assertEquals(saved, header.info);
+        modify.restore(file);
+        assertEquals(saved, modify.info);
+        modify.info = null;
+        modify.restore();
+        assertEquals(saved, modify.info);
     }
 
     @Test

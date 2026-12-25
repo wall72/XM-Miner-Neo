@@ -1,0 +1,35 @@
+# 프로젝트 파일의 데이터 클래스(SPEC-20261225-open-project-guard REQ-1).
+# 노드와 연결과 설정입니다. 이름이 정확히 같아야 읽습니다. 한 줄에 하나, #는 주석입니다.
+[Ljava.lang.Object;
+[Ljava.lang.String;
+[Lxmminer.xmserver.xmgraph.xmxnode.xmxnodefile.ColumnInfoType;
+[Lxmminer.xmserver.xmgraph.xmxnode.xmxnodefile.EnumerationType;
+java.awt.Dimension
+java.awt.Point
+java.io.File
+java.util.Vector
+xmminer.xmclient.xmgraph.XMArc
+xmminer.xmclient.xmgraph.XMDNode
+xmminer.xmclient.xmgraph.XMGraph
+xmminer.xmclient.xmgraph.XMGraphElement
+xmminer.xmclient.xmgraph.XMMNode
+xmminer.xmclient.xmgraph.XMNode
+xmminer.xmclient.xmgraph.XMSArc
+xmminer.xmclient.xmgraph.XMVNode
+xmminer.xmclient.xmgraph.XMXNode
+xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.XMDNodeCalculate
+xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.XMDNodeColumnSelect
+xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.XMDNodeDataQuery
+xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.XMDNodePartitioning
+xmminer.xmclient.xmgraph.xmdnode.xmdnodesampling.XMDNodeSampling
+xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.XMMNodeAssociationRule
+xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.XMMNodeC45
+xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.XMMNodeNeuralNetwork
+xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.XMMNodeRegression
+xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.XMMNodeSequenceRule
+xmminer.xmclient.xmgraph.xmxnode.xmxnodedb.XMXNodeDB
+xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.XMXNodeFile
+xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.ColumnInfoType
+xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.EnumerationType
+xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath
+xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMXNodeFileInfo

@@ -2,15 +2,22 @@ package xmminer.xmclient;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.InputStream;
+import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
 
@@ -143,6 +150,76 @@ class SavedProjectCompatTest {
         } catch (java.net.URISyntaxException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    // SPEC-20261225-open-project-guard AC-5 (REQ-5)
+    // saved-by-c11d-progress.xmf는 변경 전 코드(0d61b04)가 진행 창을 m_dialog에 둔 노드 8개를 저장한 테스트
+    // 데이터입니다(가짜 AWT peer로 만들었고 도구는 저장소에 없습니다). headless에서는 Window를 되읽을 수 없어
+    // 객체를 만들지 않고, 스트림에 적힌 클래스 기술자를 모두 필터에 넣어 봅니다.
+    private static final String PROGRESS_FIXTURE = "saved-by-c11d-progress.xmf";
+
+    private static final Pattern CLASS_NAME = Pattern.compile(
+            "\\[+L[\\w.$]+;|\\[+[BCDFIJSZ]|[A-Za-z_][\\w$]*(\\.[\\w$]+)+");
+
+    // TC_CLASSDESC(0x72), 이름(2바이트 길이 + UTF), serialVersionUID(8바이트), 플래그 순서를 찾습니다.
+    private static Set<String> classDescriptors(String fixture) throws Exception {
+        byte[] bytes = Files.readAllBytes(fixtureFile(fixture).toPath());
+        Set<String> names = new TreeSet<>();
+        for (int i = 0; i + 12 < bytes.length; i++) {
+            if (bytes[i] != 0x72) {
+                continue;
+            }
+            int length = ((bytes[i + 1] & 0xff) << 8) | (bytes[i + 2] & 0xff);
+            int flags = i + 3 + length + 8;
+            if (length == 0 || flags >= bytes.length || (bytes[flags] & ~0x1f) != 0 || (bytes[flags] & 0x06) == 0) {
+                continue;
+            }
+            String name = new String(bytes, i + 3, length, StandardCharsets.UTF_8);
+            if (CLASS_NAME.matcher(name).matches()) {
+                names.add(name);
+            }
+        }
+        return names;
+    }
+
+    // 위의 훑기가 JDK가 읽는 클래스를 빠뜨리지 않는지, headless에서 읽을 수 있는 픽스처로 확인합니다.
+    @Test
+    void descriptorScanFindsEveryClassTheReaderSees() throws Exception {
+        Set<String> seen = new TreeSet<>();
+        try (ObjectInputStream objects = new ObjectInputStream(
+                Files.newInputStream(fixtureFile(FIXTURE).toPath()))) {
+            objects.setObjectInputFilter(info -> {
+                if (info.serialClass() != null) {
+                    seen.add(info.serialClass().getName());
+                }
+                return ObjectInputFilter.Status.UNDECIDED;
+            });
+            objects.readObject();
+        }
+        seen.remove("[Ljava.util.Map$Entry;");
+        Set<String> scanned = classDescriptors(FIXTURE);
+        assertTrue(scanned.containsAll(seen), () -> "not found by the scan: " + seen);
+    }
+
+    @Test
+    void everyClassInTheProgressDialogFixtureIsAllowed() throws Exception {
+        Set<String> scanned = classDescriptors(PROGRESS_FIXTURE);
+        // 진행 창이 정말 들어 있는 픽스처여야 합니다.
+        for (String dialog : List.of("XMDialogGraphElement", "xmdnode.xmdnodesampling.DNodeDialogPrgBar",
+                "xmdnode.xmdnodepartitioning.DNodeDialogPrgBar", "xmdnode.xmdnodecalculate.DNodeDialogPrgBar",
+                "xmdnode.xmdnodedataquery.DNodeDialogPrgBar", "xmmnode.xmmnodeneuralnetwork.NeuralProBar")) {
+            assertTrue(scanned.contains("xmminer.xmclient.xmgraph." + dialog), dialog);
+        }
+        Set<String> allowed = new TreeSet<>();
+        for (String list : ProjectStreams.PROJECT_LISTS) {
+            allowed.addAll(ProjectStreams.classNames(list));
+        }
+        Set<String> refused = new TreeSet<>(scanned);
+        refused.removeAll(allowed);
+        refused.removeIf(name -> name.matches("\\[+[BCDFIJSZ]"));
+        assertEquals(Set.of(), refused);
+        // Hashtable과 HashSet은 읽을 때 이 배열 타입을 필터에 묻습니다. 스트림에는 기술자가 없습니다.
+        assertTrue(allowed.contains("[Ljava.util.Map$Entry;"));
     }
 
     @Test

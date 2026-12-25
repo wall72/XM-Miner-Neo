@@ -27,6 +27,8 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.*;
 
 public class XMDNodePartitioning extends XMDNode implements Serializable
 {
+  // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-open-project-guard REQ-6).
+  private static final long serialVersionUID = -6493695464238069784L;
 
   public int previous_index;
   public int training_index;
@@ -50,7 +52,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 	private String partitioning_range_of_training;
 	private String partitioning_range_of_testing;
 
-	private JOptionPane optionPane;	// 에러 메세지 출력을위한 
+	private transient JOptionPane optionPane;	// 에러 메세지 출력을위한 
 
 	public void setColumnCount(int tmp)
 	{
@@ -338,7 +340,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 
   transient Thread m_threadRun = null;
   transient Thread m_threadProgress = null;
-  JDialog m_dialog;
+  transient JDialog m_dialog;
   boolean m_bStopped;
   boolean m_bSuccess;
   int m_pbMin;

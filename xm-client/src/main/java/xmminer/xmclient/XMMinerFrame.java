@@ -1269,9 +1269,15 @@ public class XMMinerFrame extends JFrame{
     if (file.exists())
     {
       try (FileInputStream fin = new FileInputStream(file);
-           ObjectInputStream objin = new ObjectInputStream(fin))
+           ObjectInputStream objin = ProjectStreams.project(fin))
       {
-        graph = (XMGraph)objin.readObject();
+        Object read = objin.readObject();
+        // null이나 다른 타입을 그래프로 받으면 현재 작업이 상합니다(SPEC-20261225-open-project-guard REQ-2).
+        if (!(read instanceof XMGraph))
+        {
+          throw new InvalidObjectException("not a project file");
+        }
+        graph = (XMGraph)read;
       }
       catch (Exception e)
       {

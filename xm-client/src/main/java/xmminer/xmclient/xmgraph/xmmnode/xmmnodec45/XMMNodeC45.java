@@ -25,6 +25,8 @@ import xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.*;
 
 public class XMMNodeC45 extends XMMNode implements Serializable
 {
+  // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-open-project-guard REQ-6).
+  private static final long serialVersionUID = -6932503070334165876L;
 
 
   int m_stat;
@@ -350,7 +352,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   // Run
   transient Thread m_threadRun = null;
   transient Thread m_threadProgress = null;
-  JDialog m_dialog;
+  transient JDialog m_dialog;
   int m_pbMin=1;
   int m_pbMax;
   // 마지막 실행의 서버 결과입니다. 0이 아니면 실패입니다(SPEC-20261224-rest-mnode-c45 REQ-9).

@@ -13,6 +13,8 @@ import javax.swing.*;
 import java.awt.event.*;
 
 public class DNodeDialogPrgBar extends JDialog {
+  // @cc:careful 옛 저장본에 든 값입니다(SPEC-20261225-open-project-guard REQ-6).
+  private static final long serialVersionUID = -2362693974937104701L;
   XMDNodeDataQuery cdq;
   JPanel panel1 = new JPanel();
   BorderLayout borderLayout1 = new BorderLayout();

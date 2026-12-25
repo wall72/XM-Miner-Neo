@@ -1,6 +1,7 @@
 package xmminer.xmclient;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
@@ -111,7 +112,18 @@ class ProjectSaveContentTest {
                 }
                 return ObjectInputFilter.Status.UNDECIDED;
             });
-            assertEquals(8, ((XMGraph) in.readObject()).GetNodeSize());
+            XMGraph read = (XMGraph) in.readObject();
+            assertEquals(8, read.GetNodeSize());
+            // 다시 연 노드의 화면 필드는 새로 만든 노드처럼 비어 있습니다. 진행 창은 Run이 만든 뒤에만 씁니다.
+            for (int i = 0; i < read.GetNodeSize(); i++) {
+                Object node = read.GetNodeAt(i);
+                for (String spec : SCREEN_FIELDS) {
+                    Field f = field(spec);
+                    if (f.getDeclaringClass() == node.getClass()) {
+                        assertNull(f.get(node), spec);
+                    }
+                }
+            }
         }
         for (String screen : screenTypes) {
             assertTrue(!seen.contains(screen), "saved file carries " + screen);
