@@ -1247,16 +1247,21 @@ public class XMMinerFrame extends JFrame{
     if (m_fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION
         && (file = m_fileChooser.getSelectedFile()) != null)
     {
-      m_graph = openProject(m_graph, file, this::showOpenFailure);
-      setTitle("XM-Miner: " + file);
-      InvalidateAll();
+      XMGraph opened = openProject(m_graph, file, this::showOpenFailure);
+      if (opened != m_graph)
+      {
+        m_graph = opened;
+        setTitle("XM-Miner: " + file);
+        InvalidateAll();
+      }
     }
   }
 
-  // 파일을 읽은 그래프(없는 파일이면 새 그래프)에 저장 경로를 담아 돌려줍니다.
+  // 파일을 읽은 그래프(없는 파일이면 새 그래프)에 저장 경로를 담아 돌려줍니다. 읽기에 실패하면 current를 손대지 않고
+  // 그대로 돌려줍니다. 그래야 뒤이은 Save가 열지 못한 파일을 덮어쓰지 않습니다(SPEC-20261225-rest-cutover REQ-8).
   static XMGraph openProject(XMGraph current, File file, BiConsumer<File, Exception> onFailure)
   {
-    XMGraph graph = current;
+    XMGraph graph;
     if (file.exists())
     {
       try (FileInputStream fin = new FileInputStream(file);
@@ -1267,6 +1272,7 @@ public class XMMinerFrame extends JFrame{
       catch (Exception e)
       {
         onFailure.accept(file, e);
+        return current;
       }
     }
     else
@@ -1281,6 +1287,11 @@ public class XMMinerFrame extends JFrame{
   {
     cause.printStackTrace(System.err);
     System.out.println(res.getString("XM_Error_can_t_open") + file);
+    if (!GraphicsEnvironment.isHeadless())
+    {
+      JOptionPane.showMessageDialog(this, res.getString("XM_Error_can_t_open") + file,
+                                    "XM-Miner", JOptionPane.ERROR_MESSAGE);
+    }
   }
 
   void menuFileSave_actionPerformed(ActionEvent e)
