@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261225-rest-cutover
 title: "C12a: 클라이언트의 서버 모듈 컴파일 의존 제거"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-25
 approval: {by: user, at: 2026-12-25, basis: "승인 (Recommended)", digest: "sha256:6713bcce0a731c6ed6fdba11fca0c79389d644eac920626fbcca2e43e4d02f83"}
