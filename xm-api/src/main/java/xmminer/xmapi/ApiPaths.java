@@ -123,6 +123,10 @@ public final class ApiPaths {
     public static final String METHOD_STATUS = "method-status";
     public static final String TREE = "tree";
 
+    // 회귀 모델 노드 핸들 종류(SPEC-20261224-rest-mnode-regression REQ-1~REQ-12).
+    // set-schema·run·run-status·stop-running·pb-*·result는 위의 조각을 함께 씁니다.
+    public static final String REGRESSIONS = "regressions";
+
     private ApiPaths() {
     }
 

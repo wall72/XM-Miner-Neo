@@ -194,7 +194,8 @@ public class XMMNodeRegression extends XMMNode implements Serializable
 
   // CORBA
   //transient xmminer.xmvbj.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression m_sMNodeRegression = null;
-  transient xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression m_sMNodeRegression = null;
+  // 서버 객체의 REST 프록시입니다(SPEC-20261224-rest-mnode-regression REQ-1, REQ-12). 노드, 대화상자, 진행 창이 함께 씁니다.
+  transient xmminer.xmclient.rest.RemoteMNodeRegression m_sMNodeRegression = null;
 
   private void SetCORBA()
   {
@@ -203,7 +204,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
       // Get the manager Id
       // Locate an account manager. Give the full POA name and the servant ID.
         //m_sMNodeRegression = xmminer.xmvbj.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegressionHelper.bind(XMMiner.m_orb, "/xmminer_poa", "XMMNodeRegression".getBytes());
-        m_sMNodeRegression = new xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression();
+        m_sMNodeRegression = new xmminer.xmclient.rest.RemoteMNodeRegression();
     }
   }
 
@@ -241,10 +242,18 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     String nextMetaFilename = outNode.GetMetaFilename();
 
     m_sMNodeRegression.Initialize(projectName, metaFilename);
-    int ret = m_sMNodeRegression.SetSchema(nextMetaFilename, m_y, m_x, m_bIntercept);
-    m_sMNodeRegression.Finalize();
-
-    return(ret);
+    try
+    {
+      int ret = m_sMNodeRegression.SetSchema(nextMetaFilename, m_y, m_x, m_bIntercept);
+      m_sMNodeRegression.Finalize();
+      return(ret);
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      // 거절되거나 닿지 않은 스키마는 성공이 아닙니다(SPEC-20261224-rest-mnode-regression REQ-9).
+      System.out.println("SetSchema failed: " + e.code());
+      return(XMGraphElement.XMGESTAT_RUN_ERROR);
+    }
   }
 
   // Edit
@@ -285,25 +294,53 @@ public class XMMNodeRegression extends XMMNode implements Serializable
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     // MNodeRegression Server
+    // 지난 확인 값이 남으면 X로 닫아도 "변경"이 되므로 열 때마다 지웁니다(REQ-11).
+    m_bEditOK = false;
+    String previousY = m_y;
+    String previousX[] = m_x;
+    boolean previousIntercept = m_bIntercept;
     try
     {
-      JDialog dialog = new XMDialogEditMNodeRegression(frame, "Regression V1.0", graph, this, true);
-      dialog.setSize(atLeastLegacyDialogSize(dialog.getSize()));
-      Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-      Dimension dialogSize = dialog.getSize();
-      if (dialogSize.height > screenSize.height)
-        dialogSize.height = screenSize.height;
-      if (dialogSize.width > screenSize.width)
-        dialogSize.width = screenSize.width;
-      dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
-      dialog.show();
+      showSettings(frame, graph);
     }
     catch (Exception e)
     {
       e.printStackTrace();
-      JOptionPane.showMessageDialog(frame, "Data was not prepared.");
+      showNotice(frame, "Data was not prepared.");
     }
-    return(m_bEditOK ? XMGESTAT_EDIT_CRITICALCHANGE : XMGESTAT_EDIT_NOCHANGE);
+    if (!m_bEditOK)
+    {
+      return(XMGESTAT_EDIT_NOCHANGE);
+    }
+    // 설정이 바뀌면 지난 결과를 버립니다(REQ-10, D-2). 남기면 Show Result가 지난 계수를 새 변수에 붙입니다.
+    if (!java.util.Objects.equals(previousY, m_y) || !java.util.Arrays.equals(previousX, m_x)
+        || previousIntercept != m_bIntercept)
+    {
+      m_retRun = XMGraphElement.XMGESTAT_RUN_NORUN;
+      m_b = null;
+      SetStatRun(XMGraphElement.XMGESTAT_RUN_NORUN);
+    }
+    return(XMGESTAT_EDIT_CRITICALCHANGE);
+  }
+
+  // 속성 창을 띄웁니다. protected: headless 테스트가 창 없는 대역으로 덮어씁니다(SPEC-20261224-rest-mnode-regression AC-4).
+  protected void showSettings(JFrame frame, XMGraph graph) throws Exception
+  {
+    JDialog dialog = new XMDialogEditMNodeRegression(frame, "Regression V1.0", graph, this, true);
+    dialog.setSize(atLeastLegacyDialogSize(dialog.getSize()));
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension dialogSize = dialog.getSize();
+    if (dialogSize.height > screenSize.height)
+      dialogSize.height = screenSize.height;
+    if (dialogSize.width > screenSize.width)
+      dialogSize.width = screenSize.width;
+    dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    dialog.show();
+  }
+
+  protected void showNotice(JFrame frame, String message)
+  {
+    JOptionPane.showMessageDialog(frame, message);
   }
 
   // Run
@@ -328,20 +365,42 @@ public class XMMNodeRegression extends XMMNode implements Serializable
 
   public class ThreadProgress implements Runnable
   {
+    // 지난 실행의 진행 스레드가 다음 실행의 창을 닫지 않게, 시작할 때의 실행 스레드와 창을 씁니다.
     public void run()
     {
-      int x, prevx, gap, pbMin, pbMax;
-      String description;
+      Thread worker = m_threadRun;
+      XMDialogMNodeRegression dialog = (XMDialogMNodeRegression)m_dialog;
+      int x, prevx, gap, pbMin = 1, pbMax = 100;
 
-      pbMin = m_sMNodeRegression.GetPBMin();
-      pbMax = m_sMNodeRegression.GetPBMax();
-      ((XMDialogMNodeRegression)m_dialog).initProgress(pbMin, pbMax);
-      ((XMDialogMNodeRegression)m_dialog).setProgress(pbMin, "Starting ...");
-      for (x = prevx = pbMin, gap = 100; IsRunning(); prevx = x)
+      // 서버는 첫 실행이 InitializeRunning을 부르기 전에는 범위 0~0을 돌려줍니다.
+      try
       {
-        x = m_sMNodeRegression.GetPBValue();
-        description = m_sMNodeRegression.GetPBDescription();
-        ((XMDialogMNodeRegression)m_dialog).setProgress(x, description);
+        int min = m_sMNodeRegression.GetPBMin();
+        int max = m_sMNodeRegression.GetPBMax();
+        if (max > min)
+        {
+          pbMin = min;
+          pbMax = max;
+        }
+      }
+      catch (xmminer.xmclient.rest.XmApiException e)
+      {
+        System.out.println("Progress range failed: " + e.code());
+      }
+      dialog.initProgress(pbMin, pbMax);
+      dialog.setProgress(pbMin, "Starting ...");
+      // 서버 상태가 아니라 실행 스레드가 끝날 때까지 창을 둡니다(REQ-7). 진행 값을 못 읽어도 아래에서 쉽니다.
+      for (x = prevx = pbMin, gap = 100; worker.isAlive(); prevx = x)
+      {
+        try
+        {
+          x = m_sMNodeRegression.GetPBValue();
+          dialog.setProgress(x, m_sMNodeRegression.GetPBDescription());
+        }
+        catch (xmminer.xmclient.rest.XmApiException e)
+        {
+          System.out.println("Progress failed: " + e.code());
+        }
         if (x == prevx && gap < 5000)
         {
           gap += 100;
@@ -358,40 +417,74 @@ public class XMMNodeRegression extends XMMNode implements Serializable
         {
         }
       }
-      m_dialog.dispose();
+      // 모달 창이 뜨기 전에 실행이 끝나면 여기서 바로 닫은 창이 다시 떠서 남습니다. 이벤트 스레드에 맡기면
+      // 창이 뜬 뒤에 닫힙니다.
+      SwingUtilities.invokeLater(dialog::dispose);
     }
   }
 
+  // 실행 스레드가 받은 서버 Run() 반환값입니다. 스레드가 값을 주지 못하고 끝나면 실패로 남습니다.
+  transient volatile int m_serverResult;
+
+  // 노드 상태는 여기서 쓰지 않습니다. 창을 닫은 뒤에 끝난 실행이 노드를 성공으로 만들지 않게 합니다(REQ-6).
   public class ThreadRun implements Runnable
   {
     public void run()
     {
-      m_retRun = m_sMNodeRegression.Run(m_nextMetaFilename, m_y, m_x, m_bIntercept);
+      try
+      {
+        m_serverResult = m_sMNodeRegression.Run(m_nextMetaFilename, m_y, m_x, m_bIntercept);
+      }
+      catch (xmminer.xmclient.rest.XmApiException e)
+      {
+        System.out.println("Run failed: " + e.code());
+      }
     }
   }
 
   public boolean IsRunning ()
   {
-    return(m_sMNodeRegression.IsRunning());
+    try
+    {
+      return(m_sMNodeRegression.IsRunning());
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      return(false);
+    }
   }
 
   public void StopRunning ()
   {
-    m_sMNodeRegression.StopRunning();
     m_bStopped = true;
+    try
+    {
+      m_sMNodeRegression.StopRunning();
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      System.out.println("StopRunning failed: " + e.code());
+    }
   }
 
   public int Run(JFrame frame, XMGraph graph)
   {
     if (m_y == null || m_x == null)
     {
-      JOptionPane.showMessageDialog(frame, "Variables Y and X are not specified.");
+      showNotice(frame, "Variables Y and X are not specified.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
+    }
+
+    // 진행 창을 닫은 앞선 실행이 아직 돌면 새로 시작하지 않습니다(REQ-6).
+    if (m_threadRun != null && m_threadRun.isAlive())
+    {
+      return(XMGraphElement.XMGESTAT_RUN_NORUN);
     }
 
     // Global Parameters
     m_bStopped = false;
     m_retRun = XMGraphElement.XMGESTAT_RUN_NORUN;
+    m_b = null;
 
     try
     {
@@ -404,17 +497,6 @@ public class XMMNodeRegression extends XMMNode implements Serializable
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
 
-    // Dialog
-    m_dialog = CreateDialog(frame);
-    //m_dialog.setSize(700, 500);
-    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    Dimension dialogSize = m_dialog.getSize();
-    if (dialogSize.height > screenSize.height)
-      dialogSize.height = screenSize.height;
-    if (dialogSize.width > screenSize.width)
-      dialogSize.width = screenSize.width;
-    m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
-
     String projectName = graph.GetProjectName();
     XMVNode inNode;
     if ((inNode = (XMVNode)GetInElement(0, graph)) == null)
@@ -426,7 +508,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     XMVNode outNode;
     if ((outNode = (XMVNode)GetOutElement(0, graph)) == null)
     {
-      JOptionPane.showMessageDialog(frame, "Output node is not defined.");
+      showNotice(frame, "Output node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     m_nextMetaFilename = outNode.GetMetaFilename();
@@ -434,41 +516,81 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     m_sMNodeRegression.Initialize(projectName, metaFilename);
     m_sMNodeRegression.InitializeRunning();
 
+    // Dialog
+    m_dialog = openProgressDialog(frame);
+
     // Thread
-    if (m_threadRun == null || !m_threadRun.isAlive())
+    m_serverResult = XMGraphElement.XMGESTAT_RUN_ERROR;
+    Thread worker = new Thread(new ThreadRun());
+    m_threadRun = worker;
+    worker.start();
+    m_threadProgress = new Thread(new ThreadProgress());
+    m_threadProgress.start();
+
+    showProgressDialog(m_dialog);
+
+    // 진행 창을 닫아 실행이 끝나기 전에 돌아왔으면 "실행 안 함"입니다(D-3).
+    if (worker.isAlive())
     {
-      m_threadRun = new Thread(new ThreadRun());
-      m_threadRun.start();
-    }
-    if (m_threadProgress == null || !m_threadProgress.isAlive())
-    {
-      m_threadProgress = new Thread(new ThreadProgress());
-      m_threadProgress.start();
+      return(XMGraphElement.XMGESTAT_RUN_NORUN);
     }
 
-    m_dialog.show();
-
-    switch (m_retRun)
+    int result = m_serverResult;
+    // 결과 행을 쓰는 중의 중지는 레거시가 보지 않아 성공이 옵니다. 중지한 실행은 "실행 안 함"입니다(REQ-6).
+    if (result == XMGraphElement.XMGESTAT_RUN_SUCCESS && m_sMNodeRegression.stopRequested())
     {
-      case XMGraphElement.XMGESTAT_RUN_SUCCESS:
-        m_b = m_sMNodeRegression.GetResultB();
-	double m_ss[] = m_sMNodeRegression.GetResultSS();
-        m_yy = m_ss[0];
-        m_bxy = m_ss[1];
-        m_df = (int)m_ss[2];
-	break;
-      case XMGraphElement.XMGESTAT_RUN_ERROR:
-        JOptionPane.showMessageDialog(frame, "Error: while performing Regression");
-	break;
-      case XMGraphElement.XMGESTAT_RUN_NORUN:
-      default:
-        break;
+      result = XMGraphElement.XMGESTAT_RUN_NORUN;
     }
+    // 결과를 읽은 뒤에만 성공입니다.
+    if (result == XMGraphElement.XMGESTAT_RUN_SUCCESS)
+    {
+      try
+      {
+        double b[] = m_sMNodeRegression.GetResultB();
+        double ss[] = m_sMNodeRegression.GetResultSS();
+        m_b = b;
+        m_yy = ss[0];
+        m_bxy = ss[1];
+        m_df = (int)ss[2];
+      }
+      catch (xmminer.xmclient.rest.XmApiException e)
+      {
+        System.out.println("Result failed: " + e.code());
+        result = XMGraphElement.XMGESTAT_RUN_ERROR;
+      }
+    }
+    if (result != XMGraphElement.XMGESTAT_RUN_SUCCESS && result != XMGraphElement.XMGESTAT_RUN_NORUN)
+    {
+      result = XMGraphElement.XMGESTAT_RUN_ERROR;
+      showNotice(frame, "Error: while performing Regression");
+    }
+    m_retRun = result;
 
     m_sMNodeRegression.FinalizeRunning();
     m_sMNodeRegression.Finalize();
 
     return(m_retRun);
+  }
+
+  // 진행 창을 만들고 크기와 위치를 정합니다. protected: headless 테스트가 창 없는 대역을 돌려줍니다(SPEC-20261224-rest-mnode-regression AC-3).
+  protected JDialog openProgressDialog(JFrame frame)
+  {
+    JDialog dialog = CreateDialog(frame);
+    //dialog.setSize(700, 500);
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension dialogSize = dialog.getSize();
+    if (dialogSize.height > screenSize.height)
+      dialogSize.height = screenSize.height;
+    if (dialogSize.width > screenSize.width)
+      dialogSize.width = screenSize.width;
+    dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    return dialog;
+  }
+
+  // 모달 진행 창을 띄웁니다. 사용자가 닫거나 진행 스레드가 dispose하면 돌아옵니다.
+  protected void showProgressDialog(JDialog dialog)
+  {
+    dialog.show();
   }
 
 }

@@ -192,47 +192,47 @@ public class XMDialogEditMNodeRegression extends JDialog
   {
     XMCORBATable corbaTable;
     int i, nColumns, nSeries;
-    String x[], variableSelection;
+    String y = null, x[], variableSelection;
 
+    // 지역 값으로 읽고 검사를 통과한 뒤에만 노드에 씁니다(SPEC-20261224-rest-mnode-regression REQ-11).
     try
     {
       corbaTable = new XMCORBATable(m_projectPath, m_projectName, m_metaFilename, m_node.GetUniqueId());
+      nColumns = corbaTable.GetColumnCount();
+      x = new String[nColumns];
+      for (i = nSeries = 0; i < nColumns; i++)
+      {
+        variableSelection = (String)m_editRegressionTableModel.getValueAt(i, 2);
+        if (variableSelection.equalsIgnoreCase(m_variableSelection[1]))
+        {
+          y = corbaTable.GetColumnName(i);
+        }
+        else if (variableSelection.equalsIgnoreCase(m_variableSelection[2]))
+        {
+          x[nSeries++] = corbaTable.GetColumnName(i);
+        }
+      }
+      corbaTable.Finalize();
     }
     catch (Exception exception)
     {
-      JOptionPane.showMessageDialog(m_frame, "Data was not prepared.");
+      showServerFailure();
       return;
     }
 
-    nColumns = corbaTable.GetColumnCount();
-    x = new String[nColumns];
-    m_node.m_y = null;
-    for (i = nSeries = 0; i < nColumns; i++)
+    if (y == null)
     {
-      variableSelection = (String)m_editRegressionTableModel.getValueAt(i, 2);
-      if (variableSelection.equalsIgnoreCase(m_variableSelection[1]))
-      {
-        m_node.m_y = corbaTable.GetColumnName(i);
-      }
-      else if (variableSelection.equalsIgnoreCase(m_variableSelection[2]))
-      {
-        x[nSeries++] = corbaTable.GetColumnName(i);
-      }
-    }
-    m_node.m_x = XMLib.SqueezeArray(x, nSeries);
-    m_node.m_bIntercept = checkBoxEditMNodeRegressionBasicCenterIntercept.isSelected();
-
-    corbaTable.Finalize();
-    if (m_node.m_y == null)
-    {
-      JOptionPane.showMessageDialog(m_frame, "Variable Y is not specified.");
+      showInputError("Variable Y is not specified.");
     }
     else if (nSeries <= 0)
     {
-      JOptionPane.showMessageDialog(m_frame, "Variables Xs are not specified.");
+      showInputError("Variables Xs are not specified.");
     }
     else
     {
+      m_node.m_y = y;
+      m_node.m_x = XMLib.SqueezeArray(x, nSeries);
+      m_node.m_bIntercept = checkBoxEditMNodeRegressionBasicCenterIntercept.isSelected();
       m_node.m_bEditOK = true;
       dispose();
     }
@@ -242,6 +242,17 @@ public class XMDialogEditMNodeRegression extends JDialog
   {
     m_node.m_bEditOK = false;
     dispose();
+  }
+
+  // protected: headless 테스트가 안내를 기록하도록 덮어씁니다(SPEC-20261224-rest-mnode-regression AC-4).
+  protected void showInputError(String message)
+  {
+    JOptionPane.showMessageDialog(m_frame, message);
+  }
+
+  protected void showServerFailure()
+  {
+    JOptionPane.showMessageDialog(m_frame, "Data was not prepared.");
   }
 }
 

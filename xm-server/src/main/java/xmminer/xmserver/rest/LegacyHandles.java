@@ -8,6 +8,7 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmlib.XMBCORBAFTable;
@@ -120,6 +121,16 @@ final class LegacyHandles {
         final RunSlot run = new RunSlot();
 
         C45(XMBMNodeC45 legacy) {
+            this.legacy = legacy;
+        }
+    }
+
+    // 회귀 모델 노드(SPEC-20261224-rest-mnode-regression REQ-1, REQ-5).
+    static final class Regression {
+        final XMBMNodeRegression legacy;
+        final RunSlot run = new RunSlot();
+
+        Regression(XMBMNodeRegression legacy) {
             this.legacy = legacy;
         }
     }

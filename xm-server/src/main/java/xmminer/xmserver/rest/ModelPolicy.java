@@ -2,6 +2,8 @@ package xmminer.xmserver.rest;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Set;
 
 import xmminer.xmlib.xmtable.CXMMetaDataReader;
@@ -204,6 +206,27 @@ final class ModelPolicy {
             if (test && !learn) {
                 DNodePolicy.require(Files.isRegularFile(
                         ProjectNamePolicy.userRoot().resolve(project).resolve("data").resolve(network + "_nn.wqt")));
+            }
+        } finally {
+            meta.close();
+        }
+    }
+
+    // 회귀의 입력 메타와 y·x입니다(SPEC-20261224-rest-mnode-regression REQ-3, REQ-4). 행은 1개 이상이고,
+    // y와 x는 서로 겹치지 않는 입력 열입니다. 열 이름은 레거시 질의기처럼 대소문자를 가려 비교합니다.
+    // 호출자는 exclusive 잠금 안에서 레거시를 부르기 전에 부릅니다.
+    static void checkRegression(String project, String metaFile, String y, String[] x) {
+        DNodePolicy.require(y != null && x != null && x.length > 0);
+        CXMMetaDataReader meta = open(project, metaFile);
+        try {
+            number(required(meta, "NUMBER_OF_ROWS"), 1, Integer.MAX_VALUE);
+            String[] list = meta.getProfiles("COLUMN_LIST");
+            DNodePolicy.require(list != null);
+            Set<String> columns = new HashSet<>(Arrays.asList(list));
+            // remove가 false면 없는 열이거나 이미 쓴 열입니다.
+            DNodePolicy.require(columns.remove(y));
+            for (String name : x) {
+                DNodePolicy.require(columns.remove(name));
             }
         } finally {
             meta.close();
