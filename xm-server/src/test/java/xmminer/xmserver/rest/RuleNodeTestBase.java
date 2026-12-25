@@ -290,13 +290,17 @@ abstract class RuleNodeTestBase extends QueryNodeTestBase {
         }
     }
 
+    // 레거시는 셋째 품목부터 품목 번호(이름 해시 순서)가 커지는 순차만 늘리고, 시각 정렬이 이 시각들에서 4·7번째를
+    // 바꿉니다. 아래 순서는 거래 표에서 번호가 차례로 커지는 순서입니다.
+    static final String[] LONG_ITEMS = {"i7", "i6", "i5", "i1", "i3", "i2", "i4", "i8"};
+
     // 한 고객이 서로 다른 시각에 서로 다른 품목 8개를 산 표입니다. 지지도 1건이면 길이 7을 넘어갑니다.
     void extractLongSequence() {
         try (XmTestProject p = new XmTestProject(home, PROJECT)) {
             List<String> lines = new ArrayList<>();
             lines.add("date,cid,pid");
-            for (int i = 1; i <= 8; i++) {
-                lines.add("2000-01-0" + i + " 10:00,Kim,item" + i);
+            for (int i = 0; i < LONG_ITEMS.length; i++) {
+                lines.add("2000-01-0" + (i + 1) + " 10:00,Kim," + LONG_ITEMS[i]);
             }
             try {
                 Files.write(p.sourceDir().resolve("long.csv"), lines);

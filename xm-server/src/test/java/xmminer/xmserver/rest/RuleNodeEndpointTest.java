@@ -2,11 +2,13 @@ package xmminer.xmserver.rest;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -25,9 +27,11 @@ class RuleNodeEndpointTest extends RuleNodeTestBase {
     private static final String LONG = "m".repeat(245);
     private static final List<String> BAD_NAMES = List.of(".", "..", "a/b", LONG);
 
+    // 이름 거절은 기존 규칙대로 INVALID_PATH, 값 거절은 BAD_REQUEST입니다. 둘 다 400입니다.
     private void assertBadRequest(RawHttp.Response r, String what) {
         assertEquals(400, r.status(), what + " " + r.body());
-        assertEquals(ErrorCodes.BAD_REQUEST, r.error().code(), what);
+        assertTrue(Set.of(ErrorCodes.BAD_REQUEST, ErrorCodes.INVALID_PATH).contains(r.error().code()),
+                what + " " + r.body());
     }
 
     private void rejected(Kind kind, String h, List<Path> before, Object body, String method, String what)
@@ -144,11 +148,14 @@ class RuleNodeEndpointTest extends RuleNodeTestBase {
             int calls = asso.calls.get();
             for (RawHttp.Response r : new RawHttp.Response[] {
                     post(rules(Kind.ASSOCIATION, h, ApiPaths.RULE_STATUS), model("m")),
-                    save(Kind.ASSOCIATION, h, "m", associationValues("m")),
-                    post(rules(Kind.ASSOCIATION, h, ApiPaths.RUN), model("m"))}) {
+                    save(Kind.ASSOCIATION, h, "m", associationValues("m"))}) {
                 assertEquals(409, r.status(), r.body());
                 assertEquals(ErrorCodes.BUSY, r.error().code());
             }
+            // 지난 실행이 도는 중의 실행 요청입니다(REQ-8).
+            RawHttp.Response again = post(rules(Kind.ASSOCIATION, h, ApiPaths.RUN), model("m"));
+            assertEquals(409, again.status(), again.body());
+            assertEquals(ErrorCodes.RUN_ACTIVE, again.error().code());
             assertEquals(calls, asso.calls.get());
         } finally {
             release.countDown();

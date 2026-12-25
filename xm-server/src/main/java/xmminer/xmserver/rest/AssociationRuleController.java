@@ -11,7 +11,7 @@ import xmminer.xmapi.ApiPaths;
 public class AssociationRuleController extends RuleController<LegacyHandles.Association> {
 
     public AssociationRuleController(HandleCalls calls, LegacyFactory factory) {
-        super(calls, factory, LegacyHandles.Association.class);
+        super(calls, factory, LegacyHandles.Association.class, RulePolicy.Kind.ASSOCIATION);
     }
 
     @Override

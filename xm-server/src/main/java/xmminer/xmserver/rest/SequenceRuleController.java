@@ -11,7 +11,7 @@ import xmminer.xmapi.ApiPaths;
 public class SequenceRuleController extends RuleController<LegacyHandles.Sequence> {
 
     public SequenceRuleController(HandleCalls calls, LegacyFactory factory) {
-        super(calls, factory, LegacyHandles.Sequence.class);
+        super(calls, factory, LegacyHandles.Sequence.class, RulePolicy.Kind.SEQUENCE);
     }
 
     @Override
