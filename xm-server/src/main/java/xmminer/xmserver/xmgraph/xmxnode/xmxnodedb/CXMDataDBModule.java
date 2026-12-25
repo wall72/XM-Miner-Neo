@@ -13,7 +13,8 @@ public class CXMDataDBModule {
 
   CXMDBConn _CDC ;
   Connection _Con;
-  Statement	_stmt= null ;
+  // volatile: 중지(cancel)는 실행 스레드가 아닌 스레드가 부릅니다(SPEC-20261225-db-server-sql REQ-9).
+  volatile Statement	_stmt= null ;
   ResultSet	_rs = null ;
   ResultSetMetaData _rsmd = null ;
 
@@ -50,7 +51,8 @@ public class CXMDataDBModule {
   // 테이블 목록(USER_TABLES·USER_VIEWS)과 그 테이블의 열 목록(ResultSetMetaData)에 대소문자까지 정확히 있어야 합니다.
   // 목록에 없으면 SQL을 실행하지 않고 이름을 담지 않은 영문 메시지로 거절합니다.
   // 목록에 있어도 따옴표 없는 Oracle 식별자가 아니면 거절합니다(보안 리뷰: 따옴표 식별자는 공백·따옴표·;·-- 등을
-  // 담을 수 있는데 SQL에는 따옴표 없이 들어갑니다). 첫 글자는 문자, 이어서 문자·숫자·_·$·#만 받습니다.
+  // 담을 수 있는데 열 목록 질의와 테이블 전체 보기 SQL에는 따옴표 없이 들어갑니다). 첫 글자는 문자, 이어서
+  // 문자·숫자·_·$·#만 받습니다.
   // 한글 같은 비ASCII 문자도 받습니다. 소문자가 있으면 따옴표 없이 쓸 때 다른 이름(대문자)으로 풀리므로 거절합니다.
   static boolean isPlainIdentifier(String name) {
     if (name == null || name.isEmpty() || !Character.isLetter(name.codePointAt(0))) return false;
@@ -95,6 +97,57 @@ public class CXMDataDBModule {
     }
   }
 
+  // 목록을 대조하고 선택 테이블 사이의 FK를 읽어 SELECT를 만듭니다(SPEC-20261225-db-server-sql REQ-3~REQ-6).
+  CXMExtractQuery extractQuery(String[] colList, String[] tabList) throws JavaException{
+    if (colList == null || colList.length == 0 || tabList == null || tabList.length == 0) {
+      throw new JavaException("Select at least one column and its table.");
+    }
+    String[] tables = new java.util.LinkedHashSet<>(java.util.Arrays.asList(tabList)).toArray(new String[0]);
+    checkColumns(colList, tables);
+    return CXMExtractQuery.of(colList, tables, tables.length > 1 ? foreignKeys(tables) : java.util.List.of());
+  }
+
+  // 선택 테이블끼리 잇는 FK만 모읍니다. 자기 자신을 가리키는 FK는 뺍니다(REQ-5, D-3).
+  private java.util.List<CXMExtractQuery.ForeignKey> foreignKeys(String[] tables) throws JavaException {
+    java.util.Set<String> selected = new java.util.HashSet<>(java.util.Arrays.asList(tables));
+    java.util.Map<String, CXMExtractQuery.ForeignKey> keys = new java.util.LinkedHashMap<>();
+    String query = _CDC.getSQLManager().getForeignKeyColumns();
+    try {
+      for (String table : tables) {
+        preparedQuery(query, table);
+        while (_rs.next()) {
+          String name = _rs.getString(1);
+          String child = _rs.getString(2);
+          String childColumn = _rs.getString(3);
+          String parent = _rs.getString(4);
+          String parentColumn = _rs.getString(5);
+          if (!selected.contains(parent) || parent.equals(child)) continue;
+          if (!isPlainIdentifier(childColumn) || !isPlainIdentifier(parentColumn)) {
+            throw new JavaException("Column name is not a plain Oracle identifier.");
+          }
+          keys.computeIfAbsent(name, n -> new CXMExtractQuery.ForeignKey(n, child, parent))
+              .columns.add(new String[] {childColumn, parentColumn});
+        }
+        _rs.close();
+        _stmt.close();
+      }
+    } catch (SQLException e) {
+      throw new JavaException(safeMessage(e));
+    }
+    return new java.util.ArrayList<>(keys.values());
+  }
+
+  // 진행 중인 조회를 끊습니다(REQ-9). 이미 닫힌 문장이면 할 일이 없습니다.
+  void cancel() {
+    Statement statement = _stmt;
+    if (statement == null) return;
+    try {
+      statement.cancel();
+    } catch (SQLException e) {
+      System.out.println("cancel : " + safeMessage(e));
+    }
+  }
+
   private void createStmtQuery(String query) throws JavaException{
     try{
       if(_rs != null) _rs.close();
@@ -122,33 +175,20 @@ public class CXMDataDBModule {
     }
   }
 
-  public void ora_sqlVerifyCheck (String sql) throws JavaException{
-    try{
-      int idx = sql.indexOf("where");
-      if(idx > 0){
-        String select = sql.substring(0,idx);
-        String where = "where rownum = 1 and "+sql.substring(idx + 6,sql.length());
-        createStmtQuery(select + where);
-      }else{
-		createStmtQuery(sql + "where rownum = 1 ");
-	  }
-    }catch(JavaException je){
-      throw new JavaException(je.getMessage());
-    }
+  // 생성기의 FROM 절로 행 수를 셉니다(REQ-3).
+  int getRowCount(CXMExtractQuery query) throws JavaException{
+    return count(_DBName + "SELECT COUNT(*) " + query.from);
   }
 
-  public int getRowCount(String a) throws JavaException{
-    int rowCnt = 0;
-    // 대문자로 바꾸지 않고 원래 글자 그대로 FROM 뒤를 씁니다. 대조한 이름과 문자열 값이 바뀌지 않게 합니다.
-    int ind = -1;
-    for(int i = 0; i + 4 <= a.length(); i++){
-      if(a.regionMatches(true, i, "FROM", 0, 4)){ ind = i; break; }
-    }
-    a = a.substring(ind+4, a.length());
+  // 테이블 전체 보기의 행 수입니다. tableClause는 대조한 테이블 이름과 이 클래스가 붙인 조건뿐입니다.
+  int countTable(String tableClause) throws JavaException{
+    return count(_DBName + "select count(*) from " + tableClause);
+  }
 
-    a = _DBName + "select count(*) from "+a;
+  private int count(String query) throws JavaException{
+    int rowCnt = 0;
     try{
-      this.createStmtQuery(a);
+      this.createStmtQuery(query);
       _rs.next();
       rowCnt = _rs.getInt(1);
       _rs.close();
@@ -308,69 +348,15 @@ public class CXMDataDBModule {
 
   public String[][] ora_sqlGenSection(String tabName, int rowSet ,int rowCnt) throws JavaException{
     String[] columns = plainColumnNames(tabName);
-    if(rowCnt < 1){
-      obj = new String[1][1];
-      obj[0][0] = "NONE";
-      return obj;
-    }
-
-    String[] tableName = {tabName};
-    String sql = sqlMaker(columns,tabName)   ;
-    int rowUntil = rowSet + 20;
-
-	try{
-      if (rowCnt < rowUntil) rowUntil = rowCnt + 1;
-      if(rowSet >= rowUntil) {
-      obj = new String[1][1];
-      obj[0][0] = "NONE";
-      return obj;
-    }
-
-    String query = _CDC.getSQLManager().getExeSql(columns,tableName,sql);
-    this.preparedQuery(query, rowSet - 1, rowUntil);
-	int k = _rsmd.getColumnCount();
-
-    obj = null;
-    obj = new String[rowUntil - rowSet][k];
-    String t ="";
-    int tt = 0;
-
-    String columnValue = "";
-
-    while(_rs.next()){
-      if(tt == rowUntil - rowSet) break;
-      for (int i = 0; i < k; i++) {
-        if(_rs.getString(i+1) != null) {
-          columnValue = _rs.getString(i+1);
-        }else columnValue = "값이 없어요!!!";
-        obj[tt][i] = columnValue;
-      }
-      tt++;
-    }
-
-    if(tt == 0) {
-      obj = new String[1][1];
-      obj[0][0] = "NONE";
-      return obj;
-    }
-
-    _rs.close();
-    _stmt.close();
-	
-	}catch(SQLException ex){
-      System.out.print("sqlGen : ");
-	  System.err.println(safeMessage(ex));
-      throw new JavaException(safeMessage(ex));
-	}catch(Exception e){
-      System.out.print("sqlGen 2ora: ");
-	  System.err.println(safeMessage(e));
-      throw new JavaException(safeMessage(e));
-    }
-    return obj;
+    return section(columns, sqlMaker(columns,tabName), rowSet, rowCnt);
   }
 
-  public String[][] ora_sqlGenSection(String[] colList, String[] tabList, String sql, int rowSet ,int rowCnt) throws JavaException{
-    checkColumns(colList, tabList);
+  // 미리보기: 생성기의 SELECT에서 rowSet번째 행부터 20개를 읽습니다.
+  String[][] ora_sqlGenSection(CXMExtractQuery query, int rowSet ,int rowCnt) throws JavaException{
+    return section(query.aliases, query.sql, rowSet, rowCnt);
+  }
+
+  private String[][] section(String[] names, String sql, int rowSet ,int rowCnt) throws JavaException{
     if(rowCnt < 1){
       obj = new String[1][1];
       obj[0][0] = "NONE";
@@ -378,7 +364,7 @@ public class CXMDataDBModule {
     }
 
     int rowUntil = rowSet + 20;
- 
+
 	try{
       if(rowCnt < rowUntil) rowUntil = rowCnt + 1;
       if(rowSet >= rowUntil){
@@ -387,7 +373,7 @@ public class CXMDataDBModule {
         return obj;
       }
 
-      String query = _CDC.getSQLManager().getExeSql(colList,tabList,sql);
+      String query = _CDC.getSQLManager().getPagedSql(names,sql);
       this.preparedQuery(query, rowSet - 1, rowUntil);
       int k = _rsmd.getColumnCount();
 
@@ -430,7 +416,8 @@ public class CXMDataDBModule {
     return obj;
   }
 
-  public String[][] ora_sqlQuery(String sql, int rowCnt) throws JavaException{
+  // 테이블 전체 보기의 첫 20행입니다. 테이블 이름은 호출하는 쪽이 목록과 대조합니다.
+  String[][] ora_tableRows(String tableName, int rowCnt) throws JavaException{
     if(rowCnt < 1){
       obj = new String[1][1];
       obj[0][0] = "none";
@@ -438,7 +425,7 @@ public class CXMDataDBModule {
     }
 
     try{
-      this.createStmtQuery(sql);
+      this.createStmtQuery("select * from " + tableName + " where rownum < 21");
 	  int k = _rsmd.getColumnCount();
 
       if(rowCnt > 20) rowCnt = 20;
@@ -475,71 +462,44 @@ public class CXMDataDBModule {
     return obj;
   }
 
-  public String[] ora_ColumnOnlyOnesqlQuery(String sql, int rowCnt)  throws JavaException{
-    try{
-      this.createStmtQuery(sql);
-
-      _Tables = null;
-      _Tables = new String[rowCnt];
-      String t ="";
-      int tt = 0;
-
-      String columnValue = "";
-
-      while(_rs.next()){
-        if(_rs.getString(1) != null){
-          columnValue = _rs.getString(1);
-        }else columnValue = " ";
-          _Tables[tt] = columnValue;
-          tt++;
-      }
-
-      _rs.close();
-      _stmt.close();
-
-    }catch(SQLException ex){
-      System.out.print("ora_ColumnOnlyOnesqlQuery : ");
-      System.err.println(safeMessage(ex));
-      throw new JavaException(safeMessage(ex));
-    }catch(Exception e){
-      System.out.print("sqlGen 2ora: ");
-      System.err.println(safeMessage(e));
-      throw new JavaException(safeMessage(e));
-    }
-    return _Tables;
+  private static String projectPath(String projectname) {
+    return System.getProperty("minerdir") + "/xmminer/user/" + projectname + "/";
   }
 
-  public boolean  ora_sqlExeEnd(int colsNum, String projectpath, String projectname, int index) throws JavaException{
+  // 임시 파일을 arc 데이터·인덱스 파일로 바꿉니다. 만든 행 수가 결과 집합에서 읽은 행 수(readRows)와
+  // 다르면 실패입니다(SPEC-20261225-db-server-sql REQ-11).
+  void ora_sqlExeEnd(int colsNum, String projectname, int index, int readRows) throws JavaException{
     try{
       FOS.close();
 
       CXMDBExtractRunner cder = new CXMDBExtractRunner();
       String devider = ";";
 
-      long rows = cder.extract("temp.txt","arc"+String.valueOf(index),colsNum,devider.getBytes(), System.getProperty("minerdir") + "/xmminer/user/" + projectname + "/");
+      long rows = cder.extract("temp.txt","arc"+String.valueOf(index),colsNum,devider.getBytes(), projectPath(projectname));
       // runner의 데이터·인덱스 쓰기 실패(-1)도 실행 실패로 돌려줍니다(SPEC-20261223-oracle19c-only REQ-11).
       if(rows < 0) throw new JavaException("Could not write the extracted data or index files.");
+      if(rows != readRows) throw new JavaException("The extracted file does not have the same number of rows as the query result.");
     }catch(JavaException je){
       throw je;
     }catch(Exception je){
       // 예외를 삼키지 않고 실행 실패(-1)로 돌려줍니다(SPEC-20261223-oracle19c-only REQ-11).
       throw new JavaException("Could not write the extracted data (" + je.getClass().getSimpleName() + ").");
     }
-
-    return true;
   }
 
   // 추출한 값과 SQL은 출력하지 않습니다(SPEC-20261223-oracle19c-only REQ-5). NULL 칸은 빈 값으로 쓰고
   // 다음 행을 계속 읽으며(REQ-10, D-8), 그 밖의 예외는 실패로 돌려줍니다(REQ-11).
   // 드라이버 오류 문구는 값을 담을 수 있으므로 예외 메시지에는 행 번호와 오류 코드만 넣습니다.
-  public boolean ora_sqlExeRun(String sql, XMBXNodeDB xx) throws JavaException{
+  // 읽은 행 수를 돌려주고, 중지되면 -1을 돌려줍니다. 구분자나 줄바꿈이 든 값은 파일의 행·열을 깨므로
+  // 실패입니다(SPEC-20261225-db-server-sql REQ-11).
+  int ora_sqlExeRun(CXMExtractQuery query, XMBXNodeDB xx) throws JavaException{
     xx.SetPBValue(0);
     int u = 0;
     try{
       if(_rs != null) _rs.close();
 	  if(_stmt != null) _stmt.close();
       _stmt  = _Con.createStatement();
-      _rs = _stmt.executeQuery(sql);
+      _rs = _stmt.executeQuery(query.sql);
       _rsmd = _rs.getMetaData();
       int k = _rsmd.getColumnCount();
       String c = "\n";
@@ -550,14 +510,19 @@ public class CXMDataDBModule {
           if(xx.KeepRunning() == false) {
             _rs.close();
             _stmt.close();
-            return false;
+            return -1;
           }
 // ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
 // ★ 날짜는 이 부분을 고쳐야 한다 DB의 메타데이터(_rsmd)를 읽어서 datetime형이 있는 경우 이를 변환해서 넣는다
 // ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
 //        if(u!=0) FOS.write(enter);
           String value = _rs.getString(ii+1);
-          if(value != null) FOS.write(value.getBytes());
+          if(value != null) {
+            if(value.indexOf(';') >= 0 || value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0) {
+              throw new JavaException("Extraction failed at row " + (u + 1) + " (a value contains ';' or a line break).");
+            }
+            FOS.write(value.getBytes());
+          }
           if(ii != k-1) FOS.write(";".getBytes());
           //xx.SetRunMessage(_rs.getString(ii+1));
         }
@@ -567,76 +532,36 @@ public class CXMDataDBModule {
       }
       _rs.close();
       _stmt.close();
+    }catch(JavaException je){
+      throw je;
     }catch(SQLException ex){
       throw new JavaException("Extraction failed at row " + (u + 1) + " (error code " + ex.getErrorCode() + ").");
     }catch(Exception e){
       throw new JavaException("Extraction failed at row " + (u + 1) + " (" + e.getClass().getSimpleName() + ").");
     }
-    return true;
+    return u;
   }
 
-  public boolean  ora_sqlExeStart(String sql,int colsNum, String projectpath, String projectname) throws JavaException{
-    String projectfullpath = System.getProperty("minerdir") + "/xmminer/user/" + projectname + "/data/";
-    CXMMetaDataSaver cmds = new CXMMetaDataSaver();
-    cmds.setFileStatus(projectname, "xnodedb");
-
-    cmds.setProfile("sql",sql);
-    cmds.setProfile("colnum",_CCT.int2Str(colsNum));
-    cmds.close();
-
-    File dir = new File(projectfullpath);
+  void ora_sqlExeStart(String projectname) throws JavaException{
+    String datapath = projectPath(projectname) + "data/";
+    File dir = new File(datapath);
  	if (!dir.exists()) dir.mkdir();
- 
+
 	try{
-      FOS = new  FileOutputStream(projectfullpath+"temp.txt");
+      FOS = new  FileOutputStream(datapath+"temp.txt");
     }catch (FileNotFoundException cte){
-      throw new JavaException(cte.getMessage());
+      throw new JavaException("Could not create the temporary extraction file.");
     }
-    return true;
   }
 
-  public String[][] sqlGenPreview(String[] c, String[] d, String str) throws JavaException{
-    checkColumns(c, d);
-    String a = _CDC.getSQLManager().getExeSql(c, d, str);
-    // 1~100번째 행(num > 0 and num < 101)만 가져오므로 행 수는 원래 질의의 행 수와 100 중 작은 값입니다.
-    int rowCount = Math.min(this.getRowCount(str), 100);
-
-    try{
-      this.preparedQuery(a, 0, 101);
-
-      int k = _rsmd.getColumnCount();
-
-      obj = null;
-      obj = new String[rowCount][k];
-      String t ="";
-      int tt = 0;
-
-      String columnValue = "";
-
-      while(_rs.next()){
-        if(tt == rowCount) break;
-        for(int i = 0; i < k; i++){
-          if(_rs.getString(i+1) != null){
-            columnValue = _rs.getString(i+1);
-          }else columnValue = "값이 없어요!!!";
-          obj[tt][i] = columnValue;
-        }
-        tt++;
-      }
-      _rs.close();
-      _stmt.close();
-    }catch(SQLException ex){
-      System.out.print("sqlGen : ");
-      System.err.println(safeMessage(ex));
-      throw new JavaException(safeMessage(ex));
-    }catch(Exception e){
-      System.out.print("sqlGen 2_preview: ");
-      System.err.println(safeMessage(e));
-      obj = new String[1][1];
-      obj[0][0] = "Null";
-      throw new JavaException(safeMessage(e));
+  // 실패나 중지로 끝난 실행의 임시 파일을 닫습니다.
+  void closeExtractFile() {
+    if (FOS == null) return;
+    try {
+      FOS.close();
+    } catch (IOException e) {
+      System.out.println("closeExtractFile : " + safeMessage(e));
     }
-    return obj;
   }
 
   public String[] ora_getFKTable(String tab_name) throws JavaException{
@@ -657,7 +582,7 @@ public class CXMDataDBModule {
 	  }
 	  _rs.close();
 	  _stmt.close();
-      
+
 	  if(i > 0){
         _Tables = _CCT.vec2Str(_VEC);
       }else{
@@ -671,10 +596,6 @@ public class CXMDataDBModule {
       throw new JavaException(safeMessage(e));
     }
     return _Tables;
-  }
-
-  public String  getTableDataViewSQL(String tableName){
-    return _CDC.getSQLManager().getRowCount(tableName);
   }
 
   public String[] getColumnList(String tableName) throws JavaException {

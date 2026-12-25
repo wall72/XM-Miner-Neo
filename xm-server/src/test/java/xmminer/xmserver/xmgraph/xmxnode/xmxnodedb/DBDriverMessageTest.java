@@ -71,6 +71,8 @@ class DBDriverMessageTest {
         saver.setFileStatus(PROJECT, "xnodedb");
         saver.setProfile("sql", SQL);
         saver.setProfile("colnum", "1");
+        saver.setProfile("colList", "EMP.ENAME");
+        saver.setProfile("tabList", "EMP");
         saver.close();
 
         fake = new FakeJdbc();
@@ -171,20 +173,23 @@ class DBDriverMessageTest {
     void rowCountFailureKeepsOnlyTheCode() throws Exception {
         failExecute = sql -> sql.toUpperCase(Locale.ROOT).contains("COUNT(*)");
         JavaException[] thrown = new JavaException[1];
-        String out = captured(() -> thrown[0] = assertThrows(JavaException.class, () -> module.getRowCount(SQL)));
+        CXMExtractQuery query = module.extractQuery(new String[] {"EMP.ENAME"}, new String[] {"EMP"});
+        String out = captured(() -> thrown[0] = assertThrows(JavaException.class, () -> module.getRowCount(query)));
         assertCodeWithoutDriverMessage(thrown[0].getMessage(), "예외 메시지");
         assertCodeWithoutDriverMessage(out, "출력");
     }
 
     @Test
     void previewSendsOnlyTheCodeToTheClient() throws Exception {
-        // 미리보기의 검증 질의(where rownum = 1 and ...)가 실패합니다. XNodeDBException.message가 클라이언트로 갑니다.
-        failExecute = sql -> sql.contains("rownum = 1 and");
-        XNodeDBException[] thrown = new XNodeDBException[1];
-        String out = captured(() -> thrown[0] = assertThrows(XNodeDBException.class, () -> node.sqlGenPreview(
-                new String[] {"EMP.ENAME"}, new String[] {"EMP"}, SQL + " where EMP.ENAME is not null", 1)));
-        assertCodeWithoutDriverMessage(thrown[0].message, "클라이언트 예외 메시지");
-        assertNoDriverMessage(out, "출력");
+        // 미리보기의 행 수 질의와 페이지 질의가 실패합니다. XNodeDBException.message가 클라이언트로 갑니다.
+        for (String failing : new String[] {"COUNT(*)", "rownum num"}) {
+            failExecute = sql -> sql.contains(failing);
+            XNodeDBException[] thrown = new XNodeDBException[1];
+            String out = captured(() -> thrown[0] = assertThrows(XNodeDBException.class, () -> node.sqlGenPreview(
+                    new String[] {"EMP.ENAME"}, new String[] {"EMP"}, 1)));
+            assertCodeWithoutDriverMessage(thrown[0].message, "클라이언트 예외 메시지");
+            assertNoDriverMessage(out, "출력");
+        }
     }
 
     @Test
@@ -197,16 +202,21 @@ class DBDriverMessageTest {
     }
 
     @Test
-    void progressMaxFailurePrintsOnlyTheCode() throws Exception {
+    void runRowCountFailurePrintsOnlyTheCode() throws Exception {
         failExecute = sql -> sql.toUpperCase(Locale.ROOT).contains("COUNT(*)");
-        String out = captured(() -> node.GetPBMax(ARC, PROJECT));
+        node.InitRunning();
+        String out = captured(() -> node.Run(ARC, home.toString(), PROJECT));
         assertCodeWithoutDriverMessage(out, "출력");
+        assertCodeWithoutDriverMessage(node.GetRunError(), "클라이언트 실행 오류");
     }
 
     @Test
     void metaDataCreateFailurePrintsOnlyTheCode() throws Exception {
         failExecute = sql -> sql.toUpperCase(Locale.ROOT).contains("COUNT(*)");
-        String out = captured(() -> node.MetaDataCreate(new String[] {"ENAME"}, new String[] {"VARCHAR2"}, ARC, PROJECT));
+        XNodeDBException[] thrown = new XNodeDBException[1];
+        String out = captured(() -> thrown[0] = assertThrows(XNodeDBException.class, () -> node.MetaDataCreate(
+                new String[] {"EMP.ENAME"}, new String[] {"EMP"}, new String[] {"VARCHAR2"}, ARC, PROJECT)));
         assertCodeWithoutDriverMessage(out, "출력");
+        assertCodeWithoutDriverMessage(thrown[0].message, "클라이언트 예외 메시지");
     }
 }

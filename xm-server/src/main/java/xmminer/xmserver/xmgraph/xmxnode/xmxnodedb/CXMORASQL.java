@@ -41,15 +41,26 @@ public class CXMORASQL extends CXMSQLManager{
     return query;
   }
 
-  //*--------------------------[getExeSql]---------------------------------*//
-  // 열 이름은 호출하는 쪽이 목록과 대조합니다(REQ-7). 시작·끝 행 번호는 ? 두 자리로 바인딩합니다.
-  public String getExeSql(String[] col_list, String[] tab_list, String sql){
-    CXMConvertType ct = new CXMConvertType();
+  //*--------------------------[getForeignKeyColumns]---------------------------------*//
+  // 조인에 쓰는 FK를 제약 이름별로, 열은 제약의 순서대로 읽습니다(SPEC-20261225-db-server-sql REQ-5).
+  String getForeignKeyColumns() {
+    return "SELECT C.CONSTRAINT_NAME, A.TABLE_NAME, A.COLUMN_NAME, B.TABLE_NAME, B.COLUMN_NAME "+
+    "FROM USER_CONSTRAINTS C, USER_CONS_COLUMNS A, USER_CONS_COLUMNS B "+
+    "WHERE C.CONSTRAINT_TYPE = 'R' AND A.TABLE_NAME = ? "+
+    "AND A.CONSTRAINT_NAME = C.CONSTRAINT_NAME "+
+    // 제약 이름은 스키마 안에서만 고유합니다. 다른 스키마를 가리키는 FK가 같은 이름의 제약에 붙지 않게 합니다.
+    "AND B.OWNER = C.R_OWNER "+
+    "AND B.CONSTRAINT_NAME = C.R_CONSTRAINT_NAME "+
+    "AND A.POSITION = B.POSITION "+
+    "ORDER BY C.CONSTRAINT_NAME, A.POSITION";
+  }
+
+  //*--------------------------[getPagedSql]---------------------------------*//
+  // names는 sql의 결과 열 이름이고 호출하는 쪽이 만들거나 대조합니다. 시작·끝 행 번호는 ? 두 자리로 바인딩합니다.
+  String getPagedSql(String[] names, String sql){
     String listcol = "";
-    for(int i = 0; i < col_list.length ; i++){
-      String col = col_list[i];
-      col = "list."+ct.strCut(col) + ",";
-      listcol = listcol + col;
+    for(int i = 0; i < names.length ; i++){
+      listcol = listcol + "list." + names[i] + ",";
     }
     listcol = listcol.substring(0,listcol.length() - 1);
     String query = "select " + listcol + " from( select list.num, "+ listcol +
@@ -61,18 +72,6 @@ public class CXMORASQL extends CXMSQLManager{
   //*--------------------------[getColumnName]---------------------------------*//
   public String getColumnName(String tableName){
     String query = "select * from "+tableName+ " where rownum = 1";
-    return query;
-  }
-
-  //*--------------------------[getColumnName]---------------------------------*//
-  public String getSqlQuery(String query){
-    query = query + " where rownum < 101 ";
-    return query;
-  }
-
-  //*--------------------------[getRowCount]---------------------------------*//
-  public String getRowCount(String query){
-    query = "select * from "+query+ " where rownum < 41";
     return query;
   }
 

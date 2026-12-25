@@ -200,7 +200,6 @@ public class DBLogin_Dialog extends JDialog {
         dcm.XnodeDBMetaDataSave("colType", "nonenull", projectname);
         dcm.XnodeDBMetaDataSave("tabList", "nonenull", projectname);
         dcm.XnodeDBMetaDataSave("treeNode", "2", projectname);
-        dcm.XnodeDBMetaDataSave("sql", "nonenull", projectname);
       }
       return null;
     }catch(XNodeDBException xe){
