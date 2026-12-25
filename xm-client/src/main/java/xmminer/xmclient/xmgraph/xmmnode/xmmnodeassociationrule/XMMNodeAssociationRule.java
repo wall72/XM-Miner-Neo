@@ -100,15 +100,62 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
 
   //CORBA
   //transient xmminer.xmvbj.xmgraph.xmmnode.xmmnodeassociationrule.XMBMNodeAssociationRule m_sMNodeAssociation = null;
-  transient xmminer.xmserver.xmgraph.xmmnode.xmmnodeassociationrule.XMBMNodeAssociationRule m_sMNodeAssociation = null;
+  // 서버 객체의 REST 프록시입니다(SPEC-20261225-rest-mnode-rules REQ-1, REQ-12). 노드, 대화상자, 진행 창이 함께 씁니다.
+  transient xmminer.xmclient.rest.RemoteMNodeAssociationRule m_sMNodeAssociation = null;
 
   private void SetCORBA(){
      if(m_sMNodeAssociation == null) {
        //Get the manager Id
        //Locate an account manager. Give the full POA name and the servant ID.
        //m_sMNodeAssociation = xmminer.xmvbj.xmgraph.xmmnode.xmmnodeassociationrule.XMBMNodeAssociationRuleHelper.bind(XMMiner.m_orb,"/xmminer_poa","XMMNodeAssociation".getBytes());
-       m_sMNodeAssociation = new xmminer.xmserver.xmgraph.xmmnode.xmmnodeassociationrule.XMBMNodeAssociationRule();
+       m_sMNodeAssociation = new xmminer.xmclient.rest.RemoteMNodeAssociationRule();
 	 }
+  }
+
+  // 속성 창을 띄웁니다. protected: headless 테스트가 창 없는 대역으로 덮어씁니다(SPEC-20261225-rest-mnode-rules AC-4).
+  protected void showSettings(JFrame frame, String projectName, String projectPath, String metaFile) throws Exception {
+    assoInputDialog inputdlg  = new assoInputDialog(frame,"Association Rule V1.0",true,this);
+    inputdlg.setSize(atLeastLegacyDialogSize(inputdlg.getSize()));
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension dialogSize = inputdlg.getSize();
+
+    if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
+    if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
+    inputdlg.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    inputdlg.show();
+  }
+
+  protected void showNotice(JFrame frame, String message){
+    JOptionPane.showMessageDialog(frame, message);
+  }
+
+  // 진행 창을 만들고 크기와 위치를 정합니다. protected: headless 테스트가 창 없는 대역을 돌려줍니다.
+  protected JDialog openProgressDialog(JFrame frame){
+    JDialog dialog = CreateDialog(frame);
+    dialog.setSize(400, 120);
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension dialogSize = dialog.getSize();
+    if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
+    if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
+    dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    return dialog;
+  }
+
+  // 모달 진행 창을 띄웁니다. 사용자가 닫거나 진행 스레드가 dispose하면 돌아옵니다.
+  protected void showProgressDialog(JDialog dialog){
+    dialog.show();
+  }
+
+  // 규칙 표 창을 띄웁니다. protected: headless 테스트가 표 모델을 받습니다.
+  protected void showRuleDialog(JFrame frame, XMTableModel tableModel){
+    XMDialogTable dialog = new XMDialogTable(frame,"Data", tableModel,true, ProjectPath, ProjectName, GetUniqueId());
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    Dimension dialogSize = dialog.getSize();
+
+    if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
+    if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
+    dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    dialog.show();
   }
 
   // 연결 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구와 반환값을 확인합니다(SPEC-20261223-client-ui-english-dialogs REQ-3).
@@ -145,15 +192,11 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
 	if(IsExistFile) bSaved = true;
 
     SetCORBA();
-    assoInputDialog inputdlg  = new assoInputDialog(frame,"Association Rule V1.0",true,this);
-    inputdlg.setSize(atLeastLegacyDialogSize(inputdlg.getSize()));
-    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    Dimension dialogSize = inputdlg.getSize();
-
-    if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
-    if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
-    inputdlg.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
-    inputdlg.show();
+    try{
+      showSettings(frame, ProjectName, ProjectPath, MetaFileName);
+    }catch(Exception e){
+      e.printStackTrace();
+    }
 
     return XMGESTAT_EDIT_CRITICALCHANGE;
   }
@@ -220,13 +263,7 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
     m_sMNodeAssociation.setParameterFileName(ParameterFileName);
     m_sMNodeAssociation.setProjectName(ProjectName, model+"_asso_rule");
 
-	m_dialog = CreateDialog(frame);
-    m_dialog.setSize(400, 120);
-    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    Dimension dialogSize = m_dialog.getSize();
-    if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
-    if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
-    m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+	m_dialog = openProgressDialog(frame);
 
     SetCORBA();
 
@@ -243,7 +280,7 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
       m_threadProgress.start();
     }
 
-    m_dialog.show();
+    showProgressDialog(m_dialog);
 
     transNumber = m_sMNodeAssociation.getTransNumber(); //frolle
 
@@ -290,14 +327,7 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
 
       corbaTable.Initialize(Attributes,50);
 
-      XMDialogTable dialog = new XMDialogTable(m_frame,"Data", new XMTableModel(corbaTable),true, ProjectPath, ProjectName, GetUniqueId());
-      Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-      Dimension dialogSize = dialog.getSize();
-
-      if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
-      if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
-      dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
-      dialog.show();
+      showRuleDialog(m_frame, new XMTableModel(corbaTable));
       corbaTable.Finalize();
       ((XMMinerFrame)m_frame).Invalidate();
     }

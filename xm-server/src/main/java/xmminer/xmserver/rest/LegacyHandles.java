@@ -6,7 +6,9 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodeassociationrule.XMBMNodeAssociationRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodesequencerule.XMBMNodeSequenceRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
@@ -132,6 +134,179 @@ final class LegacyHandles {
 
         Regression(XMBMNodeRegression legacy) {
             this.legacy = legacy;
+        }
+    }
+
+    // 연관·순차 규칙 모델 노드(SPEC-20261225-rest-mnode-rules REQ-1, REQ-6, REQ-9). 두 레거시 객체는 같은 이름의
+    // 메서드를 갖지만 공통 형이 없어 여기서 맞춥니다. stop은 지난 실행 요청 뒤에 중지를 받았다는 표시이고, project·model은
+    // 그 요청의 값입니다(순차 레거시는 Run이 m_bStop을 덮어쓰고 중지를 보지 않으므로 REST가 기억합니다).
+    abstract static class Rule {
+        final RunSlot run = new RunSlot();
+        volatile boolean stop;
+        volatile String project;
+        volatile String model;
+
+        abstract String getProfile(String project, String metaFile, String key);
+
+        abstract void setProfile(String project, String metaFile, String key, String value);
+
+        abstract void setSchema(String project, String ruleArc);
+
+        abstract String isRuleComplete(String project, String parameterFile);
+
+        abstract void prepare(String project, String parameterFile, String ruleArc);
+
+        abstract int runLegacy();
+
+        abstract void stopLegacy();
+
+        abstract boolean isRunning();
+
+        abstract int pbMin();
+
+        abstract int pbMax();
+
+        abstract int pbValue();
+
+        abstract int transNumber();
+    }
+
+    static final class Association extends Rule {
+        final XMBMNodeAssociationRule legacy;
+
+        Association(XMBMNodeAssociationRule legacy) {
+            this.legacy = legacy;
+        }
+
+        @Override
+        String getProfile(String project, String metaFile, String key) {
+            return legacy.getProfile(project, metaFile, key);
+        }
+
+        @Override
+        void setProfile(String project, String metaFile, String key, String value) {
+            legacy.setProfile(project, metaFile, key, value);
+        }
+
+        @Override
+        void setSchema(String project, String ruleArc) {
+            legacy.setSchema(project, ruleArc);
+        }
+
+        @Override
+        String isRuleComplete(String project, String parameterFile) {
+            return legacy.getIsRuleComplete(project, parameterFile);
+        }
+
+        @Override
+        void prepare(String project, String parameterFile, String ruleArc) {
+            legacy.setParameterFileName(parameterFile);
+            legacy.setProjectName(project, ruleArc);
+        }
+
+        @Override
+        int runLegacy() {
+            return legacy.Run();
+        }
+
+        @Override
+        void stopLegacy() {
+            legacy.StopRunning();
+        }
+
+        @Override
+        boolean isRunning() {
+            return legacy.IsRunning();
+        }
+
+        @Override
+        int pbMin() {
+            return legacy.GetPBMin();
+        }
+
+        @Override
+        int pbMax() {
+            return legacy.GetPBMax();
+        }
+
+        @Override
+        int pbValue() {
+            return legacy.GetPBValue();
+        }
+
+        @Override
+        int transNumber() {
+            return legacy.getTransNumber();
+        }
+    }
+
+    static final class Sequence extends Rule {
+        final XMBMNodeSequenceRule legacy;
+
+        Sequence(XMBMNodeSequenceRule legacy) {
+            this.legacy = legacy;
+        }
+
+        @Override
+        String getProfile(String project, String metaFile, String key) {
+            return legacy.getProfile(project, metaFile, key);
+        }
+
+        @Override
+        void setProfile(String project, String metaFile, String key, String value) {
+            legacy.setProfile(project, metaFile, key, value);
+        }
+
+        @Override
+        void setSchema(String project, String ruleArc) {
+            legacy.setSchema(project, ruleArc);
+        }
+
+        @Override
+        String isRuleComplete(String project, String parameterFile) {
+            return legacy.getIsRuleComplete(project, parameterFile);
+        }
+
+        @Override
+        void prepare(String project, String parameterFile, String ruleArc) {
+            legacy.setParameterFileName(parameterFile);
+            legacy.setProjectName(project, ruleArc);
+        }
+
+        @Override
+        int runLegacy() {
+            return legacy.Run();
+        }
+
+        // 레거시 StopRunning은 m_bStop만 바꾸고, 켜 두면 순차 반복이 규칙을 쓰지 않고 돌아옵니다. 계산은 끝까지 두고
+        // 결과를 REST가 버립니다(D-1).
+        @Override
+        void stopLegacy() {
+        }
+
+        @Override
+        boolean isRunning() {
+            return legacy.IsRunning();
+        }
+
+        @Override
+        int pbMin() {
+            return legacy.GetPBMin();
+        }
+
+        @Override
+        int pbMax() {
+            return legacy.GetPBMax();
+        }
+
+        @Override
+        int pbValue() {
+            return legacy.GetPBValue();
+        }
+
+        @Override
+        int transNumber() {
+            return legacy.getTransNumber();
         }
     }
 

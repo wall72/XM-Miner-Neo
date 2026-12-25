@@ -402,19 +402,37 @@ public class seqInputDialog extends JDialog{
     }//end for
   }
 
+  // 노드의 설정과 입력 메타를 화면에 채웁니다(SPEC-20261225-rest-mnode-rules REQ-11). 생성자와 headless 테스트가 부릅니다.
+  protected void load(XMMNodeSequenceRule xmmnode, String project, String projectPath, String metaFileName)
+      throws Exception {
+  }
+
+  // 검사와 서버 거절 안내입니다. protected: headless 테스트가 기록기로 덮어씁니다.
+  protected void showInputError(String message){
+  }
+
+  protected void showServerFailure(){
+  }
+
+  // 레거시 getProfile처럼 없거나 빈 값은 "null"입니다.
+  private String profile(String key){
+    String value = m_xmmsequence.m_sMNodeSequence.readMeta(projectName, metaFile).get(key);
+    return value == null || value.isEmpty() ? "null" : value;
+  }
+
   private void getAttributesList(Vector attriName, Vector attriType){
 
     //project에서 dataFile명을 가져온다.
 
     //meta파일을 읽어 num_rows와 num_columns을 초기화한다. (frolle)
-    String rowNumStr = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NUMBER_OF_ROWS");
-    String colNumStr = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NUMBER_OF_COLUMNS"); //attributes 수
-    String colList =  m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "COLUMN_LIST");
-    String newColList = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NEW_COLUMN_LIST");
-    String colIndex = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "COLUMN_INDEX");
+    String rowNumStr = profile("NUMBER_OF_ROWS");
+    String colNumStr = profile("NUMBER_OF_COLUMNS"); //attributes 수
+    String colList =  profile("COLUMN_LIST");
+    String newColList = profile("NEW_COLUMN_LIST");
+    String colIndex = profile("COLUMN_INDEX");
     String newColIndex = new String();
 
-    if(!newColList.equals("null")) newColIndex = m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, "NEW_COLUMN_INDEX");
+    if(!newColList.equals("null")) newColIndex = profile("NEW_COLUMN_INDEX");
 
     //DB의 instances 수를 set한다.
     if(!rowNumStr.equals("null")) num_instances = Integer.parseInt(rowNumStr);
@@ -444,7 +462,7 @@ public class seqInputDialog extends JDialog{
     int size = attriName.size();
     for(int i = 0; i < size; i++){
       colName = (String)attriName.elementAt(i);
-      colProperty =  m_xmmsequence.m_sMNodeSequence.getProfile(projectName, metaFile, colName);  //해당 column 속성을 읽는다.
+      colProperty =  profile(colName);  //해당 column 속성을 읽는다.
       StringTokenizer tokend_colProperty = new StringTokenizer(colProperty, "^");
       colType = (String)tokend_colProperty.nextElement(); //column 속성에서 column type을 얻는다.
       attriType.add(colType);
