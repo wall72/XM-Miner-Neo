@@ -16,6 +16,7 @@ import java.io.*;
 import xmminer.xmlib.*;
 import xmminer.xmclient.xmgraph.*;
 import java.util.ResourceBundle;
+import java.util.function.BiConsumer;
 
 public class XMMinerFrame extends JFrame{
   static ResourceBundle res;
@@ -1246,28 +1247,40 @@ public class XMMinerFrame extends JFrame{
     if (m_fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION
         && (file = m_fileChooser.getSelectedFile()) != null)
     {
-      if (file.exists())
-      {
-        try
-        {
-          FileInputStream fin = new FileInputStream(file);
-          ObjectInputStream objin = new ObjectInputStream(fin);
-          m_graph = (XMGraph)objin.readObject();
-        }
-        catch (Exception ioe)
-        {
-          ioe.printStackTrace(System.err);
-          System.out.println(res.getString("XM_Error_can_t_open") + file);
-        }
-      }
-      else
-      {
-        m_graph = new XMGraph();
-      }
-      m_graph.m_file = file;
+      m_graph = openProject(m_graph, file, this::showOpenFailure);
       setTitle("XM-Miner: " + file);
       InvalidateAll();
     }
+  }
+
+  // 파일을 읽은 그래프(없는 파일이면 새 그래프)에 저장 경로를 담아 돌려줍니다.
+  static XMGraph openProject(XMGraph current, File file, BiConsumer<File, Exception> onFailure)
+  {
+    XMGraph graph = current;
+    if (file.exists())
+    {
+      try (FileInputStream fin = new FileInputStream(file);
+           ObjectInputStream objin = new ObjectInputStream(fin))
+      {
+        graph = (XMGraph)objin.readObject();
+      }
+      catch (Exception e)
+      {
+        onFailure.accept(file, e);
+      }
+    }
+    else
+    {
+      graph = new XMGraph();
+    }
+    graph.m_file = file;
+    return graph;
+  }
+
+  private void showOpenFailure(File file, Exception cause)
+  {
+    cause.printStackTrace(System.err);
+    System.out.println(res.getString("XM_Error_can_t_open") + file);
   }
 
   void menuFileSave_actionPerformed(ActionEvent e)
