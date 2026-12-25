@@ -1284,6 +1284,13 @@ public class XMMinerFrame extends JFrame{
         onFailure.accept(file, e);
         return current;
       }
+      // 조작한 파일은 허용한 클래스만으로도 읽기를 Error로 끝낼 수 있습니다. 읽던 객체는 버려지므로 같은
+      // 열기 실패로 다룹니다(SPEC-20261225-open-project-guard REQ-2).
+      catch (StackOverflowError | OutOfMemoryError e)
+      {
+        onFailure.accept(file, new IOException("cannot read the project file", e));
+        return current;
+      }
     }
     else
     {

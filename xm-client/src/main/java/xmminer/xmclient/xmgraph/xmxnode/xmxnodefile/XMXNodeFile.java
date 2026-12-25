@@ -123,7 +123,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
       try (FileInputStream fin = new FileInputStream(filename);
            ObjectInputStream in = ProjectStreams.tempInfo(fin)) {
           if (in.readObject() instanceof XMXNodeFileInfo read) info = read;
-      } catch (Exception e) {}
+      } catch (Exception | StackOverflowError | OutOfMemoryError e) {}
   }
   private void delete(String filename)
   {
