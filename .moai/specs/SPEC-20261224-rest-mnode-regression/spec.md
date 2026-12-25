@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261224-rest-mnode-regression
 title: "C11a REST 전환 7: 회귀 모델 노드"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-24
 approval: {by: user, at: 2026-12-25, basis: "승인 (Recommended)", digest: "sha256:16fc5b7b34a075f2de8be7500afc4fb32a53a8d81da9f761416f59e53d5e0dab"}
