@@ -107,4 +107,19 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 
 ## Result
 
-(실행 뒤 기록)
+- 구현 head `af4fc71`(base `c791925`). 커밋: 레드 75dc0c6, 구현 50bf3c7, 감사 수정 eb1aea5·cd5dfff(다른 스키마 FK, 남는 미리보기 행), dd58ed6·af4fc71(마지막 페이지 "다음" 회귀).
+- 레드 증거: 75dc0c6에서 서버 40개 중 32개, 클라이언트 11개 중 10개가 어서션 실패(감사 재현). eb1aea5에서 새 테스트 5개, dd58ed6에서 1개 실패. 구현 변이 11개 모두 테스트가 잡음(50bf3c7).
+- 검사: af4fc71에서 감사의 `build --rerun-tasks` exit 0(테스트 730개, 실패·건너뜀 0). AC-1·AC-2 grep 일치 없음, AC-9 금지 경로 diff 0, `moai trailer-check` ok.
+- SPEC과 다른 점: REQ-9는 "변환 없이 실행 안 함"이지만 추출 파일 변환을 시작한 뒤의 Stop은 무시하고 SUCCESS로 끝남(중간에 끊으면 arc가 반쯤 바뀜). 사용자에게 알렸고 화면 확인 답이 왔음. 그 밖에 출력 데이터 노드 없는 Run은 ERROR, SQL은 "SQL문 보기" 탭을 열 때 생성, 테이블 목록을 못 읽으면 창을 열지 않음, `tabList` 중복은 합침, lib 메타에 없는 열 타입은 쓰기 전에 거절.
+- 감사: e0fe452..50bf3c7 차단 1건(B1), 50bf3c7..cd5dfff 차단 1건(D1), cd5dfff..af4fc71 차단 없음.
+- AC-10 화면 확인: 안내한 1~6에 대한 사용자 답 "all pass 했어". 접속 성공 뒤의 화면과 실제 Oracle 19c는 확인하지 못함.
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
+- AC-9: met
+- AC-10: met
