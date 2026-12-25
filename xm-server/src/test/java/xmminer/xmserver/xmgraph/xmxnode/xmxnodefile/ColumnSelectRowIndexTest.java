@@ -97,6 +97,51 @@ class ColumnSelectRowIndexTest {
         assertFalse(Files.exists(project.index("arc2.nidx")));
     }
 
+    private void pointInputAt(String rowIndex) throws IOException {
+        String meta = Files.readString(project.meta("arc1"))
+                .replace("[ROW_INDEX]arc1", "[ROW_INDEX]" + rowIndex);
+        Files.writeString(project.meta("arc1"), meta);
+    }
+
+    private void assertOnlySettingsSaved(String label) {
+        select("arc1", "arc2");
+        assertNotNull(XmTestProject.readMetaValue(project.meta("arc2"), "COLUMN_LIST"), label);
+        assertFalse(Files.exists(project.index("arc2.nidx")), label);
+    }
+
+    // SPEC-20261225-file-node-row-count AC-3 (REQ-5): index 폴더 밖을 가리키는 ROW_INDEX는 복사하지 않습니다.
+    @Test
+    void savingDoesNotCopyARowIndexThatLeavesTheIndexFolder() throws IOException {
+        extract();
+        byte[] some = {1};
+        // 검사가 없으면 읽히는 파일들입니다.
+        Files.write(project.index("...nidx"), some);
+        Files.createDirectories(project.projectDir().resolve("x"));
+        Files.write(project.projectDir().resolve("x/evil.nidx"), some);
+        Files.createDirectories(project.index("sub"));
+        Files.write(project.index("sub/x.nidx"), some);
+        Path outside = Files.write(tmp.resolve("outside.nidx"), some);
+        Files.createSymbolicLink(project.index("link.nidx"), outside);
+        String original = Files.readString(project.meta("arc1"));
+        for (String bad : new String[] {"..", "../x/evil", "sub/x", "link"}) {
+            Files.writeString(project.meta("arc1"), original);
+            pointInputAt(bad);
+            assertOnlySettingsSaved(bad);
+        }
+    }
+
+    // 출력 .nidx가 링크이면 링크를 따라가 다른 파일을 덮지 않습니다.
+    @Test
+    void savingDoesNotWriteThroughAnOutputLink() throws IOException {
+        extract();
+        Path outside = Files.write(tmp.resolve("outside.nidx"), new byte[] {9});
+        Files.createSymbolicLink(project.index("arc2.nidx"), outside);
+
+        select("arc1", "arc2");
+
+        assertArrayEquals(new byte[] {9}, Files.readAllBytes(outside));
+    }
+
     @Test
     void savingAfterTheFileRunStillGivesAReadableTable() {
         extract();

@@ -86,13 +86,19 @@ public class XMBDNodeColumnSelect
                   StandardCharsets.ISO_8859_1);
           String rowIndex = metaValue(input, "ROW_INDEX");
           String rows = metaValue(input, "NUMBER_OF_ROWS");
-          if (rowIndex == null || rows == null || !isFileName(rowIndex))
+          if (rowIndex == null || rows == null)
           {
               return 1;
           }
-          Path source = index.resolve(rowIndex + ".nidx");
-          // 링크가 index 폴더 밖을 가리키면 거절합니다. 파일이 없으면 toRealPath가 던집니다.
-          if (!Files.isRegularFile(source) || !source.toRealPath().getParent().equals(index.toRealPath()))
+          // 설정 뒤 다른 원본을 연결하면 출력의 DATA_FILE과 열 정보는 옛 입력의 것이라 색인만 바꿀 수 없습니다.
+          // 새 열만 고른 출력에는 DATA_FILE이 없습니다.
+          String dataFile = metaValue(output, "DATA_FILE");
+          if (dataFile != null && !dataFile.equals(metaValue(input, "DATA_FILE")))
+          {
+              return 1;
+          }
+          Path source = CXMColumnSelectMetaDataManager.rowIndexSource(index, rowIndex);
+          if (source == null)
           {
               return 1;
           }
@@ -134,13 +140,6 @@ public class XMBDNodeColumnSelect
           }
       }
       return null;
-  }
-
-  // 메타의 ROW_INDEX는 index 폴더 안의 파일 이름 하나여야 합니다.
-  private static boolean isFileName (String name)
-  {
-      return !name.isEmpty() && !name.equals(".") && !name.equals("..")
-              && name.chars().noneMatch(c -> c == '/' || c == '\\' || c == ':' || Character.isISOControl(c));
   }
 
   public java.lang.String[] getColumnList ()
