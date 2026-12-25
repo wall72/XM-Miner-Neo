@@ -41,6 +41,7 @@ import xmminer.xmapi.StringTableValue;
 import xmminer.xmapi.UploadChunkRequest;
 import xmminer.xmapi.XNodeFileInfoValue;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FaultDataException;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FileNodeDtos;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMXNodeFileInfo;

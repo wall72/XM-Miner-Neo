@@ -1,4 +1,4 @@
-package xmminer.xmserver.rest;
+package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -8,11 +8,6 @@ import xmminer.xmapi.DirectoryEntryDto;
 import xmminer.xmapi.EnumerationDto;
 import xmminer.xmapi.FilePathDto;
 import xmminer.xmapi.XNodeFileInfoDto;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.ColumnInfoType;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.DirectoryType;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.EnumerationType;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
-import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMXNodeFileInfo;
 
 // 파일 X노드 레거시 타입과 xm-api record 사이의 변환기(SPEC-20261224-rest-file-xnode REQ-11, D-1, D-8).
 // 서버 컨트롤러와 클라이언트 프록시가 함께 씁니다(C12에서 타입과 함께 옮김). null과 null 원소는 그대로이고, 배열은

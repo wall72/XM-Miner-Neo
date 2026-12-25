@@ -41,6 +41,7 @@ import xmminer.xmapi.XNodeFileInfoDto;
 import xmminer.xmapi.XNodeFileInfoValue;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.ColumnInfoType;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.EnumerationType;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FileNodeDtos;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMXNodeFileInfo;

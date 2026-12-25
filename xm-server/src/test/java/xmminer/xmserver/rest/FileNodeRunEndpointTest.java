@@ -40,6 +40,7 @@ import xmminer.xmapi.RunStates;
 import xmminer.xmapi.RunStatus;
 import xmminer.xmapi.SessionResponse;
 import xmminer.xmapi.XNodeFileInfoDto;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FileNodeDtos;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FilePath;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XMBXNodeFile;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.filex.Keeper;
