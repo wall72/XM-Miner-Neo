@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261225-db-password-crypto
 title: "C13: DB 비밀번호 저장 암호화"
-status: approved
+status: completed
 revision: 2
 created: 2026-12-25
 approval: {by: user, at: 2026-12-25, basis: "개정 승인 (Recommended) — Edit를 Properties로 고치는 보강 포함", digest: "sha256:4a46994a4881c6ab3e38ea451babf050e0d0bc51404ff147d0ce43f90cad766d"}
