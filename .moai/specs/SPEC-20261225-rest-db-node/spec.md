@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261225-rest-db-node
 title: "C11d REST 전환 9: DB X노드"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-25
 approval: {by: user, at: 2026-12-25, basis: "승인 (Recommended)", digest: "sha256:4e6d32e40427b44f75d129c6d0f01fb5ee0a8d94cf4e53abb39e63c7e6fe4a4e"}
