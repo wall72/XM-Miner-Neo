@@ -281,22 +281,6 @@ public class XMGraphElement implements Serializable
     System.out.println("XMGraphElement.DrawRoaming");
   }
 
-  // CORBA
-  //transient xmminer.xmvbj.xmgraph.XMBGraphElement m_sGraphElement = null;
-  transient xmminer.xmserver.xmgraph.XMBGraphElement m_sGraphElement = null;
-
-  // Need Implement
-  private void SetCORBA()
-  {
-    if (m_sGraphElement == null)
-    {
-      // Get the manager Id
-      // Locate an account manager. Give the full POA name and the servant ID.
-      //m_sGraphElement = xmminer.xmvbj.xmgraph.XMBGraphElementHelper.bind(XMMiner.m_orb, "/xmminer_poa", "XMGraphElement".getBytes());
-      m_sGraphElement = new xmminer.xmserver.xmgraph.XMBGraphElement();
-    }
-  }
-
   // Edit
   public static final int XMGESTAT_EDIT_NOCHANGE	= 0;
   public static final int XMGESTAT_EDIT_CHANGE		= 1;
@@ -306,7 +290,6 @@ public class XMGraphElement implements Serializable
   public int Edit(JFrame frame, XMGraph graph)
   {
     // GraphElement Server
-    //SetCORBA();
     System.out.println("XMGraphElement.Edit");
     return(XMGESTAT_EDIT_NOCHANGE);
   }
@@ -328,111 +311,24 @@ public class XMGraphElement implements Serializable
     return(new XMDialogGraphElement(frame, this, "Graph Element", true));
   }
 
-  // Need Implement
-  public class ThreadProgress implements Runnable
-  {
-    public void run()
-    {
-      JProgressBar progressBar = ((XMDialogGraphElement)m_dialog).jProgressBar1;
-
-      int x, prevx, gap, pbMin, pbMax;
-
-      pbMin = m_sGraphElement.GetPBMin();
-      pbMax = m_sGraphElement.GetPBMax();
-      progressBar.setMinimum(pbMin);
-      progressBar.setMaximum(pbMax);
-      progressBar.setValue(pbMin);
-      for (x = prevx = pbMin, gap = 100; IsRunning(); prevx = x)
-      {
-	x = m_sGraphElement.GetPBValue();
-	progressBar.setValue(x);
-	if (x == prevx && gap < 5000)
-	{
-	  gap += 100;
-	}
-	else if (x != prevx && gap > 100)
-	{
-	  gap -= 100;
-	}
-	try
-	{
-	  Thread.sleep(gap);
-        }
-	catch (InterruptedException e)
-	{
-	}
-      }
-      m_dialog.dispose();
-    }
-  }
-
-  // Need Implement
-  public class ThreadRun implements Runnable
-  {
-    public void run()
-    {
-      m_retRun = m_sGraphElement.Run();
-    }
-  }
-
+  // 기본 요소는 실행할 일이 없습니다. 실행하는 요소가 아래 세 메서드를 덮어씁니다(SPEC-20261225-rest-cutover REQ-6).
   // Need Implement
   public boolean IsRunning ()
   {
-    return(m_sGraphElement.IsRunning());
+    return(false);
   }
 
   // Need Implement
   public void StopRunning ()
   {
-    m_sGraphElement.StopRunning();
     m_bStopped = true;
   }
 
   // Need Implement
   public int Run(JFrame frame, XMGraph graph)
   {
-    // Dialog
-    m_dialog = CreateDialog(frame);
-    //m_dialog.setSize(700, 500);
-    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    Dimension dialogSize = m_dialog.getSize();
-    if (dialogSize.height > screenSize.height)
-      dialogSize.height = screenSize.height;
-    if (dialogSize.width > screenSize.width)
-      dialogSize.width = screenSize.width;
-    m_dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
-
-    // GraphElement Server
-    SetCORBA();
-
-    // Global Parameters
     m_bStopped = false;
     m_retRun = 0;
-
-    m_sGraphElement.Initialize("Arg");
-    m_sGraphElement.InitializeRunning();
-
-    // Thread
-    if (m_threadRun == null || !m_threadRun.isAlive())
-    {
-      m_threadRun = new Thread(new ThreadRun());
-      m_threadRun.start();
-    }
-    if (m_threadProgress == null || !m_threadProgress.isAlive())
-    {
-      m_threadProgress = new Thread(new ThreadProgress());
-      m_threadProgress.start();
-    }
-
-    m_dialog.show();
-
-    // You can recognize the user's cancel action and the run result
-    // by m_bStopped and m_retRun
-    System.out.println("Client r = " + m_retRun + ", " + m_bStopped);
-
-    m_sGraphElement.FinalizeRunning();
-    m_sGraphElement.Finalize();
-
     return(m_retRun);
   }
 
