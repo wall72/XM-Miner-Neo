@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261225-file-node-row-count
 title: "File 노드 임시 행 수와 Column Select 색인"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-25
 approval: {by: user, at: 2026-12-25, basis: "승인 (Recommended)", digest: "sha256:32e67c2eeec405e915f0ab48a06d3a7817040cc2350d28454ddb83ce76ed6124"}
