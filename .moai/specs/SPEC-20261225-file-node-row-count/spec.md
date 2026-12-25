@@ -93,4 +93,18 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 
 ## Result
 
-(실행 뒤 기록)
+- 구현 head `4d4fbb2`(base `1587786`). 커밋: 레드 42e3c6a, 구현 17e6b59, 테스트 보강 670083a, 공백 정리 a481c31, 경로 검증·원본 불일치 4d4fbb2.
+- 검사: 감사의 `build --rerun-tasks` exit 0(core 1, server 463, client 435, 실패·건너뜀 0), 골든 diff 없음, `moai trailer-check` ok.
+- 감사: f4295cf..a481c315와 a481c315..4d4fbb2 모두 차단 없음. 자동 보안 리뷰의 `ROW_INDEX` 경로 지적은 4d4fbb2에서 고침.
+- SPEC에 없는 동작: 출력과 입력의 `DATA_FILE`이 다르면 갱신을 거절(다른 원본으로 다시 연결한 경우, Properties를 다시 해야 함). 연결하지 않은 Column Select의 Run은 샘플링·분할처럼 안내를 띄우고 실행 안 함.
+- 남는 한계: 같은 파일 노드에서 원본 파일만 바꾸면 거절하지 않음. 두 번째 이름 바꾸기만 실패하면 색인만 바뀜.
+- AC-9 화면 확인: 사용자 답 "A/B/C 모든 테스트 pass". 연결하지 않은 Column Select는 처음 답이 "안내 없이 파란색"이었고 같은 판에서 다시 확인해 "pass".
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
+- AC-9: met
