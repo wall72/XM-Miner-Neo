@@ -4,7 +4,7 @@ title: "C13: DB 비밀번호 저장 암호화"
 status: approved
 revision: 2
 created: 2026-12-25
-approval: {by: user, at: 2026-12-25, basis: "개정 승인 (Recommended)", digest: "sha256:dc06d2a1466851c0ba9161b2b9927e568307f65d1ab2188be810db097b7e36ae"}
+approval: {by: user, at: 2026-12-25, basis: "개정 승인 (Recommended) — Edit를 Properties로 고치는 보강 포함", digest: "sha256:4a46994a4881c6ab3e38ea451babf050e0d0bc51404ff147d0ce43f90cad766d"}
 parent: SPEC-20261222-java21-gradle-migration
 ---
 
@@ -37,7 +37,7 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 - REQ-3: 서버는 키 파일을 앱 데이터 폴더 밖에 소유자만 읽고 쓸 수 있게 두어야 한다(shall).
 - REQ-4: When 암호화할 때 키 파일이 없으면, 서버는 기존 파일을 덮어쓰지 않고 32바이트 무작위 키 파일을 만들어야 한다(shall).
 - REQ-5: When 저장 정보 접속 요청을 받으면, 서버는 저장된 비밀번호를 복호화해 접속해야 한다(shall).
-- REQ-6 (REQ-5): IF 키 파일이 없거나 크기가 틀리거나, 저장값이 손상·변조됐거나 잘렸거나, 버전 표시를 모르면, THEN 서버는 Oracle에 접속하지 않고 "Edit the node and log in again" 안내가 든 영문 오류를 돌려줘야 한다(shall).
+- REQ-6 (REQ-5): IF 키 파일이 없거나 크기가 틀리거나, 저장값이 손상·변조됐거나 잘렸거나, 버전 표시를 모르면, THEN 서버는 Oracle에 접속하지 않고 "Open the node's Properties and log in again" 안내가 든 영문 오류를 돌려줘야 한다(shall).
 - REQ-7: When 네 칸짜리 평문 저장값을 읽으면, 서버는 그 값을 REQ-1의 다섯 칸으로 바꿔 써야 한다(shall).
 - REQ-8 (REQ-7): IF 바꿔 쓰기가 실패하면, THEN 서버는 읽은 값으로 요청을 계속 처리해야 한다(shall).
 - REQ-9: IF 접속 요청의 ID나 비밀번호가 비어 있으면, THEN 서버는 접속 전에 거절해야 한다(shall).
@@ -56,7 +56,7 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 - AC-6 (REQ-10): 비노출 · verify: `$G :xm-server:test --tests '*DBNodeSecretTest'` → exit 0
 - AC-7 (REQ-11): 문서 · verify: `git grep -n -a 'secret.key' HEAD -- README.md` → 일치. 문장은 감사에서 확인
 - AC-8 (REQ-1): 전체 · verify: `$G build --rerun-tasks` → exit 0; `git diff --name-only <base>..HEAD -- gradle xm-core xm-api xmfiles | wc -l` → `0`; `moai trailer-check main..HEAD` ok
-- AC-9 (REQ-7): 사용자가 화면을 확인합니다 · verify: 임시 앱 홈의 DB 노드 프로젝트에 가짜 값 네 칸 줄을 두고 `$G :xm-client:run -PminerDir=<scratch>` 에서 Edit를 열면 메타가 다섯 칸이 됨. 접속 성공 뒤 화면은 실제 DB가 없어 확인하지 못합니다.
+- AC-9 (REQ-7): 사용자가 화면을 확인합니다 · verify: 임시 앱 홈의 DB 노드 프로젝트에 가짜 값 네 칸 줄을 두고 `$G :xm-client:run -PminerDir=<scratch>` 에서 Properties를 열면 메타가 다섯 칸이 됨. 접속 성공 뒤 화면은 실제 DB가 없어 확인하지 못합니다.
 
 ## Scope
 
@@ -77,7 +77,7 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 
 ## Risks
 
-- 키를 잃거나 PC를 옮기면 저장 비밀번호를 읽지 못합니다. Edit에서 다시 로그인하면 복구됩니다.
+- 키를 잃거나 PC를 옮기면 저장 비밀번호를 읽지 못합니다. Properties에서 다시 로그인하면 복구됩니다.
 - 옛 빌드는 다섯 칸을 "설정 안 됨"으로 처리하므로 다시 로그인해야 합니다.
 - 메타 저장기는 파일을 비우고 쓰며 오류를 삼킵니다. 변환 중 디스크가 가득 차면 메타가 잘릴 수 있습니다(기존 저장과 같은 위험).
 - `/mnt/c` 같은 곳은 POSIX 권한이 적용되지 않을 수 있습니다.
