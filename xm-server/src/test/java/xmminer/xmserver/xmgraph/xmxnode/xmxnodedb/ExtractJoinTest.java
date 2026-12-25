@@ -91,6 +91,15 @@ class ExtractJoinTest {
         assertRefused("두 덩어리", "EMP", "DEPT", "WORK", "PROJ");
     }
 
+    // 다른 스키마를 가리키는 FK는 이 스키마에 같은 이름의 제약이 있어도 조인 조건이 아닙니다.
+    @Test
+    void aKeyToAnotherSchemaIsNotAJoinCondition() throws Exception {
+        schema.otherSchemaKeys.add(new String[] {"FK_EMP_OTHER", "EMP", "DEPTNO", "DEPT", "DEPTNO"});
+        assertRefused("다른 스키마의 FK만 있음", "EMP", "DEPT");
+        schema.fk("FK_EMP_DEPT", "EMP", "DEPTNO", "DEPT", "DEPTNO");
+        assertEquals("\"EMP\".\"DEPTNO\" = \"DEPT\".\"DEPTNO\"", where("EMP", "DEPT"));
+    }
+
     @Test
     void twoKeysBetweenTheSameTablesAreRefused() {
         schema.fk("FK_BILL", "EMP", "DEPTNO", "DEPT", "DEPTNO").fk("FK_SHIP", "EMP", "MGR", "DEPT", "DEPTNO");

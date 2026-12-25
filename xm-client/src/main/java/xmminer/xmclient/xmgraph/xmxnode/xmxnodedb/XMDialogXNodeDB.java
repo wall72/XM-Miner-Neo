@@ -495,7 +495,8 @@ public class XMDialogXNodeDB extends JDialog {
     }else rowSet = rowSet - 20;
   }
 
-  private void tableDynamicPreview2()  throws XNodeDBException {
+  // package: 화면 없이 테스트합니다.
+  void tableDynamicPreview2()  throws XNodeDBException {
     String[] colList = null;
     String[] tabList = null;
 

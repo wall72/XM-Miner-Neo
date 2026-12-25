@@ -25,6 +25,11 @@ final class ExtractSchema implements FakeJdbc.Responder {
     final Map<String, String[]> tables = new LinkedHashMap<>();
     /** {제약 이름, 자식 테이블, 자식 열, 부모 테이블, 부모 열} */
     final List<String[]> foreignKeys = new ArrayList<>();
+    /**
+     * 다른 스키마의 제약을 가리키는 FK입니다. 참조 제약 이름이 이 스키마의 제약 이름과 같으면 사전 질의가 이름만 맞출 때
+     * 이 스키마의 테이블(부모 자리)에 붙습니다. 질의가 {@code B.OWNER = C.R_OWNER}를 걸면 나오지 않습니다.
+     */
+    final List<String[]> otherSchemaKeys = new ArrayList<>();
     FakeJdbc.Result rows = new FakeJdbc.Result("C1");
     /** 행 수 질의가 돌려주는 값입니다. null이면 rows의 행 수입니다. */
     Integer count;
@@ -85,7 +90,11 @@ final class ExtractSchema implements FakeJdbc.Responder {
         }
         if (upper.contains("USER_CONSTRAINTS") && upper.contains("'R'")) {
             FakeJdbc.Result r = new FakeJdbc.Result("CONSTRAINT_NAME", "TABLE_NAME", "COLUMN_NAME", "R_TABLE", "R_COLUMN");
-            for (String[] key : foreignKeys) {
+            List<String[]> found = new ArrayList<>(foreignKeys);
+            if (!upper.replaceAll("\\s+", " ").contains("B.OWNER = C.R_OWNER")) {
+                found.addAll(otherSchemaKeys);
+            }
+            for (String[] key : found) {
                 if (binds.contains(key[1])) {
                     r.row((Object[]) key);
                 }
