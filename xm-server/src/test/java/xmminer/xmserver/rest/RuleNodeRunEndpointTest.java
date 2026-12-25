@@ -1,5 +1,6 @@
 package xmminer.xmserver.rest;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,6 +18,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
@@ -136,6 +138,70 @@ class RuleNodeRunEndpointTest extends RuleNodeTestBase {
         assertDone(0, run(Kind.SEQUENCE, h, "m"), "run");
         assertTrue(ruleStatus(Kind.SEQUENCE, h, "m"));
         assertEquals(5, value(post(rules(Kind.SEQUENCE, h, ApiPaths.TRANS_NUMBER), null)));
+    }
+
+    // 레거시는 _nctrans.txt와 _maxLS.txt를 자르지 않고 덮어써, 지난 실행의 나머지가 남습니다.
+    @Test
+    void aSequenceRerunMatchesAFreshModel() throws Exception {
+        extractSequence();
+        String h = open(Kind.SEQUENCE.path);
+        assertEquals(204, save(Kind.SEQUENCE, h, "m", with(sequenceValues("m"), "MIN_SUP", "1")).status());
+        assertDone(0, run(Kind.SEQUENCE, h, "m"), "support 1");
+        for (String model : new String[] {"m", "f"}) {
+            assertEquals(204, save(Kind.SEQUENCE, h, model, sequenceValues(model)).status());
+            assertDone(0, run(Kind.SEQUENCE, h, model), model);
+        }
+
+        assertEquals("3", ruleRows("f"));
+        assertEquals("3", ruleRows("m"));
+        for (String file : new String[] {"data/%s_seq_rule.data", "%s_nctrans.txt", "%s_maxLS.txt"}) {
+            assertArrayEquals(Files.readAllBytes(projectDir().resolve(file.formatted("f"))),
+                    Files.readAllBytes(projectDir().resolve(file.formatted("m"))), file);
+        }
+    }
+
+    private String ruleRows(String model) {
+        return XmTestProject.readMetaValue(metaDir().resolve(Kind.SEQUENCE.rule(model) + ".meta"),
+                "NUMBER_OF_ROWS");
+    }
+
+    @Test
+    void aLeftoverThatCannotBeDeletedFailsWithoutRun() throws Exception {
+        CountingSequence seq = countingSequence();
+        extractSequence();
+        String h = open(Kind.SEQUENCE.path);
+        for (String suffix : new String[] {"_nctrans.txt", "_maxLS.txt"}) {
+            String model = "m" + suffix.substring(1, 3);
+            assertEquals(204, save(Kind.SEQUENCE, h, model, sequenceValues(model)).status());
+            // 비어 있지 않은 폴더는 지워지지 않습니다.
+            Files.createDirectories(projectDir().resolve(model + suffix).resolve("kept"));
+            assertFailed(run(Kind.SEQUENCE, h, model), suffix);
+            assertEquals("false", stored(Kind.SEQUENCE, model, "RULE"), suffix);
+        }
+        assertEquals(0, seq.runs.get());
+    }
+
+    @Test
+    void aProjectLinkedOutOfTheAppHomeIsNotCleaned(@TempDir Path outside) throws Exception {
+        CountingSequence seq = countingSequence();
+        extractSequence();
+        String h = open(Kind.SEQUENCE.path);
+        assertEquals(204, save(Kind.SEQUENCE, h, "m", sequenceValues("m")).status());
+        Path project = projectDir();
+        Path moved = outside.resolve("moved");
+        Files.writeString(project.resolve("m_nctrans.txt"), "kept");
+        // 요청의 이름 검사를 지난 뒤에 프로젝트 폴더가 앱 홈 밖을 가리키게 됩니다.
+        seq.beforePrepare = () -> {
+            try {
+                Files.move(project, moved);
+                Files.createSymbolicLink(project, moved);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        };
+        assertFailed(run(Kind.SEQUENCE, h, "m"), "linked out");
+        assertEquals(0, seq.runs.get());
+        assertEquals("kept", Files.readString(moved.resolve("m_nctrans.txt")));
     }
 
     @Test

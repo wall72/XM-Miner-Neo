@@ -288,23 +288,28 @@ class RuleNodeDialogCancelTest {
     void theProgressWindowStaysWhileTheRunThreadLives(@TempDir Path tmp) throws IOException {
         for (FakeRuleServer.Outcome outcome : new FakeRuleServer.Outcome[] {FakeRuleServer.Outcome.LATE,
                 FakeRuleServer.Outcome.PB_FAILS}) {
-            fakeServer(outcome);
-            RuleNodeFields.AssoNode node = new RuleNodeFields.AssoNode();
-            RuleNodeFields.configured(node, "_asso");
-            XMGraph graph = RuleNodeFields.graph(node, tmp);
-            long[] early = new long[1];
-            FakeRuleServer server = fake;
-            node.screen.whileShown = () -> {
-                try {
-                    Thread.sleep(300);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-                early[0] = node.screen.progress.disposed.getCount();
-                server.released = true;
-            };
-            assertDoesNotThrow(() -> assertEquals(0, node.Run(null, graph), outcome.toString()));
-            assertEquals(1, early[0], outcome + ": closed while the run thread was alive");
+            for (boolean sequence : new boolean[] {false, true}) {
+                fakeServer(outcome);
+                XMNode node = sequence ? new RuleNodeFields.SeqNode() : new RuleNodeFields.AssoNode();
+                RuleNodeFields.Screen screen = node instanceof RuleNodeFields.AssoNode a
+                        ? a.screen : ((RuleNodeFields.SeqNode) node).screen;
+                RuleNodeFields.configured(node, sequence ? "_seq" : "_asso");
+                XMGraph graph = RuleNodeFields.graph(node, tmp);
+                long[] early = new long[1];
+                FakeRuleServer server = fake;
+                screen.whileShown = () -> {
+                    try {
+                        Thread.sleep(300);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                    early[0] = screen.progress.disposed.getCount();
+                    server.released = true;
+                };
+                String what = outcome + (sequence ? " sequence" : " association");
+                assertDoesNotThrow(() -> assertEquals(0, node.Run(null, graph), what));
+                assertEquals(1, early[0], what + ": closed while the run thread was alive");
+            }
         }
     }
 }
