@@ -50,7 +50,7 @@ public class DbNodeController {
     private static final String TREE_ROW = "2";
 
     static final String NOT_CONNECTED = "Not connected to the database.";
-    static final String NOT_CONFIGURED = "DB Extract is not configured. Edit the node first.";
+    static final String NOT_CONFIGURED = "DB Extract is not configured. Open the node's Properties first.";
     static final String BAD_LOGIN_TEXT = "The URL, login ID and password must not contain '^' or a line break.";
     static final String LOGIN_NOT_SAVED = "Could not save the login information.";
     static final String SETTINGS_NOT_SAVED = "Could not write the settings file.";
@@ -135,11 +135,18 @@ public class DbNodeController {
         }
     }
 
-    // 드라이버, URL, ID, 비밀번호 네 칸을 저장 형식(비밀번호 암호문과 버전 표시)의 다섯 칸으로 바꿉니다
+    // 드라이버, URL, ID, 비밀번호 네 칸을 저장 형식(버전 표시, 드라이버, URL, ID, 암호문)의 다섯 칸으로 바꿉니다
     // (SPEC-20261225-db-password-crypto REQ-1).
     private static String[] sealed(String[] plain) {
-        return new String[] {plain[0], plain[1], plain[2],
-            LoginSecret.encrypt(plain[3], plain[0], plain[1], plain[2]), LoginSecret.VERSION};
+        return new String[] {LoginSecret.VERSION, plain[0], plain[1], plain[2],
+            LoginSecret.encrypt(plain[3], plain[0], plain[1], plain[2])};
+    }
+
+    // 첫 칸이 버전 표시이거나 그 앞부분이면 암호문 형식입니다. 저장 줄이 어디서 잘려도 평문 네 칸으로 읽지
+    // 않습니다(REQ-6). 알 수 없는 "aesgcm…" 표시도 같습니다.
+    // @cc:careful 표시는 첫 칸이어야 합니다. 뒤에 두면 잘린 줄이 평문 네 칸이 되어 암호문을 비밀번호로 보냅니다.
+    private static boolean marked(String[] login) {
+        return LoginSecret.VERSION.startsWith(login[0]) || login[0].startsWith("aesgcm");
     }
 
     // CXMMetaDataSaver는 쓰기 실패를 알리지 않아 다시 읽어 확인합니다.
@@ -193,14 +200,20 @@ public class DbNodeController {
                 .resolve(ProjectNamePolicy.DB_META + ".meta"));
     }
 
-    // 저장된 Login_info 칸(드라이버, URL, ID, …)이 네 칸보다 적거나 없으면 null입니다. 네 칸은 옛 평문이라
-    // 읽은 김에 다섯 칸으로 바꿔 씁니다(SPEC-20261225-db-password-crypto REQ-7). 돌려주는 값은 읽은 그대로입니다.
+    // 저장된 Login_info가 없거나, 표시 없이 네 칸보다 적으면 null입니다. 표시 없는 네 칸은 옛 평문이라 읽은
+    // 김에 다섯 칸으로 바꿔 씁니다(SPEC-20261225-db-password-crypto REQ-7). 돌려주는 값은 읽은 그대로입니다.
     private static String[] storedLogin(XMBXNodeDB node, String project) {
         if (!hasDbMeta(project)) {
             return null;
         }
         String[] login = node.getProfiles("Login_info", project);
-        if (login == null || login.length < 4) {
+        if (login == null || login.length == 0) {
+            return null;
+        }
+        if (marked(login)) {
+            return login;
+        }
+        if (login.length < 4) {
             return null;
         }
         if (login.length == 4) {
@@ -215,12 +228,12 @@ public class DbNodeController {
 
     // 저장 칸에서 접속에 쓸 비밀번호를 꺼냅니다. 모르는 형식과 복호화 실패는 원인 없이 같은 문구입니다(REQ-5, REQ-6).
     private static String password(String[] login) {
-        if (login.length == 4) {
+        if (!marked(login) && login.length == 4) {
             return login[3];
         }
-        if (login.length == 5 && LoginSecret.VERSION.equals(login[4])) {
+        if (login.length == 5 && LoginSecret.VERSION.equals(login[0])) {
             try {
-                return LoginSecret.decrypt(login[3], login[0], login[1], login[2]);
+                return LoginSecret.decrypt(login[4], login[1], login[2], login[3]);
             } catch (RuntimeException e) {
                 throw new DbFailedException(UNREADABLE_LOGIN);
             }
@@ -238,7 +251,10 @@ public class DbNodeController {
             if (login == null) {
                 throw new DbFailedException(NOT_CONFIGURED);
             }
-            connectTo(node, login[1], login[2], password(login));
+            // 비밀번호를 먼저 꺼내야 잘린 저장값이 여기서 거절됩니다.
+            String password = password(login);
+            int url = marked(login) ? 2 : 1;
+            connectTo(node, login[url], login[url + 1], password);
             return null;
         });
         return noContent();
@@ -257,7 +273,14 @@ public class DbNodeController {
         checkProject(req.name());
         return exclusive(sid, h, node -> {
             String[] login = guarded("Could not read the settings file.", () -> storedLogin(node, req.name()));
-            return login == null ? new DbLoginInfo(null, null) : new DbLoginInfo(login[1], login[2]);
+            if (login == null) {
+                return new DbLoginInfo(null, null);
+            }
+            // 다섯 칸보다 적은 암호문 형식은 URL이나 ID가 잘렸을 수 있어 돌려주지 않습니다.
+            if (marked(login)) {
+                return login.length < 5 ? new DbLoginInfo(null, null) : new DbLoginInfo(login[2], login[3]);
+            }
+            return new DbLoginInfo(login[1], login[2]);
         });
     }
 
