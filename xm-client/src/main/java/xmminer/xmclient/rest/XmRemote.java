@@ -28,6 +28,10 @@ public final class XmRemote {
         static Backend embedded() {
             return new Backend(XmServer::newToken, XmServer::start, XmServer::stop);
         }
+
+        static Backend embedded(ClassLoader loader) {
+            return embedded();
+        }
     }
 
     public record Connection(XmApiClient client, String sessionId) {

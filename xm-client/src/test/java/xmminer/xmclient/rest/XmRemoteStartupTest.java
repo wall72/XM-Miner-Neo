@@ -12,19 +12,26 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.net.InetAddress;
 import java.net.Socket;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import xmminer.xmapi.ApiPaths;
 import xmminer.xmapi.ErrorCodes;
 import xmminer.xmapi.HealthResponse;
+import xmminer.xmapi.LocalServer;
 import xmminer.xmserver.rest.XmServer;
 
 // SPEC-20261223-rest-table-vnode AC-1 (REQ-1, REQ-2)
@@ -188,6 +195,77 @@ class XmRemoteStartupTest {
         XmRemote.shutdown();
         assertEquals(List.of("open"), clientAtStop, "client state when the server stop ran");
         assertFalse(portOpen(url.get()), "port closed after shutdown");
+    }
+
+    // SPEC-20261225-rest-cutover AC-3 (REQ-3): 앱이 쓰는 백엔드는 ServiceLoader로 찾은 로컬 서버를 띄웁니다.
+    @Test
+    void embeddedBackendStartsTheRegisteredLocalServer() {
+        XmRemote.Backend backend = XmRemote.Backend.embedded(XmRemote.class.getClassLoader());
+
+        String output = capture(() -> XmRemote.startThen(backend, exits::add, () -> {
+            frames.incrementAndGet();
+            assertEquals(new HealthResponse("UP", ApiPaths.API_VERSION),
+                    XmRemote.connection().client().health());
+        }));
+
+        assertEquals(List.of(), exits, output);
+        assertEquals(1, frames.get(), "frame factory calls");
+    }
+
+    // ServiceLoader의 설정 파일만 바꾼 클래스 로더입니다. providers가 null이면 등록이 하나도 없습니다.
+    private static ClassLoader servicesLoader(Path dir, String providers) throws IOException {
+        String resource = "META-INF/services/" + LocalServer.class.getName();
+        List<URL> urls = new ArrayList<>();
+        if (providers != null) {
+            Path file = Files.writeString(dir.resolve("services"), providers);
+            urls.add(file.toUri().toURL());
+        }
+        return new ClassLoader(XmRemoteStartupTest.class.getClassLoader()) {
+            @Override
+            public Enumeration<URL> getResources(String name) throws IOException {
+                return name.equals(resource) ? Collections.enumeration(urls) : super.getResources(name);
+            }
+        };
+    }
+
+    private void assertStartFails(ClassLoader loader, String... hidden) {
+        String output = assertDoesNotThrow(() -> capture(() -> XmRemote.startThen(
+                XmRemote.Backend.embedded(loader), exits::add, frames::incrementAndGet)));
+
+        assertEquals(List.of(1), exits, "exit codes");
+        assertEquals(0, frames.get(), "frame factory calls");
+        assertEquals(XmRemote.START_FAILED_MESSAGE + System.lineSeparator(), output);
+        for (String text : hidden) {
+            assertFalse(output.contains(text), "cause in stdout/stderr");
+        }
+        assertFalse(connected(), "connection after a failed start");
+    }
+
+    // SPEC-20261225-rest-cutover AC-4 (REQ-4): 등록된 구현이 없습니다.
+    @Test
+    void missingLocalServerExitsWithOne(@TempDir Path tmp) throws IOException {
+        assertStartFails(servicesLoader(tmp, null));
+    }
+
+    // SPEC-20261225-rest-cutover AC-4 (REQ-4): 등록한 클래스를 찾지 못합니다(ServiceConfigurationError).
+    @Test
+    void unloadableLocalServerExitsWithOne(@TempDir Path tmp) throws IOException {
+        String name = "xmminer.xmclient.rest.NoSuchLocalServer";
+        assertStartFails(servicesLoader(tmp, name), name);
+    }
+
+    // SPEC-20261225-rest-cutover AC-4 (REQ-4): 구현의 생성자가 던집니다(ServiceConfigurationError).
+    @Test
+    void throwingLocalServerConstructorExitsWithOne(@TempDir Path tmp) throws IOException {
+        BrokenLocalServer.constructed = 0;
+        assertStartFails(servicesLoader(tmp, BrokenLocalServer.class.getName()), BrokenLocalServer.CAUSE);
+        assertEquals(1, BrokenLocalServer.constructed, "constructor calls");
+    }
+
+    // SPEC-20261225-rest-cutover AC-4 (REQ-4): 구현의 시작이 링크 오류를 던집니다(서버 라이브러리 누락).
+    @Test
+    void localServerLinkageErrorExitsWithOne(@TempDir Path tmp) throws IOException {
+        assertStartFails(servicesLoader(tmp, UnlinkableLocalServer.class.getName()), UnlinkableLocalServer.CAUSE);
     }
 
     @Test
