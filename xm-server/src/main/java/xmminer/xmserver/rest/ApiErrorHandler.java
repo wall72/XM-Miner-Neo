@@ -18,7 +18,9 @@ public class ApiErrorHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<xmminer.xmapi.ErrorResponse> handle(Exception e) {
         ApiError error = classify(e);
-        return ResponseEntity.status(error.status).contentType(MediaType.APPLICATION_JSON).body(error.body);
+        xmminer.xmapi.ErrorResponse body = e instanceof DbFailedException
+                ? new xmminer.xmapi.ErrorResponse(error.body.code(), e.getMessage()) : error.body;
+        return ResponseEntity.status(error.status).contentType(MediaType.APPLICATION_JSON).body(body);
     }
 
     private static ApiError classify(Exception e) {
@@ -43,6 +45,10 @@ public class ApiErrorHandler {
         }
         if (e instanceof BusyException) {
             return ApiError.BUSY;
+        }
+        // SPEC-20261225-rest-db-node REQ-3.
+        if (e instanceof DbFailedException) {
+            return ApiError.DB_FAILED;
         }
         // Tomcat 11은 잘못 인코딩된 쿼리·폼 파라미터를 InvalidParameterException으로 던집니다(개정 3판).
         if (e instanceof HttpMessageNotReadableException || e instanceof TypeMismatchException

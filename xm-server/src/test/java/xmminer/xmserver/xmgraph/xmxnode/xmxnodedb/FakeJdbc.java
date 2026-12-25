@@ -87,6 +87,9 @@ final class FakeJdbc {
     final List<Properties> connectProps = new ArrayList<>();
     SQLException connectFailure;
 
+    /** {@code Connection.close}를 부른 횟수입니다(SPEC-20261225-rest-db-node REQ-4). */
+    final java.util.concurrent.atomic.AtomicInteger closes = new java.util.concurrent.atomic.AtomicInteger();
+
     /** {@link CXMDBConn#connector}에 넣는 가짜 접속기입니다. 드라이버 클래스를 적재하지 않습니다. */
     CXMDBConn.Connector connector() {
         return new CXMDBConn.Connector() {
@@ -157,6 +160,7 @@ final class FakeJdbc {
                         return objectMethod(p2, m2.getName(), a2);
                     });
                 case "close":
+                    closes.incrementAndGet();
                     return null;
                 case "isClosed":
                     return false;

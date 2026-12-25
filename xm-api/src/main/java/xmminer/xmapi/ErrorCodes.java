@@ -23,6 +23,9 @@ public final class ErrorCodes {
     // 미리보기(getLines) 전 다음·이전 줄.
     public static final String COLUMNS_NOT_SET = "COLUMNS_NOT_SET";
     public static final String PREVIEW_NOT_STARTED = "PREVIEW_NOT_STARTED";
+    // DB X노드의 접속·조회·저장 실패(SPEC-20261225-rest-db-node REQ-3, D-5). 이 code만 message가 서버가 만든 문구로
+    // 바뀝니다.
+    public static final String DB_FAILED = "DB_FAILED";
     public static final String INTERNAL = "INTERNAL";
     // 클라이언트 전용: 연결 실패·타임아웃·인터럽트, 해석할 수 없는 응답.
     public static final String UNAVAILABLE = "UNAVAILABLE";
