@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261225-rest-mnode-rules
 title: "C11b REST 전환 8: 연관·순차 규칙 모델 노드"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-25
 approval: {by: user, at: 2026-12-25, basis: "승인 (Recommended)", digest: "sha256:2abf708740b9bec5260f6d9a8de797bf0e2273426005ef92deb909a95a56aab1"}
