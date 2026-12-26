@@ -729,7 +729,7 @@ public class XMGraph implements Serializable
   public XMNode Run(JFrame frame, boolean bRunAll)
   {
     int i, f;
-    XMNode node, errNode;
+    XMNode node, errNode, failedNode = null;
     for (i = 0, f = GetNodeSize(); i < f; i++)
     {
       if ((node = (XMNode)GetNodeAt(i)) != null
@@ -744,10 +744,19 @@ public class XMGraph implements Serializable
 	  && node.IsLeafNode(this)
 	  && (errNode = node.Run2Here(frame, this)) != null)
       {
-	return(errNode);
+	// 중대 변경에 막히면 바로 멈추고, 실행 오류는 첫 노드를 기억한 채 나머지 가지를 실행합니다
+	// (SPEC-20261226-visible-defects REQ-3, REQ-4).
+	if (errNode.GetStatRun() != XMGraphElement.XMGESTAT_RUN_ERROR)
+	{
+	  return(errNode);
+	}
+	if (failedNode == null)
+	{
+	  failedNode = errNode;
+	}
       }
     }
-    return(null);
+    return(failedNode);
   }
 
 }

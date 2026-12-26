@@ -206,6 +206,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     				agent.extract(outputID);
     				System.out.println("extract ....");
 			//    if (thread == null) thread = new Thread(this);
+					m_bFinished = false;
     				thread = new Thread(this);
     				thread.start();
 
@@ -222,7 +223,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 				}
     			m_sXNodeFile.disconnect();
 
-    			return(0);
+			return(runResult());
 
   }// end of Run
 
@@ -267,6 +268,10 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 
   private boolean stopRequseted=false;
 
+  // 진행 루프가 Stop 없이 끝까지 갔는지입니다. 진행 창이 Stop이나 X로 먼저 닫히면 false로 남습니다.
+  // @cc:careful private transient여야 serialVersionUID가 바뀌지 않습니다(SPEC-20261226-visible-defects REQ-12).
+  private transient volatile boolean m_bFinished;
+
   private void watchProgress(java.util.function.IntSupplier rate, java.util.function.IntConsumer progress)
       throws InterruptedException
   {
@@ -276,11 +281,12 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
           progress.accept(value);
           Thread.sleep(2000);
       }
+      m_bFinished = !stopRequseted;
   }
 
   private int runResult()
   {
-      return XMGESTAT_RUN_SUCCESS;
+      return m_bFinished ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_NORUN;
   }
 
   public void requestStop()
