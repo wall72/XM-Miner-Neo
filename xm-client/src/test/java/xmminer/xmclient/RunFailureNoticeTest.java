@@ -124,6 +124,33 @@ class RunFailureNoticeTest {
         assertEquals(List.of(runningError("A")), notices);
     }
 
+    // 중지·미설정(NORUN) 노드도 한 번의 실행에서는 다시 실행하지 않고 그 아래를 실행하지 않습니다.
+    @Test
+    void aSharedNorunNodeRunsOncePerRunAndBlocksItsBranches() throws Exception {
+        FakeNode a = new FakeNode("A", NORUN);
+        FakeNode b = new FakeNode("B", OK);
+        FakeNode c = new FakeNode("C", OK);
+        FakeNode other = new FakeNode("D", OK);
+        XMGraph graph = GraphFixtures.graph(a, b, c, other);
+        GraphFixtures.connect(graph, a, b);
+        GraphFixtures.connect(graph, a, c);
+        XMMinerFrame frame = frameWith(graph);
+        frame.menuRunRun_actionPerformed(null);
+
+        assertEquals(1, a.runs);
+        assertEquals(0, b.runs);
+        assertEquals(0, c.runs);
+        assertEquals(1, other.runs);
+        assertEquals(List.of(), notices);
+
+        a.result = OK;
+        frame.menuRunRun_actionPerformed(null);
+
+        assertEquals(2, a.runs);
+        assertEquals(1, b.runs);
+        assertEquals(1, c.runs);
+    }
+
     @Test
     void theNextRunTriesTheFailedNodeAgain() throws Exception {
         FakeNode a = new FakeNode("A", ERROR);

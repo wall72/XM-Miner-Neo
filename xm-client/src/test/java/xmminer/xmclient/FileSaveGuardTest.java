@@ -150,6 +150,62 @@ class FileSaveGuardTest {
         assertTrue(Files.isRegularFile(target));
     }
 
+    /** setVisible 호출만 적는 프레임입니다. 생성자를 부르지 않으므로 인자는 쓰이지 않습니다. */
+    static final class VisibilityFrame extends XMMinerFrame {
+        boolean hidden;
+
+        VisibilityFrame() {
+            super(0);
+        }
+
+        @Override
+        public void setVisible(boolean visible) {
+            hidden |= !visible;
+        }
+    }
+
+    /** 창의 X를 누른 것과 같은 이벤트를 처리합니다. 생성자를 건너뛰므로 JFrame의 기본 닫기 동작을 직접 둡니다. */
+    private VisibilityFrame closeWindow(Path target, int answer) throws Exception {
+        VisibilityFrame window = FrameFixtures.frame(notices, VisibilityFrame.class);
+        window.setDefaultCloseOperation(javax.swing.WindowConstants.HIDE_ON_CLOSE);
+        window.m_fileChooser = chooser;
+        frame = window;
+        Runnable exit = () -> exits++;
+        FrameFixtures.set(window, "m_exit", exit);
+        answerSaveQuestion(answer);
+        modifiedGraph(target);
+        window.processWindowEvent(
+                new java.awt.event.WindowEvent(window, java.awt.event.WindowEvent.WINDOW_CLOSING));
+        return window;
+    }
+
+    @Test
+    void closingTheWindowKeepsItWhenSavingFails() throws Exception {
+        VisibilityFrame window = closeWindow(unwritable(), JOptionPane.YES_OPTION);
+
+        assertFalse(window.hidden);
+        assertEquals(0, exits);
+    }
+
+    @Test
+    void closingTheWindowKeepsItOnCancel() throws Exception {
+        VisibilityFrame window = closeWindow(tmp.resolve("p.xmf"), JOptionPane.CANCEL_OPTION);
+
+        assertFalse(window.hidden);
+        assertEquals(0, exits);
+    }
+
+    @Test
+    void closingTheWindowExitsOnNoAndAfterASave() throws Exception {
+        closeWindow(tmp.resolve("p.xmf"), JOptionPane.NO_OPTION);
+        assertEquals(1, exits);
+        assertFalse(Files.exists(tmp.resolve("p.xmf")));
+
+        closeWindow(tmp.resolve("p.xmf"), JOptionPane.YES_OPTION);
+        assertEquals(2, exits);
+        assertTrue(Files.isRegularFile(tmp.resolve("p.xmf")));
+    }
+
     // AC-5: 파일이 아닌 경로에는 .xmf를 붙이고, 창 제목도 그 경로입니다.
     @Test
     void newNameGetsTheXmfExtension() {

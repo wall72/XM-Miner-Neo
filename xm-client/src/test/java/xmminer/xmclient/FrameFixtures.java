@@ -26,8 +26,12 @@ final class FrameFixtures {
 
     /** 안내를 띄우는 대신 notices에 적는 프레임입니다. */
     static XMMinerFrame frame(List<String> notices) throws Exception {
+        return frame(notices, XMMinerFrame.class);
+    }
+
+    static <T extends XMMinerFrame> T frame(List<String> notices, Class<T> type) throws Exception {
         XMMinerFrame.res = ResourceBundle.getBundle("xmminer.xmclient.XMMinerFrame_Res_En");
-        XMMinerFrame frame = allocate(XMMinerFrame.class);
+        T frame = allocate(type);
         giveObjectLock(frame);
         frame.graphPanel = frame.new XMGraphPanel(frame);
         Consumer<String> record = notices::add;
