@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import xmminer.xmclient.xmgraph.XMGraph;
@@ -125,6 +126,20 @@ class SavedProjectCompatTest {
             Map.entry("xmdnode.xmdnodecalculate.DNodeDialogPrgBar", -2424357603908696791L),
             Map.entry("xmdnode.xmdnodedataquery.DNodeDialogPrgBar", -2362693974937104701L),
             Map.entry("xmmnode.xmmnodeneuralnetwork.NeuralProBar", -2841795847327317055L));
+
+    // SPEC-20261226-visible-defects AC-7 (REQ-12): 099f3d3판에서 serialver가 계산한 값입니다. 메서드를 고친 클래스입니다.
+    @ParameterizedTest
+    @CsvSource({
+        "XMNode, -2248692077178376610",
+        "XMGraph, 8236665111824367786",
+        "xmxnode.xmxnodefile.XMXNodeFile, -3169462679518822315",
+        "xmmnode.xmmnodeassociationrule.assoInputDialog, 2367826592272753870",
+        "xmmnode.xmmnodesequencerule.seqInputDialog, 7719977473689544006"
+    })
+    void changedClassesKeepTheirSerialVersion(String name, long expected) throws Exception {
+        Class<?> type = Class.forName("xmminer.xmclient.xmgraph." + name, false, getClass().getClassLoader());
+        assertEquals(expected, java.io.ObjectStreamClass.lookup(type).getSerialVersionUID());
+    }
 
     @Test
     void savedClassesKeepTheSerialVersionOfTheSavingBuild() throws Exception {

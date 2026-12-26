@@ -257,13 +257,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 
     try {
       System.out.println("Processed Rate ....");
-      int rate = 0;
-      stopRequseted = false;
-      while ( 	((rate = agent.getRate()) < 95) && (!stopRequseted) ) {
-          progressBar.setValue(rate);
-//          System.out.print(rate + " ");
-          thread.sleep(2000);
-      }
+      watchProgress(agent::getRate, progressBar::setValue);
       dialog.quit();
       System.out.println("Running end....");
     } catch (InterruptedException e) {
@@ -272,6 +266,22 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   }
 
   private boolean stopRequseted=false;
+
+  private void watchProgress(java.util.function.IntSupplier rate, java.util.function.IntConsumer progress)
+      throws InterruptedException
+  {
+      int value;
+      stopRequseted = false;
+      while ( 	((value = rate.getAsInt()) < 95) && (!stopRequseted) ) {
+          progress.accept(value);
+          Thread.sleep(2000);
+      }
+  }
+
+  private int runResult()
+  {
+      return XMGESTAT_RUN_SUCCESS;
+  }
 
   public void requestStop()
   {

@@ -124,6 +124,11 @@ public class XMMinerFrame extends JFrame{
   BorderLayout layout = new BorderLayout();
   XMGraph m_graph;
   private int flgLan;
+  // @cc:careful 창 없는 테스트가 갈아 끼우는 자리입니다. null이면 화면의 창을 씁니다. private transient여야
+  // serialVersionUID가 바뀌지 않습니다(SPEC-20261226-visible-defects REQ-12).
+  private transient java.util.function.Consumer<String> m_notice;
+  private transient java.util.function.IntSupplier m_askSave;
+  private transient Runnable m_exit;
 
   class XMGraphPanel extends JPanel //implements java.awt.print.Printable
   {
@@ -1230,11 +1235,17 @@ public class XMMinerFrame extends JFrame{
     menuFileOpen_actionPerformed(e);
   }
 
+  private int askSave()
+  {
+    if (m_askSave != null) return m_askSave.getAsInt();
+    return JOptionPane.showConfirmDialog(this, res.getString("Project_changed_Save"), res.getString("Project_changed"), JOptionPane.YES_NO_CANCEL_OPTION);
+  }
+
   void menuFileOpen_actionPerformed(ActionEvent e)
   {
     if (m_graph != null && m_graph.GetModified())
     {
-      switch (JOptionPane.showConfirmDialog(this, res.getString("Project_changed_Save"), res.getString("Project_changed"), JOptionPane.YES_NO_CANCEL_OPTION))
+      switch (askSave())
       {
       case JOptionPane.YES_OPTION:
 	menuFileSave_actionPerformed(e);
@@ -1325,10 +1336,14 @@ public class XMMinerFrame extends JFrame{
         ioe.printStackTrace(System.err);
         System.out.println(res.getString("XM_Error_can_t_write") + m_graph.m_file);
         // 쓰기 실패를 화면에도 알립니다. 화면이 없으면 위의 출력만 남깁니다(SPEC-20261222-client-resources-run AC-12 (6)).
-        if (!GraphicsEnvironment.isHeadless())
+        String message = res.getString("XM_Error_can_t_write") + m_graph.m_file + "\n" + ioe.getMessage();
+        if (m_notice != null)
         {
-          JOptionPane.showMessageDialog(this, res.getString("XM_Error_can_t_write") + m_graph.m_file + "\n" + ioe.getMessage(),
-                                        "XM-Miner", JOptionPane.ERROR_MESSAGE);
+          m_notice.accept(message);
+        }
+        else if (!GraphicsEnvironment.isHeadless())
+        {
+          JOptionPane.showMessageDialog(this, message, "XM-Miner", JOptionPane.ERROR_MESSAGE);
         }
       }
     }
@@ -1395,7 +1410,7 @@ public class XMMinerFrame extends JFrame{
   {
     if (m_graph != null && m_graph.GetModified())
     {
-      switch (JOptionPane.showConfirmDialog(this, res.getString("Project_changed_Save"), res.getString("Project_changed"), JOptionPane.YES_NO_CANCEL_OPTION))
+      switch (askSave())
       {
       case JOptionPane.YES_OPTION:
 	menuFileSave_actionPerformed(e);
@@ -1407,6 +1422,11 @@ public class XMMinerFrame extends JFrame{
       default:
 	return;
       }
+    }
+    if (m_exit != null)
+    {
+      m_exit.run();
+      return;
     }
     System.exit(0);
   }
@@ -1841,6 +1861,11 @@ public class XMMinerFrame extends JFrame{
     else
     {
       msg = res.getString("Running_error_at") + errNode.GetName() + ".";
+    }
+    if (m_notice != null)
+    {
+      m_notice.accept(msg);
+      return;
     }
     JOptionPane.showMessageDialog(this, msg);
   }
