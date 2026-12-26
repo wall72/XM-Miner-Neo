@@ -249,39 +249,19 @@ public class SeqPattern {
   public boolean checkOrderContains(String maxSequen, String sequen){
     //maxSequen에 sequen이 포함되면 true를 리턴한다.
     //sequen의 각 item간의 순서를 고려하여 포함되어 있는가를 확인한다.
-    String item = new String();
-    boolean check = true;
-    int index = -1;
-    int index2;
-
-    Vector imsi = new Vector();
-    StringTokenizer tokenized_maxSequen  = new StringTokenizer(maxSequen, ",");
-    while(tokenized_maxSequen.hasMoreTokens()){
-	    item = tokenized_maxSequen.nextToken();
-      imsi.addElement(item);
-    }
-
+    //부분수열 검사: sequen의 item을 maxSequen에서 앞 item 다음 위치부터 차례로 찾는다(같은 item의 반복 포함).
+    StringTokenizer tokenizedMaxSequen = new StringTokenizer(maxSequen, ",");
     StringTokenizer tokenizedSequen = new StringTokenizer(sequen, ",");
     while(tokenizedSequen.hasMoreTokens()){
-      item = tokenizedSequen.nextToken();
-
-      //모든 item이 maxSequen에 substring으로 포함되어 있는지 확인한다...
-      if(imsi.contains(item) == false){
-        check = false;
-        break;
+      String item = tokenizedSequen.nextToken();
+      boolean found = false;
+      while(!found && tokenizedMaxSequen.hasMoreTokens()){
+        found = tokenizedMaxSequen.nextToken().equals(item);
       }
-      else{ //포함되어 있으면...
-        index2 = imsi.indexOf(item);
-        if(index2 > index){
-          index = index2;
-        }else{  //순서가 맞지 않으면 break
-          check = false;
-          break;
-        }
-      }//end else
+      if(!found) return false;
     }//end while
 
-    return check;
+    return true;
   }
 
   public int getNumItems(String litemset){
@@ -332,7 +312,8 @@ public class SeqPattern {
         if(num == i){
           if(num == k) maximal = true;
           else{
-            //sequen가 maximal인지 확인한다.
+            //sequen가 maximal인지 확인한다. 더 긴 maximal sequence에 포함되지 않으면 maximal이다.
+            maximal = true;
             Enumeration maxSequens = maxSequence.elements();
             while(maxSequens.hasMoreElements()){
               maxSequen = (String)maxSequens.nextElement();  //maxSequen

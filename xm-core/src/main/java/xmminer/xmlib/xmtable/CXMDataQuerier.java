@@ -22,11 +22,9 @@ public class CXMDataQuerier
   private String[] column_list;
   private String[] column_index;
   private String[] trans_value_arr;
-  private String[] column_property;
   private String new_value = "";
   private String f_name = "";
   private String c_name = "";
-  private String sort_property = "sorted";
   private String column_seq;
   private String row_index;
   private String str_value;
@@ -48,7 +46,6 @@ public class CXMDataQuerier
   private double max;
   private double min;
   private long pos;
-  private boolean column_set = false;
   private boolean cal_max_init = false;
   private boolean cal_min_init = false;
   private byte[] index_byte;
@@ -75,7 +72,6 @@ public class CXMDataQuerier
     if (!nullCheck(column_name))
     {
       c_name = column_name;
-      column_property = cmr.getProfiles(c_name);
       for (int i=0; i<column_length; i++)
       {
         if (column_list[i].equals(c_name))
@@ -84,7 +80,6 @@ public class CXMDataQuerier
           column_number = Integer.parseInt(column_seq);
         }
       }
-      column_set = true;
     }
     if (!nullCheck(column_name_list))
     {
@@ -127,21 +122,8 @@ public class CXMDataQuerier
   {
     try
     {
-      if (column_set)
-      {
-        if (column_property[4].equals(sort_property))
-        {
-          num_index_file = new File(set_index_path+row_index+"_"+column_seq+".sidx");
-        }
-        else
-        {
-          num_index_file = new File(set_index_path+row_index+".nidx");
-        }
-      }
-      else
-      {
-        num_index_file = new File(set_index_path+row_index+".nidx");
-      }
+      // 늘 원래 행 순서로 읽습니다. 예전 판이 남긴 sorted 표시와 .sidx는 쓰지 않습니다.
+      num_index_file = new File(set_index_path+row_index+".nidx");
       nif = new RandomAccessFile(num_index_file,"r");
       ctr = new CXMTableReader();
       ctr.setFileStatus(project,f_name);
