@@ -96,4 +96,16 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 
 ## Result
 
-(실행 뒤 기록)
+- 구현 head `aa01002`(base `91e3c33`).
+- 레드 증거: 수정 전 코드에서 새 테스트 25건 중 10건 실패(감사 재현).
+- 검사: 감사의 `build --rerun-tasks` exit 0(core 1, server 475, client 435, 실패·건너뜀 0), 바뀐 골든 `sequence/sequence.txt` 하나, `moai trailer-check` ok.
+- 감사: 차단 없음. 별도 방식의 무작위 600건 대조에서 불일치 0. 구현의 변이 7개는 모두 실패(구현 보고).
+- 남는 한계: 반복이 많은 데이터는 길이 한도 실패까지 오래 걸림(고객 2명 × 40건, 품목 12종에서 약 122초). Risks의 "1~2.4배"는 이 경우를 말하지 않음.
+- AC-7 화면 확인: 사용자 답 "1~7번 all pass".
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
