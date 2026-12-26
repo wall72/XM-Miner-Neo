@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261222-java21-gradle-migration
 title: "레거시 XM-Miner를 Gradle 9.9.4 + Java 21로 이관"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-22
 approval: {by: user, at: 2026-12-22, basis: "4개 모두 승인 (Recommended)", digest: "sha256:2cb7facb201602f7f8e94d99fd2939914bf45abd88c2eae38676da3ab39b16bd"}
@@ -113,7 +113,7 @@ JDK 1.2.2와 `make.bat`(평범한 `javac`)으로만 빌드되던 XM-Miner(Java �
 
 2026-12-26 확인. 하위 SPEC은 모두 `completed`입니다.
 
-- AC-1: 예외. `SPEC-20261225-sequence-time-order`는 테스트와 수정을 커밋 하나(`aa01002`)에 담았습니다. 수정 전 실패는 감사에서 재현했습니다(25건 중 10건). 사용자 지시(2026-12-26): "AC-1 의 1건도 예외처리하고 상위 SPEC 닫고 푸시하고 마무리하자."
+- AC-1: withdrawn — 사용자 지시로 예외 처리. `SPEC-20261225-sequence-time-order`는 테스트와 수정을 커밋 하나(`aa01002`)에 담았습니다. 수정 전 실패는 감사에서 재현했습니다(25건 중 10건). 사용자 지시(2026-12-26): "AC-1 의 1건도 예외처리하고 상위 SPEC 닫고 푸시하고 마무리하자."
 - AC-2: met. 하위 SPEC 브랜치의 커밋은 모두 `Moai-Spec` 트레일러가 있습니다. 트레일러 없는 커밋은 SPEC 밖 작업(버전, README, 대화상자 수정, 프로필 갱신)입니다.
-- AC-3: 예외. `docs(spec): close …` 커밋의 제목에 한글이 없습니다. 사용자 지시(2026-12-26): "커밋제목에 한글포함 인수조건은 무시해도 됨. 예외로 처리해."
+- AC-3: withdrawn — 사용자 지시로 예외 처리. `docs(spec): close …` 커밋의 제목에 한글이 없습니다. 사용자 지시(2026-12-26): "커밋제목에 한글포함 인수조건은 무시해도 됨. 예외로 처리해."
 - AC-4: met.
