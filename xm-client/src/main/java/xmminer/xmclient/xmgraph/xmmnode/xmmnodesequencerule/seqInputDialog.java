@@ -574,6 +574,7 @@ public class seqInputDialog extends JDialog{
   void jButton6_actionPerformed(ActionEvent e){ //transIDFld
     //transIDFld에 table에서 선택된 attribute name을 넣는다.
     int selectColumn = jTable1.getSelectedRow();
+    if (selectColumn < 0) return;
     String columnName = (String)seqModel.getValueAt(selectColumn, 1);
     transIDFld = columnName;
     jTextField4.setText(columnName);
@@ -582,6 +583,7 @@ public class seqInputDialog extends JDialog{
   void jButton7_actionPerformed(ActionEvent e) {  //targetFld
     //targetFld에 table에서 선택된 attribute name을 넣는다.
     int selectColumn = jTable1.getSelectedRow();
+    if (selectColumn < 0) return;
     String columnName = (String)seqModel.getValueAt(selectColumn, 1);
     targetFld = columnName;
     jTextField5.setText(columnName);
@@ -590,6 +592,7 @@ public class seqInputDialog extends JDialog{
   void jButton8_actionPerformed(ActionEvent e) {  //timeFld
     //timeFld에 table에서 선택된 attribute name을 넣는다.
     int selectColumn = jTable1.getSelectedRow();
+    if (selectColumn < 0) return;
     String columnName = (String)seqModel.getValueAt(selectColumn, 1);
     String columnType = (String)seqModel.getValueAt(selectColumn, 2);
 

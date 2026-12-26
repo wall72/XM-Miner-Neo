@@ -712,6 +712,7 @@ public class assoInputDialog extends JDialog {
   void jButton6_actionPerformed(ActionEvent e){ //transIDFld
     //transIDFld에 table에서 선택된 attribute name을 넣는다.
     int selectColumn = jTable1.getSelectedRow();
+    if (selectColumn < 0) return;
     String columnName = (String)assoModel.getValueAt(selectColumn, 2);
     transIDFld = columnName;
     jTextField4.setText(columnName);
@@ -720,6 +721,7 @@ public class assoInputDialog extends JDialog {
   void jButton7_actionPerformed(ActionEvent e){  //targetFld
     //targetFld에 table에서 선택된 attribute name을 넣는다.
     int selectColumn = jTable1.getSelectedRow();
+    if (selectColumn < 0) return;
     String columnName = (String)assoModel.getValueAt(selectColumn, 2);
     targetFld = columnName;
     jTextField5.setText(columnName);

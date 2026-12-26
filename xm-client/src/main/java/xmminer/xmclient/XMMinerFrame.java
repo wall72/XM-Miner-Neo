@@ -124,6 +124,11 @@ public class XMMinerFrame extends JFrame{
   BorderLayout layout = new BorderLayout();
   XMGraph m_graph;
   private int flgLan;
+  // @cc:careful 창 없는 테스트가 갈아 끼우는 자리입니다. null이면 화면의 창을 씁니다. private transient여야
+  // serialVersionUID가 바뀌지 않습니다(SPEC-20261226-visible-defects REQ-12).
+  private transient java.util.function.Consumer<String> m_notice;
+  private transient java.util.function.IntSupplier m_askSave;
+  private transient Runnable m_exit;
 
   class XMGraphPanel extends JPanel //implements java.awt.print.Printable
   {
@@ -1217,11 +1222,14 @@ public class XMMinerFrame extends JFrame{
   //Overridden so we can exit on System Close
   protected void processWindowEvent(WindowEvent e)
   {
-    super.processWindowEvent(e);
+    // 닫기 이벤트는 super에 넘기지 않습니다. JFrame의 기본 HIDE_ON_CLOSE가 창을 숨기면 저장 실패나 '취소' 뒤에
+    // 보이지 않는 프로세스만 남습니다(SPEC-20261226-visible-defects REQ-9).
     if(e.getID() == WindowEvent.WINDOW_CLOSING)
     {
       fileExit_actionPerformed(null);
+      return;
     }
+    super.processWindowEvent(e);
   }
 
   // Menu
@@ -1230,14 +1238,20 @@ public class XMMinerFrame extends JFrame{
     menuFileOpen_actionPerformed(e);
   }
 
+  private int askSave()
+  {
+    if (m_askSave != null) return m_askSave.getAsInt();
+    return JOptionPane.showConfirmDialog(this, res.getString("Project_changed_Save"), res.getString("Project_changed"), JOptionPane.YES_NO_CANCEL_OPTION);
+  }
+
   void menuFileOpen_actionPerformed(ActionEvent e)
   {
     if (m_graph != null && m_graph.GetModified())
     {
-      switch (JOptionPane.showConfirmDialog(this, res.getString("Project_changed_Save"), res.getString("Project_changed"), JOptionPane.YES_NO_CANCEL_OPTION))
+      switch (askSave())
       {
       case JOptionPane.YES_OPTION:
-	menuFileSave_actionPerformed(e);
+	if (!saveProject()) return;
 	break;
       case JOptionPane.NO_OPTION:
 	break;
@@ -1251,6 +1265,8 @@ public class XMMinerFrame extends JFrame{
     if (m_fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION
         && (file = m_fileChooser.getSelectedFile()) != null)
     {
+      // 파일이 아닌 이름(새 이름, 프로젝트 폴더 이름)은 .xmf 파일로 봅니다(SPEC-20261226-visible-defects REQ-10).
+      if (!file.isFile()) file = withXmfExtension(file);
       XMGraph opened = openProject(m_graph, file, this::showOpenFailure);
       if (opened != m_graph)
       {
@@ -1313,25 +1329,37 @@ public class XMMinerFrame extends JFrame{
 
   void menuFileSave_actionPerformed(ActionEvent e)
   {
-    if (m_graph.m_file != null)
+    saveProject();
+  }
+
+  // 저장했으면 true입니다. 열린 프로젝트가 없으면 아무것도 쓰지 않습니다(SPEC-20261226-visible-defects REQ-8, REQ-9).
+  private boolean saveProject()
+  {
+    if (m_graph != null && m_graph.m_file != null)
     {
       try
       {
         writeProject(m_graph, m_graph.m_file);
         m_fileChooser.rescanCurrentDirectory();
+        return true;
       }
       catch (Exception ioe)
       {
         ioe.printStackTrace(System.err);
         System.out.println(res.getString("XM_Error_can_t_write") + m_graph.m_file);
         // 쓰기 실패를 화면에도 알립니다. 화면이 없으면 위의 출력만 남깁니다(SPEC-20261222-client-resources-run AC-12 (6)).
-        if (!GraphicsEnvironment.isHeadless())
+        String message = res.getString("XM_Error_can_t_write") + m_graph.m_file + "\n" + ioe.getMessage();
+        if (m_notice != null)
         {
-          JOptionPane.showMessageDialog(this, res.getString("XM_Error_can_t_write") + m_graph.m_file + "\n" + ioe.getMessage(),
-                                        "XM-Miner", JOptionPane.ERROR_MESSAGE);
+          m_notice.accept(message);
+        }
+        else if (!GraphicsEnvironment.isHeadless())
+        {
+          JOptionPane.showMessageDialog(this, message, "XM-Miner", JOptionPane.ERROR_MESSAGE);
         }
       }
     }
+    return false;
   }
 
   // @cc:careful m_bModified는 직렬화되는 필드라서(XMGraph.java:35) 쓰기 전에 false로 두어야 저장본에 수정 안 됨이 남습니다.
@@ -1395,10 +1423,10 @@ public class XMMinerFrame extends JFrame{
   {
     if (m_graph != null && m_graph.GetModified())
     {
-      switch (JOptionPane.showConfirmDialog(this, res.getString("Project_changed_Save"), res.getString("Project_changed"), JOptionPane.YES_NO_CANCEL_OPTION))
+      switch (askSave())
       {
       case JOptionPane.YES_OPTION:
-	menuFileSave_actionPerformed(e);
+	if (!saveProject()) return;
 	break;
       case JOptionPane.NO_OPTION:
 	break;
@@ -1407,6 +1435,11 @@ public class XMMinerFrame extends JFrame{
       default:
 	return;
       }
+    }
+    if (m_exit != null)
+    {
+      m_exit.run();
+      return;
     }
     System.exit(0);
   }
@@ -1561,7 +1594,7 @@ public class XMMinerFrame extends JFrame{
       {
 	ShowRunError(errNode);
       }
-      else
+      if (changedByRun(errNode))
       {
 	m_graph.SetModified(true);
       }
@@ -1578,7 +1611,7 @@ public class XMMinerFrame extends JFrame{
       {
 	ShowRunError(errNode);
       }
-      else
+      if (changedByRun(errNode))
       {
         m_graph.SetModified(true);
       }
@@ -1597,7 +1630,7 @@ public class XMMinerFrame extends JFrame{
       {
 	ShowRunError(errNode);
       }
-      else
+      if (changedByRun(errNode))
       {
         m_graph.SetModified(true);
       }
@@ -1610,14 +1643,16 @@ public class XMMinerFrame extends JFrame{
     XMNode node;
     if (m_graph != null && (node = (XMNode)m_graph.GetFrontNode(true)) != null)
     {
-      if (node.Run(this, m_graph) == XMGraphElement.XMGESTAT_RUN_SUCCESS)
+      int statRun = node.Run(this, m_graph);
+      node.SetStatRun(statRun);
+      if (statRun == XMGraphElement.XMGESTAT_RUN_SUCCESS)
       {
         m_graph.SetModified(true);
-	node.SetStatRun(XMGraphElement.XMGESTAT_RUN_SUCCESS);
     	node.SetStatEdit(XMGraphElement.XMGESTAT_EDIT_NOCHANGE);
       }
-      else
+      else if (statRun == XMGraphElement.XMGESTAT_RUN_ERROR)
       {
+	ShowRunError(node);
       }
       Invalidate();
     }
@@ -1831,16 +1866,29 @@ public class XMMinerFrame extends JFrame{
     SetDrawAction(e, XMDRAWACTION_CONNECT);
   }
 
+  // 실행을 돌았으면(성공하거나 실행 오류) 그래프가 바뀐 것으로 봅니다. 중대 변경에 막힌 경우만 아닙니다.
+  private static boolean changedByRun(XMNode errNode)
+  {
+    return errNode == null || errNode.GetStatRun() == XMGraphElement.XMGESTAT_RUN_ERROR;
+  }
+
   public void ShowRunError(XMNode errNode)
   {
     String msg;
-    if (errNode.GetStatEdit() == XMGraphElement.XMGESTAT_EDIT_CRITICALCHANGE)
+    // 중대 변경 표시가 남은 채 실행에 실패한 노드는 실행 오류입니다(SPEC-20261226-visible-defects REQ-1).
+    if (errNode.GetStatRun() != XMGraphElement.XMGESTAT_RUN_ERROR
+        && errNode.GetStatEdit() == XMGraphElement.XMGESTAT_EDIT_CRITICALCHANGE)
     {
       msg = res.getString("Crtical_change_found") + errNode.GetName() + ".";
     }
     else
     {
       msg = res.getString("Running_error_at") + errNode.GetName() + ".";
+    }
+    if (m_notice != null)
+    {
+      m_notice.accept(msg);
+      return;
     }
     JOptionPane.showMessageDialog(this, msg);
   }

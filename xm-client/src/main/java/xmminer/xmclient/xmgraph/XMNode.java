@@ -402,6 +402,8 @@ public class XMNode extends XMGraphElement implements Serializable
 	  m_node.SetStatEdit(XMGESTAT_EDIT_NOCHANGE);
           break;
         case XMGESTAT_RUN_ERROR:
+	  ((XMMinerFrame)m_frame).ShowRunError(m_node);
+          break;
         case XMGESTAT_RUN_NORUN:
         default:
           break;
@@ -869,11 +871,17 @@ public class XMNode extends XMGraphElement implements Serializable
   static final int XMNODEFLAG_TRAVERSE_DO	= 1;
   static final int XMNODEFLAG_TRAVERSE_ERROR	= -1;
 
+  // 이번 실행에서 성공하지 못한(실행 오류, 중지·미설정) 노드입니다. InitRun이 지웁니다. 다른 말단 가지가 이 노드를
+  // 다시 실행하거나 그 아래를 실행하지 않게 합니다.
+  // @cc:careful private transient여야 serialVersionUID가 바뀌지 않아 옛 저장본이 열립니다(SPEC-20261226-visible-defects REQ-12).
+  private transient boolean m_bRunStopped;
+
   private int InitRun1(XMGraph graph, boolean bRunAll, int statRun)
   {
     boolean bDo;
     int i, f;
     XMArc arc;
+    m_bRunStopped = false;
     for (bDo = false, i = 0, f = graph.GetArcSize(); i < f; i++)
     {
       if ((arc = (XMArc)graph.GetArcAt(i)) != null
@@ -1058,6 +1066,10 @@ public class XMNode extends XMGraphElement implements Serializable
     int i, f;
     XMArc arc;
     XMNode errNode;
+    if (m_bRunStopped)
+    {
+      return(this);
+    }
     for (i = 0, f = graph.GetArcSize(); i < f; i++)
     {
       if ((arc = (XMArc)graph.GetArcAt(i)) != null
@@ -1086,11 +1098,14 @@ public class XMNode extends XMGraphElement implements Serializable
       case XMGESTAT_RUN_ERROR:
       case XMGESTAT_RUN_NORUN:
       default:
+	m_bRunStopped = true;
 	return(this);
       }
     }
   }
 
+  // 중대 변경에 막히면 그 노드를, 실행 오류면 오류 노드를 돌려줍니다. 둘은 돌려준 노드의 실행 상태가
+  // RUN_ERROR인지로 가립니다. 중지·미설정(RUN_NORUN)은 null입니다(SPEC-20261226-visible-defects REQ-1, REQ-2).
   public XMNode Run2Here(JFrame frame, XMGraph graph)
   {
     XMNode errNode;
@@ -1101,8 +1116,8 @@ public class XMNode extends XMGraphElement implements Serializable
     else
     {
       InitVisit(graph);
-      Run2Here1(frame, graph);
-      return(null);
+      errNode = Run2Here1(frame, graph);
+      return(errNode != null && errNode.m_statRun == XMGESTAT_RUN_ERROR ? errNode : null);
     }
   }
 
