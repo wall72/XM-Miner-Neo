@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "settings_path": ".claude/settings.json",
+  "owned": {
+    "statusLine": {
+      "type": "command",
+      "command": "moai statusline"
+    },
+    "hooks": {
+      "SessionStart": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "moai hook-dispatch --host claude --event session-check",
+              "timeout": 10
+            }
+          ]
+        }
+      ],
+      "PreToolUse": [
+        {
+          "matcher": "Bash",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "moai claim-verify . --hook",
+              "timeout": 10,
+              "onFailure": "block"
+            }
+          ]
+        },
+        {
+          "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|Read|Grep|Glob",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "moai hook-dispatch --host claude --event tool-preflight",
+              "timeout": 10,
+              "onFailure": "block"
+            }
+          ]
+        }
+      ],
+      "PostToolUse": [
+        {
+          "matcher": "Bash",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "moai hook-receipt --host claude",
+              "timeout": 10
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "settings_sha256": "sha256:5a72f4fd8871ff55b6b38b1af7b98c09fe38fcc1ee606cf671ef66914edcae41"
+}
