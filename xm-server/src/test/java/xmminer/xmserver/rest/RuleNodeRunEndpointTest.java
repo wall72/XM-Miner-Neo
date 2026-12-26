@@ -212,6 +212,43 @@ class RuleNodeRunEndpointTest extends RuleNodeTestBase {
         assertFalse(ruleStatus(Kind.SEQUENCE, h, "m"));
     }
 
+    // SPEC-20261225-sequence-time-order AC-2 (REQ-5): 길이 6까지는 성공이고, 같은 품목의 반복이라도 7이면 성공이 아닙니다.
+    @Test
+    void sixRepeatsSucceed() throws Exception {
+        assertRepeats(6, 0);
+    }
+
+    @Test
+    void sevenRepeatsAreNotSuccess() throws Exception {
+        assertRepeats(7, -1);
+    }
+
+    private void assertRepeats(int length, int result) throws Exception {
+        extractRepeats(length);
+        String h = open(Kind.SEQUENCE.path);
+        assertEquals(204, save(Kind.SEQUENCE, h, "m", with(sequenceValues("m"), "MIN_SUP", "1")).status());
+        assertDone(result, run(Kind.SEQUENCE, h, "m"), "length " + length);
+        assertEquals(result == 0, ruleStatus(Kind.SEQUENCE, h, "m"), "length " + length);
+    }
+
+    // SPEC-20261225-sequence-time-order AC-2 (REQ-5): 숫자형 시각이 수가 아니면 실행이 실패합니다.
+    @Test
+    void aNumericTimeThatIsNotANumberFailsTheSequenceRun() throws Exception {
+        extractSequence();
+        String h = open(Kind.SEQUENCE.path);
+        assertEquals(204, save(Kind.SEQUENCE, h, "m", sequenceValues("m")).status());
+        Path input = metaDir().resolve("arc1.meta");
+        String text = Files.readString(input);
+        // 품목 열을 시각으로 고르면, 형식만 INTEGER로 바꿔도 값이 수가 아닙니다.
+        String changed = text.replaceFirst("\\[pid\\]STRING\\^", "[pid]INTEGER^");
+        assertFalse(changed.equals(text), "pid의 형식을 바꾸지 못했습니다");
+        Files.writeString(input, changed);
+        writeStored(Kind.SEQUENCE, "m", with(with(sequenceValues("m"), "TIME_FLD", "pid"), "RULE", "false"));
+
+        assertFailed(run(Kind.SEQUENCE, h, "m"), "not a number");
+        assertFalse(ruleStatus(Kind.SEQUENCE, h, "m"));
+    }
+
     @Test
     void storedValuesOutOfRangeFailWithoutRun() throws Exception {
         CountingAssociation asso = countingAssociation();

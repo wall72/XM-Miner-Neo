@@ -162,7 +162,8 @@ public class SequenRule {
 
       SeqPattern patten = new SeqPattern();
       antecedent = patten.reTransform(projectName, premise, modelName); //reTransform된 premise
-      consequent = patten.reTransform(projectName, substract_itemset(premise), modelName);
+      //결론은 순차에서 전제 뒤에 이어지는 부분이다. 전제의 항목이 다시 나올 수 있어 항목을 빼서 구하지 않는다.
+      consequent = patten.reTransform(projectName, LSkset.substring(premise.length() + 1), modelName);
 
       temp = antecedent + "=>" + consequent + ", ";
 

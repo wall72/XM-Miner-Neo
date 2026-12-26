@@ -1,6 +1,7 @@
 package xmminer.xmserver.xmgraph.xmmnode.xmmnodesequencerule;
 
 import java.util.*;
+import java.util.List;   //java.awt.List와 겹친다.
 import java.io.*;
 import java.lang.*;
 import java.awt.*;
@@ -374,8 +375,6 @@ public class LSitemset {
 
   public int aprioriGen2(LSitemset Candiset){
     //candidate itemsets을 구한다음 구해진 itemset의 수를 리턴한다.
-    String pitemset = new String();
-    String qitemset = new String();
     String temp = new String();
 
     if(num_items == 1){   // 1개의 item으로 이루어진 itemset에서..
@@ -390,21 +389,15 @@ public class LSitemset {
       }
       Arrays.sort(items);
 
-      //String items[]을 가지고 join작업을 실행한다.
+      //순차는 순서가 있고 같은 항목 묶음이 반복될 수 있으므로, 자기 자신을 포함한 모든 순서쌍이 후보다.
       for(int i = 0; i < num_keys; i++){
-        for(int k=i+1; k < num_keys; k++){
-          pitemset = items[i];
-          qitemset = items[k];
-          temp = pitemset + "," + qitemset;
-          Candiset.table.put(temp, new Integer(0));
-
-          //순서바꾼 candidate sequence도 저장한다.
-          temp = qitemset + "," + pitemset;
+        for(int k=0; k < num_keys; k++){
+          temp = items[i] + "," + items[k];
           Candiset.table.put(temp, new Integer(0));
         }
       }//end for
     }else{     // num_items가 2이상일 때
-      Vector candiset = join();
+      Vector candiset = joinSequences();
       candiset = prune(candiset);
 
       //Litemset형 candidate itemset에 저장한다.
@@ -417,6 +410,29 @@ public class LSitemset {
     }//end else
 
     return Candiset.table.size();
+  }
+
+  private Vector joinSequences(){
+    //순차 후보: 앞의 k-1개가 같은 순차 p, q의 모든 순서쌍(p=q 포함)에서 p 뒤에 q의 마지막 항목을 붙인다.
+    //항목 묶음의 join()과 달리 순서가 다르면 다른 후보이고, 같은 항목이 반복될 수 있다.
+    Map<String, List<String>> lasts = new HashMap<String, List<String>>();
+    Enumeration itemsets = table.keys();
+    while(itemsets.hasMoreElements()){
+      String itemset = (String)itemsets.nextElement();
+      int index = itemset.lastIndexOf(',');
+      lasts.computeIfAbsent(itemset.substring(0, index + 1), prefix -> new ArrayList<String>())
+          .add(itemset.substring(index + 1));
+    }
+
+    Vector candiset = new Vector();
+    for(Map.Entry<String, List<String>> group : lasts.entrySet()){
+      for(String p : group.getValue()){
+        for(String q : group.getValue()){
+          candiset.addElement(group.getKey() + p + "," + q);
+        }
+      }
+    }
+    return candiset;
   }
 
   private Vector join() throws IndexOutOfBoundsException{
