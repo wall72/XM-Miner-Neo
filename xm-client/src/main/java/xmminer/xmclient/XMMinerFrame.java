@@ -1222,11 +1222,14 @@ public class XMMinerFrame extends JFrame{
   //Overridden so we can exit on System Close
   protected void processWindowEvent(WindowEvent e)
   {
-    super.processWindowEvent(e);
+    // 닫기 이벤트는 super에 넘기지 않습니다. JFrame의 기본 HIDE_ON_CLOSE가 창을 숨기면 저장 실패나 '취소' 뒤에
+    // 보이지 않는 프로세스만 남습니다(SPEC-20261226-visible-defects REQ-9).
     if(e.getID() == WindowEvent.WINDOW_CLOSING)
     {
       fileExit_actionPerformed(null);
+      return;
     }
+    super.processWindowEvent(e);
   }
 
   // Menu

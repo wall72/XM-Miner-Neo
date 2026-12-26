@@ -871,16 +871,17 @@ public class XMNode extends XMGraphElement implements Serializable
   static final int XMNODEFLAG_TRAVERSE_DO	= 1;
   static final int XMNODEFLAG_TRAVERSE_ERROR	= -1;
 
-  // 이번 실행에서 실행 오류를 낸 노드입니다. InitRun이 지웁니다. 다른 말단 가지가 이 노드 아래를 실행하지 않게 합니다.
+  // 이번 실행에서 성공하지 못한(실행 오류, 중지·미설정) 노드입니다. InitRun이 지웁니다. 다른 말단 가지가 이 노드를
+  // 다시 실행하거나 그 아래를 실행하지 않게 합니다.
   // @cc:careful private transient여야 serialVersionUID가 바뀌지 않아 옛 저장본이 열립니다(SPEC-20261226-visible-defects REQ-12).
-  private transient boolean m_bRunFailed;
+  private transient boolean m_bRunStopped;
 
   private int InitRun1(XMGraph graph, boolean bRunAll, int statRun)
   {
     boolean bDo;
     int i, f;
     XMArc arc;
-    m_bRunFailed = false;
+    m_bRunStopped = false;
     for (bDo = false, i = 0, f = graph.GetArcSize(); i < f; i++)
     {
       if ((arc = (XMArc)graph.GetArcAt(i)) != null
@@ -1065,7 +1066,7 @@ public class XMNode extends XMGraphElement implements Serializable
     int i, f;
     XMArc arc;
     XMNode errNode;
-    if (m_bRunFailed)
+    if (m_bRunStopped)
     {
       return(this);
     }
@@ -1095,10 +1096,9 @@ public class XMNode extends XMGraphElement implements Serializable
 	ModifyOutNodes(graph, XMGESTAT_EDIT_CHANGE);
 	return(null);
       case XMGESTAT_RUN_ERROR:
-	m_bRunFailed = true;
-	return(this);
       case XMGESTAT_RUN_NORUN:
       default:
+	m_bRunStopped = true;
 	return(this);
       }
     }
