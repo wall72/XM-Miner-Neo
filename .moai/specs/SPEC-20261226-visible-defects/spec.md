@@ -91,4 +91,19 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 
 ## Result
 
-(실행 뒤 기록)
+- 구현 head `790fce6`(base `099f3d3`). 테스트 커밋 `b4f4e8e`·`48c71d0`, 수정 커밋 `ac9a007`·`790fce6`.
+- 레드 증거: 첫 수정 전 47개 중 24개 실패, 감사 지적 수정 전 28개 중 3개 실패(감사 재현).
+- 검사: 감사의 `build --rerun-tasks` exit 0(core 1, server 475, client 477, 실패·건너뜀 0), `serialver` 값 전후 같음, `moai trailer-check` ok.
+- 감사: 첫 감사(`ac9a007`)에서 차단 1건(창 X에서 저장 실패 뒤 창이 사라짐)과 N-1(중지한 추출이 같은 실행에서 다시 시작). 둘 다 고쳤고 재감사(`790fce6`) 차단 없음.
+- 요구를 넘는 판단: 한 번의 실행에서 성공하지 못한 노드의 아래는 실행하지 않습니다.
+- 남는 한계: 프로젝트 없이 Save As는 NPE, 추출 창을 닫아도 서버 추출은 계속되고 바로 다시 실행하면 예외 가능, `Run`의 추출 결과 배선은 자동 테스트 없음(AC-9로 확인).
+- AC-9 화면 확인: 사용자 답 "1~5. pass", 이어서 "6번 pass, 7번 pass". 6~7번의 첫 실패는 확인 순서에 "아래 노드 Properties 열기"가 빠진 탓이며, 그 판정 코드는 `099f3d3`과 같습니다.
+- AC-1: met
+- AC-2: met
+- AC-3: met
+- AC-4: met
+- AC-5: met
+- AC-6: met
+- AC-7: met
+- AC-8: met
+- AC-9: met
