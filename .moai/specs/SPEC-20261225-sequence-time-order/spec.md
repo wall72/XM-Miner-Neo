@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261225-sequence-time-order
 title: "순차 규칙: 시각 정렬과 누락 결함"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-25
 approval: {by: user, at: 2026-12-25, basis: "승인 (Recommended)", digest: "sha256:e8a38840b7370cb74dd346d9597efccf7ce95aa4622bdf551ca5a5102313a231"}
