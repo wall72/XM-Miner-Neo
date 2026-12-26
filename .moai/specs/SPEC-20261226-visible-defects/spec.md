@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261226-visible-defects
 title: "눈에 보이는 결함"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-26
 approval: {by: user, at: 2026-12-26, basis: "승인 (Recommended)", digest: "sha256:695d31bfcad4ee7a99d37d33c15636e5d3f5975bf03812cf93c6c9b45572bc5f"}
