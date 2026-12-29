@@ -16,6 +16,12 @@ hs_err_pid*
 .gradle/
 build/
 
+# IDE(Eclipse, Java 언어 서버) 생성 파일
+.project
+.classpath
+.settings/
+bin/
+
 # moai check affected output
 target/
 
