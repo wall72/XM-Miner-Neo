@@ -159,33 +159,49 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     		agent = new CorbaAgent(m_sXNodeFile, graph.GetProjectName());
     		System.out.println("corbaAgent create is OK");
 
-			save(tempFilePath());
+            int result = finishEdit(() -> showEditDialog(frame), () -> SetSchema(graph));
+            m_sXNodeFile.disconnect();
+            return result;
+  }
+
+  private java.util.List<?> showEditDialog(JFrame frame)
+  {
     		agent.setAllInfo(info);
 
     		InputFrame frame1 = new InputFrame();
     		ModifyDialog edit = new ModifyDialog(frame, frame1, "File Extractor V1.0", true, agent, info, new Point(50,50));
-   
+
             Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
             Dimension dialogSize = edit.getSize();
             if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
             if (dialogSize.width > screenSize.width) dialogSize.width = screenSize.width;
             edit.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
             edit.setVisible(true);
+            return frame1.inputValues;
+  }
 
-    		String s = (String)frame1.inputValues.get(0);
-    		if (s.equals("OK")) {
-        			info = (XMXNodeFileInfo)frame1.inputValues.get(1);
-					delete(tempFilePath());
-    		                SetSchema(graph);
-    		                m_sXNodeFile.disconnect();
-    		                return XMGESTAT_EDIT_CRITICALCHANGE;
-    		} else if (s.equals("CANCEL")) {
-					restore(tempFilePath());
-//    		                SetSchema(graph);
-    		                m_sXNodeFile.disconnect();
-                            return XMGESTAT_EDIT_NOCHANGE;
-    		}
-            return XMGESTAT_EDIT_NOCHANGE;
+  // 편집 창을 띄우고 결과를 반영합니다. 창 없이 테스트하려고 뺐습니다. 창의 결과 목록은 [OK, info], [CANCEL]이고
+  // X로 닫으면 비어 있습니다(취소와 같음). 창과 그 패널이 쓴 임시 파일은 어떻게 끝나든 여기서 지웁니다.
+  // @cc:careful serialVersionUID 선언이 없으므로, 저장된 프로젝트가 계속 열리려면 메서드는 private이어야 하고
+  // static 초기화가 필요한 필드(배열 상수 등)를 더하지 않아야 합니다.
+  private int finishEdit(java.util.function.Supplier<java.util.List<?>> showDialog, Runnable setSchema)
+  {
+      try {
+          save(tempFilePath());
+          java.util.List<?> values = showDialog.get();
+          if (!values.isEmpty() && "OK".equals(values.get(0))) {
+              info = (XMXNodeFileInfo)values.get(1);
+              setSchema.run();
+              return XMGESTAT_EDIT_CRITICALCHANGE;
+          }
+          restore(tempFilePath());
+          return XMGESTAT_EDIT_NOCHANGE;
+      } finally {
+          // 편집 창(ModifyPanel, HeaderSetPanel)이 같은 폴더에 쓰는 파일까지입니다.
+          for (String name : new String[] { TEMP_FILE, "xmxnodefile2.tmp", "xnodefilehsp.tmp" }) {
+              delete(System.getProperty("minerdir") + "/xmminer/user/" + name);
+          }
+      }
   }
 
   public int Run(JFrame frame, XMGraph graph)
