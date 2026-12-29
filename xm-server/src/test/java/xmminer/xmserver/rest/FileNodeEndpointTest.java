@@ -5,12 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -256,8 +259,58 @@ class FileNodeEndpointTest {
         assertEquals(0, recorder.fileCalls(), "legacy calls " + recorder.calls);
     }
 
+    // 읽기 권한이 없는 파일의 줄 미리보기도 500이 아니라 400 INVALID_FILE_PATH이고 레거시를 부르지 않습니다.
     @Test
-    void countsOutsideOneToTenThousandAre400BadRequest() throws Exception {
+    void linesOfAnUnreadableFileIs400AndCallsNoLegacyMethod() throws Exception {
+        String h = open("prj");
+        Path file = Files.writeString(home.files.resolve("locked.csv"), "a,b\n");
+        Files.setPosixFilePermissions(file, Set.of());
+        assumeFalse(Files.isReadable(file), "running as a user who can read anything");
+
+        RawHttp.Response r = post(call(h, ApiPaths.LINES),
+                new FileLinesRequest(dto(new String[] {"DIR0"}, "locked.csv"), 10));
+
+        assertError(r, 400, ErrorCodes.INVALID_FILE_PATH, "lines");
+        assertFalse(r.body().contains("locked.csv"), r.body());
+        assertEquals(0, recorder.fileCalls(), "legacy calls " + recorder.calls);
+    }
+
+    // 미리보기 뒤에 파일이 지워지거나 읽을 수 없게 되면 다음·이전 줄은 400 INVALID_FILE_PATH입니다.
+    @Test
+    void nextAndPreviousLinesOfADeletedFileAre400() throws Exception {
+        assertNextAndPreviousRejected(Files::delete);
+    }
+
+    @Test
+    void nextAndPreviousLinesOfAnUnreadableFileAre400() throws Exception {
+        assertNextAndPreviousRejected(file -> {
+            Files.setPosixFilePermissions(file, Set.of());
+            assumeFalse(Files.isReadable(file), "running as a user who can read anything");
+        });
+    }
+
+    private interface FileChange {
+        void apply(Path file) throws IOException;
+    }
+
+    private void assertNextAndPreviousRejected(FileChange change) throws Exception {
+        String h = open("prj");
+        Path file = Files.writeString(home.files.resolve("gone.csv"), "a,b\n1,2\n");
+        assertEquals(200, post(call(h, ApiPaths.LINES),
+                new FileLinesRequest(dto(new String[] {"DIR0"}, "gone.csv"), 1)).status());
+        change.apply(file);
+
+        for (String method : new String[] {ApiPaths.NEXT_LINES, ApiPaths.PREVIOUS_LINES}) {
+            RawHttp.Response r = post(call(h, method), null);
+            assertError(r, 400, ErrorCodes.INVALID_FILE_PATH, method);
+            assertFalse(r.body().contains("gone.csv"), r.body());
+        }
+        assertEquals(0, recorder.count("getDefaultNextLines"));
+        assertEquals(0, recorder.count("getDefaultPreviousLines"));
+    }
+
+    @Test
+    void countsOutsideOneToTenThousandAre400BadRequest()throws Exception {
         String h = open("prj");
         FilePathDto src = FileNodeDtos.toDto(cosmetic());
         XNodeFileInfoDto info = infoDto(src);

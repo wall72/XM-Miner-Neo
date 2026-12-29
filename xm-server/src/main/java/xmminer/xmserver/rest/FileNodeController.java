@@ -101,6 +101,15 @@ public class FileNodeController {
         return info;
     }
 
+    // 줄 미리보기(lines, next-lines, previous-lines)용입니다. 레거시는 열 수 없는 파일(없음, 폴더, 읽기 권한 없음)이면
+    // NullPointerException(500)으로 끝나므로 읽을 수 있는 일반 파일만 넘깁니다.
+    private static void checkReadableFile(FilePath file) {
+        Path path = FilePathPolicy.checkFile(file);
+        if (!Files.isRegularFile(path) || !Files.isReadable(path)) {
+            throw new InvalidFilePathException();
+        }
+    }
+
     private static XNodeFileInfoValue infoOf(XMBXNodeFile legacy) {
         return new XNodeFileInfoValue(FileNodeDtos.toDto(legacy.getAllInfo()));
     }
@@ -145,10 +154,7 @@ public class FileNodeController {
             @RequestBody FileLinesRequest req) {
         FilePathPolicy.checkCount(req.count());
         FilePath file = FileNodeDtos.fromDto(req.file());
-        // 레거시 getLines는 열 수 없는 파일이면 NullPointerException(500)으로 끝나므로 일반 파일만 넘깁니다.
-        if (!Files.isRegularFile(FilePathPolicy.checkFile(file))) {
-            throw new InvalidFilePathException();
-        }
+        checkReadableFile(file);
         return new StringArrayValue(exclusive(sid, h, x -> {
             // 레거시 getLines처럼 미리보기 파일을 먼저 바꿉니다.
             x.previewFile = file;
@@ -162,7 +168,7 @@ public class FileNodeController {
         return new StringArrayValue(exclusive(sid, h, x -> {
             FilePath file = x.previewFile;
             if (file != null) {
-                FilePathPolicy.checkFile(file);
+                checkReadableFile(file);
             }
             return fault(FileNodeFaultException::previewNotStarted,
                     () -> next ? x.legacy.getDefaultNextLines() : x.legacy.getDefaultPreviousLines());

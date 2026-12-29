@@ -56,10 +56,16 @@ public class CXMDialog //extends JPanel
 					JOptionPane.INFORMATION_MESSAGE);
 	}
 
+	// 받은 메시지를 보이고, 없으면 기본 문구를 씁니다.
+	static String errorText(String msg)
+	{
+		return msg == null || msg.isBlank() ? "화일 에러입니다." : msg;
+	}
+
 	public static void errorDialog(JPanel panel, String msg)
 	{
 		JOptionPane.showMessageDialog(panel,
-					"화일 에러입니다.",
+					errorText(msg),
 					"File Extraction",
 					JOptionPane.ERROR_MESSAGE);
 	}
@@ -67,7 +73,7 @@ public class CXMDialog //extends JPanel
 	public static void errorDialog(JFrame frame, String msg)
 	{
 		JOptionPane.showMessageDialog(frame,
-					"화일 에러입니다.",
+					errorText(msg),
 					"File Extraction",
 					JOptionPane.ERROR_MESSAGE);
 	}
