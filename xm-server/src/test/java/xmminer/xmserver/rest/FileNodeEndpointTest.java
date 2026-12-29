@@ -242,6 +242,20 @@ class FileNodeEndpointTest {
         assertEquals(List.of(outside, outside.resolve("secret.csv")), FileNodeHome.tree(outside), "files outside");
     }
 
+    // 없는 파일이나 폴더의 줄 미리보기는 500이 아니라 400 INVALID_FILE_PATH이고 레거시를 부르지 않습니다.
+    @Test
+    void linesOfAMissingFileOrAFolderIs400AndCallsNoLegacyMethod() throws Exception {
+        String h = open("prj");
+        Files.createDirectory(home.files.resolve("folder"));
+        for (String name : new String[] {"missing.csv", "folder"}) {
+            RawHttp.Response r = post(call(h, ApiPaths.LINES),
+                    new FileLinesRequest(dto(new String[] {"DIR0"}, name), 10));
+            assertError(r, 400, ErrorCodes.INVALID_FILE_PATH, name);
+            assertFalse(r.body().contains(name), r.body());
+        }
+        assertEquals(0, recorder.fileCalls(), "legacy calls " + recorder.calls);
+    }
+
     @Test
     void countsOutsideOneToTenThousandAre400BadRequest() throws Exception {
         String h = open("prj");

@@ -434,17 +434,7 @@ public class FileSelectPanel extends JPanel {
           JLabel label = (JLabel) jTable_cdir.getValueAt(index,0);
           boolean b = loader.upload(selectedClientFile, label.getText());
           if (b) {
-              sDirList = agent.bxnodefile.getDirectoryInfo();
-              DirectoryInfoMaker dirInfo = new DirectoryInfoMaker();
-              jTree_sdir = dirInfo.makeServerDirectoryInfo(sDirList);
-              DefaultTreeCellRenderer renderer = new DefaultTreeCellRenderer();
-               renderer.setLeafIcon(folderIcon);
-               renderer.setOpenIcon(folderIcon);
-               renderer.setClosedIcon(folderIcon);
-              this.jTree_sdir.setCellRenderer(renderer);
-              jScrollPane1.getViewport().add(jTree_sdir, null);
-              String[] t = {"DIR1", this.agent.prjname};
-              fillContents(new FilePath(t, label.getText()));
+              showUploadedFile(agent.bxnodefile.getDirectoryInfo(), this.agent.prjname, label.getText());
           }
           CXMDialog.msgDialog(this.jPanel1, "파일 업로드가 끝났습니다. 서버에서 파일을 선택해 주십시오.");
           this.jTabbedPane1.setSelectedIndex(0);
@@ -452,6 +442,17 @@ public class FileSelectPanel extends JPanel {
           CXMDialog.errorDialog(this.jPanel1, "파일 업로드는 클라이언트에 있는 파일에 대해서만 가능합니다.");
       }
   }// end of jButton_upload_actionPerformed
+
+  // 업로드 뒤 서버 트리를 새 목록으로 바꾸고 올린 파일을 고릅니다.
+  // 트리를 새로 만들면 선택·마우스·확장 리스너가 빠지므로 모델만 바꿉니다.
+  void showUploadedFile(DirectoryType[] dList, String project, String filename) {
+      sDirList = dList;
+      // 폴더 번호는 목록마다 다르므로, 모델을 바꾸며 선택이 지워질 때 이전 번호를 쓰지 않게 루트로 돌립니다.
+      selectedServerDirTreeIndex = 0;
+      jTree_sdir.setModel(new DirectoryInfoMaker().makeServerDirectoryInfo(sDirList).getModel());
+      String[] t = {"DIR1", project};
+      fillContents(new FilePath(t, filename));
+  }
 
   void jTree_sdir_mouseClicked(MouseEvent e) {
   } // end of jTree_sdir_mouseClicked

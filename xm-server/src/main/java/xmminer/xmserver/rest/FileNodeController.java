@@ -145,7 +145,10 @@ public class FileNodeController {
             @RequestBody FileLinesRequest req) {
         FilePathPolicy.checkCount(req.count());
         FilePath file = FileNodeDtos.fromDto(req.file());
-        FilePathPolicy.checkFile(file);
+        // 레거시 getLines는 열 수 없는 파일이면 NullPointerException(500)으로 끝나므로 일반 파일만 넘깁니다.
+        if (!Files.isRegularFile(FilePathPolicy.checkFile(file))) {
+            throw new InvalidFilePathException();
+        }
         return new StringArrayValue(exclusive(sid, h, x -> {
             // 레거시 getLines처럼 미리보기 파일을 먼저 바꿉니다.
             x.previewFile = file;
