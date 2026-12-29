@@ -68,38 +68,52 @@ public class Dialog_Preview extends JDialog {
     pack();
   }
 
-  void previewServerData()
+  interface LinesCall {
+      String[] get() throws FaultDataException;
+  }
+
+  // 서버에서 받은 줄을 목록에 보입니다. 실패하면 앞서 받은 줄을 넘겨 보지 못하게 Next/Previous를 끕니다.
+  // 창 없이 테스트하려고 정적 메서드로 뺐습니다.
+  static void showServerLines(LinesCall call, JList list, JButton previous, JButton next,
+          java.util.function.Consumer<String> error)
   {
+      boolean shown = false;
       try {
-        String lines[] = agent.bxnodefile.getLines(file,50);
-        jList_preview.setListData(lines);
+        list.setListData(call.get());
+        shown = true;
       } catch (FaultDataException fde) {
-        CXMDialog.errorDialog(panel2, fde.message);
+        error.accept(fde.message);
       } catch (XmApiException e) {
         // 서버가 파일을 거절한 경우(없는 파일 등)만 알리고, 다른 실패는 그대로 던집니다.
         if (!ErrorCodes.INVALID_FILE_PATH.equals(e.code())) throw e;
-        CXMDialog.errorDialog(panel2, "The file cannot be previewed. Check that it exists on the server.");
+        error.accept("The file cannot be previewed. Check that it exists on the server.");
+      } finally {
+        if (!shown) {
+          previous.setEnabled(false);
+          next.setEnabled(false);
+        }
       }
+  }
+
+  private void showServerLines(LinesCall call)
+  {
+      showServerLines(call, jList_preview, jButton_previous, jButton_next,
+              msg -> CXMDialog.errorDialog(panel2, msg));
+  }
+
+  void previewServerData()
+  {
+      showServerLines(() -> agent.bxnodefile.getLines(file,50));
   }
 
   void previewNextServerData()
   {
-      try {
-        String lines[] = agent.bxnodefile.getDefaultNextLines();
-        jList_preview.setListData(lines);
-      } catch (FaultDataException fde) {
-        CXMDialog.errorDialog(panel2, fde.message);
-      }
+      showServerLines(() -> agent.bxnodefile.getDefaultNextLines());
   }
 
   void previewPreviousServerData()
   {
-      try {
-        String lines[] = agent.bxnodefile.getDefaultPreviousLines();
-        jList_preview.setListData(lines);
-      } catch (FaultDataException fde) {
-        CXMDialog.errorDialog(panel2, fde.message);
-      }
+      showServerLines(() -> agent.bxnodefile.getDefaultPreviousLines());
   }
 
   void previewClientData()
