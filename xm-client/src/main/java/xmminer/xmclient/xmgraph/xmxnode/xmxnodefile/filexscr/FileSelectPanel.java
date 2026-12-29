@@ -433,15 +433,27 @@ public class FileSelectPanel extends JPanel {
           int index = jTable_cdir.getSelectedRow();
           JLabel label = (JLabel) jTable_cdir.getValueAt(index,0);
           boolean b = loader.upload(selectedClientFile, label.getText());
-          if (b) {
-              showUploadedFile(agent.bxnodefile.getDirectoryInfo(), this.agent.prjname, label.getText());
+          // 실패하면 알리고 탭과 선택을 그대로 둡니다.
+          if (!b) {
+              showUploadFailed();
+              return;
           }
-          CXMDialog.msgDialog(this.jPanel1, "파일 업로드가 끝났습니다. 서버에서 파일을 선택해 주십시오.");
+          showUploadedFile(agent.bxnodefile.getDirectoryInfo(), this.agent.prjname, label.getText());
+          showUploadDone();
           this.jTabbedPane1.setSelectedIndex(0);
       } else {
           CXMDialog.errorDialog(this.jPanel1, "파일 업로드는 클라이언트에 있는 파일에 대해서만 가능합니다.");
       }
   }// end of jButton_upload_actionPerformed
+
+  // 업로드 결과 창입니다. 창 없이 테스트할 때 바꿔 끼웁니다.
+  void showUploadDone() {
+      CXMDialog.msgDialog(this.jPanel1, "파일 업로드가 끝났습니다. 서버에서 파일을 선택해 주십시오.");
+  }
+
+  void showUploadFailed() {
+      CXMDialog.errorDialog(this.jPanel1, "파일 업로드에 실패했습니다.");
+  }
 
   // 업로드 뒤 서버 트리를 새 목록으로 바꾸고 올린 파일을 고릅니다.
   // 트리를 새로 만들면 선택·마우스·확장 리스너가 빠지므로 모델만 바꿉니다.
