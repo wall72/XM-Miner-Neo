@@ -163,14 +163,9 @@ public class XMLib
     if (point.x >= normalLine.xPoints[0] && point.x <= normalLine.xPoints[1]
 	&& point.y >= normalLine.yPoints[0] && point.y <= normalLine.yPoints[1])
     {
-	double a, b, dx, dy;
-
-	a = (double)(line.yPoints[0] - line.yPoints[1]) / (double)(line.xPoints[0] - line.xPoints[1]);
-	b = (double)line.yPoints[0] - (double)((line.yPoints[0] - line.yPoints[1]) * line.xPoints[0])
-				      / (double)(line.xPoints[0] - line.xPoints[1]);
-	dx = ((double)point.y - a * (double)point.x - b) * a / (a * a + 1.0);
-	dy = (a * (double)point.x - (double)point.y + b) / (a * a + 1.0);
-	return(Math.sqrt(dx * dx + dy * dy));
+	return(java.awt.geom.Line2D.ptLineDist(line.xPoints[0], line.yPoints[0],
+					       line.xPoints[1], line.yPoints[1],
+					       point.x, point.y));
     }
     else
     {

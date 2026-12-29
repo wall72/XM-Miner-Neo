@@ -1,6 +1,7 @@
 package xmminer.xmclient.xmgraph;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -117,5 +118,86 @@ class XMArcPaintTest {
     @Test
     void verticalArcOutsideClipIsSkipped() {
         assertArcSkipped(node("a", 40, 10), node("b", 40, 110), new Rectangle(100, 0, 50, SIZE));
+    }
+
+    private static BufferedImage paintArc(XMGraph graph, int scale, Rectangle clip) {
+        BufferedImage image = blankImage();
+        Graphics2D g = image.createGraphics();
+        g.setClip(clip);
+        graph.GetArcAt(0).Paint(null, g, scale, g.getClipBounds());
+        g.dispose();
+        return image;
+    }
+
+    // 부분 repaint 결과는 clip 영역 안에서 전체 렌더링과 같아야 합니다.
+    private static void assertClipMatchesFull(XMGraph graph, int scale, Rectangle clip) {
+        BufferedImage full = paintArc(graph, scale, new Rectangle(0, 0, SIZE, SIZE));
+        BufferedImage partial = paintArc(graph, scale, clip);
+
+        int black = 0;
+        for (int y = clip.y; y < clip.y + clip.height; y++) {
+            for (int x = clip.x; x < clip.x + clip.width; x++) {
+                assertEquals(full.getRGB(x, y), partial.getRGB(x, y), "(" + x + "," + y + ")");
+                if (full.getRGB(x, y) == BLACK) {
+                    black++;
+                }
+            }
+        }
+        assertTrue(black > 0, "clip 영역에 그릴 것이 있어야 합니다");
+    }
+
+    @Test
+    void clipTouchingOnlyArrowHeadOfHorizontalArcIsRepainted() {
+        assertClipMatchesFull(connected(node("a", 10, 40), node("b", 110, 40)), SCALE,
+                new Rectangle(95, 52, 20, 10));
+    }
+
+    @Test
+    void clipWithoutArrowTipOfHorizontalArcIsRepainted() {
+        assertClipMatchesFull(connected(node("a", 10, 40), node("b", 110, 40)), SCALE,
+                new Rectangle(95, 40, 14, 20));
+    }
+
+    @Test
+    void clipTouchingOnlyArrowHeadOfVerticalArcIsRepainted() {
+        assertClipMatchesFull(connected(node("a", 40, 10), node("b", 40, 110)), SCALE,
+                new Rectangle(52, 95, 10, 20));
+    }
+
+    @Test
+    void clipTouchingOnlySelectionRectIsRepainted() {
+        // 배율 200에서 선은 y=24이고 시작점의 선택 표시는 y=18..29입니다.
+        XMNode from = node("a", 1, 1);
+        XMNode to = node("b", 30, 1);
+        from.m_dim = new Dimension(10, 10);
+        to.m_dim = new Dimension(10, 10);
+        XMGraph graph = connected(from, to);
+        graph.m_scale = 200;
+        ((XMArc) graph.GetArcAt(0)).m_bSelected = true;
+
+        assertClipMatchesFull(graph, 200, new Rectangle(39, 18, 12, 4));
+    }
+
+    // 길이 0인 선은 시작점 한 픽셀 외에는 아무것도 그리지 않아야 합니다.
+    private static void assertNoArrowHead(XMNode from, XMNode to, Point point) {
+        BufferedImage image = paintArc(connected(from, to), SCALE, new Rectangle(0, 0, SIZE, SIZE));
+
+        for (int y = 0; y < SIZE; y++) {
+            for (int x = 0; x < SIZE; x++) {
+                if (x != point.x || y != point.y) {
+                    assertEquals(WHITE, image.getRGB(x, y), "(" + x + "," + y + ")");
+                }
+            }
+        }
+    }
+
+    @Test
+    void verticallyTouchingNodesHaveNoArrowHead() {
+        assertNoArrowHead(node("a", 40, 40), node("b", 40, 60), new Point(50, 60));
+    }
+
+    @Test
+    void horizontallyTouchingNodesHaveNoArrowHead() {
+        assertNoArrowHead(node("a", 40, 40), node("b", 60, 40), new Point(60, 50));
     }
 }
