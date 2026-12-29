@@ -6,6 +6,8 @@ import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.event.*;
 
+import xmminer.xmapi.ErrorCodes;
+import xmminer.xmclient.rest.XmApiException;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
@@ -73,6 +75,10 @@ public class Dialog_Preview extends JDialog {
         jList_preview.setListData(lines);
       } catch (FaultDataException fde) {
         CXMDialog.errorDialog(panel2, fde.message);
+      } catch (XmApiException e) {
+        // 서버가 파일을 거절한 경우(없는 파일 등)만 알리고, 다른 실패는 그대로 던집니다.
+        if (!ErrorCodes.INVALID_FILE_PATH.equals(e.code())) throw e;
+        CXMDialog.errorDialog(panel2, "The file cannot be previewed. Check that it exists on the server.");
       }
   }
 

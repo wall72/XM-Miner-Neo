@@ -119,8 +119,10 @@ public class XMArc extends XMGraphElement implements Serializable
   public int Paint(Frame frame, Graphics g, int scale, Rectangle clipBounds)
   {
     Rectangle boundary = GetBoundary(scale);
-    // 수평·수직 선의 경계는 높이 또는 너비가 0이라 intersects가 항상 false이므로 넓혀서 판정합니다.
-    boundary.grow(1, 1);
+    // 화살촉과 선택 표시 사각형은 선의 경계 밖으로 나가므로 넓혀서 판정합니다. 수평·수직 선의 높이·너비 0도 함께 해결됩니다.
+    // 여유는 화살촉 최대 길이(XMLib의 LASIZE_LENGTH=10, 배율 scale+100)에 1을 더한 값이며, 선택 표시 사각형의 절반 크기보다 항상 큽니다.
+    int margin = 10 * (scale + 100) / 100 + 1;
+    boundary.grow(margin, margin);
     if (clipBounds.intersects(boundary))
     {
       g.setColor(new Color(0, 0, 0));
@@ -147,9 +149,10 @@ public class XMArc extends XMGraphElement implements Serializable
 
       // Arrow
       XMPoints arrowPolygon;
+      // 길이 0인 선은 방향이 없으므로 화살촉을 그리지 않습니다.
       if (f >= 2
-	  && (arrowPolygon = XMLib.GetArrowPolygon(fromPoint, toPoint, scale+100, false)) != null
-	  && clipBounds.contains(toPoint))
+	  && !fromPoint.equals(toPoint)
+	  && (arrowPolygon = XMLib.GetArrowPolygon(fromPoint, toPoint, scale+100, false)) != null)
       {
 	  // Draw polygon ( = arrow)
 	  g.fillPolygon(arrowPolygon.xPoints, arrowPolygon.yPoints, arrowPolygon.xPoints.length);

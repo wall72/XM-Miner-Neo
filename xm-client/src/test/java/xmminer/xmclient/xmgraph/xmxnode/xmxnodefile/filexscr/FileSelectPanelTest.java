@@ -155,6 +155,32 @@ class FileSelectPanelTest {
         assertEquals(0, p.jTable_sdir.getSelectedRow());
     }
 
+    // 업로드 뒤에도 서버 트리에서 다른 폴더를 고르면 목록과 선택 파일 경로가 그 폴더를 따라갑니다.
+    @Test
+    void theServerTreeStillWorksAfterAnUpload(@TempDir Path tmp) throws Exception {
+        System.setProperty("user.home", tmp.toString());
+        Path home = tmp.resolve("h");
+        FileSelectPanel p = panel(home);
+        Files.writeString(home.resolve("xmminer/user/test/up.csv"), "a\n1\n");
+        XMBXNodeFile server = new XMBXNodeFile();
+        server.setProjectInfo(new FilePath(new String[] { home + "/xmminer/user/" }, "test"));
+
+        p.showUploadedFile(server.getDirectoryInfo(), "test", "up.csv");
+
+        assertNotNull(p.selectedServerFile);
+        assertArrayEquals(new String[] { "DIR1", "test" }, p.selectedServerFile.path);
+        assertEquals("up.csv", p.selectedServerFile.filename);
+
+        p.jTree_sdir.setSelectionPath(path(p.jTree_sdir, "DIR0"));
+
+        assertEquals(1, p.jTable_sdir.getRowCount());
+        assertEquals("sample.csv", ((JLabel) p.jTable_sdir.getValueAt(0, 0)).getText());
+        p.jTable_sdir.setRowSelectionInterval(0, 0);
+        p.jTable_sdir_mouseClicked(null);
+        assertArrayEquals(new String[] { "DIR0" }, p.selectedServerFile.path);
+        assertEquals("sample.csv", p.selectedServerFile.filename);
+    }
+
     @Test
     void myComputerPaneListsTheUserHome(@TempDir Path tmp) throws Exception {
         Path userHome = Files.createDirectory(tmp.resolve("u"));
