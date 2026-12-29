@@ -119,6 +119,8 @@ public class XMArc extends XMGraphElement implements Serializable
   public int Paint(Frame frame, Graphics g, int scale, Rectangle clipBounds)
   {
     Rectangle boundary = GetBoundary(scale);
+    // 수평·수직 선의 경계는 높이 또는 너비가 0이라 intersects가 항상 false이므로 넓혀서 판정합니다.
+    boundary.grow(1, 1);
     if (clipBounds.intersects(boundary))
     {
       g.setColor(new Color(0, 0, 0));
