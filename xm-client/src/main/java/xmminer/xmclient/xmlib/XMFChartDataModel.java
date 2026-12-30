@@ -79,7 +79,7 @@ public class XMFChartDataModel implements XMChartable
 
   public String getSeriesName(int row)                  // row - > 0 : Y-Series
   {
-    return("Frequency");
+    return(xmminer.xmclient.XMText.get("lib.frequency"));
   }
 
   public String getSeriesLabel(int row)

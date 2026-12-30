@@ -173,7 +173,7 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
   // 연결 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구와 반환값을 확인합니다(SPEC-20261223-client-ui-english-dialogs REQ-3).
   // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
   public static java.util.function.BiConsumer<JFrame, String> connectionNotice =
-      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Initialization Error", JOptionPane.WARNING_MESSAGE);
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, XMText.get("notice.initError"),JOptionPane.WARNING_MESSAGE);
 
   // Edit
   public int Edit(JFrame frame, XMGraph graph)
@@ -181,25 +181,25 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
     // 연결되지 않은 노드는 스키마를 읽기 전에 안내하고 끝냅니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
     if (GetInElement(0, graph) == null)
     {
-      connectionNotice.accept(frame, "No input node is connected.");
+      connectionNotice.accept(frame, XMText.get("notice.noInput"));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     if (GetOutElement(0, graph) == null)
     {
-      connectionNotice.accept(frame, "No output node is connected.");
+      connectionNotice.accept(frame, XMText.get("notice.noOutput"));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
     {
-      JOptionPane.showMessageDialog(frame, "Cannot get the schema of " + errNode.GetName() + ".");
+      JOptionPane.showMessageDialog(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     previous_index = GetInElement(0, graph).GetUniqueId();
     next_index = GetOutElement(0, graph).GetUniqueId();
   	project_name = graph.GetProjectName();
   	SetCORBA();
-  	XMDialogDNodeDataQuery dds = new XMDialogDNodeDataQuery(frame,"Data Query V1.0",true,m_sDNodeDataQuery,this);
+	XMDialogDNodeDataQuery dds =new XMDialogDNodeDataQuery(frame,XMText.get("dnode.title.dataQuery"),true,m_sDNodeDataQuery,this);
   	Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
        Dimension frameSize = dds.getSize();
        if (frameSize.height > screenSize.height)
@@ -231,11 +231,11 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
   {
     if (trans_status==0)
     {
-      return(new DNodeDialogPrgBar(frame, "Deleting Data...", true, this));
+      return(new DNodeDialogPrgBar(frame, XMText.get("dnode.progress.deleting"), true, this));
     }
     else
     {
-      return(new DNodeDialogPrgBar(frame, "Saving Data...", true, this));
+      return(new DNodeDialogPrgBar(frame, XMText.get("dnode.progress.saving"), true, this));
     }
   }
 

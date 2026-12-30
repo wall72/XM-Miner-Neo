@@ -18,11 +18,11 @@ import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmlib.*;
 import xmminer.xmclient.xmgraph.*;
-import java.util.ResourceBundle;
 
 public class XMDialogVNode extends JDialog
 {
-  static ResourceBundle res;
+  // @cc:careful 문구 필드 res를 없애기 전에 계산되던 값입니다. 바꾸지 마세요.
+  private static final long serialVersionUID = -630914627128021289L;
   JFrame m_frame;
   XMGraph m_graph;
   XMVNode m_node;
@@ -171,11 +171,6 @@ public class XMDialogVNode extends JDialog
 	super(frame, title, modal);
 System.out.println("#1");
 
-    try
-    {
-    if(((XMMinerFrame)frame).GetLanguage()==0) res = ResourceBundle.getBundle("xmminer.xmclient.xmgraph.XMDialogVNode_Res_En");
-    else res = ResourceBundle.getBundle("xmminer.xmclient.xmgraph.XMDialogVNode_Res_Ko");
-	}catch(Exception e){ e.printStackTrace(); }
 System.out.println("#2");
 
     m_frame = frame;
@@ -204,6 +199,10 @@ System.out.println("#3");
     SetColumnWidth(panelVNodeChartsCenterRightTable, 0, 150);
     SetColumnWidth(panelVNodeChartsCenterRightTable, 2, 40);
     SetColumnComboEditor(panelVNodeChartsCenterRightTable, 3, m_chartSelection);
+    panelVNodeChartsCenterRightTable.getColumnModel().getColumn(3).setCellRenderer(VNodeLabels.tableRenderer());
+    comboBoxVNodeChartsCenterLeft3Chart1Type.setRenderer(VNodeLabels.listRenderer());
+    comboBoxVNodeChartsCenterLeft3Chart2Type.setRenderer(VNodeLabels.listRenderer());
+    comboBoxVNodeFChartCenterLeft3Chart1Type.setRenderer(VNodeLabels.listRenderer());
 
     SetColumnWidth(panelVNodeFChartCenterRightTable, 0, 150);
     SetColumnWidth(panelVNodeFChartCenterRightTable, 2, 40);
@@ -230,6 +229,7 @@ System.out.println("#4");
   {
     TableColumn column = table.getColumnModel().getColumn(col);
     JComboBox comboBox = new JComboBox(chartTypes);
+    comboBox.setRenderer(VNodeLabels.listRenderer());
     column.setCellEditor(new DefaultCellEditor(comboBox));
   }
 
@@ -241,7 +241,7 @@ System.out.println("#4");
     panelVNodeTable.setLayout(borderLayoutVNodeTable);
     buttonVNodeTableExit.setBorder(BorderFactory.createRaisedBevelBorder());
 	buttonVNodeTableExit.setPreferredSize(new Dimension(80, 30));
-	buttonVNodeTableExit.setText(res.getString("Exit"));
+	buttonVNodeTableExit.setText(XMText.get("vnode.exit"));
     buttonVNodeTableExit.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -252,7 +252,7 @@ System.out.println("#4");
     });
     buttonVNodeTableShow.setBorder(BorderFactory.createRaisedBevelBorder());
 	buttonVNodeTableShow.setPreferredSize(new Dimension(80, 30));
-	buttonVNodeTableShow.setText(res.getString("Show"));
+	buttonVNodeTableShow.setText(XMText.get("vnode.show"));
     buttonVNodeTableShow.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -262,20 +262,20 @@ System.out.println("#4");
       }
     });
     panelVNodeTableCenter.setLayout(gridBagLayoutVNodeTableCenter);
-    labelVNodeTableWidth.setText(res.getString("Window_Width"));
-    textFieldVNodeTableWidth.setText(res.getString("800"));
+    labelVNodeTableWidth.setText(XMText.get("vnode.windowWidth"));
+    textFieldVNodeTableWidth.setText("800");
     textFieldVNodeTableWidth.setHorizontalAlignment(SwingConstants.RIGHT);
-    labelVNodeTableHeight.setText(res.getString("Window_Height"));
+    labelVNodeTableHeight.setText(XMText.get("vnode.windowHeight"));
     textFieldVNodeTableHeight.setText("640");
     textFieldVNodeTableHeight.setHorizontalAlignment(SwingConstants.RIGHT);
-    labelVNodeTablePageSize.setText(res.getString("Page_Size"));
+    labelVNodeTablePageSize.setText(XMText.get("vnode.pageSize"));
     textFieldVNodeTablePageSize.setText("100");
     textFieldVNodeTablePageSize.setHorizontalAlignment(SwingConstants.RIGHT);
 
     panelVNodeStatistics.setLayout(borderLayoutVNodeStatistics);
     buttonVNodeStatisticsShow.setBorder(BorderFactory.createRaisedBevelBorder());
     buttonVNodeStatisticsShow.setPreferredSize(new Dimension(80, 30));
-    buttonVNodeStatisticsShow.setText(res.getString("Show"));
+    buttonVNodeStatisticsShow.setText(XMText.get("vnode.show"));
     buttonVNodeStatisticsShow.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -286,7 +286,7 @@ System.out.println("#4");
     });
     buttonVNodeStatisticsExit.setBorder(BorderFactory.createRaisedBevelBorder());
     buttonVNodeStatisticsExit.setPreferredSize(new Dimension(80, 30));
-    buttonVNodeStatisticsExit.setText(res.getString("Exit"));
+    buttonVNodeStatisticsExit.setText(XMText.get("vnode.exit"));
     buttonVNodeStatisticsExit.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -296,17 +296,17 @@ System.out.println("#4");
       }
     });
     panelVNodeStatisticsCenter.setLayout(gridBagLayoutVNodeStatisticsCenter);
-    labelVNodeStatisticsWidth.setText(res.getString("Window_Width"));
+    labelVNodeStatisticsWidth.setText(XMText.get("vnode.windowWidth"));
     textFieldVNodeStatisticsWidth.setText("700");
     textFieldVNodeStatisticsWidth.setHorizontalAlignment(SwingConstants.RIGHT);
-    labelVNodeStatisticsHeight.setText(res.getString("Window_Height"));
+    labelVNodeStatisticsHeight.setText(XMText.get("vnode.windowHeight"));
     textFieldVNodeStatisticsHeight.setText("500");
     textFieldVNodeStatisticsHeight.setHorizontalAlignment(SwingConstants.RIGHT);
 
     panelVNodeCharts.setLayout(borderLayoutVNodeCharts);
     buttonVNodeChartsShow.setBorder(BorderFactory.createRaisedBevelBorder());
     buttonVNodeChartsShow.setPreferredSize(new Dimension(80, 30));
-    buttonVNodeChartsShow.setText(res.getString("Show"));
+    buttonVNodeChartsShow.setText(XMText.get("vnode.show"));
     buttonVNodeChartsShow.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -317,7 +317,7 @@ System.out.println("#4");
     });
     buttonVNodeChartsExit.setBorder(BorderFactory.createRaisedBevelBorder());
     buttonVNodeChartsExit.setPreferredSize(new Dimension(80, 30));
-    buttonVNodeChartsExit.setText(res.getString("Exit"));
+    buttonVNodeChartsExit.setText(XMText.get("vnode.exit"));
     buttonVNodeChartsExit.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -328,47 +328,47 @@ System.out.println("#4");
     });
     panelVNodeChartsCenterLeft.setLayout(gridBagLayoutVNodeChartsCenterLeft);
     panelVNodeChartsCenterLeft1.setLayout(gridBagLayoutVNodeChartsCenterLeft1);
-    labelVNodeChartsCenterLeft1Width.setText(res.getString("Window_Width"));
+    labelVNodeChartsCenterLeft1Width.setText(XMText.get("vnode.windowWidth"));
     textFieldVNodeChartsCenterLeft1Width.setText(String.valueOf(XMDialogChart.DEFAULT_WINDOW_WIDTH));
     textFieldVNodeChartsCenterLeft1Width.setColumns(17);
     textFieldVNodeChartsCenterLeft1Width.setHorizontalAlignment(SwingConstants.RIGHT);
-    labelVNodeChartsCenterLeft1Height.setText(res.getString("Window_Height"));
+    labelVNodeChartsCenterLeft1Height.setText(XMText.get("vnode.windowHeight"));
     textFieldVNodeChartsCenterLeft1Height.setText(String.valueOf(XMDialogChart.DEFAULT_WINDOW_HEIGHT));
     textFieldVNodeChartsCenterLeft1Height.setColumns(17);
     textFieldVNodeChartsCenterLeft1Height.setHorizontalAlignment(SwingConstants.RIGHT);
-    labelVNodeChartsCenterLeft1HeaderText.setText(res.getString("Header_Text"));
+    labelVNodeChartsCenterLeft1HeaderText.setText(XMText.get("vnode.headerText"));
     textFieldVNodeChartsCenterLeft1HeaderText.setText(m_projectName + ": " + m_metaFilename);
     textFieldVNodeChartsCenterLeft1HeaderText.setColumns(17);
-    labelVNodeChartsCenterLeft1FooterText.setText(res.getString("Footer_Text"));
+    labelVNodeChartsCenterLeft1FooterText.setText(XMText.get("vnode.footerText"));
     textFieldVNodeChartsCenterLeft1FooterText.setText("");
     textFieldVNodeChartsCenterLeft1FooterText.setColumns(17);
-    labelVNodeChartsCenterLeft1XAxisText.setText(res.getString("XAxis_Text"));
+    labelVNodeChartsCenterLeft1XAxisText.setText(XMText.get("vnode.xAxisText"));
     textFieldVNodeChartsCenterLeft1XAxisText.setText("X");
     textFieldVNodeChartsCenterLeft1XAxisText.setColumns(17);
-    labelVNodeChartsCenterLeft1YAxisText.setText(res.getString("YAxis_Text"));
+    labelVNodeChartsCenterLeft1YAxisText.setText(XMText.get("vnode.yAxisText"));
     textFieldVNodeChartsCenterLeft1YAxisText.setText("Y");
     textFieldVNodeChartsCenterLeft1YAxisText.setColumns(17);
-    checkBoxChartsCenterLeft2VerticalGrid.setText(res.getString("Vertical_Grid"));
-    checkBoxChartsCenterLeft2HorizontalGrid.setText(res.getString("Horizontal_Grid"));
+    checkBoxChartsCenterLeft2VerticalGrid.setText(XMText.get("vnode.verticalGrid"));
+    checkBoxChartsCenterLeft2HorizontalGrid.setText(XMText.get("vnode.horizontalGrid"));
     panelVNodeChartsCenterLeft3.setLayout(gridBagLayoutVNodeChartsCenterLeft3);
     labelVNodeChartsCenterLeft3Chart1.setFont(new java.awt.Font("Dialog", 1, 12));
-    labelVNodeChartsCenterLeft3Chart1.setText(res.getString("Chart_1"));
+    labelVNodeChartsCenterLeft3Chart1.setText(XMText.get("vnode.chart1"));
     labelVNodeChartsCenterLeft3Chart2.setFont(new java.awt.Font("Dialog", 1, 12));
-    labelVNodeChartsCenterLeft3Chart2.setText(res.getString("Chart_2"));
-    textFieldVNodeChartsCenterLeft3Chart1Name.setText("Chart1");
+    labelVNodeChartsCenterLeft3Chart2.setText(XMText.get("vnode.chart2"));
+    textFieldVNodeChartsCenterLeft3Chart1Name.setText(XMText.get("vnode.chart1Name"));
     textFieldVNodeChartsCenterLeft3Chart1Name.setColumns(11);
-    textFieldVNodeChartsCenterLeft3Chart2Name.setText("Chart2");
+    textFieldVNodeChartsCenterLeft3Chart2Name.setText(XMText.get("vnode.chart2Name"));
     textFieldVNodeChartsCenterLeft3Chart2Name.setColumns(11);
-    comboBoxVNodeChartsCenterLeft3Chart1Type.setToolTipText(res.getString("Chart_1_Type"));
-    comboBoxVNodeChartsCenterLeft3Chart2Type.setToolTipText(res.getString("Chart_2_Type"));
+    comboBoxVNodeChartsCenterLeft3Chart1Type.setToolTipText(XMText.get("vnode.chart1Type"));
+    comboBoxVNodeChartsCenterLeft3Chart2Type.setToolTipText(XMText.get("vnode.chart2Type"));
     panelVNodeChartsCenterRight.setLayout(gridBagLayoutVNodeChartsCenterRight);
-    labelVNodeChartsCenterRightTable.setText(res.getString("Select_Series"));
+    labelVNodeChartsCenterRightTable.setText(XMText.get("vnode.selectSeries"));
     scrollPaneVNodeChartsCenterRightTable.setPreferredSize(new Dimension(300, 300));
 
     panelVNodeFChart.setLayout(borderLayoutVNodeFChart);
     buttonVNodeFChartShow.setBorder(BorderFactory.createRaisedBevelBorder());
     buttonVNodeFChartShow.setPreferredSize(new Dimension(80, 30));
-    buttonVNodeFChartShow.setText(res.getString("Show"));
+    buttonVNodeFChartShow.setText(XMText.get("vnode.show"));
     buttonVNodeFChartShow.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -379,7 +379,7 @@ System.out.println("#4");
     });
     buttonVNodeFChartExit.setBorder(BorderFactory.createRaisedBevelBorder());
     buttonVNodeFChartExit.setPreferredSize(new Dimension(80, 30));
-    buttonVNodeFChartExit.setText(res.getString("Exit"));
+    buttonVNodeFChartExit.setText(XMText.get("vnode.exit"));
     buttonVNodeFChartExit.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -390,36 +390,36 @@ System.out.println("#4");
     });
     panelVNodeFChartCenterLeft.setLayout(gridBagLayoutVNodeFChartCenterLeft);
     panelVNodeFChartCenterLeft1.setLayout(gridBagLayoutVNodeFChartCenterLeft1);
-    labelVNodeFChartCenterLeft1Width.setText(res.getString("Window_Width"));
+    labelVNodeFChartCenterLeft1Width.setText(XMText.get("vnode.windowWidth"));
     textFieldVNodeFChartCenterLeft1Width.setText(String.valueOf(XMDialogChart.DEFAULT_WINDOW_WIDTH));
     textFieldVNodeFChartCenterLeft1Width.setColumns(17);
     textFieldVNodeFChartCenterLeft1Width.setHorizontalAlignment(SwingConstants.RIGHT);
-    labelVNodeFChartCenterLeft1Height.setText(res.getString("Window_Height"));
+    labelVNodeFChartCenterLeft1Height.setText(XMText.get("vnode.windowHeight"));
     textFieldVNodeFChartCenterLeft1Height.setText(String.valueOf(XMDialogChart.DEFAULT_WINDOW_HEIGHT));
     textFieldVNodeFChartCenterLeft1Height.setColumns(17);
     textFieldVNodeFChartCenterLeft1Height.setHorizontalAlignment(SwingConstants.RIGHT);
-    labelVNodeFChartCenterLeft1HeaderText.setText(res.getString("Header_Text"));
+    labelVNodeFChartCenterLeft1HeaderText.setText(XMText.get("vnode.headerText"));
     textFieldVNodeFChartCenterLeft1HeaderText.setText(m_projectName + ": " + m_metaFilename);
     textFieldVNodeFChartCenterLeft1HeaderText.setColumns(17);
-    labelVNodeFChartCenterLeft1FooterText.setText(res.getString("Footer_Text"));
+    labelVNodeFChartCenterLeft1FooterText.setText(XMText.get("vnode.footerText"));
     textFieldVNodeFChartCenterLeft1FooterText.setText("");
     textFieldVNodeFChartCenterLeft1FooterText.setColumns(17);
-    labelVNodeFChartCenterLeft1XAxisText.setText(res.getString("XAxis_Text"));
+    labelVNodeFChartCenterLeft1XAxisText.setText(XMText.get("vnode.xAxisText"));
     textFieldVNodeFChartCenterLeft1XAxisText.setText("X");
     textFieldVNodeFChartCenterLeft1XAxisText.setColumns(17);
-    labelVNodeFChartCenterLeft1YAxisText.setText(res.getString("YAxis_Text"));
+    labelVNodeFChartCenterLeft1YAxisText.setText(XMText.get("vnode.yAxisText"));
     textFieldVNodeFChartCenterLeft1YAxisText.setText("Y");
     textFieldVNodeFChartCenterLeft1YAxisText.setColumns(17);
-    checkBoxFChartCenterLeft2VerticalGrid.setText(res.getString("Vertical_Grid"));
-    checkBoxFChartCenterLeft2HorizontalGrid.setText(res.getString("Horizontal_Grid"));
+    checkBoxFChartCenterLeft2VerticalGrid.setText(XMText.get("vnode.verticalGrid"));
+    checkBoxFChartCenterLeft2HorizontalGrid.setText(XMText.get("vnode.horizontalGrid"));
     panelVNodeFChartCenterLeft3.setLayout(gridBagLayoutVNodeFChartCenterLeft3);
     labelVNodeFChartCenterLeft3Chart.setFont(new java.awt.Font("Dialog", 1, 12));
-    labelVNodeFChartCenterLeft3Chart.setText(res.getString("Frequency_Chart"));
-    textFieldVNodeFChartCenterLeft3Chart1Name.setText("Frequency Chart");
+    labelVNodeFChartCenterLeft3Chart.setText(XMText.get("vnode.frequencyChart"));
+    textFieldVNodeFChartCenterLeft3Chart1Name.setText(XMText.get("vnode.frequencyChart"));
     textFieldVNodeFChartCenterLeft3Chart1Name.setColumns(11);
-    comboBoxVNodeFChartCenterLeft3Chart1Type.setToolTipText(res.getString("Frequency_Chart_Type"));
+    comboBoxVNodeFChartCenterLeft3Chart1Type.setToolTipText(XMText.get("vnode.frequencyChartType"));
     panelVNodeFChartCenterRight.setLayout(gridBagLayoutVNodeFChartCenterRight);
-    labelVNodeFChartCenterRightTable.setText(res.getString("Select_Series"));
+    labelVNodeFChartCenterRightTable.setText(XMText.get("vnode.selectSeries"));
     scrollPaneVNodeFChartCenterRightTable.setPreferredSize(new Dimension(300, 300));
 
     this.setResizable(false);
@@ -439,7 +439,7 @@ System.out.println("#4");
 	getContentPane().add(panelMain);
     panelMain.add(tabbedPaneVNode, BorderLayout.CENTER);
 
-    tabbedPaneVNode.add(panelVNodeTable, res.getString("Table"));
+    tabbedPaneVNode.add(panelVNodeTable, XMText.get("vnode.table"));
     panelVNodeTable.add(panelVNodeTableCenter, BorderLayout.CENTER);
     panelVNodeTableCenter.add(labelVNodeTableWidth, new GridBagConstraints(1, 0, 1, 1, 0.0, 0.0
             ,GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(10, 10, 10, 10), 0, 0));
@@ -457,7 +457,7 @@ System.out.println("#4");
     panelVNodeTableSouth.add(buttonVNodeTableShow, null);
     panelVNodeTableSouth.add(buttonVNodeTableExit, null);
 
-    tabbedPaneVNode.add(panelVNodeStatistics, res.getString("Statistics"));
+    tabbedPaneVNode.add(panelVNodeStatistics, XMText.get("vnode.statistics"));
     panelVNodeStatistics.add(panelVNodeStatisticsCenter, BorderLayout.CENTER);
     panelVNodeStatisticsCenter.add(labelVNodeStatisticsWidth, new GridBagConstraints(1, 0, 1, 1, 0.0, 0.0
             ,GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(10, 10, 10, 10), 0, 0));
@@ -471,7 +471,7 @@ System.out.println("#4");
     panelVNodeStatisticsSouth.add(buttonVNodeStatisticsShow, null);
     panelVNodeStatisticsSouth.add(buttonVNodeStatisticsExit, null);
 
-    tabbedPaneVNode.add(panelVNodeCharts, res.getString("Charts"));
+    tabbedPaneVNode.add(panelVNodeCharts, XMText.get("vnode.charts"));
     panelVNodeCharts.add(panelVNodeChartsCenter, BorderLayout.CENTER);
     panelVNodeChartsCenter.add(panelVNodeChartsCenterLeft, null);
     panelVNodeChartsCenterLeft.add(panelVNodeChartsCenterLeft1, new GridBagConstraints(0, 0, 1, 1, 1.0, 1.0
@@ -528,7 +528,7 @@ System.out.println("#4");
     panelVNodeChartsSouth.add(buttonVNodeChartsShow, null);
     panelVNodeChartsSouth.add(buttonVNodeChartsExit, null);
 
-    tabbedPaneVNode.add(panelVNodeFChart, res.getString("Frequency_Chart"));
+    tabbedPaneVNode.add(panelVNodeFChart, XMText.get("vnode.frequencyChart"));
     panelVNodeFChart.add(panelVNodeFChartCenter, BorderLayout.CENTER);
     panelVNodeFChartCenter.add(panelVNodeFChartCenterLeft, null);
     panelVNodeFChartCenterLeft.add(panelVNodeFChartCenterLeft1, new GridBagConstraints(0, 0, 1, 1, 1.0, 1.0
@@ -600,7 +600,7 @@ System.out.println("#4");
     {
       XMCORBATable corbaTable = new XMCORBATable(m_projectPath, m_projectName, m_metaFilename, m_node.GetUniqueId());
       corbaTable.Initialize(null, page);
-      XMDialogTable dialog = new XMDialogTable(m_frame, res.getString("Data"), new XMTableModel(corbaTable), true, m_projectPath, m_projectName, m_node.GetUniqueId());
+      XMDialogTable dialog = new XMDialogTable(m_frame, XMText.get("node.data"), new XMTableModel(corbaTable), true, m_projectPath, m_projectName, m_node.GetUniqueId());
       if (width > 0 && height > 0)
       {
         dialog.setSize(width, height);
@@ -617,7 +617,7 @@ System.out.println("#4");
     }
     catch (Exception exception)
     {
-      JOptionPane.showMessageDialog(m_frame, res.getString("Data_was_not_prepared"));
+      JOptionPane.showMessageDialog(m_frame, XMText.get("notice.dataNotPrepared"));
     }
   }
 
@@ -656,7 +656,7 @@ System.out.println("#4");
   public JDialog CreateDialog(JFrame frame)
   {
     System.out.println("XMDialogVNode.CreateDialog");
-    return(new XMDialogDialogVNode(frame, this, res.getString("Statistics"), true));
+    return(new XMDialogDialogVNode(frame, this, XMText.get("vnode.statistics"), true));
   }
 
   public class ThreadProgress implements Runnable
@@ -728,7 +728,7 @@ System.out.println("#4");
     }
     catch (Exception exception)
     {
-      JOptionPane.showMessageDialog(m_frame, res.getString("Data_was_not_prepared"));
+      JOptionPane.showMessageDialog(m_frame, XMText.get("notice.dataNotPrepared"));
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
 
@@ -767,7 +767,7 @@ System.out.println("#4");
 
     if (m_retRun != XMGraphElement.XMGESTAT_RUN_SUCCESS)
     {
-      JOptionPane.showMessageDialog(m_frame, res.getString("There_are_no_data_to"));
+      JOptionPane.showMessageDialog(m_frame, XMText.get("vnode.noSummary"));
     }
 
     return(m_retRun);
@@ -795,7 +795,7 @@ System.out.println("#4");
     {
       width = height = 0;
     }
-    JDialog dialog = new XMDialogVNodeStatistics(m_frame, res.getString("Statistics"), m_data, true, m_projectPath, m_projectName, m_node.GetUniqueId());
+    JDialog dialog = new XMDialogVNodeStatistics(m_frame, XMText.get("vnode.statistics"), m_data, true, m_projectPath, m_projectName, m_node.GetUniqueId());
     if (width > 0 && height > 0)
     {
       dialog.setSize(width, height);
@@ -859,7 +859,7 @@ System.out.println("#4");
     }
     catch (Exception exception)
     {
-      JOptionPane.showMessageDialog(m_frame, res.getString("Data_was_not_prepared"));
+      JOptionPane.showMessageDialog(m_frame, XMText.get("notice.dataNotPrepared"));
       return;
     }
 
@@ -876,7 +876,7 @@ System.out.println("#4");
     if (nSeries <= 0)
     {
       corbaTable.Finalize();
-      JOptionPane.showMessageDialog(m_frame, res.getString("There_are_no_data_to1"));
+      JOptionPane.showMessageDialog(m_frame, XMText.get("vnode.noChartData"));
       return;
     }
 
@@ -920,7 +920,7 @@ System.out.println("#4");
     chartModel.SetAxisAnnotations("Value", "Value", "Value", "Value");
     chartModel.SetBAxisGrid(bVerticalGrid, bHorizontalGrid, false, false);
 
-    XMDialogChart dialog = new XMDialogChart(m_frame, res.getString("Chart"), chartModel, true);
+    XMDialogChart dialog = new XMDialogChart(m_frame, XMText.get("vnode.chart"), chartModel, true);
     dialog.setBounds(XMDialogChart.WindowBounds(textFieldVNodeChartsCenterLeft1Width.getText(),
         textFieldVNodeChartsCenterLeft1Height.getText(), XMDialogChart.WorkArea(m_frame.getGraphicsConfiguration())));
     dialog.show();
@@ -949,7 +949,7 @@ System.out.println("#4");
 
     if (ret != XMGraphElement.XMGESTAT_RUN_SUCCESS)
     {
-      JOptionPane.showMessageDialog(m_frame, res.getString("There_are_no_data_to1"));
+      JOptionPane.showMessageDialog(m_frame, XMText.get("vnode.noChartData"));
     }
 
     return(fChartRunModel.m_bStopped ? XMGraphElement.XMGESTAT_RUN_NORUN : ret);
@@ -992,7 +992,7 @@ System.out.println("#4");
     chartModel.SetAxisAnnotations("Point_Labels", "Value", "Value", "Value");
     chartModel.SetBAxisGrid(bVerticalGrid, bHorizontalGrid, false, false);
 
-    XMDialogChart dialog = new XMDialogChart(m_frame, res.getString("Frequency_Chart"), chartModel, true);
+    XMDialogChart dialog = new XMDialogChart(m_frame, XMText.get("vnode.frequencyChart"), chartModel, true);
     dialog.setBounds(XMDialogChart.WindowBounds(textFieldVNodeFChartCenterLeft1Width.getText(),
         textFieldVNodeFChartCenterLeft1Height.getText(), XMDialogChart.WorkArea(m_frame.getGraphicsConfiguration())));
     dialog.show();
@@ -1020,7 +1020,7 @@ System.out.println("#4");
     }
     catch (Exception exception)
     {
-      JOptionPane.showMessageDialog(m_frame, res.getString("CORBA_object1"));
+      JOptionPane.showMessageDialog(m_frame, XMText.get("vnode.noServerObject"));
       return;
     }
 
@@ -1044,7 +1044,8 @@ class XMChartTableModel extends AbstractTableModel
 {
   String[] m_chartSelection;
 
-  String[] m_columnNames = { "Series", "Type", "X-Axis", "Chart" };
+  String[] m_columnNames = { XMText.get("vnode.col.series"), XMText.get("vnode.col.type"),
+      XMText.get("vnode.col.xAxis"), XMText.get("vnode.col.chart") };
   Object[][] m_data;
   int[] m_columnTypes;
 
@@ -1156,7 +1157,8 @@ class XMChartTableModel extends AbstractTableModel
 
 class XMFChartTableModel extends AbstractTableModel
 {
-  String[] m_columnNames = { "Series", "Type", "Frequency" };
+  String[] m_columnNames = { XMText.get("vnode.col.series"), XMText.get("vnode.col.type"),
+      XMText.get("vnode.col.frequency") };
   Object[][] m_data;
   int[] m_columnTypes;
 
@@ -1263,7 +1265,6 @@ class XMFChartTableModel extends AbstractTableModel
 
 class XMFChartRunModel extends XMCORBARunModel
 {
-  static ResourceBundle res = ResourceBundle.getBundle("xmminer.xmclient.xmgraph.XMDialogVNode_Res_En");
   XMCORBAFTable m_corbaFTable;
   String m_columnName;
 
@@ -1300,7 +1301,7 @@ class XMFChartRunModel extends XMCORBARunModel
   // Override
   public XMDialogProgress CreateDialog(JFrame frame)
   {
-    return(new XMDialogProgress(frame, this, res.getString("Frequency_Chart"), true));
+    return(new XMDialogProgress(frame, this, XMText.get("vnode.frequencyChart"), true));
   }
 
   // Override

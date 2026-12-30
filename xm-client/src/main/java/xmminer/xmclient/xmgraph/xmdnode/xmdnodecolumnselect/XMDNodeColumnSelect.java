@@ -173,7 +173,7 @@ public class XMDNodeColumnSelect extends XMDNode implements Serializable
   // 연결 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구와 반환값을 확인합니다(SPEC-20261223-client-ui-english-dialogs REQ-3).
   // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
   public static java.util.function.BiConsumer<JFrame, String> connectionNotice =
-      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Initialization Error", JOptionPane.WARNING_MESSAGE);
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, XMText.get("notice.initError"),JOptionPane.WARNING_MESSAGE);
 
   // Run
   // 서버 출력의 행 색인을 지금 입력에 맞춥니다. 거절·연결 실패와 서버의 실패 값은 Run 오류입니다
@@ -183,12 +183,12 @@ public class XMDNodeColumnSelect extends XMDNode implements Serializable
     // 연결 안내와 반환값 1은 샘플링·분할 Run과 같습니다.
     if (GetInElement(0, graph) == null)
     {
-      connectionNotice.accept(frame, "No input node is connected.");
+      connectionNotice.accept(frame, XMText.get("notice.noInput"));
       return(1);
     }
     if (GetOutElement(0, graph) == null)
     {
-      connectionNotice.accept(frame, "No output node is connected.");
+      connectionNotice.accept(frame, XMText.get("notice.noOutput"));
       return(1);
     }
     SetCORBA();
@@ -210,25 +210,25 @@ public class XMDNodeColumnSelect extends XMDNode implements Serializable
     // 연결되지 않은 노드는 스키마를 읽기 전에 안내하고 끝냅니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
     if (GetInElement(0, graph) == null)
     {
-      connectionNotice.accept(frame, "No input node is connected.");
+      connectionNotice.accept(frame, XMText.get("notice.noInput"));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     if (GetOutElement(0, graph) == null)
     {
-      connectionNotice.accept(frame, "No output node is connected.");
+      connectionNotice.accept(frame, XMText.get("notice.noOutput"));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
     {
-      JOptionPane.showMessageDialog(frame, "Cannot get the schema of " + errNode.GetName() + ".");
+      JOptionPane.showMessageDialog(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     previous_index = GetInElement(0, graph).GetUniqueId();  	
     next_index = GetOutElement(0, graph).GetUniqueId();
   	project_name = graph.GetProjectName();
   	SetCORBA();
-  	XMDialogDNodeColumnSelect dds = new XMDialogDNodeColumnSelect(frame,"Column Select V1.0",true,m_sDNodeColumnSelect,this);
+	XMDialogDNodeColumnSelect dds =new XMDialogDNodeColumnSelect(frame,XMText.get("dnode.title.columnSelect"),true,m_sDNodeColumnSelect,this);
   	Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
        Dimension frameSize = dds.getSize();
        if (frameSize.height > screenSize.height)

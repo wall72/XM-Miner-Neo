@@ -29,6 +29,8 @@ XM-Miner의 개요, 개발 배경, 당시 아키텍처와 메뉴 구성, 알고�
 | 분석 | Regression, Association Rule, Sequence Rule, C4.5 의사결정나무, Neural Network |
 | 결과 | Data(표, 통계, 차트) |
 
+차트 창의 우클릭 메뉴에는 속성 편집(Properties) 항목이 없습니다.
+
 실행은 `Run` 메뉴의 `Run`, `Rerun`, `Run to here`, `Run alone`을 씁니다. 작업은 `.xmf` 프로젝트 파일로 저장합니다.
 
 ### CSV의 따옴표

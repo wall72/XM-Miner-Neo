@@ -64,7 +64,7 @@ public class XMDialogProgress extends JDialog
   {
     border1 = BorderFactory.createRaisedBevelBorder();
     panelCenter.setLayout(borderLayout3);
-    buttonStop.setText("Stop");
+    buttonStop.setText(xmminer.xmclient.XMText.get("lib.stop"));
     buttonStop.addActionListener(new XMDialogProgress_buttonStop_actionAdapter(this));
     this.addWindowListener(new XMDialogProgress_this_windowAdapter(this));
     panelMain.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -74,7 +74,7 @@ public class XMDialogProgress extends JDialog
     borderLayout1.setVgap(5);
     borderLayout2.setHgap(5);
     labelDescription.setBorder(BorderFactory.createEtchedBorder());
-    labelDescription.setText("Description");
+    labelDescription.setText(xmminer.xmclient.XMText.get("lib.description"));
     // 형제 진행 창처럼 pack() 전에 크기를 고정합니다(SPEC-20261224-legacy-progress-tree-ui REQ-1, D-1).
     this.setResizable(false);
     // 열린 뒤 콘텐츠가 잘리면 창을 키웁니다(SPEC-20261224-legacy-progress-tree-ui REQ-7, D-6).

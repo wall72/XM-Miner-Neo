@@ -29,14 +29,14 @@ public class XMDNodeColumnSelectTableModel extends AbstractTableModel
         data[i][6] = max_frequency_value[i];
         data[i][7] = miss_percent[i];
       }
-      table_column[0] = "선택";
-      table_column[1] = "칼럼명";
-      table_column[2] = "형태";
-      table_column[3] = "평균값";
-      table_column[4] = "최대값";
-      table_column[5] = "최소값";
-      table_column[6] = "최다빈도값";
-      table_column[7] = "Missing(%)";
+      table_column[0] = xmminer.xmclient.XMText.get("dnode.col.select");
+      table_column[1] = xmminer.xmclient.XMText.get("dnode.col.name");
+      table_column[2] = xmminer.xmclient.XMText.get("dnode.col.type");
+      table_column[3] = xmminer.xmclient.XMText.get("dnode.col.mean");
+      table_column[4] = xmminer.xmclient.XMText.get("dnode.col.max");
+      table_column[5] = xmminer.xmclient.XMText.get("dnode.col.min");
+      table_column[6] = xmminer.xmclient.XMText.get("dnode.col.mode");
+      table_column[7] = xmminer.xmclient.XMText.get("dnode.col.missing");
   }
 
   public int getColumnCount()

@@ -60,8 +60,8 @@ public class XMDialogChart extends JDialog
     // 머리글·바닥글·축 제목·격자·범례는 XMChartFactory가 넣고, 끌어서 확대는 ChartPanel이 합니다.
     JPanel panelCharts = CreateChartStack(XMChartFactory.CreateCharts(m_chartModel));
 
-    jMenu1.setText("File");
-    jMenuItem1.setText("Print");
+    jMenu1.setText(xmminer.xmclient.XMText.get("lib.menu.file"));
+    jMenuItem1.setText(xmminer.xmclient.XMText.get("lib.menu.print"));
     jMenuItem1.addActionListener(new java.awt.event.ActionListener()
     {
       public void actionPerformed(ActionEvent e)
@@ -69,7 +69,7 @@ public class XMDialogChart extends JDialog
         jMenuItem1_actionPerformed(e);
       }
     });
-    jMenuItem2.setText("Close");
+    jMenuItem2.setText(xmminer.xmclient.XMText.get("lib.menu.close"));
     jMenuItem2.addActionListener(new java.awt.event.ActionListener()
     {
       public void actionPerformed(ActionEvent e)
@@ -92,7 +92,7 @@ public class XMDialogChart extends JDialog
     JPanel stack = new ChartStack();
     for (JFreeChart chart : charts)
     {
-      ChartPanel panel = new ChartPanel(chart);
+      ChartPanel panel = XMChartPanelText.create(chart);
       // ChartPanel의 기본 선호 크기(1024x768) 대신 차트당 최소 크기를 둡니다.
       panel.setPreferredSize(new Dimension(MIN_CHART_WIDTH, MIN_CHART_HEIGHT));
       stack.add(panel);

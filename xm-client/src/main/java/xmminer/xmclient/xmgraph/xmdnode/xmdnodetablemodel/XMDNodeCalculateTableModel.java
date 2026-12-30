@@ -2,6 +2,8 @@ package xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel;
 
 import javax.swing.table.AbstractTableModel;
 
+import xmminer.xmclient.XMText;
+
 public class XMDNodeCalculateTableModel extends AbstractTableModel
 {
   private Object[][] data;
@@ -19,9 +21,9 @@ public class XMDNodeCalculateTableModel extends AbstractTableModel
         data[i][1] = column_list[i];
         data[i][2] = column_type[i];
       }
-      table_column[0] = "선택";
-      table_column[1] = "칼럼명";
-      table_column[2] = "형태";
+      table_column[0] = XMText.get("dnode.col.select");
+      table_column[1] = XMText.get("dnode.col.name");
+      table_column[2] = XMText.get("dnode.col.type");
   }
 
   public void setNotSelectedModelValue()
@@ -34,9 +36,9 @@ public class XMDNodeCalculateTableModel extends AbstractTableModel
         data[i][1] = column_list[i];
         data[i][2] = column_type[i];
       }
-      table_column[0] = "선택";
-      table_column[1] = "칼럼명";
-      table_column[2] = "형태";
+      table_column[0] = XMText.get("dnode.col.select");
+      table_column[1] = XMText.get("dnode.col.name");
+      table_column[2] = XMText.get("dnode.col.type");
   }
 
   public int getColumnCount()

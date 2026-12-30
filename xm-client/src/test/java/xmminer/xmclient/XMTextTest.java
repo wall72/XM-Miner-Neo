@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -119,7 +120,8 @@ class XMTextTest {
     }
 
     // Ko에 영문만 있어도 되는 키입니다. 약어·고유명입니다(Interview Q2).
-    private static final Set<String> ENGLISH_IN_KOREAN = Set.of("node.c45");
+    private static final Set<String> ENGLISH_IN_KOREAN = Set.of("node.c45", "chart.PNG...", "chart.PDF...",
+            "chart.SVG...");
 
     private static void checkPair(ListResourceBundle en, ListResourceBundle ko, Set<String> englishAllowed) {
         Map<String, String> english = entries(en);
@@ -160,6 +162,23 @@ class XMTextTest {
             });
         }
         assertEquals(List.of(), mixed);
+    }
+
+    // 사용자·파일에서 온 문자열(노드 이름 등)이 문장 맨 앞에 오면 <html>로 시작하는 값을 JOptionPane이 HTML로
+    // 해석합니다. 치환 자리 앞에는 항상 고정 글자를 둡니다.
+    @Test
+    void noTextStartsWithASubstitution() {
+        Pattern leading = Pattern.compile("(?s)\\s*(%(\\d+\\$)?-?\\d*s|\\{\\d).*");
+        List<String> found = new ArrayList<>();
+        for (ListResourceBundle bundle : List.of(new XMText_En(), new XMText_Ko(), new XMMinerFrame_Res_En(),
+                new XMMinerFrame_Res_Ko())) {
+            entries(bundle).forEach((key, value) -> {
+                if (leading.matcher(value).matches()) {
+                    found.add(bundle.getClass().getSimpleName() + " " + key + "=" + value);
+                }
+            });
+        }
+        assertEquals(List.of(), found);
     }
 
     @Test
