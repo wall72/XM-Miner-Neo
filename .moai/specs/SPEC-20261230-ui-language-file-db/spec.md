@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261230-ui-language-file-db
 title: "File/DB 노드 창의 화면 언어 통일"
-status: approved
+status: completed
 branch: spec/ui-language-file-db-20261231
 revision: 1
 created: 2026-12-30
