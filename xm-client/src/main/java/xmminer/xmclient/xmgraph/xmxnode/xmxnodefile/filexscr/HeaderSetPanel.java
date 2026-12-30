@@ -397,11 +397,24 @@ public class HeaderSetPanel extends JPanel {
     this.setModifiedAreaEnabled(false);
     this.setEnumListAreaEnabled(false);
 
-    this.jRadio_dSelect.setSelected(true);
-    this.jComboBox_dPattern.setSelectedIndex(0);
-    this.jTextField_dPattern.setEnabled(false);
+    showDatePattern(info.datePattern);
 
   }// end of jbInit
+
+  // 저장된 패턴을 날짜 칸에 보입니다. 그대로 확인하면 패턴이 유지됩니다
+  // (SPEC-20261230-column-info-chart-fixes REQ-1~3). 비어 있으면 새 노드의 기본값을 고릅니다(D-4).
+  private void showDatePattern(String pattern)
+  {
+      String listed = pattern == null || pattern.isEmpty() ? "yyyy-MM-dd" : pattern;
+      if (((DefaultComboBoxModel)jComboBox_dPattern.getModel()).getIndexOf(listed) >= 0) {
+          jRadio_dSelect.setSelected(true);
+          jComboBox_dPattern.setSelectedItem(listed);
+          jTextField_dPattern.setText("");
+      } else {
+          jRadio_dEdit.setSelected(true);
+          jTextField_dPattern.setText(listed);
+      }
+  }
 
   private void setModifiedAreaEnabled(boolean b)
   {
@@ -623,10 +636,7 @@ public class HeaderSetPanel extends JPanel {
       refreshColumnInfoToTable(info.columnInfo, jTable_cInfo);
       rowEnums = enumsByRow(info.columnInfo, info.enumList);
       clearRowSelection();
-      // 날짜 칸은 창을 열 때의 모양으로 둡니다.
-      jRadio_dSelect.setSelected(true);
-      jComboBox_dPattern.setSelectedIndex(0);
-      jTextField_dPattern.setText("");
+      showDatePattern(info.datePattern);
   }
 
   void jButton_reflect_actionPerformed(ActionEvent e)
