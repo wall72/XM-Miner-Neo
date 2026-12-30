@@ -110,3 +110,11 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 - `TreeDLG`의 메뉴는 3단계에서 옮깁니다.
 - `XmApiClientTest.unresponsiveSocketIsUnavailableWithinRequestTimeout`이 전체 실행 한 번에서 시간 초과로 실패했고 재실행에서는 통과했습니다.
 - `moai check affected`는 실행하지 않았습니다(not_run).
+
+### 독립 감사
+
+`3272a4d`(base `2e12ba2`)에서 차단 결함 없음, 비차단 4건. 감사의 `build --rerun-tasks`는 첫 실행에서 `C45NodeDialogCancelTest.aDotModelNameWritesNothing`이 내장 서버 기동 실패로 1건 실패했고, 두 번째 실행에서 exit 0이었습니다. 원인은 확인하지 못했습니다.
+
+- 차트 저장 실패 알림의 본문 "I/O error occurred."는 JFreeChart 고정 문구라 한글 모드에서도 영문입니다.
+- V 노드 창에 렌더러를 연결하는 코드는 테스트가 지키지 않습니다.
+- 새 테스트의 수정 전 실패 출력은 이 절에 옮기지 않았습니다.
