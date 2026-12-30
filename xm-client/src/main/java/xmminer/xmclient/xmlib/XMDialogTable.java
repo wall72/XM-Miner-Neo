@@ -63,8 +63,8 @@ public class XMDialogTable extends JDialog
   {
     scrollPaneCenter = new JXMScrollPane(m_frame);
     panelMain.setLayout(borderLayoutMain);
-    jMenu1.setText("File");
-    jMenuItem1.setText("Save Client");
+    jMenu1.setText(xmminer.xmclient.XMText.get("lib.menu.file"));
+    jMenuItem1.setText(xmminer.xmclient.XMText.get("lib.menu.saveClient"));
 	jMenuItem1.addActionListener(new java.awt.event.ActionListener()
 	{
 	  public void actionPerformed(ActionEvent e)
@@ -72,7 +72,7 @@ public class XMDialogTable extends JDialog
 	    jMenuItem1_actionPerformed(e);
 	  }
 	});
-    jMenuItem2.setText("Print...");
+    jMenuItem2.setText(xmminer.xmclient.XMText.get("lib.menu.printDots"));
     jMenuItem2.addActionListener(new java.awt.event.ActionListener()
     {
       public void actionPerformed(ActionEvent e)
@@ -80,7 +80,7 @@ public class XMDialogTable extends JDialog
         jMenuItem2_actionPerformed(e);
       }
     });
-    jMenuItem3.setText("Close");
+    jMenuItem3.setText(xmminer.xmclient.XMText.get("lib.menu.close"));
     jMenuItem3.addActionListener(new java.awt.event.ActionListener()
     {
       public void actionPerformed(ActionEvent e)
@@ -88,7 +88,7 @@ public class XMDialogTable extends JDialog
         jMenuItem3_actionPerformed(e);
       }
     });
-	jMenuItem4.setText("Save Server");
+	jMenuItem4.setText(xmminer.xmclient.XMText.get("lib.menu.saveServer"));
     jMenuItem4.addActionListener(new java.awt.event.ActionListener()
     {
       public void actionPerformed(ActionEvent e)

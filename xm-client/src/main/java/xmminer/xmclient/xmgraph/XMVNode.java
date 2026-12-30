@@ -189,7 +189,7 @@ public class XMVNode extends XMNode implements Serializable
     }
     try
     {
-      JDialog dialog = new XMDialogVNode(frame, "Data", graph, this, true);
+      JDialog dialog = new XMDialogVNode(frame, XMText.get("node.data"), graph, this, true);
       //dialog.setSize(700, 500);
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension dialogSize = dialog.getSize();

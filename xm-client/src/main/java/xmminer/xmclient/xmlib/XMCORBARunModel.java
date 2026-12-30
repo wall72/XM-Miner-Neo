@@ -58,7 +58,7 @@ public class XMCORBARunModel
   // Override
   public XMDialogProgress CreateDialog(JFrame frame)
   {
-    return(new XMDialogProgress(frame, this, "Run", true));
+    return(new XMDialogProgress(frame, this, xmminer.xmclient.XMText.get("lib.run"), true));
   }
 
   // Override
@@ -96,7 +96,7 @@ public class XMCORBARunModel
     int pbMin = GetPBMin();
     int pbMax = GetPBMax();
     m_dialogProgress.initProgress(pbMin, pbMax);
-    m_dialogProgress.setProgress(pbMin, "Starting ...");
+    m_dialogProgress.setProgress(pbMin, xmminer.xmclient.XMText.get("lib.starting"));
     return(pbMin);
   }
 

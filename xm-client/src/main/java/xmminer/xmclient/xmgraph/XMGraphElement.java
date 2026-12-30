@@ -308,7 +308,7 @@ public class XMGraphElement implements Serializable
   public JDialog CreateDialog(JFrame frame)
   {
     System.out.println("XMGraphElement.CreateDialog");
-    return(new XMDialogGraphElement(frame, this, "Graph Element", true));
+    return(new XMDialogGraphElement(frame, this, xmminer.xmclient.XMText.get("lib.graphElement"), true));
   }
 
   // 기본 요소는 실행할 일이 없습니다. 실행하는 요소가 아래 세 메서드를 덮어씁니다(SPEC-20261225-rest-cutover REQ-6).
