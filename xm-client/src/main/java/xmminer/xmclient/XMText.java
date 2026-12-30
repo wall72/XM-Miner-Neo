@@ -1,19 +1,41 @@
 package xmminer.xmclient;
 
-// 화면 문구의 현재 언어입니다. 0은 영문, 1은 한글입니다.
+import java.util.Locale;
+import java.util.ResourceBundle;
+
+import javax.swing.JComponent;
+import javax.swing.UIManager;
+
+/**
+ * 화면 문구의 현재 언어입니다(SPEC-20261230-ui-language REQ-4, REQ-5, D-6). 0은 영문, 1은 한글이고, 정하기 전에는
+ * 영문입니다.
+ */
 public final class XMText {
+
+    private static ResourceBundle bundle = new XMText_En();
 
     private XMText() {
     }
 
+    /**
+     * 문구 언어와 Swing 기본 대화상자의 언어를 정합니다. 화면 객체를 만들기 전에 부릅니다.
+     */
+    // @cc:careful Locale.setDefault는 쓰지 않습니다. 데이터의 숫자·날짜 해석까지 바뀝니다.
     public static void setLanguage(int language) {
+        bundle = language == 1 ? new XMText_Ko() : new XMText_En();
+        // @cc:careful 영문은 Locale.ENGLISH가 아니라 ROOT입니다. JDK에는 영문 전용 묶음이 없어 ENGLISH로 찾으면
+        // JVM 기본 언어(한글 OS면 ko)의 묶음으로 넘어갑니다. ROOT는 기본 영문 묶음을 바로 씁니다.
+        Locale locale = language == 1 ? Locale.KOREAN : Locale.ROOT;
+        JComponent.setDefaultLocale(locale);
+        UIManager.getDefaults().setDefaultLocale(locale);
     }
 
     public static String get(String key) {
-        return key;
+        return bundle.getString(key);
     }
 
+    /** get(key)의 문구를 {@link String#format} 양식으로 씁니다. */
     public static String format(String key, Object... args) {
-        return key;
+        return String.format(get(key), args);
     }
 }

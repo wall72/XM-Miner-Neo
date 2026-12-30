@@ -41,6 +41,7 @@ public class XMMiner{
 	public static void main(String[] args){
 		// 첫 화면(앱 홈 실패 안내)부터 고른 언어를 쓰도록 맨 앞에서 인자를 읽습니다.
 		int language = languageOf(args);
+		XMText.setLanguage(language);
 
 		// 앱 홈을 먼저 준비합니다. 실패하면 프레임을 만들지 않고 끝냅니다(SPEC-20261222-client-resources-run REQ-3, REQ-4).
 		try{

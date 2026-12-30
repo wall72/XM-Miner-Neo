@@ -69,9 +69,14 @@ class XMTextTest {
     void englishModeShowsEnglishButtonsOnAKoreanJvm() {
         XMText.setLanguage(0);
 
-        assertEquals("Yes", UIManager.getString("OptionPane.yesButtonText"));
+        assertEquals("Yes", swingText("OptionPane.yesButtonText"));
         assertEquals(List.of("Yes", "No"), yesNoButtons());
-        assertFalse(hasHangul(UIManager.getString("FileChooser.cancelButtonText", JComponent.getDefaultLocale())));
+        assertEquals("Cancel", swingText("FileChooser.cancelButtonText"));
+    }
+
+    // Swing 컴포넌트가 문구를 찾는 방식(자기 locale을 넘깁니다)입니다.
+    private static String swingText(String key) {
+        return UIManager.getString(key, JComponent.getDefaultLocale());
     }
 
     @Test
@@ -79,8 +84,8 @@ class XMTextTest {
         Locale.setDefault(Locale.US);
         XMText.setLanguage(1);
 
-        assertTrue(hasHangul(UIManager.getString("OptionPane.yesButtonText")),
-                UIManager.getString("OptionPane.yesButtonText"));
+        assertTrue(hasHangul(swingText("OptionPane.yesButtonText")), swingText("OptionPane.yesButtonText"));
+        assertTrue(hasHangul(swingText("FileChooser.cancelButtonText")));
         assertEquals(2, yesNoButtons().size());
         assertTrue(yesNoButtons().stream().allMatch(XMTextTest::hasHangul), yesNoButtons().toString());
     }
