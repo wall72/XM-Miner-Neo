@@ -49,7 +49,7 @@ public class XMMiner{
 		}catch(IllegalStateException e){
 			System.err.println("XM-Miner: " + e.getMessage());
 			if(!GraphicsEnvironment.isHeadless()){
-				javax.swing.JOptionPane.showMessageDialog(null, e.getMessage(), "XM-Miner", javax.swing.JOptionPane.ERROR_MESSAGE);
+				javax.swing.JOptionPane.showMessageDialog(null, e.getLocalizedMessage(),"XM-Miner", javax.swing.JOptionPane.ERROR_MESSAGE);
 			}
 			System.exit(1);
 		}
