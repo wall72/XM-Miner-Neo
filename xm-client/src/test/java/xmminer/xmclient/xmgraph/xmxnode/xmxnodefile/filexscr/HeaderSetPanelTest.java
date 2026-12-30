@@ -382,6 +382,70 @@ class HeaderSetPanelTest {
         assertListNotEditable(p);
     }
 
+    // AC-3 (REQ-7)
+    private static void assertUseShown(HeaderSetPanel p, boolean use) {
+        assertEquals(use, p.jRadioButton_use.isSelected(), "'사용'");
+        assertEquals(!use, p.jRadioButton_notuse.isSelected(), "'사용안함'");
+    }
+
+    @Test
+    void theRadioShowsWhetherTheSelectedRowIsUsed() throws Exception {
+        XMXNodeFileInfo info = info();
+        info.columnInfo[1].use = false;
+        HeaderSetPanel p = panel(info);
+
+        selectOnly(p, 0, 0);
+        assertUseShown(p, true);
+        selectOnly(p, 1, 1);
+        assertUseShown(p, false);
+        selectOnly(p, 2, 2);
+        assertUseShown(p, true);
+
+        assertEquals(List.of(true, false, true), uses(p));
+    }
+
+    @Test
+    void theRadioFollowsAUseValueChangedInTheTable() throws Exception {
+        HeaderSetPanel p = panel(info());
+        selectOnly(p, 0, 0);
+
+        p.jTable_cInfo.setValueAt(Boolean.FALSE, 0, 2);
+        assertUseShown(p, false);
+        p.jTable_cInfo.setValueAt(Boolean.TRUE, 0, 2);
+        assertUseShown(p, true);
+
+        p.jTable_cInfo.setValueAt(Boolean.FALSE, 1, 2);
+        assertUseShown(p, true);
+        assertEquals(List.of(true, false, true), uses(p));
+    }
+
+    @Test
+    void theRadioFollowsTheTableAfterItIsRefilled() throws Exception {
+        HeaderSetPanel p = panel(info());
+        p.jButton_undo_actionPerformed(null);
+        selectOnly(p, 0, 0);
+
+        p.jTable_cInfo.setValueAt(Boolean.FALSE, 0, 2);
+
+        assertUseShown(p, false);
+    }
+
+    @Test
+    void clickingARadioChangesTheSelectedRow() throws Exception {
+        HeaderSetPanel p = panel(info());
+        selectOnly(p, 0, 0);
+
+        p.jRadioButton_notuse.doClick();
+        assertEquals(List.of(false, true, true), uses(p));
+        p.jRadioButton_use.doClick();
+        assertEquals(List.of(true, true, true), uses(p));
+    }
+
+    private static List<Object> uses(HeaderSetPanel p) {
+        return List.of(p.jTable_cInfo.getValueAt(0, 2), p.jTable_cInfo.getValueAt(1, 2),
+                p.jTable_cInfo.getValueAt(2, 2));
+    }
+
     @Test
     void renamingAColumnMovesItsEnumeration() throws Exception {
         XMXNodeFileInfo info = info();
