@@ -94,7 +94,7 @@ approval: {by: user, at: 2026-12-30, basis: "승인 (Recommended)", digest: "sha
 
 ## Result
 
-확인 기준은 `04fc3d6`입니다. AC-9는 아직 확인하지 않았습니다.
+AC-1~AC-8의 확인 기준은 `04fc3d6`이고, AC-9는 `71c5c5b`에서 확인했습니다.
 
 - AC-1: met — `XMMinerLanguageTest` 9개, 실패 0
 - AC-2: met — `XMTextTest` 9개, 실패 0
@@ -104,7 +104,7 @@ approval: {by: user, at: 2026-12-30, basis: "승인 (Recommended)", digest: "sha
 - AC-6: met — `XMNodeLanguageTest` 11개 실패 0, `popup…setText("` 하드코딩 검색 결과 0줄
 - AC-7: met — `README.md`의 숫자 인자 검색 0, `--args=ko` 검색 1
 - AC-8: met — `./gradlew --no-daemon build --rerun-tasks` exit 0(부모 세션 재실행), `git diff --exit-code 4306165 -- xm-server xm-api xm-core` exit 0, `xm-client` 테스트 XML 합계 607개에 실패·오류·건너뜀 0
-- AC-9: 미확인 — 사용자의 화면 확인이 남았습니다.
+- AC-9: met — 2026-12-30 사용자 화면 확인, 요청한 6개 항목(메뉴·툴팁·상태줄, 노드 이름·우클릭 메뉴, 파일 열기 창, 저장 확인 창, 정보 창, 한글 창 제목) 모두 pass
 
 AC-1~AC-7의 verify 명령은 `b061ba0`에서 통과했고, 그 뒤 코드 변경은 `XMXNodeFile.java` 들여쓰기 한 줄입니다. 위 테스트 개수는 `04fc3d6` 커밋 뒤에 생긴 XML 결과에서 읽었고, 검색 두 가지는 `04fc3d6`에서 다시 실행했습니다. 새 테스트는 구현보다 앞선 커밋에 두었습니다. 수정 전 실패 출력은 이 절에 옮기지 않았습니다.
 
