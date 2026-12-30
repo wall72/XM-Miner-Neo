@@ -73,6 +73,7 @@ class FileNodeEnumerationTest {
         n.createMetafile(1);
         assertEquals(String.valueOf(rows), XmTestProject.readMetaValue(project.meta("arc1"), "NUMBER_OF_ROWS"),
                 "temporary rows");
+        n.keeper = new Keeper(); // 추출이 끝난 keeper는 멈춘 상태로 남습니다.
         n.extract(1);
         assertEquals(String.valueOf(rows), XmTestProject.readMetaValue(project.meta("arc1"), "NUMBER_OF_ROWS"),
                 "extracted rows");

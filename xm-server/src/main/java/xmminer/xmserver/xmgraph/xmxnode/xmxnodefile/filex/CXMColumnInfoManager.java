@@ -24,9 +24,14 @@ public class CXMColumnInfoManager implements Serializable {
   public int getNumberOfColumns() { return numberOfColumns; }
   public void setColumnInfoList(ColumnInfoType[] cInfoList) { colsInfoList = cInfoList; }
   public ColumnInfoType[] getColumnInfoList() { return colsInfoList; }
+  // 이전 실행의 목록(추출하면서 모은 값 포함)은 버립니다. 값 목록이 없거나 비면 설정이 없는 것으로 보고 키를 넣지
+  // 않아 추출이 데이터에서 모읍니다(SPEC-20261230-file-extractor-fixes REQ-12).
   public void setEnumerationList(EnumerationType[] enumList)
   {
+  		filterInfo = new Hashtable(3);
+  		if (enumList == null) return;
   		for (int i=0; i<enumList.length; i++) {
+  				if (enumList[i].values == null || enumList[i].values.length == 0) continue;
   				TreeSet vList = new TreeSet();
   				for (int j=0; j<enumList[i].values.length; j++) {
   						vList.add(enumList[i].values[j]);
@@ -206,7 +211,9 @@ public class CXMColumnInfoManager implements Serializable {
         				vlist = new String[elist.size()];
         				for (int j=0; j<elist.size(); j++) vlist[j] = (String)tlist[j];
         					// print [column name_FILTERING_VALUE]
-        				file.setProfiles((String)keys[i]+ENUMERATION_FILTERING_VALUE, vlist);
+        				// 모을 값이 없었으면(모두 빈 값이거나 사용 안 함) 빈 문자열로 적습니다. setProfiles는 빈 배열을 못 씁니다.
+        				if (vlist.length == 0) file.setProfile((String)keys[i]+ENUMERATION_FILTERING_VALUE, "");
+        				else file.setProfiles((String)keys[i]+ENUMERATION_FILTERING_VALUE, vlist);
         		} else {
         		} 
       }

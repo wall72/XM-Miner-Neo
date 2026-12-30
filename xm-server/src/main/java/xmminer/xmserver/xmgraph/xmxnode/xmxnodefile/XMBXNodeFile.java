@@ -188,7 +188,7 @@ public class XMBXNodeFile implements Runnable
     
     		System.out.println("\n extract information....\n");
     		System.out.println("# of column : " + _info.numberOfColumns + " = " + _info.columnInfo.length);
-    		System.out.println("# of enumerationlist : " + _info.enumList.length);
+    		System.out.println("# of enumerationlist : " + (_info.enumList == null ? 0 : _info.enumList.length));
     		System.out.println("datePattern : " + _info.datePattern);
     
     		ExtractRunner runner = new ExtractRunner();
