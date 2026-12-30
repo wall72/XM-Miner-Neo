@@ -1,15 +1,23 @@
 package xmminer.xmclient.rest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static xmminer.xmclient.rest.QueryNodeFields.set;
 
+import java.awt.Component;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectInputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JMenuItem;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.XMGraph;
 import xmminer.xmclient.xmgraph.XMNode;
+import xmminer.xmclient.xmgraph.XMVNode;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.XMMNodeNeuralNetwork;
 
 // SPEC-20261230-ui-language AC-4, AC-5 (REQ-6, REQ-7, REQ-8, REQ-9)
@@ -70,6 +79,84 @@ class XMNodeLanguageTest {
 
         XMText.setLanguage(1);
         assertEquals(renamed, names(nodes));
+    }
+
+    private static List<String> menu(XMNode node) {
+        XMGraph graph = new XMGraph();
+        graph.AddNode(node);
+        List<String> items = new ArrayList<>();
+        for (Component c : node.CreatePopupMenu(null, graph).getComponents()) {
+            if (c instanceof JMenuItem item) {
+                items.add(item.getText());
+            }
+        }
+        return items;
+    }
+
+    private static boolean hasHangul(String text) {
+        return text.codePoints().anyMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HANGUL);
+    }
+
+    @Test
+    void popupMenusFollowTheLanguage() throws Exception {
+        List<XMNode> nodes = nodes();
+        for (XMNode node : nodes) {
+            XMText.setLanguage(0);
+            List<String> english = menu(node);
+            XMText.setLanguage(1);
+            List<String> korean = menu(node);
+
+            assertEquals(english.size(), korean.size());
+            assertTrue(english.stream().noneMatch(XMNodeLanguageTest::hasHangul), english.toString());
+            assertTrue(korean.stream().allMatch(XMNodeLanguageTest::hasHangul),
+                    node.getClass().getSimpleName() + korean);
+        }
+    }
+
+    @Test
+    void theDataAndCommonMenusKeepTheirEnglishItems() throws Exception {
+        List<XMNode> nodes = nodes();
+
+        XMText.setLanguage(0);
+        assertEquals(List.of("Properties", "Rename", "Connect"), menu(nodes.get(12)));
+        assertEquals(List.of("Properties", "Rename", "Add Data", "Run alone", "Run to here"), menu(nodes.get(0)));
+        XMText.setLanguage(1);
+        assertEquals(List.of("설정", "이름 바꾸기", "연결"), menu(nodes.get(12)));
+        assertEquals(List.of("설정", "이름 바꾸기", "데이터 추가", "단독 실행", "여기까지 실행"), menu(nodes.get(0)));
+    }
+
+    @Test
+    void theUnconnectedDataNodeNoticeFollowsTheLanguage() throws Exception {
+        XMVNode node = (XMVNode) nodes().get(12);
+        XMGraph graph = new XMGraph();
+        graph.AddNode(node);
+        List<String> notices = new ArrayList<>();
+        BiConsumer<JFrame, String> original = XMVNode.connectionNotice;
+        XMVNode.connectionNotice = (owner, message) -> notices.add(message);
+        try {
+            XMText.setLanguage(0);
+            node.Edit(null, graph);
+            XMText.setLanguage(1);
+            node.Edit(null, graph);
+        } finally {
+            XMVNode.connectionNotice = original;
+        }
+
+        assertEquals("No input node is connected.", notices.get(0));
+        assertTrue(hasHangul(notices.get(1)), notices.get(1));
+    }
+
+    // XMNode·XMVNode의 나머지 안내는 headless에서 띄울 수 없어, 문구를 코드에 두지 않았는지 소스로 확인합니다.
+    @Test
+    void theNodeBaseClassesHoldNoNoticeText() throws Exception {
+        for (String name : List.of("XMNode.java", "XMVNode.java")) {
+            String code = Files.readString(Path.of(System.getProperty("xm.client.src.dir"),
+                    "xmminer/xmclient/xmgraph", name)).replaceAll("//[^\n]*", "");
+            for (String literal : List.of("\"Cannot get the schema", "\"No input node", "\"Data was not prepared",
+                    "\"Initialization Error")) {
+                assertFalse(code.contains(literal), name + " " + literal);
+            }
+        }
     }
 
     // 저장된 선택 이름과 지금 입력·출력 노드 이름으로 창을 열고, 콤보 네 개에서 고른 순번을 돌려줍니다.
