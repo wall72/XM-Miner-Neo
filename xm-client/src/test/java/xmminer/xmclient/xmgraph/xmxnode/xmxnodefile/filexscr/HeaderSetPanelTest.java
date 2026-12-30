@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Vector;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
@@ -128,11 +129,11 @@ class HeaderSetPanelTest {
         HeaderSetPanel p = panel(info);
         changeAndApply(p);
         assertEquals("id", info.columnInfo[0].name, "준비: 적용이 info를 바꿔야 합니다");
-        InputFrame frame = new InputFrame();
+        Vector<Object> values = new Vector<>();
 
-        Dialog_HeaderSet.cancel(frame, p);
+        Dialog_HeaderSet.cancel(values, p);
 
-        assertEquals("CANCEL", frame.inputValues.get(0));
+        assertEquals(List.of("CANCEL"), values);
         assertTrue(p.info == info, "같은 객체여야 합니다");
         assertOpenedSettings(info);
     }

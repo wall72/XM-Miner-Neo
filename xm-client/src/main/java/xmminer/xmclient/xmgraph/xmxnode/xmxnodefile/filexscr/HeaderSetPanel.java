@@ -1,7 +1,10 @@
 package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filexscr;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Vector;
-import java.util.Hashtable;
 import java.awt.*;
 import java.io.*;
 import javax.swing.*;
@@ -73,9 +76,11 @@ public class HeaderSetPanel extends JPanel {
   public XMXNodeFileInfo info = null;
   int selectedRowCount = -1;
   int selectedRowIndices[] = null;
-  Hashtable enumListTable = null;
-  EnumListTableFiller filler = null;
-  boolean fillOK = false;
+  private Vector[] rowEnums = null;
+  // 창을 연 시점의 설정입니다. 이 배열들은 고치지 않고 새 배열로 바꾸기만 합니다.
+  private ColumnInfoType[] openedColumns = null;
+  private EnumerationType[] openedEnums = null;
+  private String openedPattern = null;
   JLabel jLabel8 = new JLabel();
   JRadioButton jRadio_dSelect = new JRadioButton();
   JComboBox jComboBox_dPattern = new JComboBox();
@@ -91,8 +96,10 @@ public class HeaderSetPanel extends JPanel {
       agent = a;
       info = i;
       save(tmpfilename);
-      filler = new EnumListTableFiller(i.enumList);
-      filler.start();
+      openedColumns = i.columnInfo;
+      openedEnums = i.enumList;
+      openedPattern = i.datePattern;
+      rowEnums = enumsByRow(i.columnInfo, i.enumList);
       jbInit();
     	fillContents();
     } catch(Exception ex) {
@@ -471,6 +478,8 @@ public class HeaderSetPanel extends JPanel {
   void jTable_cInfo_mouseClicked(MouseEvent e)
   {
       this.setModifiedAreaEnabled(true);
+      // 여러 행을 고르면 값 목록은 편집하지 않습니다.
+      this.setEnumListAreaEnabled(false);
       selectedRowCount = jTable_cInfo.getSelectedRowCount();
       selectedRowIndices = new int[selectedRowCount];
 
@@ -487,78 +496,65 @@ public class HeaderSetPanel extends JPanel {
 
           jTable_data.setColumnSelectionInterval(selectedRowIndex,selectedRowIndex);
 
-          if (selectedType.equals("ENUMERATION")) {
-              this.setEnumListAreaEnabled(true);
-          }
-      } else if (selectedRowCount > 1) {
+          this.setEnumListAreaEnabled(selectedType.equals("ENUMERATION"));
+      } else {
           selectedRowIndices = jTable_cInfo.getSelectedRows();
+          jList1.setListData(new Vector());
       }
   }
 
-  private Hashtable fillEnumListTable(EnumerationType[] enumList)
+  // Enumeration 값 목록은 컬럼 순서대로 듭니다. 컬럼명을 바꿔도 목록이 따라가고, 저장할 때 화면의 이름을 키로 씁니다
+  // (SPEC-20261230-file-extractor-fixes REQ-14).
+  private static Vector[] enumsByRow(ColumnInfoType[] columns, EnumerationType[] enumList)
   {
-      Hashtable table = new Hashtable();
-      for (int i=0; i<enumList.length; i++) {
-          table.put(enumList[i].key, strArrayToVector(enumList[i].values));
+      Map<String, String[]> byName = new HashMap<>();
+      if (enumList != null)
+          for (EnumerationType e : enumList) byName.put(e.key, e.values);
+      Vector[] rows = new Vector[columns.length];
+      for (int i=0; i<columns.length; i++) {
+          String[] values = byName.get(columns[i].name);
+          rows[i] = values == null ? new Vector() : new Vector(Arrays.asList(values));
       }
-      return table;
+      return rows;
   }
-  private EnumerationType[] getEnumListFromTable(Hashtable table)
+
+  // 빈 목록은 넣지 않습니다. 추출이 데이터에서 모읍니다(REQ-12).
+  private EnumerationType[] getEnumListFromRows()
   {
-      if (fillOK) {
-      		int size = table.size();
-      		EnumerationType[] eList = new EnumerationType[size];
-      		Object[] keys = table.keySet().toArray();
-      		for (int i=0; i<size; i++) {
-      				eList[i] = new EnumerationType( (String)keys[i], vectorToStrArray((Vector)table.get(keys[i])));
-//          eList[i].key = ;
-//          eList[i].values = vectorToStrArray((Vector)table.get(keys[i]));
-      		}
-      		return eList;
-      	} else {
-      		return null;
-      	}
+      Map<String, String[]> byName = new LinkedHashMap<>();
+      for (int i=0; i<rowEnums.length; i++) {
+          if (!rowEnums[i].isEmpty())
+              byName.put((String)jTable_cInfo.getValueAt(i, 0), (String[])rowEnums[i].toArray(new String[0]));
+      }
+      return byName.entrySet().stream()
+              .map(e -> new EnumerationType(e.getKey(), e.getValue()))
+              .toArray(EnumerationType[]::new);
   }
 
   private void refreshEnumList(int index)
   {
-      String key = info.columnInfo[index].name;
-      if (fillOK) {
-      			System.out.println("fill OK using vector");
-      			Vector values = (Vector)enumListTable.get(key);
-//      		System.out.println("refresh Enumeration List");
-      			if (values != null) {
-         				jList1.setListData(values);
-      			} else {
-        				String[] emptyvalues = {" "};
-        				jList1.setListData(emptyvalues);
-      			}
-      } else if (!filler.isAlive()) {
-      			System.out.println("thread is dead. using vector");
-      			fillOK = true;
-      			enumListTable = filler.getTable();
-      			Vector values = (Vector)enumListTable.get(key);
-//      		System.out.println("refresh Enumeration List");
-      			if (values != null) {
-         				jList1.setListData(values);
-      			} else {
-        				String[] emptyvalues = {" "};
-        				jList1.setListData(emptyvalues);
-      			}
-      	} else {
-      			System.out.println("thread is alive. using array");
-      			int i=0;
-      			for (; i<info.enumList.length; i++) {
-      					if (info.enumList[i].key.equals(key)) break;
-      			}
-      			if (i < info.enumList.length) {
-      					jList1.setListData(info.enumList[i].values);
-      			} else {
-        				String[] emptyvalues = {" "};
-        				jList1.setListData(emptyvalues);
-      			}
-      	}// end of else
+      jList1.setListData(rowEnums[index]);
   }// end of refreshEnumList
+
+  // 행을 고르지 않은 상태로 되돌립니다.
+  private void clearRowSelection()
+  {
+      selectedRowCount = 0;
+      selectedRowIndices = new int[0];
+      setModifiedAreaEnabled(false);
+      setEnumListAreaEnabled(false);
+      jList1.setListData(new Vector());
+      jTextArea1.setText("");
+  }
+
+  // 취소·X 닫기·되돌리기는 창을 연 시점의 설정을 같은 info 객체에 복원합니다(REQ-13, D-7).
+  void revert()
+  {
+      if (info == null) return;
+      info.columnInfo = openedColumns;
+      info.enumList = openedEnums;
+      info.datePattern = openedPattern;
+  }
 
   void jComboBox_type_itemStateChanged(ItemEvent e)
   {
@@ -569,11 +565,7 @@ public class HeaderSetPanel extends JPanel {
           tmodel.setValueAt(newItemState, selectedRowIndices[i], 1);
       }
       jTable_cInfo.tableChanged(new TableModelEvent(tmodel, selectedRowIndices[0], 1));
-      if (newItemState.equals("ENUMERATION")) {
-          this.setEnumListAreaEnabled(true);
-      } else {
-          this.setEnumListAreaEnabled(false);
-      }
+      this.setEnumListAreaEnabled(newItemState.equals("ENUMERATION") && selectedRowCount == 1);
   }
 
   void jRadioButton_use_itemStateChanged(ItemEvent e)
@@ -604,14 +596,20 @@ public class HeaderSetPanel extends JPanel {
   }
 
   void jButton_undo_actionPerformed(ActionEvent e) {
+      revert();
       refreshColumnInfoToTable(info.columnInfo, jTable_cInfo);
-      enumListTable = fillEnumListTable(info.enumList);
+      rowEnums = enumsByRow(info.columnInfo, info.enumList);
+      clearRowSelection();
+      // 날짜 칸은 창을 열 때의 모양으로 둡니다.
+      jRadio_dSelect.setSelected(true);
+      jComboBox_dPattern.setSelectedIndex(0);
+      jTextField_dPattern.setText("");
   }
 
   void jButton_reflect_actionPerformed(ActionEvent e)
   {
       info.columnInfo = getCurrentTableValues();
-      info.enumList = getEnumListFromTable(enumListTable);
+      info.enumList = getEnumListFromRows();
   }
 
   private ColumnInfoType[] getCurrentTableValues()
@@ -626,14 +624,10 @@ public class HeaderSetPanel extends JPanel {
       return cInfo;
   }
 
-  public void stopThread() {
-  		if (filler.isAlive()) 		filler.requestStop();
-  }
   public void reflectModifiedInfo()
   {
       info.columnInfo = getCurrentTableValues();
-      EnumerationType[] elist =  getEnumListFromTable(enumListTable);
-      if (elist != null)     info.enumList = elist;
+      info.enumList = getEnumListFromRows();
       if (jRadio_dSelect.isSelected()) {
           info.datePattern = (String) jComboBox_dPattern.getSelectedItem();
       } else {
@@ -663,58 +657,21 @@ public class HeaderSetPanel extends JPanel {
   {
       Vector eList = getCurrentEnumList(jList1);
       if (this.selectedRowCount ==1) {
-          int selectedIndex = this.selectedRowIndices[0];
-          String key = (String)jTable_cInfo.getValueAt(selectedIndex, 0);
-          enumListTable.put(key, eList);
+          rowEnums[this.selectedRowIndices[0]] = eList;
       }
   }
 
   void jButton_add_actionPerformed(ActionEvent e)
   {
       Vector eList = getCurrentEnumList(jList1);
-      String[] userInput = parcingUserInput( jTextArea1.getLineCount(), jTextArea1.getText() );
-      for (int i=0; i<userInput.length; i++){
-          if (!eList.contains(userInput[i]))
-      		    eList.addElement(userInput[i]);
+      // 빈 줄은 값이 아닙니다.
+      for (String value : jTextArea1.getText().split("\n")) {
+          if (!value.isBlank() && !eList.contains(value))
+      		    eList.addElement(value);
       }
       jList1.setListData(eList);
       modifyColumnInfoEnumList();
       jTextArea1.setText("");
-  }
-
-  private String[] parcingUserInput(int lineCount, String input)
-  {
-      byte[] bs = "\n".getBytes();
-      int crlf = (int)bs[0];
-      String output[] = new String[lineCount];
-
-      for (int i=0; i<lineCount-1; i++) {
-          int endP = input.indexOf(crlf);
-          output[i] = input.substring(0, endP);
-          input = input.substring(endP+1);
-      }
-      output[lineCount-1] = input;
-      return output;
-  }
-
-  private Vector strArrayToVector(String input[])
-  {
-      Vector v = new Vector(3,2);
-      int size = input.length;
-      for (int i=0; i<size; i++) {
-          v.addElement(input[i]);
-      }
-      return v;
-  }
-
-  private String[] vectorToStrArray(Vector input)
-  {
-      int size = input.size();
-      String s[] = new String[size];
-      for (int i=0; i<size; i++) {
-          s[i] = (String)input.elementAt(i);
-      }
-      return s;
   }
 
   void jButton_ref_actionPerformed(ActionEvent e)

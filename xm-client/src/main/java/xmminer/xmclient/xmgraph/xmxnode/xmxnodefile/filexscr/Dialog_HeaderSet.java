@@ -76,7 +76,6 @@ public class Dialog_HeaderSet extends JDialog {
   void button_ok_actionPerformed(ActionEvent e)
   {
       panel2.reflectModifiedInfo();
-//      panel2.stopThread();
       frame.inputValues.add(new String("OK"));
       frame.inputValues.add(this.panel2.info);
       dispose();
@@ -84,19 +83,20 @@ public class Dialog_HeaderSet extends JDialog {
 
   // Cancel
   void button_cancel_actionPerformed(ActionEvent e) {
-      cancel(frame, panel2);
+      cancel(frame.inputValues, panel2);
       dispose();
   }
 
-  // 대화상자 없이 테스트하려고 정적 메서드로 뺐습니다.
-  static void cancel(InputFrame frame, HeaderSetPanel panel)
+  // 대화상자 없이 테스트하려고 정적 메서드로 뺐습니다(InputFrame은 창이라 화면 없이는 만들 수 없습니다).
+  static void cancel(java.util.Vector values, HeaderSetPanel panel)
   {
-      panel.restore();
-      frame.inputValues.add(new String("CANCEL"));
+      panel.revert();
+      values.add(new String("CANCEL"));
   }
 
+  // X로 닫으면 취소와 같습니다(SPEC-20261230-file-extractor-fixes REQ-13).
   void this_windowClosing(WindowEvent e) {
-    dispose();
+    button_cancel_actionPerformed(null);
   }
 }
 

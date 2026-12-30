@@ -531,9 +531,8 @@ public class ModifyPanel extends JPanel {
 
 
 
-     String s = (String)frame.inputValues.get(0);
-     if (s.equals("OK")) {
-        info = (XMXNodeFileInfo)frame.inputValues.get(1);
+     if (!frame.inputValues.isEmpty() && frame.inputValues.get(0).equals("OK")) {
+        info =(XMXNodeFileInfo)frame.inputValues.get(1);
         this.jTextField_colNum.setText(new Integer(info.numberOfColumns).toString());
         this.printColumnInfoToTable(jTable1,120,100,80);
 
