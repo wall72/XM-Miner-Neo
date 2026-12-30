@@ -48,14 +48,19 @@ class HeaderSelectPanelTest {
         }
     }
 
+    private RemoteXNodeFile server;
+
     private HeaderSelectPanel panel() throws Exception {
+        return panel("이름,나이\n홍길동,30\n");
+    }
+
+    private HeaderSelectPanel panel(String body) throws Exception {
         XMAppHome.prepare(home);
-        Files.write(home.resolve(XMAppHome.FILES_DIR).resolve("ko.csv"),
-                "이름,나이\n홍길동,30\n".getBytes(StandardCharsets.UTF_8));
+        Files.write(home.resolve(XMAppHome.FILES_DIR).resolve("ko.csv"), body.getBytes(StandardCharsets.UTF_8));
         System.setProperty("minerdir", home.toString());
         // SPEC-20261224-rest-file-xnode REQ-11: 패널은 같은 프로세스의 서버 객체 대신 내장 서버의 REST 프록시를 씁니다.
         XmRemote.startThen(() -> { });
-        RemoteXNodeFile server = new RemoteXNodeFile();
+        server = new RemoteXNodeFile();
         server.setProjectInfo(new FilePath(new String[] {home + "/xmminer/user/"}, "test"));
         XMXNodeFileInfo info = new XMXNodeFileInfo();
         info.srcdata = new FilePath(new String[] {"DIR0"}, "ko.csv");
@@ -64,9 +69,41 @@ class HeaderSelectPanelTest {
         info.nullvalue = "";
         info.columnNameLinePointer = -1;
         info.ignoreLinePointer = -1;
+        server.setAllInfo(info);
         ModifyPanel upper = new ModifyPanel(null, null, null, null);
         upper.info = info;
         return new HeaderSelectPanel(new CorbaAgent(server, "test"), new Point(0, 0), upper);
+    }
+
+    private static void previewByComma(HeaderSelectPanel p, int nameLine, int ignoreLine) {
+        p.info.columnNameLinePointer = nameLine;
+        p.info.ignoreLinePointer = ignoreLine;
+        p.jRadioButton_del.doClick();
+        p.jRadioButton_comma.setSelected(true);
+        p.jButton_preview_actionPerformed(null);
+    }
+
+    // SPEC-20261230-file-extractor-fixes AC-6 (REQ-9)
+    @Test
+    void previewSkipsTheNameAndCommentLines() throws Exception {
+        HeaderSelectPanel p = panel("제목,x\n이름,나이\n홍길동,30\n");
+
+        previewByComma(p, 1, 1);
+        assertEquals("홍길동", p.jTable_src.getValueAt(0, 0));
+
+        previewByComma(p, -1, 1);
+        assertEquals("홍길동", p.jTable_src.getValueAt(0, 0));
+    }
+
+    // SPEC-20261230-file-extractor-fixes AC-6 (REQ-9): 컬럼 정보 창의 데이터 샘플도 같은 줄부터입니다.
+    @Test
+    void columnSetSampleStartsAfterTheSkippedLines() throws Exception {
+        HeaderSelectPanel p = panel("제목,x\n이름,나이\n홍길동,30\n");
+        previewByComma(p, 1, 1);
+
+        HeaderSetPanel set = new HeaderSetPanel(new CorbaAgent(server, "test"), p.info);
+
+        assertEquals("홍길동", set.jTable_data.getValueAt(0, 0));
     }
 
     @Test

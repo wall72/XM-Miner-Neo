@@ -468,6 +468,20 @@ class FileNodeEndpointTest {
         assertEquals(200, parse(h, second, ",", -1, -1).status());
     }
 
+    // SPEC-20261230-file-extractor-fixes AC-6 (REQ-9): parcing이 컬럼명 줄에서 열 수를 세므로 미리 세기도 같은 줄을 셉니다.
+    @Test
+    void parseCountsTheColumnsOfTheNameLine() throws Exception {
+        String h = open("prj");
+        String wideLine = "c" + ",c".repeat(FilePathPolicy.MAX_COUNT) + "\n";
+        Files.writeString(home.files.resolve("widename.csv"), "t\n" + wideLine);
+        FilePathDto wideName = dto(new String[] {"DIR0"}, "widename.csv");
+        assertError(parse(h, wideName, ",", 1, 1), 400, ErrorCodes.BAD_REQUEST, "wide name line");
+        assertEquals(0, recorder.fileCalls(), "legacy calls for rejected parses " + recorder.calls);
+
+        Files.writeString(home.files.resolve("widetitle.csv"), wideLine + "a,b\n");
+        assertEquals(200, parse(h, dto(new String[] {"DIR0"}, "widetitle.csv"), ",", 1, 1).status());
+    }
+
     // 보안 리뷰 2: 미리 세는 동안 한 줄은 1 MiB(1,048,576자, FilePathPolicy.MAX_LINE_CHARS)까지만 읽습니다. 레거시 추출의
     // cidx는 줄당 16383바이트까지라 그보다 훨씬 긴 줄은 정상 데이터가 아닙니다. 넘으면 400 BAD_REQUEST입니다.
     @Test
