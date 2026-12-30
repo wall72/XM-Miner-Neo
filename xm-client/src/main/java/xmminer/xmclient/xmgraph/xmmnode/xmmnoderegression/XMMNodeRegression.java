@@ -161,22 +161,22 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     JMenuItem popupNodeShowResult = new JMenuItem();
 
     popupNodeProperties.setMnemonic('P');
-    popupNodeProperties.setText("Properties");
+    popupNodeProperties.setText(XMText.get("popup.properties"));
     popupNodeProperties.addActionListener(new popupNodeProperties_actionPerformed(frame, graph, this));
     popupNodeRename.setMnemonic('R');
-    popupNodeRename.setText("Rename");
+    popupNodeRename.setText(XMText.get("popup.rename"));
     popupNodeRename.addActionListener(new popupNodeRename_actionPerformed(frame, graph, this));
     popupNodeAddVisual.setMnemonic('D');
-    popupNodeAddVisual.setText("Add Data");
+    popupNodeAddVisual.setText(XMText.get("popup.addData"));
     popupNodeAddVisual.addActionListener(new popupNodeAddVisual_actionPerformed(frame, graph, this));
     popupNodeRunAlone.setMnemonic('A');
-    popupNodeRunAlone.setText("Run alone");
+    popupNodeRunAlone.setText(XMText.get("popup.runAlone"));
     popupNodeRunAlone.addActionListener(new popupNodeRunAlone_actionPerformed(frame, graph, this));
     popupNodeRun2Here.setMnemonic('H');
-    popupNodeRun2Here.setText("Run to here");
+    popupNodeRun2Here.setText(XMText.get("popup.runToHere"));
     popupNodeRun2Here.addActionListener(new popupNodeRun2Here_actionPerformed(frame, graph, this));
     popupNodeShowResult.setMnemonic('S');
-    popupNodeShowResult.setText("Show Result");
+    popupNodeShowResult.setText(XMText.get("popup.showResult"));
     popupNodeShowResult.addActionListener(new popupNodeShowResult_actionPerformed(frame, graph, this));
 
     popupNode.add(popupNodeProperties);

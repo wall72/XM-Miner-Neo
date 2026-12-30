@@ -451,19 +451,19 @@ public class XMNode extends XMGraphElement implements Serializable
     JMenuItem popupNodeRun2Here = new JMenuItem();
 
     popupNodeProperties.setMnemonic('P');
-    popupNodeProperties.setText("Properties");
+    popupNodeProperties.setText(XMText.get("popup.properties"));
     popupNodeProperties.addActionListener(new popupNodeProperties_actionPerformed(frame, graph, this));
     popupNodeRename.setMnemonic('R');
-    popupNodeRename.setText("Rename");
+    popupNodeRename.setText(XMText.get("popup.rename"));
     popupNodeRename.addActionListener(new popupNodeRename_actionPerformed(frame, graph, this));
     popupNodeAddVisual.setMnemonic('D');
-    popupNodeAddVisual.setText("Add Data");
+    popupNodeAddVisual.setText(XMText.get("popup.addData"));
     popupNodeAddVisual.addActionListener(new popupNodeAddVisual_actionPerformed(frame, graph, this));
     popupNodeRunAlone.setMnemonic('A');
-    popupNodeRunAlone.setText("Run alone");
+    popupNodeRunAlone.setText(XMText.get("popup.runAlone"));
     popupNodeRunAlone.addActionListener(new popupNodeRunAlone_actionPerformed(frame, graph, this));
     popupNodeRun2Here.setMnemonic('H');
-    popupNodeRun2Here.setText("Run to here");
+    popupNodeRun2Here.setText(XMText.get("popup.runToHere"));
     popupNodeRun2Here.addActionListener(new popupNodeRun2Here_actionPerformed(frame, graph, this));
 
     popupNode.add(popupNodeProperties);
@@ -995,7 +995,7 @@ public class XMNode extends XMGraphElement implements Serializable
     XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
     {
-      JOptionPane.showMessageDialog(frame, "Cannot get the schema of " + errNode.GetName() + ".");
+      JOptionPane.showMessageDialog(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
 

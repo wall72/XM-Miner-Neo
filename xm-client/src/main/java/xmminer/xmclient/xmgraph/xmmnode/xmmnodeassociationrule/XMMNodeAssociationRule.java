@@ -378,18 +378,18 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
     JMenuItem popupNodeShowResult = new JMenuItem();
 
     popupNodeProperties.setMnemonic('P');
-    popupNodeProperties.setText("Properties");
+    popupNodeProperties.setText(XMText.get("popup.properties"));
     popupNodeProperties.addActionListener(new popupNodeProperties_actionPerformed(frame, graph, this));
 
     popupNodeRename.setMnemonic('R');
-    popupNodeRename.setText("Rename");
+    popupNodeRename.setText(XMText.get("popup.rename"));
     popupNodeRename.addActionListener(new popupNodeRename_actionPerformed(frame, graph, this));
 
     popupNodeRunAlone.setMnemonic('A');
-    popupNodeRunAlone.setText("Run alone");
+    popupNodeRunAlone.setText(XMText.get("popup.runAlone"));
     popupNodeRunAlone.addActionListener(new popupNodeRunAlone_actionPerformed(frame, graph, this));
     popupNodeRun2Here.setMnemonic('H');
-    popupNodeRun2Here.setText("Run to here");
+    popupNodeRun2Here.setText(XMText.get("popup.runToHere"));
     popupNodeRun2Here.addActionListener(new popupNodeRun2Here_actionPerformed(frame, graph, this));
 
     // 지난 상태는 쓰지 않고, 설정한 노드만 지금 상태를 묻습니다(SPEC-20261225-rest-mnode-rules REQ-11).
@@ -405,7 +405,7 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
 
 	if(IsExistRule.equals("true")){
       popupNodeShowResult.setMnemonic('S');
-      popupNodeShowResult.setText("Show Rule");
+      popupNodeShowResult.setText(XMText.get("popup.showRule"));
       popupNodeShowResult.addActionListener(new popupNodeShowRule_actionPerformed(frame, graph, this));
     }
 
