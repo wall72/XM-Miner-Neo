@@ -54,7 +54,7 @@ public class XMXNodeDB extends XMXNode implements Serializable{
   }
 
   public String GetText(){
-    return("DB Extract");
+    return(XMText.get("node.dbExtract"));
   }
 
   // Operation

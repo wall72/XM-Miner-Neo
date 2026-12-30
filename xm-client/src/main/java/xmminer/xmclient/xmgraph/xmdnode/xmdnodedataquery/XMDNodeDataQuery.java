@@ -75,7 +75,7 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
   public String GetText()
   {
     //return(super.toString() + ".XMDNodeDataQuery");
-    return("Data Query");
+    return(XMText.get("node.dataQuery"));
   }
 
   // Operation

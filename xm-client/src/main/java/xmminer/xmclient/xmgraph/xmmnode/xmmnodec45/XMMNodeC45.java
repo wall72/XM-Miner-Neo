@@ -234,7 +234,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
            break;
     }*/
     String text=null;
-	text=new String("C45");
+	text=XMText.get("node.c45");
 
     return(text);
   }
@@ -846,19 +846,19 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
 	JMenuItem popupNodeShowTestConfusionMatrix = new JMenuItem();
 
     popupNodeProperties.setMnemonic('P');
-    popupNodeProperties.setText("Properties");
+    popupNodeProperties.setText(XMText.get("popup.properties"));
     popupNodeProperties.addActionListener(new popupNodeProperties_actionPerformed(frame, graph, this));
     popupNodeRename.setMnemonic('R');
-    popupNodeRename.setText("Rename");
+    popupNodeRename.setText(XMText.get("popup.rename"));
     popupNodeRename.addActionListener(new popupNodeRename_actionPerformed(frame, graph, this));
     popupNodeAddVisual.setMnemonic('D');
-    popupNodeAddVisual.setText("Add Data");
+    popupNodeAddVisual.setText(XMText.get("popup.addData"));
     popupNodeAddVisual.addActionListener(new popupNodeAddVisual_actionPerformed(frame, graph, this));
     popupNodeRunAlone.setMnemonic('A');
-    popupNodeRunAlone.setText("Run alone");
+    popupNodeRunAlone.setText(XMText.get("popup.runAlone"));
     popupNodeRunAlone.addActionListener(new popupNodeRunAlone_actionPerformed(frame, graph, this));
     popupNodeRun2Here.setMnemonic('H');
-    popupNodeRun2Here.setText("Run to here");
+    popupNodeRun2Here.setText(XMText.get("popup.runToHere"));
     popupNodeRun2Here.addActionListener(new popupNodeRun2Here_actionPerformed(frame, graph, this));
     
     SetCORBA();
@@ -879,48 +879,48 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
            break;
       case XMC45_TREE_LEARN:
            popupNodeShowResult.setMnemonic('S');
-           popupNodeShowResult.setText("Show Tree");
+           popupNodeShowResult.setText(XMText.get("popup.showTree"));
 		   popupNodeShowResult.addActionListener(new popupNodeShowTree_actionPerformed(frame, graph, this));
 		   
 		   popupNodeShowLearnConfusionMatrix.setMnemonic('L');
-           popupNodeShowLearnConfusionMatrix.setText("Result Learn");
+           popupNodeShowLearnConfusionMatrix.setText(XMText.get("popup.resultLearn"));
 		   popupNodeShowLearnConfusionMatrix.addActionListener(new popupNodeShowConfusion_actionPerformed(frame, graph, this,XMC45_TREE_LEARN));		   
            break;
       case XMC45_TREE_TEST:
            popupNodeShowResult.setMnemonic('S');
-           popupNodeShowResult.setText("Show Tree");
+           popupNodeShowResult.setText(XMText.get("popup.showTree"));
 		   popupNodeShowResult.addActionListener(new popupNodeShowTree_actionPerformed(frame, graph, this));
 		   
 		   popupNodeShowLearnConfusionMatrix.setMnemonic('L');
-           popupNodeShowLearnConfusionMatrix.setText("Result Learn");
+           popupNodeShowLearnConfusionMatrix.setText(XMText.get("popup.resultLearn"));
 		   popupNodeShowLearnConfusionMatrix.addActionListener(new popupNodeShowConfusion_actionPerformed(frame, graph, this,XMC45_TREE_LEARN));		   
 		  
 		   popupNodeShowTestConfusionMatrix.setMnemonic('L');
-           popupNodeShowTestConfusionMatrix.setText("Result Test");
+           popupNodeShowTestConfusionMatrix.setText(XMText.get("popup.resultTest"));
 		   popupNodeShowTestConfusionMatrix.addActionListener(new popupNodeShowConfusion_actionPerformed(frame, graph, this,XMC45_TREE_TEST));		   
            break;
          
       case XMC45_RULE_LEARN:
            popupNodeShowResult.setMnemonic('S');
-           popupNodeShowResult.setText("Show Rule");
+           popupNodeShowResult.setText(XMText.get("popup.showRule"));
 		   popupNodeShowResult.addActionListener(new popupNodeShowRule_actionPerformed(frame, graph, this));
 		   
 		   popupNodeShowLearnConfusionMatrix.setMnemonic('L');
-           popupNodeShowLearnConfusionMatrix.setText("Result Learn");
+           popupNodeShowLearnConfusionMatrix.setText(XMText.get("popup.resultLearn"));
 		   popupNodeShowLearnConfusionMatrix.addActionListener(new popupNodeShowConfusion_actionPerformed(frame, graph, this,XMC45_RULE_LEARN));		   
            break;
 
       case XMC45_RULE_TEST:
            popupNodeShowResult.setMnemonic('S');
-           popupNodeShowResult.setText("Show Rule");
+           popupNodeShowResult.setText(XMText.get("popup.showRule"));
 		   popupNodeShowResult.addActionListener(new popupNodeShowRule_actionPerformed(frame, graph, this));
 		   
 		   popupNodeShowLearnConfusionMatrix.setMnemonic('L');
-           popupNodeShowLearnConfusionMatrix.setText("Result Learn");
+           popupNodeShowLearnConfusionMatrix.setText(XMText.get("popup.resultLearn"));
 		   popupNodeShowLearnConfusionMatrix.addActionListener(new popupNodeShowConfusion_actionPerformed(frame, graph, this,XMC45_RULE_LEARN));		   
 		  
 		   popupNodeShowTestConfusionMatrix.setMnemonic('L');
-           popupNodeShowTestConfusionMatrix.setText("Result Test");
+           popupNodeShowTestConfusionMatrix.setText(XMText.get("popup.resultTest"));
 		   popupNodeShowTestConfusionMatrix.addActionListener(new popupNodeShowConfusion_actionPerformed(frame, graph, this,XMC45_RULE_TEST));		   
            break;
 

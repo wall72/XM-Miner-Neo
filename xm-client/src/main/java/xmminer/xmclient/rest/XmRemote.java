@@ -12,9 +12,10 @@ import javax.swing.JOptionPane;
 
 import xmminer.xmapi.ErrorCodes;
 import xmminer.xmapi.LocalServer;
+import xmminer.xmclient.XMText;
 
 // 앱 시작 때 내장 서버를 띄우고 세션 하나를 엽니다(SPEC-20261223-rest-table-vnode REQ-1, REQ-2, D-7, D-9).
-// 토큰은 메모리로만 넘기고 출력하지 않습니다. 실패하면 토큰·예외 원문 없이 고정 영문 메시지만 보입니다.
+// 토큰은 메모리로만 넘기고 출력하지 않습니다. 실패하면 토큰·예외 원문 없이 창에는 선택한 언어의 고정 메시지만 보입니다.
 // 프록시는 connection()으로 클라이언트와 세션 ID를 얻습니다. JVM이 끝날 때 셧다운 훅이 서버를 멈춥니다.
 public final class XmRemote {
 
@@ -82,10 +83,15 @@ public final class XmRemote {
         }
     }
 
+    // 창에 보이는 문구입니다. 콘솔에는 START_FAILED_MESSAGE를 그대로 씁니다(SPEC-20261230-ui-language REQ-4).
+    static String startFailedNotice() {
+        return XMText.get("start.failed");
+    }
+
     private static void failStart(IntConsumer exit) {
         System.err.println(START_FAILED_MESSAGE);
         if (!GraphicsEnvironment.isHeadless()) {
-            JOptionPane.showMessageDialog(null, START_FAILED_MESSAGE, "XM-Miner", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(null, startFailedNotice(), "XM-Miner", JOptionPane.ERROR_MESSAGE);
         }
         exit.accept(1);
     }

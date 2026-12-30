@@ -217,7 +217,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
   public String GetText()
   {
     //return(super.toString() + ".XMDNodeSampling");
-    return("Sampling");
+    return(XMText.get("node.sampling"));
   }
 
   // Operation

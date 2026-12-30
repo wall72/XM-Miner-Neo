@@ -110,7 +110,8 @@ public final class XMAppHome {
         }
         try (InputStream in = XMAppHome.class.getResourceAsStream(resource)) {
             if (in == null) {
-                throw new IllegalStateException("bundled resource not found: " + resource);
+                throw new PrepareFailure("bundled resource not found: " + resource, null,
+                        "appHome.missingResource", resource);
             }
             Files.copy(in, target);
         } catch (IOException e) {
@@ -130,6 +131,26 @@ public final class XMAppHome {
     }
 
     private static IllegalStateException failure(Path path, Exception cause) {
-        return new IllegalStateException("cannot prepare app home at " + path + ": " + cause, cause);
+        return new PrepareFailure("cannot prepare app home at " + path + ": " + cause, cause,
+                "appHome.failed", path, cause);
+    }
+
+    // getMessage는 콘솔용 영문이고 getLocalizedMessage는 창에 보이는 문구입니다(SPEC-20261230-ui-language REQ-4).
+    private static final class PrepareFailure extends IllegalStateException {
+        private static final long serialVersionUID = 1L;
+
+        private final String key;
+        private final transient Object[] args;
+
+        PrepareFailure(String message, Throwable cause, String key, Object... args) {
+            super(message, cause);
+            this.key = key;
+            this.args = args;
+        }
+
+        @Override
+        public String getLocalizedMessage() {
+            return XMText.format(key, args);
+        }
     }
 }
