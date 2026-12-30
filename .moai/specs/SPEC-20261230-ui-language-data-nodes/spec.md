@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261230-ui-language-data-nodes
 title: "데이터 노드·표·차트 창의 화면 언어 통일"
-status: approved
+status: completed
 branch: spec/ui-language-data-nodes-20261231
 revision: 1
 created: 2026-12-30
