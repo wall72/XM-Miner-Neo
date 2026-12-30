@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.event.ActionEvent;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -311,6 +312,74 @@ class HeaderSetPanelTest {
 
         assertEquals(List.of(), errors);
         assertEquals(List.of("name", "STRING", true), column(p, 0));
+    }
+
+    // SPEC-20261230-column-info-chart-fixes AC-3 (REQ-5, REQ-6)
+    // 아래 테스트는 마우스 처리를 부르지 않고 선택만 바꿉니다.
+    private static void selectOnly(HeaderSetPanel p, int first, int last) {
+        p.jTable_cInfo.setRowSelectionInterval(first, last);
+    }
+
+    private static void pressDown(HeaderSetPanel p) {
+        p.jTable_cInfo.getActionMap().get("selectNextRow")
+                .actionPerformed(new ActionEvent(p.jTable_cInfo, ActionEvent.ACTION_PERFORMED, "down"));
+    }
+
+    private static void assertListNotEditable(HeaderSetPanel p) {
+        assertFalse(p.jButton_add.isEnabled());
+        assertFalse(p.jButton_delete.isEnabled());
+        assertFalse(p.jTextArea1.isEnabled());
+        assertEquals(List.of(), listed(p));
+    }
+
+    @Test
+    void anArrowKeyMovesTheEditAreaToTheNewRow() throws Exception {
+        XMXNodeFileInfo info = info();
+        HeaderSetPanel p = panel(info);
+        selectOnly(p, 1, 1);
+        assertEquals(List.of("r", "g"), listed(p));
+        assertTrue(p.jButton_add.isEnabled());
+
+        pressDown(p);
+
+        assertEquals(2, p.jTable_cInfo.getSelectedRow(), "준비: 방향키가 선택을 옮겨야 합니다");
+        assertEquals(List.of(), listed(p));
+        assertEquals(2, p.jTable_data.getSelectedColumn());
+        p.jTextArea1.setText("s");
+        p.jButton_add_actionPerformed(null);
+        p.reflectModifiedInfo();
+        assertEquals(List.of("color=r,g", "size=s"), enums(info));
+    }
+
+    @Test
+    void aTypeChosenAfterAnArrowKeyChangesOnlyTheSelectedRow() throws Exception {
+        HeaderSetPanel p = panel(info());
+        selectOnly(p, 0, 0);
+        pressDown(p);
+        assertTrue(p.jComboBox_type.isEnabled());
+
+        p.jComboBox_type.setSelectedItem("DATE");
+
+        assertEquals("STRING", p.jTable_cInfo.getValueAt(0, 1));
+        assertEquals("DATE", p.jTable_cInfo.getValueAt(1, 1));
+    }
+
+    @Test
+    void noSelectedRowOrSeveralRowsBlockTheList() throws Exception {
+        HeaderSetPanel p = panel(info());
+        selectOnly(p, 1, 1);
+        assertTrue(p.jButton_add.isEnabled());
+
+        p.jTable_cInfo.clearSelection();
+
+        assertListNotEditable(p);
+        assertFalse(p.jComboBox_type.isEnabled());
+        assertFalse(p.jRadioButton_use.isEnabled());
+
+        selectOnly(p, 1, 1);
+        selectOnly(p, 1, 2);
+
+        assertListNotEditable(p);
     }
 
     @Test
