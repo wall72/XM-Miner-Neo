@@ -84,9 +84,15 @@ public class Dialog_HeaderSet extends JDialog {
 
   // Cancel
   void button_cancel_actionPerformed(ActionEvent e) {
-      panel2.restore();
-      frame.inputValues.add(new String("CANCEL"));
+      cancel(frame, panel2);
       dispose();
+  }
+
+  // 대화상자 없이 테스트하려고 정적 메서드로 뺐습니다.
+  static void cancel(InputFrame frame, HeaderSetPanel panel)
+  {
+      panel.restore();
+      frame.inputValues.add(new String("CANCEL"));
   }
 
   void this_windowClosing(WindowEvent e) {
