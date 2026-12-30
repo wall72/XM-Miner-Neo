@@ -111,7 +111,7 @@ DATE 컬럼이 2개 이상인 파일을 이전 판에서 추출했다면 파일 
 - AC-5: met — `XMDialogChartTest` 19개 통과(`windowUsesTheEnteredSize`, `windowIsClampedToTheWorkArea`, `windowFallsBackToTheDefaultSize`, `defaultWindowSizeIs1100By900`). 커밋 순서는 AC-4와 같습니다
 - AC-6: met — 위 전체 빌드 exit 0, `git diff --exit-code 7b31924 -- xm-server/src/test/resources/golden` exit 0
 - AC-7: met — 사용자 답 "All Pass" (2026-12-30, `5368adc`)
-- AC-8: 미확인 — 자동 검사는 통과했고 화면 확인이 남았습니다. 테스트 커밋 `1fd43c1`(31개 중 6개 실패) 뒤 수정 커밋 `911fd51`. `911fd51`에서 전체 빌드 exit 0(core 11·server 509·client 578, 실패 0), 골든 파일 변화 없음
+- AC-8: met — 사용자 답 "확인했어. 완료하고 푸시해." (2026-12-30, 켜지는 기준인 '선택한 행이 있고 모두 DATE'를 알린 뒤). 독립 재감사 차단 없음. 테스트 커밋 `1fd43c1`(31개 중 6개 실패) 뒤 수정 커밋 `911fd51`. `911fd51`에서 전체 빌드 exit 0(core 11·server 509·client 578, 실패 0), 골든 파일 변화 없음
 
 ### 한계와 남은 것
 
