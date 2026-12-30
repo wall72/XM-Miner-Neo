@@ -166,6 +166,23 @@ class TableEndpointTest {
         }
     }
 
+    // SPEC-20261230-file-extractor-fixes AC-3 (REQ-4): 구분 문자나 "가 든 값만 감싸므로 내보낸 CSV를 다시 읽으면 같은 값입니다.
+    @Test
+    void savedCsvQuotesOnlyValuesThatNeedIt(@TempDir Path tmp) throws Exception {
+        try (XmTestProject p = new XmTestProject(tmp, "prj")) {
+            Files.writeString(p.sourceDir().resolve("q.csv"),
+                    "\"n,m\",q\n\"x,y\",\"say \"\"hi\"\"\"\nplain,2\n");
+            assertEquals(2, p.extractCsv("q.csv", 1, XmTestProject.types(), true, "yyyy-MM-dd"));
+            XMBCORBATable local = new XMBCORBATable();
+            assertEquals(0, local.Initialize(p.userDir() + "/", p.name(), "arc1", 7));
+            local.SaveAllRows();
+            local.Finalize();
+
+            assertEquals(List.of("\"n,m\",q", "\"x,y\",\"say \"\"hi\"\"\"", "plain,2"),
+                    Files.readAllLines(p.projectDir().resolve("out/server_table7.csv")));
+        }
+    }
+
     @Test
     void tableMethodsReturnTheInProcessValues(@TempDir Path tmp) throws Exception {
         try (XmTestProject p = project(tmp)) {

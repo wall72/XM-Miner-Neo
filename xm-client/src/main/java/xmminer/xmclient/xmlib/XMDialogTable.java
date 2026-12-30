@@ -107,6 +107,16 @@ public class XMDialogTable extends JDialog
     getContentPane().add(panelMain);
   }
   
+  // CSV 한 줄입니다. 아직 값을 감싸지 않습니다.
+  public static String csvLine(Object[] cells){
+	StringBuilder line = new StringBuilder();
+	for(int i=0; i<cells.length; i++){
+	  if(i>0) line.append(",");
+	  line.append(String.valueOf(cells[i]));
+	}
+	return line.toString();
+  }
+
   void jMenuItem1_actionPerformed(ActionEvent e){
 	String formatted = null;
     String[] m_AllCols;
