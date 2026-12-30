@@ -105,8 +105,9 @@ class XMDialogChartTest {
 
     @Test
     void preferredSizeForPackDoesNotDependOnTheNumberOfCharts() {
-        assertEquals(XMDialogChart.PACK_VIEW_SIZE, scrollWith(1).getPreferredSize());
-        assertEquals(XMDialogChart.PACK_VIEW_SIZE, scrollWith(3).getPreferredSize());
+        // 스크롤 창 전체는 막대 너비만큼 넓어질 수 있으므로 뷰포트를 봅니다.
+        assertEquals(XMDialogChart.PACK_VIEW_SIZE, scrollWith(1).getViewport().getPreferredSize());
+        assertEquals(XMDialogChart.PACK_VIEW_SIZE, scrollWith(3).getViewport().getPreferredSize());
     }
 
     private static Dimension size(String width, String height, Rectangle area) {
