@@ -98,6 +98,26 @@ class FileNodeHeaderFileTest {
         assertNodeUnchanged();
     }
 
+    // 컬럼 columns개가 모두 적힌 헤더 파일입니다.
+    private FilePath wideHeader(String name, int columns) throws IOException {
+        StringBuilder list = new StringBuilder("c0");
+        StringBuilder types = new StringBuilder("[c0]INTEGER\n");
+        for (int i = 1; i < columns; i++) {
+            list.append("^c").append(i);
+            types.append("[c").append(i).append("]INTEGER\n");
+        }
+        return header(name, "[NUMBER_OF_COLUMNS]" + columns + "\n[COLUMN_LIST]" + list + "\n" + types);
+    }
+
+    // 컬럼 수는 배열을 만들기 전에 COLUMN_LIST 길이와 상한(10000)에 맞춥니다.
+    @Test
+    void theColumnCountIsBoundedBeforeAllocation() throws IOException {
+        assertNull(node.readHeaderFile(header("negative.hdr", "[NUMBER_OF_COLUMNS]-1\n[COLUMN_LIST]a\n")));
+        assertNull(node.readHeaderFile(wideHeader("over.hdr", 10001)));
+        assertEquals(10000, node.readHeaderFile(wideHeader("edge.hdr", 10000)).numberOfColumns);
+        assertNull(node.readHeaderFile(header("huge.hdr", "NUMBER_OF_COLUMNS]2000000000\n")));
+    }
+
     @Test
     void parcingAGoodHeaderClearsTheNameLineAndKeepsTheCommentLine() throws IOException {
         node.parcingHeaderFile(header("t.hdr", HEADER + "[COLUMN_DELIMITER];\n"));

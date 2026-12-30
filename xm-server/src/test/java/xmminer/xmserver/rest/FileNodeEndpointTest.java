@@ -539,6 +539,24 @@ class FileNodeEndpointTest {
                 JSON.readValue(r.body(), XNodeFileInfoValue.class).value().numberOfColumns());
     }
 
+    // CXMMetaDataReader는 [가 없는 줄도 ] 앞을 키로 읽으므로 미리 검사도 같은 키를 봐야 합니다.
+    @Test
+    void aColumnCountKeyWithoutTheOpeningBracketIsStillBounded() throws Exception {
+        String h = open("prj");
+        Files.writeString(home.files.resolve("nobracket.hdr"), "NUMBER_OF_COLUMNS]2000000000\n");
+        FilePathDto f = dto(new String[] {"DIR0"}, "nobracket.hdr");
+        for (String method : new String[] {ApiPaths.READ_HEADER_FILE, ApiPaths.PARSE_HEADER_FILE}) {
+            assertError(post(call(h, method), new HeaderFileRequest(null, f)), 400, ErrorCodes.BAD_REQUEST, method);
+        }
+        assertEquals(0, recorder.fileCalls(), "legacy calls for rejected headers " + recorder.calls);
+
+        // ]가 [보다 앞인 줄은 레거시처럼 헤더 오류이고 500이 아닙니다.
+        Files.writeString(home.files.resolve("reversed.hdr"), "]x[\n");
+        RawHttp.Response r = post(call(h, ApiPaths.READ_HEADER_FILE),
+                new HeaderFileRequest(null, dto(new String[] {"DIR0"}, "reversed.hdr")));
+        assertEquals(200, r.status(), r.body());
+    }
+
     // 보안 리뷰 2: 미리 세는 동안 한 줄은 1 MiB(1,048,576자, FilePathPolicy.MAX_LINE_CHARS)까지만 읽습니다. 레거시 추출의
     // cidx는 줄당 16383바이트까지라 그보다 훨씬 긴 줄은 정상 데이터가 아닙니다. 넘으면 400 BAD_REQUEST입니다.
     @Test
