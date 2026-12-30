@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261230-file-extractor-fixes
 title: "File Extractor 기능 개선"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-30
 approval: {by: user, at: 2026-12-30, basis: "승인 (Recommended)", digest: "sha256:2eed800732f0401bc92f1d551ad9c2246db929028c22475b3a3ddc6d41a06bb9"}
