@@ -667,7 +667,7 @@ public class HeaderSetPanel extends JPanel {
       // 빈 줄은 값이 아닙니다.
       for (String value : jTextArea1.getText().split("\n")) {
           if (!value.isBlank() && !eList.contains(value))
-      		    eList.addElement(value);
+              eList.addElement(value);
       }
       jList1.setListData(eList);
       modifyColumnInfoEnumList();
