@@ -60,6 +60,8 @@ public class HeaderSelectPanel extends JPanel {
   public boolean hdrfileExist = false;
   public boolean delimiterSelect = false;
   ModifyPanel upperPanel = null;
+  // 오류를 알리는 곳입니다. 테스트가 대화상자 없이 바꿉니다.
+  java.util.function.Consumer<String> errors = msg -> CXMDialog.errorDialog(this, msg);
 
   Point location = null;
   JButton jButton_setCName = new JButton();
@@ -415,7 +417,7 @@ public class HeaderSelectPanel extends JPanel {
           cardLayout1.show(jPanel9, "TABLE");
       } catch (Exception e) {
           e.printStackTrace();
-          CXMDialog.errorDialog(this, e.getMessage());
+          errors.accept(e.getMessage());
       }
 	}// end of tableRepaint
 

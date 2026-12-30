@@ -9,6 +9,8 @@ import java.awt.Point;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -81,6 +83,71 @@ class HeaderSelectPanelTest {
         p.jRadioButton_del.doClick();
         p.jRadioButton_comma.setSelected(true);
         p.jButton_preview_actionPerformed(null);
+    }
+
+    private FilePath header(String name, String body) throws Exception {
+        Files.writeString(home.resolve(XMAppHome.FILES_DIR).resolve(name), body);
+        return new FilePath(new String[] {"DIR0"}, name);
+    }
+
+    private static final String GOOD_HEADER = "[NUMBER_OF_COLUMNS]2\n[COLUMN_LIST]id^age\n[id]STRING^a^b^c^d^"
+            + "not_filtered\n[age]INTEGER\n[COLUMN_DELIMITER],\n";
+
+    // SPEC-20261230-file-extractor-fixes AC-5 (REQ-7)
+    @Test
+    void headerFilePreviewAppliesTheHeaderColumns() throws Exception {
+        HeaderSelectPanel p = panel();
+        List<String> errors = new ArrayList<>();
+        p.errors = errors::add;
+        p.info.hdrdata = header("good.hdr", GOOD_HEADER);
+        p.jTextField_hdr.setText("good.hdr");
+        p.jRadioButton_header.doClick();
+
+        p.jButton_preview_actionPerformed(null);
+
+        assertEquals(List.of(), errors);
+        assertEquals("age", p.info.columnInfo[1].name);
+        assertEquals(2, p.jTable_src.getColumnCount());
+    }
+
+    // AC-5 (REQ-8)
+    @Test
+    void headerFilePreviewFailureIsReportedAndKeepsTheSettings() throws Exception {
+        HeaderSelectPanel p = panel();
+        List<String> errors = new ArrayList<>();
+        p.errors = errors::add;
+        previewByComma(p, 0, 0);
+        p.info.hdrdata = header("bad.hdr", "not a header\n");
+        p.jTextField_hdr.setText("bad.hdr");
+        p.jRadioButton_header.doClick();
+
+        p.jButton_preview_actionPerformed(null);
+
+        assertEquals(1, errors.size(), "errors " + errors);
+        assertEquals("이름", p.info.columnInfo[0].name);
+        assertEquals(",", p.info.delimiter);
+        assertEquals(0, p.info.columnNameLinePointer);
+    }
+
+    // AC-5 (REQ-8): 확인에서 실패하면 창을 열기 전 설정으로 되돌립니다.
+    @Test
+    void headerFileOkFailureIsReportedAndRestoresTheSettings() throws Exception {
+        HeaderSelectPanel p = panel();
+        previewByComma(p, 0, 0);
+        ModifyPanel upper = p.upperPanel;
+        upper.agent = p.agent;
+        List<String> errors = new ArrayList<>();
+        upper.errors = errors::add;
+        upper.save(upper.tmpfilename2);
+        // 창에서 헤더 파일을 고른 것처럼 info를 바꿉니다.
+        upper.info.hdrdata.filename = "bad.hdr";
+
+        upper.applyHeaderSelection("HEADERFILE", header("bad.hdr", "not a header\n"));
+
+        assertEquals(1, errors.size(), "errors " + errors);
+        assertEquals("", upper.info.hdrdata.filename);
+        assertEquals(",", upper.info.delimiter);
+        assertEquals("", upper.agent.getAllInfo().hdrdata.filename);
     }
 
     // SPEC-20261230-file-extractor-fixes AC-6 (REQ-9)

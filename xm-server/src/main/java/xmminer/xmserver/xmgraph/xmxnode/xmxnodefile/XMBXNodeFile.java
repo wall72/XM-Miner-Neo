@@ -247,7 +247,12 @@ public class XMBXNodeFile implements Runnable
     		return new String(newname);
   	}
 
-  	public void parcingHeaderFile(FilePath hdr) 
+  	public XMXNodeFileInfo readHeaderFile(FilePath hdr)
+  	{
+  			return null;
+  	}
+
+  	public void parcingHeaderFile(FilePath hdr)
   	{
  			System.out.println("parcingHeaderFile [XMBXNodeFileImpl] is called...");
   			_cman.removeFilterInfo();

@@ -460,19 +460,7 @@ public class ModifyPanel extends JPanel {
      if (frame.inputValues.size() > 0) {
         String s = (String)frame.inputValues.get(0);
         if (s.equals("OK")) {
-            String dtype = (String)frame.inputValues.get(1);
-            if (dtype.equals("HEADERFILE")) {
-                FilePath t = (FilePath)frame.inputValues.get(2);
-                agent.parcing((FilePath)frame.inputValues.get(2));
-//                System.out.println("headerfilename is " + t.filename);
-            } else {
-                agent.parcing((String)frame.inputValues.get(2), info.columnNameLinePointer, info.ignoreLinePointer);
-//                System.out.println("delimiter is " + (String)frame.inputValues.get(2));
-            }
-            info = agent.getAllInfo();
-
-            prnDelimiter(info.delimiter);
-
+            applyHeaderSelection((String)frame.inputValues.get(1), frame.inputValues.get(2));
         } else {
             restore(tmpfilename2);
             agent.setAllInfo(info);
@@ -480,6 +468,22 @@ public class ModifyPanel extends JPanel {
      }// end of if
 
   }// end of jBtn_hdrSelect_actionPerformed
+
+  // 오류를 알리는 곳입니다. 테스트가 대화상자 없이 바꿉니다.
+  java.util.function.Consumer<String> errors = msg -> CXMDialog.errorDialog(this, msg);
+
+  // 구분 기호 창의 확인 결과를 적용합니다. value는 헤더 파일(FilePath) 또는 구분자(String)입니다.
+  void applyHeaderSelection(String dtype, Object value)
+  {
+      if (dtype.equals("HEADERFILE")) {
+          agent.parcing((FilePath)value);
+      } else {
+          agent.parcing((String)value, info.columnNameLinePointer, info.ignoreLinePointer);
+      }
+      info = agent.getAllInfo();
+
+      prnDelimiter(info.delimiter);
+  }
 
   private void prnDelimiter(String del)
   {

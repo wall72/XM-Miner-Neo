@@ -233,6 +233,7 @@ class FileNodeEndpointTest {
                     post(call(h, ApiPaths.ROWS), new FileRowsRequest(infoDto(dto(new String[] {"DIR0"},
                             "cosmetic.csv")), f, 10)),
                     post(call(h, ApiPaths.PARSE_HEADER_FILE), new HeaderFileRequest(null, f)),
+                    post(call(h, ApiPaths.READ_HEADER_FILE), new HeaderFileRequest(null, f)),
                     post(call(h, ApiPaths.PARSE), new ParseRequest(withSource, ",", 0, 0)),
                     post(call(h, ApiPaths.CREATE_METAFILE), new OutputRequest(withSource, 1)),
                     post(call(h, ApiPaths.RUN), new OutputRequest(withSource, 1)));
@@ -480,6 +481,62 @@ class FileNodeEndpointTest {
 
         Files.writeString(home.files.resolve("widetitle.csv"), wideLine + "a,b\n");
         assertEquals(200, parse(h, dto(new String[] {"DIR0"}, "widetitle.csv"), ",", 1, 1).status());
+    }
+
+    // 컬럼 columns개를 적은 DIR0 헤더 파일입니다.
+    private FilePathDto headerFile(String name, int columns) throws IOException {
+        StringBuilder list = new StringBuilder("c0");
+        StringBuilder types = new StringBuilder("[c0]INTEGER\n");
+        for (int i = 1; i < columns; i++) {
+            list.append("^c").append(i);
+            types.append("[c").append(i).append("]INTEGER\n");
+        }
+        Files.writeString(home.files.resolve(name), "[NUMBER_OF_COLUMNS]" + columns + "\n[COLUMN_LIST]" + list + "\n"
+                + types + "[COLUMN_DELIMITER];\n");
+        return dto(new String[] {"DIR0"}, name);
+    }
+
+    // SPEC-20261230-file-extractor-fixes AC-5 (REQ-7, REQ-8): 읽기만 하는 호출은 값을 돌려주고 노드 info를 바꾸지 않습니다.
+    @Test
+    void readHeaderFileReturnsTheHeaderWithoutChangingTheNode() throws Exception {
+        String h = open("prj");
+        XNodeFileInfoDto before = infoDto(FileNodeDtos.toDto(cosmetic()));
+        assertEquals(204, post(call(h, ApiPaths.SET_ALL_INFO), new XNodeFileInfoValue(before)).status());
+
+        RawHttp.Response r = post(call(h, ApiPaths.READ_HEADER_FILE),
+                new HeaderFileRequest(null, headerFile("two.hdr", 2)));
+        assertEquals(200, r.status(), r.body());
+        XNodeFileInfoDto read = JSON.readValue(r.body(), XNodeFileInfoValue.class).value();
+        assertEquals(2, read.numberOfColumns());
+        assertEquals(";", read.delimiter());
+        assertEquals("c1", read.columnInfo()[1].name());
+        assertEquals(",", recorder.getAllInfo().delimiter);
+
+        r = post(call(h, ApiPaths.READ_HEADER_FILE),
+                new HeaderFileRequest(null, dto(new String[] {"DIR0"}, "none.hdr")));
+        assertEquals(200, r.status(), r.body());
+        assertEquals(null, JSON.readValue(r.body(), XNodeFileInfoValue.class).value());
+    }
+
+    // 헤더 파일의 컬럼 수는 레거시가 new ColumnInfoType[수]로 선할당하므로 MAX_COUNT까지입니다.
+    @Test
+    void headerFilesWithMoreThanTenThousandColumnsAre400AndCallNoLegacyMethod() throws Exception {
+        String h = open("prj");
+        FilePathDto over = headerFile("over.hdr", FilePathPolicy.MAX_COUNT + 1);
+        Files.writeString(home.files.resolve("huge.hdr"), "[NUMBER_OF_COLUMNS]2000000000\n");
+        for (FilePathDto f : List.of(over, dto(new String[] {"DIR0"}, "huge.hdr"))) {
+            for (String method : new String[] {ApiPaths.READ_HEADER_FILE, ApiPaths.PARSE_HEADER_FILE}) {
+                assertError(post(call(h, method), new HeaderFileRequest(null, f)), 400, ErrorCodes.BAD_REQUEST,
+                        method + " " + f.filename());
+            }
+        }
+        assertEquals(0, recorder.fileCalls(), "legacy calls for rejected headers " + recorder.calls);
+
+        RawHttp.Response r = post(call(h, ApiPaths.READ_HEADER_FILE),
+                new HeaderFileRequest(null, headerFile("edge.hdr", FilePathPolicy.MAX_COUNT)));
+        assertEquals(200, r.status(), r.body());
+        assertEquals(FilePathPolicy.MAX_COUNT,
+                JSON.readValue(r.body(), XNodeFileInfoValue.class).value().numberOfColumns());
     }
 
     // 보안 리뷰 2: 미리 세는 동안 한 줄은 1 MiB(1,048,576자, FilePathPolicy.MAX_LINE_CHARS)까지만 읽습니다. 레거시 추출의
