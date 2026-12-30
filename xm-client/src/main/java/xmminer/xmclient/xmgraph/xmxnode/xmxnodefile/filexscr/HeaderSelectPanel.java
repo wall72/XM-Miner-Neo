@@ -135,7 +135,6 @@ public class HeaderSelectPanel extends JPanel {
       }
     });
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel3.setPreferredSize(new Dimension(80, 22));
     jLabel3.setText(XMText.get("file.head.headerName"));
     jTextField_hdr.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_hdr.setMinimumSize(new Dimension(160, 25));

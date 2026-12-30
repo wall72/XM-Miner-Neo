@@ -75,9 +75,9 @@ public class DBLogin_Dialog extends JDialog {
     jLabel1.setText(XMText.get("db.login.driver"));
     jLabel2.setBackground(Color.darkGray);
     jLabel2.setFont(new java.awt.Font("Dialog", 1, 12));
-    jLabel2.setMaximumSize(new Dimension(69, 18));
-    jLabel2.setMinimumSize(new Dimension(69, 18));
-    jLabel2.setPreferredSize(new Dimension(69, 18));
+    jLabel2.setMaximumSize(new Dimension(80, 18));
+    jLabel2.setMinimumSize(new Dimension(80, 18));
+    jLabel2.setPreferredSize(new Dimension(80, 18));
     jLabel2.setHorizontalAlignment(SwingConstants.RIGHT);
     jLabel2.setHorizontalTextPosition(SwingConstants.LEFT);
     jLabel2.setText("URL");
@@ -88,9 +88,9 @@ public class DBLogin_Dialog extends JDialog {
     jTextField1.setText(URL_TEMPLATE);
     jLabel3.setBackground(Color.darkGray);
     jLabel3.setFont(new java.awt.Font("Dialog", 1, 12));
-    jLabel3.setMaximumSize(new Dimension(69, 18));
-    jLabel3.setMinimumSize(new Dimension(69, 18));
-    jLabel3.setPreferredSize(new Dimension(69, 18));
+    jLabel3.setMaximumSize(new Dimension(80, 18));
+    jLabel3.setMinimumSize(new Dimension(80, 18));
+    jLabel3.setPreferredSize(new Dimension(80, 18));
     jLabel3.setHorizontalAlignment(SwingConstants.RIGHT);
     jLabel3.setHorizontalTextPosition(SwingConstants.LEFT);
     jLabel3.setText(XMText.get("db.login.id"));
@@ -101,9 +101,9 @@ public class DBLogin_Dialog extends JDialog {
     jTextField2.setText("");
     jLabel4.setBackground(Color.darkGray);
     jLabel4.setFont(new java.awt.Font("Dialog", 1, 12));
-    jLabel4.setMaximumSize(new Dimension(69, 18));
-    jLabel4.setMinimumSize(new Dimension(69, 18));
-    jLabel4.setPreferredSize(new Dimension(69, 18));
+    jLabel4.setMaximumSize(new Dimension(80, 18));
+    jLabel4.setMinimumSize(new Dimension(80, 18));
+    jLabel4.setPreferredSize(new Dimension(80, 18));
     jLabel4.setHorizontalAlignment(SwingConstants.RIGHT);
     jLabel4.setHorizontalTextPosition(SwingConstants.LEFT);
     jLabel4.setText(XMText.get("db.login.password"));
@@ -115,13 +115,13 @@ public class DBLogin_Dialog extends JDialog {
     jLabelDriver.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabelDriver.setMaximumSize(new Dimension(280, 24));
     jLabelDriver.setMinimumSize(new Dimension(280, 24));
-    jLabelDriver.setPreferredSize(new Dimension(240, 24));
+    // 더 넓으면 드라이버 줄의 신규 버튼이 다음 줄로 밀려 보이지 않습니다.
+    jLabelDriver.setPreferredSize(new Dimension(200, 24));
     jPanel1.setBorder(BorderFactory.createEtchedBorder());
     jPanel2.setBackground(SystemColor.activeCaptionBorder);
     panel1.setMaximumSize(new Dimension(400, 200));
     panel1.setMinimumSize(new Dimension(400, 200));
     panel1.setPreferredSize(new Dimension(400, 200));
-    jButton4.setPreferredSize(new Dimension(59, 29));
     jButton4.setText(XMText.get("db.login.new"));
     jButton4.addActionListener(new DBLogin_Dialog_jButton4_actionAdapter(this));
     jPanel3.setPreferredSize(new Dimension(350, 39));

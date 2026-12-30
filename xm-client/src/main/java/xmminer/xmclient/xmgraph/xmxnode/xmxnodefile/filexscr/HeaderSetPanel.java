@@ -205,8 +205,6 @@ public class HeaderSetPanel extends JPanel {
       }
     });
 
-    jRadioButton_notuse.setPreferredSize(new Dimension(73, 22));
-    jRadioButton_notuse.setMinimumSize(new Dimension(73, 22));
     jRadioButton_notuse.setText(XMText.get("file.set.notUse"));
     jRadioButton_notuse.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton_notuse.addItemListener(new java.awt.event.ItemListener()
@@ -217,8 +215,6 @@ public class HeaderSetPanel extends JPanel {
         jRadioButton_notuse_itemStateChanged(e);
       }
     });
-    jRadioButton_use.setPreferredSize(new Dimension(49, 22));
-    jRadioButton_use.setMinimumSize(new Dimension(49, 22));
     jRadioButton_use.setText(XMText.get("file.set.use"));
     jRadioButton_use.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton_use.addItemListener(new java.awt.event.ItemListener()
@@ -294,9 +290,6 @@ public class HeaderSetPanel extends JPanel {
     jScrollPane2.setPreferredSize(new Dimension(200, 220));
 
     jButton_all.setBorder(BorderFactory.createEtchedBorder());
-    jButton_all.setMaximumSize(new Dimension(60, 22));
-    jButton_all.setMinimumSize(new Dimension(60, 22));
-    jButton_all.setPreferredSize(new Dimension(60, 22));
     jButton_all.setText(XMText.get("file.set.selectAll"));
     //jButton_all.setIcon(allIcon);
     jButton_all.addActionListener(new java.awt.event.ActionListener() {

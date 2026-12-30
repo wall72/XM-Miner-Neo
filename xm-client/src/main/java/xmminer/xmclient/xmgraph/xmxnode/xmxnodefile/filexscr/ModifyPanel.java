@@ -127,8 +127,6 @@ public class ModifyPanel extends JPanel {
     this.setLayout(gridBagLayout2);
     gridLayout1.setHgap(4);
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel3.setMaximumSize(new Dimension(60, 18));
-    jLabel3.setPreferredSize(new Dimension(55, 18));
     jLabel3.setHorizontalTextPosition(SwingConstants.LEFT);
     jLabel3.setText(XMText.get("file.fileName"));
     jBtn_srcSelect.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -417,7 +415,7 @@ public class ModifyPanel extends JPanel {
               }
             };
             worker.start();
-            CXMDialog.msgDialog(this. "서버에서 디렉토리 정보를 가져오는 중입니다.");
+//          CXMDialog.msgDialog(this. "서버에서 디렉토리 정보를 가져오는 중입니다.");
             serverDirList = (DirectoryType[])worker.get();
             */
             serverDirList = agent.bxnodefile.getDirectoryInfo();
