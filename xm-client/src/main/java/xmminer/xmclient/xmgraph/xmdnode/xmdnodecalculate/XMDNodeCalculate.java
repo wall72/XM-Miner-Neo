@@ -181,11 +181,11 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
   	//XMDialogDNodeCalculate ddc = new XMDialogDNodeCalculate(frame,"데이터 계산(Calculate)",true,m_sDNodeCalculate,this,column_list,column_type);
   	if (dialog_status==0)
   	{
-  	    ddc = new XMDialogDNodeCalculate(frame,XMText.get("dnode.title.calculate"),true,m_sDNodeCalculate,this,dcs);
+	    ddc = new XMDialogDNodeCalculate(frame,XMText.get("dnode.title.calculate"),true,m_sDNodeCalculate,this,dcs);
   	}
   	else 
   	{
-  	    ddc = new XMDialogDNodeCalculate(frame,XMText.get("dnode.title.calculate"),true,m_sDNodeCalculate,this,ddq);
+	    ddc = new XMDialogDNodeCalculate(frame,XMText.get("dnode.title.calculate"),true,m_sDNodeCalculate,this,ddq);
         }
    			  Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
               Dimension frameSize = ddc.getSize();

@@ -199,7 +199,7 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
     next_index = GetOutElement(0, graph).GetUniqueId();
   	project_name = graph.GetProjectName();
   	SetCORBA();
-  	XMDialogDNodeDataQuery dds = new XMDialogDNodeDataQuery(frame,XMText.get("dnode.title.dataQuery"),true,m_sDNodeDataQuery,this);
+	XMDialogDNodeDataQuery dds =new XMDialogDNodeDataQuery(frame,XMText.get("dnode.title.dataQuery"),true,m_sDNodeDataQuery,this);
   	Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
        Dimension frameSize = dds.getSize();
        if (frameSize.height > screenSize.height)

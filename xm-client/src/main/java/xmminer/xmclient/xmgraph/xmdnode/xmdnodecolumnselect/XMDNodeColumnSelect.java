@@ -228,7 +228,7 @@ public class XMDNodeColumnSelect extends XMDNode implements Serializable
     next_index = GetOutElement(0, graph).GetUniqueId();
   	project_name = graph.GetProjectName();
   	SetCORBA();
-  	XMDialogDNodeColumnSelect dds = new XMDialogDNodeColumnSelect(frame,XMText.get("dnode.title.columnSelect"),true,m_sDNodeColumnSelect,this);
+	XMDialogDNodeColumnSelect dds =new XMDialogDNodeColumnSelect(frame,XMText.get("dnode.title.columnSelect"),true,m_sDNodeColumnSelect,this);
   	Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
        Dimension frameSize = dds.getSize();
        if (frameSize.height > screenSize.height)
