@@ -235,7 +235,7 @@ public class ExtractRunner
                     					fout.write(outBuffer);
 										//------------------------
 										//------------------------
-                    					foutCidx.write(makeOutputColumnIndex(columnLocList));
+                    					foutCidx.write(makeOutputColumnIndex(columnLocList, colsInfo.getColumnInfoList()));
                     					rowIndexBuffer = makeOutputRowIndex(rowIndexBuffer, rowIndexBufferIndex, rowStartPosition);
                     					rowIndexBufferIndex += rowUnit;
                     					rowStartPosition += outBuffer.length;
@@ -423,16 +423,18 @@ public class ExtractRunner
       		return outBuffer;
   	}// end of makeOutputFormatLine
   
-  	private byte[] makeOutputColumnIndex(int columnLocList[][])
+  	// .data와 meta의 NUMBER_OF_COLUMNS처럼 사용 컬럼만 적습니다(SPEC-20261230-file-extractor-fixes REQ-17).
+  	private byte[] makeOutputColumnIndex(int columnLocList[][], ColumnInfoType[] cTypeList)
   	{
-  			byte[] out = new byte[2*columnLocList.length];
+  			ByteArrayOutputStream out = new ByteArrayOutputStream(2*columnLocList.length);
   			int cIndex =0;
   			for (int i=0; i<columnLocList.length; i++) {
+  					if (!cTypeList[i].use) continue;
   					cIndex += columnLocList[i][1];
-					out[i*2] = (byte)(cIndex&127);
-					out[i*2+1] = (byte)(cIndex >> 7);
+					out.write(cIndex&127);
+					out.write(cIndex >> 7);
 			}
-			return out;	
+			return out.toByteArray();
   	}// end of makeOutputFormatLine
   
   	private byte[] makeOutputRowIndex(byte[] buffer, int index, long rowLength) 
