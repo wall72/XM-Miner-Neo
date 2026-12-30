@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Component;
 import java.awt.Container;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -136,6 +138,39 @@ class XMTextTest {
     @Test
     void textBundlesMatch() {
         checkPair(new XMText_En(), new XMText_Ko(), ENGLISH_IN_KOREAN);
+    }
+
+    @Test
+    void frameBundlesMatch() {
+        checkPair(new XMMinerFrame_Res_En(), new XMMinerFrame_Res_Ko(), Set.of("C4_5"));
+    }
+
+    // 한글 문구 안에 남는 영문은 약어·고유명뿐입니다(Interview Q2). %s는 String.format 자리입니다.
+    @Test
+    void koreanTextsKeepOnlyAbbreviationsAndProperNamesInEnglish() {
+        List<ListResourceBundle> bundles = List.of(new XMText_Ko(), new XMMinerFrame_Res_Ko());
+        List<String> mixed = new ArrayList<>();
+        for (ListResourceBundle bundle : bundles) {
+            entries(bundle).forEach((key, value) -> {
+                String rest = value.replaceAll("%s|XM-Tool/Miner|XM-Miner|C4\\.5|DB|SQL|CSV|Oracle", "");
+                if (rest.matches("(?s).*[A-Za-z].*")) {
+                    mixed.add(key + "=" + value);
+                }
+            });
+        }
+        assertEquals(List.of(), mixed);
+    }
+
+    @Test
+    void theAboutBoxTakesItsTitleAndButtonFromTheBundle() throws Exception {
+        String source = Files.readString(Path.of(System.getProperty("xm.client.src.dir"),
+                "xmminer/xmclient/XMMinerFrame_AboutBox.java"));
+
+        assertTrue(source.contains("setTitle(XMText.get(\"about.title\"))"));
+        assertTrue(source.contains("button1.setText(XMText.get(\"about.ok\"))"));
+        XMText.setLanguage(1);
+        assertTrue(hasHangul(XMText.get("about.title")));
+        assertTrue(hasHangul(XMText.get("about.ok")));
     }
 
     @Test
