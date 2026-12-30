@@ -407,30 +407,8 @@ public class HeaderSelectPanel extends JPanel {
 
       try {
           // 서버에서 데이틀 가져와서 테일블에 보여준다.
-      	  int lineCount = 0;
-          if (info.ignoreLinePointer != -1) {
-              lineCount = info.ignoreLinePointer;
-              if (info.columnNameLinePointer > info.ignoreLinePointer) lineCount++;
-          } else if (info.columnNameLinePointer != -1) {
-              lineCount = 1;
-          }
-          System.out.println("lineCount is " + lineCount);
-          String[][] tData = agent.getInterface().getRows(info.srcdata, lineCount+10);
-          String[][] sampleData = null;
-          if (tData.length == (lineCount+10)) {
-              sampleData = new String[10][tData[0].length];
-              for (int i=0; i<10; i++)
-                  for (int j=0; j<tData[i].length; j++) {
-                      sampleData[i][j] = tData[lineCount+i][j];
-                  }
-          } else {
-              sampleData = new String[tData[0].length - lineCount][tData[0].length];
-              for (int i=0; i<sampleData.length; i++)
-                  for (int j=0; j<tData[i].length; i++)
-                      sampleData[i][j] = tData[lineCount+i][j];
-          }
-
-//          String rows[][] = agent.getInterface().getRows(info.srcdata, 10);
+          // 커멘트·컬럼명 줄은 서버가 건너뜁니다(SPEC-20261230-file-extractor-fixes REQ-9).
+          String[][] sampleData = agent.getInterface().getRows(info.srcdata, 10);
           System.out.println("get row : " + sampleData[0][0]);
           MyTableModel model = new MyTableModel(sampleData, makeColumnNameList(sampleData[0].length));
           jTable_src.setModel((TableModel)model);

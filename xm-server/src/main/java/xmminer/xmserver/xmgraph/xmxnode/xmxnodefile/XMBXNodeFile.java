@@ -290,15 +290,18 @@ public class XMBXNodeFile implements Runnable
   					System.out.println("src data is " + _info.srcdata.path[0] + " , " + _info.srcdata.filename
   							+ "  " + cnamePointer + "  " + ignoreLinePointer);
   					CXMDataFileReader reader = new CXMDataFileReader(makeFilePath(_info.srcdata), delimiter);
-  					if (cnamePointer == -1) 	reader.setIgnoreLinePointer(ignoreLinePointer);
-  					_info.numberOfColumns = reader.calNumberOfColumns();
-  					if (cnamePointer != -1) {
-  							String[][] cname = reader.readRows(cnamePointer+1);
-  							if (cname[cnamePointer].length == _info.numberOfColumns)
-  								_info.columnInfo = makeDefaultColumnInfo(cname[cnamePointer]);
-  							else _info.columnInfo = makeDefaultColumnInfo(_info.numberOfColumns);
-  					} else {
+  					// 컬럼명 줄이 있으면 원본의 그 줄에서, 없으면 건너뛸 줄 다음 줄에서 열 수를 셉니다
+  					// (SPEC-20261230-file-extractor-fixes REQ-9). 컬럼명 줄이 파일 끝 너머면 첫 줄의 열 수와 기본 이름입니다.
+  					if (cnamePointer == -1) {
+  							reader.setIgnoreLinePointer(ignoreLinePointer);
+  							_info.numberOfColumns = reader.calNumberOfColumns();
   							_info.columnInfo = makeDefaultColumnInfo(_info.numberOfColumns);
+  					} else {
+  							String line = reader.readLine(cnamePointer);
+  							String[] cname = CsvLine.split(line != null ? line : reader.readLine(0), delimiter);
+  							_info.numberOfColumns = cname.length;
+  							_info.columnInfo = line != null ? makeDefaultColumnInfo(cname)
+  									: makeDefaultColumnInfo(cname.length);
   					}
   			} catch (Exception e) {
   				e.printStackTrace();
@@ -506,6 +509,8 @@ public class XMBXNodeFile implements Runnable
     	try {
     			CXMDataFileReader data = new CXMDataFileReader(makeFilePath(file),_info.delimiter);
     			data.setNumberOfColumns(_info.numberOfColumns);
+    			// 추출처럼 커멘트·컬럼명 줄을 원본 줄 번호로 건너뜁니다(SPEC-20261230-file-extractor-fixes REQ-9).
+    			data.setIgnoreLinePointer(_info.ignoreLinePointer);
     			rows = data.readRows(numberOfRows);
         	data.close();
     	} catch (IOException e) {

@@ -38,6 +38,16 @@ public class CXMDataFileReader
 		}
 	}
 
+	// 원본 파일의 index번째 줄(0부터)입니다. 그 줄이 없으면 null입니다.
+	public String readLine(int index) throws IOException
+	{
+		try (BufferedReader fin = SourceCharset.open(filename)) {
+			String line = fin.readLine();
+			for (int i=0; i<index && line != null; i++) line = fin.readLine();
+			return line;
+		}
+	}
+
 	public void setNumberOfColumns(int numOfCols)
 	{
 		numberOfColumns = numOfCols;

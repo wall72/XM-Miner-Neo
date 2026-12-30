@@ -135,8 +135,8 @@ final class FilePathPolicy {
     }
 
     // 보안 리뷰 1: 레거시 readRows가 선할당하는 new String[행][열]의 칸 수 상한입니다. 행·열을 따로 10000으로 묶어도 곱은
-    // 1억 칸이 되므로 곱을 묶습니다. 클라이언트 HeaderSelectPanel·HeaderSetPanel은 getRows(줄 수 + 10)만 불러
-    // (미리보기 10줄이면 20행 안팎, adult.csv 15열이면 300칸) 예산보다 훨씬 작습니다.
+    // 1억 칸이 되므로 곱을 묶습니다. 클라이언트 HeaderSelectPanel·HeaderSetPanel은 getRows(10)만 불러
+    // (adult.csv 15열이면 150칸) 예산보다 훨씬 작습니다.
     static final long CELL_BUDGET = 1_000_000;
 
     // 보안 리뷰 2: 서버가 미리 세며 읽는 한 줄의 최대 문자 수(1 MiB)입니다. 레거시 추출의 cidx는 줄당 16383바이트까지
