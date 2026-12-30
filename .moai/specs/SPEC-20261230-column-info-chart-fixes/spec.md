@@ -96,3 +96,25 @@ DATE 컬럼이 2개 이상인 파일을 이전 판에서 추출했다면 파일 
 ## Interview
 
 - Q1: 이 SPEC(revision 1, sha256:45992aae208a195550997bb846f8dbe09b773853aef7001bc29ce7a01368024b)을 승인할까? → A: 승인 (Recommended)
+
+## Result
+
+자동 검사는 `6817473`에서 잰 값입니다. 전체 빌드 `./gradlew --no-daemon -q build --rerun-tasks`는 exit 0, 테스트는 core 11·server 509·client 571개이고 실패·오류·건너뜀은 0입니다. 결과 XML은 각 모듈의 `build/test-results/test/`에 있습니다. 수정 전 실패는 테스트 커밋의 메시지에 적은 기록이며, SYNC에서 다시 돌리지는 않았습니다.
+
+- AC-1: met — `HeaderSetPanelTest` 24개 통과(`aListedDatePatternIsShownAndKept`, `anUnlistedDatePatternIsShownAsTypedAndKept`, `anEmptyDatePatternSelectsTheDefault`, `undoShowsTheOpenedListedPatternAgain`, `undoShowsTheOpenedTypedPatternAgain`). 테스트 커밋 `611589b`(새 테스트 5개 실패) 뒤 수정 커밋 `7b294e3`
+- AC-2: met — `FileNodeDateIndexTest` 1개 통과. 테스트 커밋 `7923de2`(실패) 뒤 수정 커밋 `5fef8b4`
+- AC-3: met — `HeaderSetPanelTest` 24개 통과. 선택 변경은 테스트 커밋 `a17c552`(새 테스트 3개 실패) 뒤 `d7fb7ee`, 라디오는 `c73ea7a`(새 테스트 3개 실패) 뒤 `ef27209`
+- AC-4: met — `XMDialogChartTest` 19개 통과(`chartsGrowAndShrinkWithTheViewport`, `stackedChartsShareTheHeightWhenTheyFit`, `stackedChartsScrollVerticallyWhenOnePixelShort`). 테스트 커밋 `74f3097`(19개 중 17개 실패) 뒤 수정 커밋 `2462966`. `74f3097`은 테스트가 부를 진입점을 당시 동작 그대로 함께 두었고, `2462966`은 `pack()` 크기 테스트가 뷰포트를 보도록 고쳤습니다
+- AC-5: met — `XMDialogChartTest` 19개 통과(`windowUsesTheEnteredSize`, `windowIsClampedToTheWorkArea`, `windowFallsBackToTheDefaultSize`, `defaultWindowSizeIs1100By900`). 커밋 순서는 AC-4와 같습니다
+- AC-6: met — 위 전체 빌드 exit 0, `git diff --exit-code 7b31924 -- xm-server/src/test/resources/golden` exit 0
+- AC-7: 미확인 — 사용자 화면 확인이 아직 남아 있습니다
+
+### 한계와 남은 것
+
+- AC-7(사용자 화면 확인)이 남아 있습니다.
+- 차트 창 너비가 차트 최소 너비 480보다 좁으면 가로 스크롤 막대가 생깁니다. REQ-9에 없는 동작이며, D-3의 최소 크기를 지키려는 것입니다.
+- 차트 창은 메인 창이 있는 화면에 놓입니다.
+- 작업 영역에서 inset을 빼는 계산은 단위 테스트로만 확인했습니다. WSLg는 inset을 0으로 알려 줍니다.
+- `XMDialogVNode`의 버튼 경로(입력란 기본값과 두 호출부)는 소스를 훑는 테스트로만 확인했습니다.
+- 표의 타입 칸을 직접 고치면 오른쪽 타입 콤보는 다시 맞추지 않습니다(Non-goals). 재현해 보지는 않았습니다.
+- DATE 컬럼이 2개 이상인 데이터를 이미 추출했다면 파일 노드를 다시 실행하기 전까지 틀린 채로 남습니다.
