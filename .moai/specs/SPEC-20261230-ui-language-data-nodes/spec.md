@@ -56,7 +56,7 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 - AC-3 (REQ-2, REQ-4): 콤보·셀 표시는 선택 언어이고 모델 값은 그대로이며, 통계 머리글은 번역되고 CSV 머리줄은 영문 · verify: `$G :xm-client:test --tests '*VNodeLanguageTest' --tests '*CsvExportLineTest' --tests '*XMChartFactoryTest'` → exit 0
 - AC-4 (REQ-3): JVM locale이 ko여도 영문 모드 차트 메뉴는 영문, 한글 모드는 한글이며 속성 편집 항목이 없고 `Locale.getDefault()`는 그대로 · verify: `$G :xm-client:test --tests '*ChartMenuLanguageTest'` → exit 0
 - AC-5 (REQ-1, REQ-2): 대상 코드에 한글 리터럴이 남지 않음 · verify: `/usr/bin/grep -rnaP '"[^"]*[가-힣][^"]*"' C/xmgraph/xmdnode C/xmlib C/xmgraph/XM*.java | /usr/bin/grep -avP ':\d+:\s*(//|\*|/\*)|System\.(out|err)\.print'` → 0줄
-- AC-6 (REQ-1, REQ-2): 표·차트·통계 창의 메뉴 문구 하드코딩이 남지 않음 · verify: `/usr/bin/grep -rnaE 'setText\("(File|Print|Print\.\.\.|Close)"' C/xmlib C/xmgraph` → 0줄
+- AC-6 (REQ-1, REQ-2): 표·차트·통계 창의 메뉴 문구 하드코딩이 남지 않음 · verify: `/usr/bin/grep -rnaE 'setText\("(File|Print|Print\.\.\.|Close)"' C/xmlib C/xmgraph/xmdnode C/xmgraph/XM*.java` → 0줄
 - AC-7 (REQ-6): 직렬화 UID가 유지되고 옛 저장본이 열림 · verify: `$G :xm-client:test --tests '*SavedProjectCompatTest'` → exit 0
 - AC-8 (REQ-1, REQ-2, REQ-4): 전체 통과, 서버·계약·core 무변경 · verify: `$G build --rerun-tasks` → exit 0, `git diff --exit-code ee02e4e -- xm-server xm-api xm-core` → exit 0
 - AC-9 (REQ-1, REQ-2, REQ-3, REQ-5): 사용자가 두 언어로 D 노드 5종 창, V 노드의 탭, 표·차트·통계·진행 창, 차트 우클릭 메뉴를 확인 · verify: `./gradlew :xm-client:run -PminerDir=<임시 폴더>`와 `--args=ko`를 더한 실행 뒤 사용자 답
