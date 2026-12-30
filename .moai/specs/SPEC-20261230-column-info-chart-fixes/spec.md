@@ -2,9 +2,9 @@
 id: SPEC-20261230-column-info-chart-fixes
 title: "컬럼 정보 창·DATE 색인·차트 창 결함 수정"
 status: approved
-revision: 1
+revision: 2
 created: 2026-12-30
-approval: {by: user, at: 2026-12-30, basis: "승인 (Recommended)", digest: "sha256:45992aae208a195550997bb846f8dbe09b773853aef7001bc29ce7a01368024b"}
+approval: {by: user, at: 2026-12-30, basis: "Date 가 설정된 경우에만 아래 Date Pattern 이 Enable 하도록 수정해", digest: "sha256:ac8032ad312b821955a02385ae3285ce8090efaf4a9a0affcb4ffed10b41f818"}
 ---
 
 # 컬럼 정보 창·DATE 색인·차트 창 결함 수정
@@ -43,6 +43,7 @@ DATE 컬럼이 2개 이상인 파일을 이전 판에서 추출했다면 파일 
 - REQ-10: When 차트나 도수 차트의 보기를 누르면, 차트 창은 화면 작업 영역을 넘지 않는 범위에서 Window Width·Height 입력값의 크기로 열려야 한다(shall).
 - REQ-11 (REQ-10): IF 입력값이 숫자가 아니거나 0 이하이면, THEN 차트 창은 화면 작업 영역 안의 기본 크기로 열려야 한다(shall).
 - REQ-12: 차트와 도수 차트의 Window Width·Height 입력란은 기본값으로 1100·900을 보여야 한다(shall).
+- REQ-13: 컬럼 정보 창은 선택한 행이 있고 모두 DATE 타입일 때에만 날짜 패턴 칸을 사용할 수 있게 해야 한다(shall).
 
 ## Acceptance
 
@@ -55,6 +56,7 @@ DATE 컬럼이 2개 이상인 파일을 이전 판에서 추출했다면 파일 
 - AC-5 (REQ-10, REQ-11, REQ-12): 창 크기 계산(입력값, 화면 초과, 잘못된 값, 기본값 상수) · verify: `$G :xm-client:test --tests '*XMDialogChartTest'` → exit 0
 - AC-6 (REQ-4): 전체 통과, 골든 파일 변화 없음 · verify: `$G build --rerun-tasks` → exit 0, `git diff --exit-code 7b31924 -- xm-server/src/test/resources/golden` → exit 0
 - AC-7 (REQ-1, REQ-5, REQ-7, REQ-8, REQ-10, REQ-12): 사용자가 화면을 확인합니다(패턴 유지, 방향키 이동, 라디오, 차트 창 크기 조절, 원형 차트 두 개, 입력값 적용) · verify: `./gradlew :xm-client:run -PminerDir=<임시 폴더>` 뒤 사용자 답
+- AC-8 (REQ-13): 선택 없음·다른 타입·DATE·여러 행·표에서 타입 변경·되돌리기에서 날짜 칸의 사용 가능 여부 · verify: `$G :xm-client:test --tests '*HeaderSetPanelTest'` → exit 0
 
 ## Scope
 
@@ -96,6 +98,7 @@ DATE 컬럼이 2개 이상인 파일을 이전 판에서 추출했다면 파일 
 ## Interview
 
 - Q1: 이 SPEC(revision 1, sha256:45992aae208a195550997bb846f8dbe09b773853aef7001bc29ce7a01368024b)을 승인할까? → A: 승인 (Recommended)
+- Q2: 화면 확인 결과와 추가 요청 → A: All Pass. "Date 가 설정된 경우에만 아래 Date Pattern 이 Enable 하도록 수정해" (REQ-13 추가, revision 2)
 
 ## Result
 
@@ -107,11 +110,11 @@ DATE 컬럼이 2개 이상인 파일을 이전 판에서 추출했다면 파일 
 - AC-4: met — `XMDialogChartTest` 19개 통과(`chartsGrowAndShrinkWithTheViewport`, `stackedChartsShareTheHeightWhenTheyFit`, `stackedChartsScrollVerticallyWhenOnePixelShort`). 테스트 커밋 `74f3097`(19개 중 17개 실패) 뒤 수정 커밋 `2462966`. `74f3097`은 테스트가 부를 진입점을 당시 동작 그대로 함께 두었고, `2462966`은 `pack()` 크기 테스트가 뷰포트를 보도록 고쳤습니다
 - AC-5: met — `XMDialogChartTest` 19개 통과(`windowUsesTheEnteredSize`, `windowIsClampedToTheWorkArea`, `windowFallsBackToTheDefaultSize`, `defaultWindowSizeIs1100By900`). 커밋 순서는 AC-4와 같습니다
 - AC-6: met — 위 전체 빌드 exit 0, `git diff --exit-code 7b31924 -- xm-server/src/test/resources/golden` exit 0
-- AC-7: 미확인 — 사용자 화면 확인이 아직 남아 있습니다
+- AC-7: met — 사용자 답 "All Pass" (2026-12-30, `5368adc`)
+- AC-8: 미확인 — 화면 확인 뒤 추가한 요구사항입니다
 
 ### 한계와 남은 것
 
-- AC-7(사용자 화면 확인)이 남아 있습니다.
 - 차트 창 너비가 차트 최소 너비 480보다 좁으면 가로 스크롤 막대가 생깁니다. REQ-9에 없는 동작이며, D-3의 최소 크기를 지키려는 것입니다.
 - 차트 창은 메인 창이 있는 화면에 놓입니다.
 - 작업 영역에서 inset을 빼는 계산은 단위 테스트로만 확인했습니다. WSLg는 inset을 0으로 알려 줍니다.
