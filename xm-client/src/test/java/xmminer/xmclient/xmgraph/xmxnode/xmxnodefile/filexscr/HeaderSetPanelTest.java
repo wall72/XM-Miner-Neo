@@ -446,6 +446,90 @@ class HeaderSetPanelTest {
                 p.jTable_cInfo.getValueAt(2, 2));
     }
 
+    // SPEC-20261230-column-info-chart-fixes AC-1 (REQ-1, REQ-2, REQ-3)
+    private static final String LISTED_PATTERN = "h:mm a";
+    private static final String CUSTOM_PATTERN = "yyyy-MM-dd HH:mm";
+
+    private static void assertPatternSelected(HeaderSetPanel p, String pattern) {
+        assertTrue(p.jRadio_dSelect.isSelected(), "'권장 타입 중 택 1'");
+        assertEquals(pattern, p.jComboBox_dPattern.getSelectedItem());
+        assertEquals("", p.jTextField_dPattern.getText());
+        assertTrue(p.jComboBox_dPattern.isEnabled());
+        assertFalse(p.jTextField_dPattern.isEnabled());
+    }
+
+    private static void assertPatternTyped(HeaderSetPanel p, String pattern) {
+        assertTrue(p.jRadio_dEdit.isSelected(), "'사용자 편집'");
+        assertEquals(pattern, p.jTextField_dPattern.getText());
+        assertTrue(p.jTextField_dPattern.isEnabled());
+        assertFalse(p.jComboBox_dPattern.isEnabled());
+    }
+
+    @Test
+    void aListedDatePatternIsShownAndKept() throws Exception {
+        XMXNodeFileInfo info = info();
+        info.datePattern = LISTED_PATTERN;
+        HeaderSetPanel p = panel(info);
+
+        assertPatternSelected(p, LISTED_PATTERN);
+        p.reflectModifiedInfo();
+
+        assertEquals(LISTED_PATTERN, info.datePattern);
+    }
+
+    @Test
+    void anUnlistedDatePatternIsShownAsTypedAndKept() throws Exception {
+        XMXNodeFileInfo info = info();
+        info.datePattern = CUSTOM_PATTERN;
+        HeaderSetPanel p = panel(info);
+
+        assertPatternTyped(p, CUSTOM_PATTERN);
+        p.reflectModifiedInfo();
+
+        assertEquals(CUSTOM_PATTERN, info.datePattern);
+    }
+
+    @Test
+    void anEmptyDatePatternSelectsTheDefault() throws Exception {
+        XMXNodeFileInfo info = info();
+        info.datePattern = "";
+        HeaderSetPanel p = panel(info);
+
+        assertPatternSelected(p, "yyyy-MM-dd");
+    }
+
+    @Test
+    void undoShowsTheOpenedListedPatternAgain() throws Exception {
+        XMXNodeFileInfo info = info();
+        info.datePattern = LISTED_PATTERN;
+        HeaderSetPanel p = panel(info);
+        p.jRadio_dEdit.setSelected(true);
+        p.jTextField_dPattern.setText(CUSTOM_PATTERN);
+        p.reflectModifiedInfo();
+
+        p.jButton_undo_actionPerformed(null);
+
+        assertPatternSelected(p, LISTED_PATTERN);
+        p.reflectModifiedInfo();
+        assertEquals(LISTED_PATTERN, info.datePattern);
+    }
+
+    @Test
+    void undoShowsTheOpenedTypedPatternAgain() throws Exception {
+        XMXNodeFileInfo info = info();
+        info.datePattern = CUSTOM_PATTERN;
+        HeaderSetPanel p = panel(info);
+        p.jRadio_dSelect.setSelected(true);
+        p.jComboBox_dPattern.setSelectedItem(LISTED_PATTERN);
+        p.reflectModifiedInfo();
+
+        p.jButton_undo_actionPerformed(null);
+
+        assertPatternTyped(p, CUSTOM_PATTERN);
+        p.reflectModifiedInfo();
+        assertEquals(CUSTOM_PATTERN, info.datePattern);
+    }
+
     @Test
     void renamingAColumnMovesItsEnumeration() throws Exception {
         XMXNodeFileInfo info = info();
