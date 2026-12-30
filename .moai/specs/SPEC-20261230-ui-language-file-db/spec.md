@@ -99,7 +99,7 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 - AC-6: met — grep 0줄
 - AC-7: met — 32건 통과, 실패 0. `serialver` 3개 값이 기준과 일치(구현 에이전트 실행)
 - AC-8: met — 부모 세션에서 `./gradlew build --rerun-tasks` exit 0. XML 결과는 1145건 통과, 실패·건너뜀 0(`xm-client` 625, `xm-server` 509, `xm-core` 11). `git diff --exit-code ee02e4e -- xm-server xm-api xm-core` exit 0
-- AC-9: 미확인 — 사용자의 화면 확인이 남았습니다.
+- AC-9: met — 2026-12-31 사용자 화면 확인. 파일 선택 창·미리보기, 파일·폴더 판정, 컬럼·헤더 설정 창, 진행 창, DB 로그인 창은 pass. DB 추출 창(▲/▼, 빈 테이블 열 머리글)은 Oracle 접속이 없어 확인하지 않았습니다. 함께 보고된 Data 노드 보기 창의 영문 메뉴(File, Print, Close)는 2b 대상입니다.
 
 구현 중에 정한 것:
 
