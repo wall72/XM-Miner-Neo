@@ -508,7 +508,7 @@ public class XMDialogXNodeDB extends JDialog {
     Object[][] obj = DCM.sqlGenPreview(colList, tabList, rowSet2);
     String strObj = (String)obj[0][0];
     if(strObj.compareTo("none") == 0){
-      String a[] = {"data"};
+      String a[] = {XMText.get("db.col.data")};
       tb2.setHeaderList(a,obj);
       pt_2.jTable1.tableChanged(new TableModelEvent(tb2));
       pt_2.jTable1.setModel(tb2);
@@ -535,7 +535,7 @@ public class XMDialogXNodeDB extends JDialog {
 
     String strObj = (String)obj[0][0];
     if(strObj.compareTo("none") == 0){
-      String a[] = {"data"};
+      String a[] = {XMText.get("db.col.data")};
       tb.setHeaderList(a,obj);
       pt.jTable1.tableChanged(new TableModelEvent(tb));
       pt.jTable1.setModel(tb);

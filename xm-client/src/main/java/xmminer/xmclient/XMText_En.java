@@ -166,6 +166,7 @@ public class XMText_En extends ListResourceBundle
 	{ "db.col.length", "Length" },
 	{ "db.col.isNull", "isNull" },
 	{ "db.col.null", "Null" },
+	{ "db.col.data", "data" },
 	{ "file.yes", "Yes" },
 	{ "file.no", "No" },
 	{ "file.title.extractor", "File Extractor" },
