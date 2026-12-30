@@ -222,6 +222,97 @@ class HeaderSetPanelTest {
         assertFalse(p.jButton_add.isEnabled());
     }
 
+    private static final String REFERENCE = "[NUMBER_OF_COLUMNS]3\n[COLUMN_LIST]id^kind^score\n"
+            + "[id]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered\n"
+            + "[kind]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^filtered\n"
+            + "[kind_FILTERING_VALUE]x^y\n"
+            + "[score]REAL^INFINITE^CONTINUOUS^CARDINAL^not_sorted^not_filtered\n"
+            + "[COLUMN_DELIMITER];\n";
+
+    // '다른 파일 참고' 단추를 눌러 body를 고른 것처럼 하고, 알린 오류를 돌려줍니다.
+    private List<String> refer(HeaderSetPanel p, String body) throws Exception {
+        Files.writeString(home.resolve(XMAppHome.FILES_DIR).resolve("ref.hdr"), body);
+        List<String> errors = new ArrayList<>();
+        p.errors = errors::add;
+        p.headerChooser = () -> new FilePath(new String[] {"DIR0"}, "ref.hdr");
+        p.jButton_ref.doClick();
+        return errors;
+    }
+
+    private static List<Object> column(HeaderSetPanel p, int row) {
+        return List.of(p.jTable_cInfo.getValueAt(row, 0), p.jTable_cInfo.getValueAt(row, 1),
+                p.jTable_cInfo.getValueAt(row, 2));
+    }
+
+    // SPEC-20261230-file-extractor-fixes AC-9 (REQ-15)
+    @Test
+    void anotherHeaderGivesNamesTypesAndEnumerations() throws Exception {
+        XMXNodeFileInfo info = info();
+        info.columnInfo[2].use = false;
+        HeaderSetPanel p = panel(info);
+
+        assertEquals(List.of(), refer(p, REFERENCE));
+
+        assertEquals(List.of("id", "INTEGER", true), column(p, 0));
+        assertEquals(List.of("kind", "ENUMERATION", true), column(p, 1));
+        assertEquals(List.of("score", "FLOAT", true), column(p, 2));
+        assertEquals(List.of("name", "color", "size"), names(info), "확인 전에는 설정이 그대로여야 합니다");
+        select(p, 1, 1);
+        assertEquals(List.of("x", "y"), listed(p));
+
+        p.reflectModifiedInfo();
+
+        assertEquals(List.of("id", "kind", "score"), names(info));
+        assertEquals(List.of("kind=x,y"), enums(info));
+        assertEquals(",", info.delimiter);
+        assertEquals("c.csv", info.srcdata.filename);
+        assertEquals("", info.hdrdata.filename);
+        assertEquals(",", server.getAllInfo().delimiter);
+    }
+
+    @Test
+    void cancelAfterReferringKeepsTheOpenedSettings() throws Exception {
+        XMXNodeFileInfo info = info();
+        HeaderSetPanel p = panel(info);
+        refer(p, REFERENCE);
+        p.jButton_reflect_actionPerformed(null);
+
+        Dialog_HeaderSet.cancel(new Vector<>(), p);
+
+        assertOpenedSettings(info);
+    }
+
+    // AC-9 (REQ-16)
+    @Test
+    void anotherColumnCountOrAnUnreadableHeaderChangesNothing() throws Exception {
+        XMXNodeFileInfo info = info();
+        HeaderSetPanel p = panel(info);
+        String two = "[NUMBER_OF_COLUMNS]2\n[COLUMN_LIST]a^b\n[a]INTEGER\n[b]INTEGER\n[COLUMN_DELIMITER],\n";
+
+        for (String body : new String[] {two, "not a header\n"}) {
+            List<String> errors = refer(p, body);
+
+            assertEquals(1, errors.size(), body + " " + errors);
+            assertEquals(List.of("name", "STRING", true), column(p, 0));
+        }
+        p.reflectModifiedInfo();
+        assertEquals(List.of("name", "color", "size"), names(info));
+        assertEquals(List.of("color=r,g"), enums(info));
+    }
+
+    @Test
+    void closingTheFileChoiceChangesNothing() throws Exception {
+        HeaderSetPanel p = panel(info());
+        List<String> errors = new ArrayList<>();
+        p.errors = errors::add;
+        p.headerChooser = () -> null;
+
+        p.jButton_ref.doClick();
+
+        assertEquals(List.of(), errors);
+        assertEquals(List.of("name", "STRING", true), column(p, 0));
+    }
+
     @Test
     void renamingAColumnMovesItsEnumeration() throws Exception {
         XMXNodeFileInfo info = info();

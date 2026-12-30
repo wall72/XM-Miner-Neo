@@ -674,6 +674,10 @@ public class HeaderSetPanel extends JPanel {
       jTextArea1.setText("");
   }
 
+  // 참고할 헤더 파일을 고르는 곳(취소하면 null)과 오류를 알리는 곳입니다. 테스트가 대화상자 없이 바꿉니다.
+  java.util.function.Supplier<FilePath> headerChooser = () -> null;
+  java.util.function.Consumer<String> errors = msg -> CXMDialog.errorDialog(this, msg);
+
   void jButton_ref_actionPerformed(ActionEvent e)
   {
 
