@@ -150,6 +150,112 @@ class HeaderSelectPanelTest {
         assertEquals("", upper.agent.getAllInfo().hdrdata.filename);
     }
 
+    // 설명 줄(열 수가 같음), 이름 줄, 열 수가 다른 줄, 데이터 두 줄입니다.
+    private static final String MIXED = "x,y\nname,age\nbad\nhong,30\nkim,40\n";
+
+    // SPEC-20261230-file-extractor-fixes AC-6 (REQ-10, REQ-11)
+    @Test
+    void previewShowsTheConfiguredNamesAndOnlyTheDataRows() throws Exception {
+        HeaderSelectPanel p = panel(MIXED);
+
+        previewByComma(p, 1, 1);
+
+        assertEquals("name", p.jTable_src.getColumnName(0));
+        assertEquals("age", p.jTable_src.getColumnName(1));
+        assertEquals(2, p.jTable_src.getRowCount());
+        assertEquals("kim", p.jTable_src.getValueAt(1, 0));
+    }
+
+    // REQ-11 경계: 데이터가 없으면 빈 표, 10행이 넘으면 10행입니다.
+    @Test
+    void previewOfNoRowsAndOfManyRows() throws Exception {
+        List<String> errors = new ArrayList<>();
+        HeaderSelectPanel p = panel("name,age\n");
+        p.errors = errors::add;
+        previewByComma(p, 0, 0);
+        assertEquals(0, p.jTable_src.getRowCount());
+
+        Files.writeString(home.resolve(XMAppHome.FILES_DIR).resolve("ko.csv"), "name,age\n" + "a,1\n".repeat(11));
+        previewByComma(p, 0, 0);
+        assertEquals(10, p.jTable_src.getRowCount());
+        assertEquals(List.of(), errors);
+    }
+
+    // AC-6 (REQ-9): 표에서 고른 행은 원본 파일의 줄 번호가 됩니다.
+    @Test
+    void aCommentRowPickedInTheTableIsTheOriginalLine() throws Exception {
+        HeaderSelectPanel p = panel(MIXED);
+        previewByComma(p, 1, 1);
+        p.jTable_src.setRowSelectionInterval(1, 1);
+
+        p.jButton_setComment_actionPerformed(null);
+
+        assertEquals(4, p.info.ignoreLinePointer);
+        assertEquals("1 - 5", p.jTextField_comline.getText());
+    }
+
+    @Test
+    void aNameRowPickedInTheTableIsTheOriginalLine() throws Exception {
+        HeaderSelectPanel p = panel(MIXED);
+        previewByComma(p, -1, 0);
+        // ignore 0 다음의 열 수가 맞는 줄: name,age(1), hong(3), kim(4)
+        p.jTable_src.setRowSelectionInterval(1, 1);
+
+        p.jButton_setCName_actionPerformed(null);
+
+        assertEquals(3, p.info.columnNameLinePointer);
+        assertEquals(3, p.info.ignoreLinePointer);
+        assertEquals("4", p.jTextField_nameline.getText());
+        assertEquals("1 - 4", p.jTextField_comline.getText());
+    }
+
+    // 커멘트 줄은 컬럼명 줄보다 앞으로 가지 않고, 컬럼명 지정은 뒤에 있는 커멘트 줄을 덮지 않습니다.
+    @Test
+    void theIgnorePointerCoversBothTheNameAndTheCommentLines() throws Exception {
+        HeaderSelectPanel p = panel(MIXED);
+        p.jList_src.setSelectedIndex(3);
+        p.jButton_setComment_actionPerformed(null);
+        p.jList_src.setSelectedIndex(1);
+        p.jButton_setCName_actionPerformed(null);
+        assertEquals(1, p.info.columnNameLinePointer);
+        assertEquals(3, p.info.ignoreLinePointer);
+        assertEquals("1 - 4", p.jTextField_comline.getText());
+
+        p.jList_src.setSelectedIndex(0);
+        p.jButton_setComment_actionPerformed(null);
+        assertEquals(1, p.info.ignoreLinePointer);
+    }
+
+    // AC-5 (REQ-7): 다시 열면 지난 설정이 선택돼 있어 그대로 확인할 수 있습니다.
+    @Test
+    void reopeningShowsTheDelimiterModeAndTheLines() throws Exception {
+        HeaderSelectPanel first = panel();
+        previewByComma(first, 0, 0);
+
+        HeaderSelectPanel p = new HeaderSelectPanel(first.agent, new Point(0, 0), first.upperPanel);
+
+        assertTrue(p.delimiterSelect);
+        assertFalse(p.hdrfileExist);
+        assertEquals(",", p.getColumnDelimiter());
+        assertEquals("1", p.jTextField_nameline.getText());
+        assertEquals("1 - 1", p.jTextField_comline.getText());
+    }
+
+    @Test
+    void reopeningShowsTheHeaderFileModeWithAReadOnlyName() throws Exception {
+        HeaderSelectPanel first = panel();
+        first.info.hdrdata = header("good.hdr", GOOD_HEADER);
+        first.info.delimiter = ",";
+
+        HeaderSelectPanel p = new HeaderSelectPanel(first.agent, new Point(0, 0), first.upperPanel);
+
+        assertTrue(p.hdrfileExist);
+        assertTrue(p.jRadioButton_header.isSelected());
+        assertEquals("good.hdr", p.jTextField_hdr.getText());
+        assertFalse(p.jTextField_hdr.isEditable());
+        assertTrue(p.jButton_hdrSearch.isEnabled());
+    }
+
     // SPEC-20261230-file-extractor-fixes AC-6 (REQ-9)
     @Test
     void previewSkipsTheNameAndCommentLines() throws Exception {
