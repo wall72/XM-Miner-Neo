@@ -329,11 +329,11 @@ System.out.println("#4");
     panelVNodeChartsCenterLeft.setLayout(gridBagLayoutVNodeChartsCenterLeft);
     panelVNodeChartsCenterLeft1.setLayout(gridBagLayoutVNodeChartsCenterLeft1);
     labelVNodeChartsCenterLeft1Width.setText(res.getString("Window_Width"));
-    textFieldVNodeChartsCenterLeft1Width.setText("800");
+    textFieldVNodeChartsCenterLeft1Width.setText(String.valueOf(XMDialogChart.DEFAULT_WINDOW_WIDTH));
     textFieldVNodeChartsCenterLeft1Width.setColumns(17);
     textFieldVNodeChartsCenterLeft1Width.setHorizontalAlignment(SwingConstants.RIGHT);
     labelVNodeChartsCenterLeft1Height.setText(res.getString("Window_Height"));
-    textFieldVNodeChartsCenterLeft1Height.setText("640");
+    textFieldVNodeChartsCenterLeft1Height.setText(String.valueOf(XMDialogChart.DEFAULT_WINDOW_HEIGHT));
     textFieldVNodeChartsCenterLeft1Height.setColumns(17);
     textFieldVNodeChartsCenterLeft1Height.setHorizontalAlignment(SwingConstants.RIGHT);
     labelVNodeChartsCenterLeft1HeaderText.setText(res.getString("Header_Text"));
@@ -391,11 +391,11 @@ System.out.println("#4");
     panelVNodeFChartCenterLeft.setLayout(gridBagLayoutVNodeFChartCenterLeft);
     panelVNodeFChartCenterLeft1.setLayout(gridBagLayoutVNodeFChartCenterLeft1);
     labelVNodeFChartCenterLeft1Width.setText(res.getString("Window_Width"));
-    textFieldVNodeFChartCenterLeft1Width.setText("800");
+    textFieldVNodeFChartCenterLeft1Width.setText(String.valueOf(XMDialogChart.DEFAULT_WINDOW_WIDTH));
     textFieldVNodeFChartCenterLeft1Width.setColumns(17);
     textFieldVNodeFChartCenterLeft1Width.setHorizontalAlignment(SwingConstants.RIGHT);
     labelVNodeFChartCenterLeft1Height.setText(res.getString("Window_Height"));
-    textFieldVNodeFChartCenterLeft1Height.setText("640");
+    textFieldVNodeFChartCenterLeft1Height.setText(String.valueOf(XMDialogChart.DEFAULT_WINDOW_HEIGHT));
     textFieldVNodeFChartCenterLeft1Height.setColumns(17);
     textFieldVNodeFChartCenterLeft1Height.setHorizontalAlignment(SwingConstants.RIGHT);
     labelVNodeFChartCenterLeft1HeaderText.setText(res.getString("Header_Text"));
@@ -828,16 +828,7 @@ System.out.println("#4");
 
   void buttonVNodeChartsShow_actionPerformed(ActionEvent e)
   {
-    int width, height, page = 512;
-    try
-    {
-      width = Integer.parseInt(textFieldVNodeChartsCenterLeft1Width.getText());
-      height = Integer.parseInt(textFieldVNodeChartsCenterLeft1Height.getText());
-    }
-    catch (Exception exception)
-    {
-      width = height = 0;
-    }
+    int page = 512;
 
     String headerText, footerText, xAxisText, yAxisText;
     boolean bVerticalGrid, bHorizontalGrid;
@@ -930,17 +921,8 @@ System.out.println("#4");
     chartModel.SetBAxisGrid(bVerticalGrid, bHorizontalGrid, false, false);
 
     XMDialogChart dialog = new XMDialogChart(m_frame, res.getString("Chart"), chartModel, true);
-    if (width > 0 && height > 0)
-    {
-      dialog.setSize(width, height);
-    }
-    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    Dimension dialogSize = dialog.getSize();
-    if (dialogSize.height > screenSize.height)
-      dialogSize.height = screenSize.height;
-    if (dialogSize.width > screenSize.width)
-      dialogSize.width = screenSize.width;
-    dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    dialog.setBounds(XMDialogChart.WindowBounds(textFieldVNodeChartsCenterLeft1Width.getText(),
+        textFieldVNodeChartsCenterLeft1Height.getText(), XMDialogChart.WorkArea(m_frame.getGraphicsConfiguration())));
     dialog.show();
     corbaTable.Finalize();
   }
@@ -985,17 +967,6 @@ System.out.println("#4");
   // Frequency Chart Show
   void buttonVNodeFChartShow_Show(XMCORBAFTable corbaFTable, String columnName)
   {
-    int width, height, page = 512;
-    try
-    {
-      width = Integer.parseInt(textFieldVNodeFChartCenterLeft1Width.getText());
-      height = Integer.parseInt(textFieldVNodeFChartCenterLeft1Height.getText());
-    }
-    catch (Exception exception)
-    {
-      width = height = 0;
-    }
-
     String headerText, footerText, xAxisText, yAxisText;
     boolean bVerticalGrid, bHorizontalGrid;
     String chart1Name, chart2Name;
@@ -1022,17 +993,8 @@ System.out.println("#4");
     chartModel.SetBAxisGrid(bVerticalGrid, bHorizontalGrid, false, false);
 
     XMDialogChart dialog = new XMDialogChart(m_frame, res.getString("Frequency_Chart"), chartModel, true);
-    if (width > 0 && height > 0)
-    {
-      dialog.setSize(width, height);
-    }
-    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    Dimension dialogSize = dialog.getSize();
-    if (dialogSize.height > screenSize.height)
-      dialogSize.height = screenSize.height;
-    if (dialogSize.width > screenSize.width)
-      dialogSize.width = screenSize.width;
-    dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
+    dialog.setBounds(XMDialogChart.WindowBounds(textFieldVNodeFChartCenterLeft1Width.getText(),
+        textFieldVNodeFChartCenterLeft1Height.getText(), XMDialogChart.WorkArea(m_frame.getGraphicsConfiguration())));
     dialog.show();
   }
 

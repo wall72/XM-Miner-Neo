@@ -155,6 +155,9 @@ public class HeaderSetPanel extends JPanel {
         jTable_cInfo_mouseClicked(e);
       }
     });
+    // 방향키처럼 마우스를 쓰지 않는 선택 변경도 수정 영역에 옮깁니다
+    // (SPEC-20261230-column-info-chart-fixes REQ-5).
+    jTable_cInfo.getSelectionModel().addListSelectionListener(e -> showSelectedRows());
 
     jPanel1.setPreferredSize(new Dimension(200, 230));
     jPanel1.setLayout(gridBagLayout5);
@@ -393,12 +396,26 @@ public class HeaderSetPanel extends JPanel {
 
     this.setModifiedAreaEnabled(false);
     this.setEnumListAreaEnabled(false);
+    updateDateAreaEnabled();
 
-    this.jRadio_dSelect.setSelected(true);
-    this.jComboBox_dPattern.setSelectedIndex(0);
-    this.jTextField_dPattern.setEnabled(false);
+    showDatePattern(info.datePattern);
 
   }// end of jbInit
+
+  // 저장된 패턴을 날짜 칸에 보입니다. 그대로 확인하면 패턴이 유지됩니다
+  // (SPEC-20261230-column-info-chart-fixes REQ-1~3). 비어 있으면 새 노드의 기본값을 고릅니다(D-4).
+  private void showDatePattern(String pattern)
+  {
+      String listed = pattern == null || pattern.isEmpty() ? "yyyy-MM-dd" : pattern;
+      if (((DefaultComboBoxModel)jComboBox_dPattern.getModel()).getIndexOf(listed) >= 0) {
+          jRadio_dSelect.setSelected(true);
+          jComboBox_dPattern.setSelectedItem(listed);
+          jTextField_dPattern.setText("");
+      } else {
+          jRadio_dEdit.setSelected(true);
+          jTextField_dPattern.setText(listed);
+      }
+  }
 
   private void setModifiedAreaEnabled(boolean b)
   {
@@ -458,6 +475,11 @@ public class HeaderSetPanel extends JPanel {
   {
       ColumnInfoTableModel cmodel = new ColumnInfoTableModel(cList);
       table.setModel((TableModel)cmodel);
+      // 표에서 사용 여부를 직접 바꾸면 라디오도 맞춥니다(SPEC-20261230-column-info-chart-fixes REQ-7).
+      cmodel.addTableModelListener(e -> {
+          if (e.getColumn() == 2 && selectedRowCount == 1) showUse(selectedRowIndices[0]);
+          if (e.getColumn() == 1) updateDateAreaEnabled();
+      });
       TableColumn column = null;
       column = jTable_cInfo.getColumnModel().getColumn(0);
       column.setPreferredWidth(80);
@@ -477,6 +499,17 @@ public class HeaderSetPanel extends JPanel {
 
   void jTable_cInfo_mouseClicked(MouseEvent e)
   {
+      showSelectedRows();
+  }
+
+  private void showSelectedRows()
+  {
+      // 선택한 행이 없으면 수정할 대상이 없습니다. 되돌리기처럼 표를 새로 채울 때도 여기로 옵니다(REQ-6).
+      if (jTable_cInfo.getSelectedRowCount() == 0) {
+          clearRowSelection();
+          return;
+      }
+      updateDateAreaEnabled();
       this.setModifiedAreaEnabled(true);
       // 여러 행을 고르면 값 목록은 편집하지 않습니다.
       this.setEnumListAreaEnabled(false);
@@ -489,8 +522,7 @@ public class HeaderSetPanel extends JPanel {
 
           String selectedType = (String)jTable_cInfo.getValueAt(selectedRowIndex,1);
           jComboBox_type.setSelectedItem(selectedType);
-          Boolean use = (Boolean)jTable_cInfo.getValueAt(selectedRowIndex, 2);
-         	jRadioButton_use.setSelected(use.booleanValue());
+          showUse(selectedRowIndex);
 
        	refreshEnumList(selectedRowIndex);
 
@@ -501,6 +533,13 @@ public class HeaderSetPanel extends JPanel {
           selectedRowIndices = jTable_cInfo.getSelectedRows();
           jList1.setListData(new Vector());
       }
+  }
+
+  // ButtonGroup은 setSelected(false)를 무시하므로 값에 맞는 라디오를 선택합니다.
+  private void showUse(int row)
+  {
+      boolean use = (Boolean)jTable_cInfo.getValueAt(row, 2);
+      (use ? jRadioButton_use : jRadioButton_notuse).setSelected(true);
   }
 
   // Enumeration 값 목록은 컬럼 순서대로 듭니다. 컬럼명을 바꿔도 목록이 따라가고, 저장할 때 화면의 이름을 키로 씁니다
@@ -543,8 +582,23 @@ public class HeaderSetPanel extends JPanel {
       selectedRowIndices = new int[0];
       setModifiedAreaEnabled(false);
       setEnumListAreaEnabled(false);
+      updateDateAreaEnabled();
       jList1.setListData(new Vector());
       jTextArea1.setText("");
+  }
+
+  // 날짜 패턴 칸은 선택한 행이 모두 DATE일 때에만 씁니다(SPEC-20261230-column-info-chart-fixes REQ-13).
+  // 콤보와 입력란은 그중에서도 고른 라디오 쪽만 엽니다.
+  private void updateDateAreaEnabled()
+  {
+      int[] rows = jTable_cInfo.getSelectedRows();
+      boolean date = rows.length > 0
+              && Arrays.stream(rows).allMatch(row -> "DATE".equals(jTable_cInfo.getValueAt(row, 1)));
+      jLabel8.setEnabled(date);
+      jRadio_dSelect.setEnabled(date);
+      jRadio_dEdit.setEnabled(date);
+      jComboBox_dPattern.setEnabled(date && jRadio_dSelect.isSelected());
+      jTextField_dPattern.setEnabled(date && jRadio_dEdit.isSelected());
   }
 
   // 취소·X 닫기·되돌리기는 창을 연 시점의 설정을 같은 info 객체에 복원합니다(REQ-13, D-7).
@@ -600,10 +654,7 @@ public class HeaderSetPanel extends JPanel {
       refreshColumnInfoToTable(info.columnInfo, jTable_cInfo);
       rowEnums = enumsByRow(info.columnInfo, info.enumList);
       clearRowSelection();
-      // 날짜 칸은 창을 열 때의 모양으로 둡니다.
-      jRadio_dSelect.setSelected(true);
-      jComboBox_dPattern.setSelectedIndex(0);
-      jTextField_dPattern.setText("");
+      showDatePattern(info.datePattern);
   }
 
   void jButton_reflect_actionPerformed(ActionEvent e)
@@ -710,13 +761,11 @@ public class HeaderSetPanel extends JPanel {
   }
 
   void jRadio_dSelect_itemStateChanged(ItemEvent e) {
-      this.jComboBox_dPattern.setEnabled(true);
-      this.jTextField_dPattern.setEnabled(false);
+      updateDateAreaEnabled();
   }
 
   void jRadio_dEdit_itemStateChanged(ItemEvent e) {
-      this.jComboBox_dPattern.setEnabled(false);
-      this.jTextField_dPattern.setEnabled(true);
+      updateDateAreaEnabled();
   }
 
   void jComboBox_dPattern_itemStateChanged(ItemEvent e) {
