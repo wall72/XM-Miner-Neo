@@ -64,7 +64,8 @@ final class ParsePrecount {
             while ((line = readLine(in)) != null) {
                 int a = line.indexOf('[');
                 int b = line.indexOf(']');
-                if (a < 0 || b <= a || !line.substring(a + 1, b).equals("NUMBER_OF_COLUMNS")) {
+                // 레거시는 [가 없으면(a = -1) 줄 처음부터 ] 앞까지를 키로 읽습니다.
+                if (b < a + 1 || !line.substring(a + 1, b).equals("NUMBER_OF_COLUMNS")) {
                     continue;
                 }
                 try {

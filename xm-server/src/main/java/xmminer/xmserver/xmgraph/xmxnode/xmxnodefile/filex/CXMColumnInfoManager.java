@@ -15,6 +15,10 @@ public class CXMColumnInfoManager implements Serializable {
   int numberOfColumns = -1;
   Hashtable filterInfo = new Hashtable(3);
 
+  // 헤더 파일에서 받는 컬럼 수의 상한입니다.
+  // @cc:careful rest.FilePathPolicy.MAX_COUNT와 같은 값이어야 합니다(이 패키지는 rest에 기대지 않습니다).
+  static final int MAX_COLUMNS = 10000;
+
   public Hashtable getFilterInfo() { return filterInfo; };
   public void setFilterInfo(Hashtable f) { filterInfo = f; }
   public void removeFilterInfo() { 
@@ -71,11 +75,13 @@ public class CXMColumnInfoManager implements Serializable {
           // 컬럼 수를 읽어들인다.
           String str = file.getProfile(NUMBER_OF_COLUMNS);
           numberOfColumns = str2Int(str);
-          colsInfoList = new ColumnInfoType[numberOfColumns];
           // 컬럼 이름의 리스트를 읽어들인다.
           String list[] = file.getProfiles(COLUMN_LIST);
 //          if (list == null) throw new FaultDataException("Fault Header File");
-          if (numberOfColumns != list.length) throw new FaultDataException("Number of column list is not matched.");
+          // 파일에 적힌 수로 배열을 만들기 전에 목록 길이와 상한에 맞춥니다.
+          if (list == null || numberOfColumns != list.length || numberOfColumns > MAX_COLUMNS)
+              throw new FaultDataException("Number of column list is not matched.");
+          colsInfoList = new ColumnInfoType[numberOfColumns];
 
           // 컬럼 정보를 읽어들인다.
           for (int i=0; i<numberOfColumns; i++) {
