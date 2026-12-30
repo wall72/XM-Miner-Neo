@@ -288,7 +288,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
   // Edit
   public int Edit(JFrame frame, XMGraph graph)
   {
-    // 연결되지 않은 노드는 스키마를 읽기 전에 영문으로 안내하고 끝냅니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
+    // 연결되지 않은 노드는 스키마를 읽기 전에 선택한 언어로 안내하고 끝냅니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
     // 출력은 학습용과 검증용 두 개가 모두 있어야 합니다.
     if (GetInElement(0, graph) == null)
     {
@@ -418,7 +418,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 			return(1);
 		}
 
-		// 연결 안내는 Edit와 같은 영문 문구로 띄우고, 반환값은 기존 오류 값 1을 둡니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
+		// 연결 안내는 Edit와 같은 문구로 띄우고, 반환값은 기존 오류 값 1을 둡니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
 		if (GetInElement(0, graph) == null)
 		{
 			connectionNotice.accept(frame, XMText.get("notice.noInput"));

@@ -435,7 +435,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 // Modified by Sun Jee Hun ------------------------------------------------------//
   public int Run(JFrame frame, XMGraph graph)
   {
-	// 연결 안내는 Edit와 같은 영문 문구로 띄우고, 반환값은 기존 오류 값 1을 둡니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
+	// 연결 안내는 Edit와 같은 문구로 띄우고, 반환값은 기존 오류 값 1을 둡니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
 	// @cc:careful 이 확인은 아래 try 밖에 둡니다. 안에 두면 finally의 close()가 아직 열지 않은 메타 파일을 닫다가 NPE를 던집니다.
 	if (GetInElement(0, graph) == null)
 	{

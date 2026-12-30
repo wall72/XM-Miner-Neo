@@ -83,3 +83,30 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 
 - 빈도 차트 진행 창의 설명 등 서버가 보내는 값은 그대로 남습니다(3단계).
 - `pack`하고 크기를 바꿀 수 없는 창은 headless로 잘림을 다 확인할 수 없습니다(AC-9).
+
+## Result
+
+- AC-1: met — 구현 에이전트가 `c2a1e0b`에서 verify 명령 exit 0. 이후 `343725b`까지의 코드 변경은 들여쓰기 공백 4줄입니다.
+- AC-2: met — 구현 에이전트가 `c2a1e0b`에서 verify 명령 exit 0.
+- AC-3: met — 구현 에이전트가 `c2a1e0b`에서 verify 명령 exit 0.
+- AC-4: met — 구현 에이전트가 `c2a1e0b`에서 verify 명령 exit 0.
+- AC-5: met — 구현 에이전트가 `c2a1e0b`에서 exit 0. `343725b`에서 다시 실행해 0줄.
+- AC-6: met — 원래 명령은 3단계 대상인 `TreeDLG.java`의 3줄에 걸렸습니다. 2026-12-31 사용자가 '검색 범위 좁히기'를 골라 명령을 고쳤고, 좁힌 명령은 `343725b`에서 0줄.
+- AC-7: met — 구현 에이전트가 `c2a1e0b`에서 verify 명령 exit 0.
+- AC-8: met — 부모 세션이 `343725b`에서 `build --rerun-tasks` exit 0, `git diff --exit-code ee02e4e -- xm-server xm-api xm-core` exit 0. XML 결과의 테스트 수는 xm-client 638개, 전체 1,158개(xm-client 638, xm-server 509, xm-core 11)이고 실패·오류·건너뜀은 0입니다.
+- AC-9: 미확인 — 사용자의 화면 확인이 남았습니다.
+
+### 구현 중 정한 것
+
+- `XMDialogVNode`는 static `res`를 없애면서 base와 같은 `serialVersionUID`를 명시했습니다.
+- 차트 우클릭 메뉴의 'Properties...' 항목을 껐습니다.
+- 한글 문구의 '챠트'를 '차트'로 바꾸고 '테이터' 오타를 고쳤습니다.
+- 서버 객체 안내의 한글 문구에서 CORBA 표현을 뺐습니다. 영문 문구는 D-1에 따라 그대로입니다.
+- 보안 검토 지적에 따라 `notice.cannotGetSchema` 한글 문구를 '스키마를 가져올 수 없습니다: %s'로 바꿔 치환 자리가 맨 앞에 오지 않게 했습니다.
+
+### 남은 것
+
+- 조작한 프로젝트 파일의 노드 이름에 줄바꿈이 있으면 HTML로 해석될 수 있습니다(기존 경로).
+- `TreeDLG`의 메뉴는 3단계에서 옮깁니다.
+- `XmApiClientTest.unresponsiveSocketIsUnavailableWithinRequestTimeout`이 전체 실행 한 번에서 시간 초과로 실패했고 재실행에서는 통과했습니다.
+- `moai check affected`는 실행하지 않았습니다(not_run).
