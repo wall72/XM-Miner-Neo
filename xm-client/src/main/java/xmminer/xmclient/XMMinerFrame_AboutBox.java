@@ -56,7 +56,7 @@ public class XMMinerFrame_AboutBox extends JDialog implements ActionListener
   private void jbInit() throws Exception
   {
     //imageIcon = new ImageIcon(getClass().getResource("your image name goes here"));
-    this.setTitle("About");
+    this.setTitle(XMText.get("about.title"));
     setResizable(false);
     panel1.setLayout(borderLayout1);
     panel2.setLayout(borderLayout2);
@@ -72,7 +72,7 @@ public class XMMinerFrame_AboutBox extends JDialog implements ActionListener
     label4.setText(comments);
     insetsPanel3.setLayout(gridLayout1);
     insetsPanel3.setBorder(new EmptyBorder(10, 10, 10, 10));
-    button1.setText("OK");
+    button1.setText(XMText.get("about.ok"));
     button1.addActionListener(this);
     imageControl1.setAlignmentY((float) 0.0);
     imageControl1.setHorizontalAlignment(SwingConstants.CENTER);

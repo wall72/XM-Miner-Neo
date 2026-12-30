@@ -8,7 +8,9 @@ public class XMText_En extends ListResourceBundle
   protected Object[][] getContents()
   {
     return new Object[][]{
-	{ "start.failed", "XM-Miner could not start its local server." },
+	{ "about.title", "About" },
+	{ "about.ok", "OK" },
+	{ "start.failed","XM-Miner could not start its local server." },
 	{ "appHome.failed", "cannot prepare app home at %s: %s" },
 	{ "appHome.missingResource", "bundled resource not found: %s" },
     };
