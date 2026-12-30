@@ -49,7 +49,7 @@ import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.filex.Keeper;
 
 // 파일 X노드(XMBXNodeFile) 핸들 엔드포인트(SPEC-20261224-rest-file-xnode REQ-1~REQ-10, D-2, D-3, D-5).
 // 클라이언트가 부르는 메서드 17개 가운데 disconnect는 프록시가 로컬에서 처리하고(D-2), 나머지는 메서드마다 경로 하나입니다.
-// 열기·setProjectInfo는 프로젝트 이름을, FilePath를 읽는 호출(lines, rows, parse-header-file, next-lines,
+// 열기·setProjectInfo는 프로젝트 이름을, FilePath를 읽는 호출(lines, rows, parse-header-file, read-header-file, next-lines,
 // previous-lines)과 저장된 srcdata를 쓰는 호출(parse, create-metafile, run)은 그 경로를 레거시를 부르기 전에 검사합니다
 // (REQ-2, REQ-4). info를 읽는 호출은 프록시가 보낸 info를 먼저 setAllInfo로 넣습니다(D-1). 레거시 호출은 exclusive이고,
 // 진행률·상태·중지만 concurrent입니다(REQ-6).
@@ -208,13 +208,22 @@ public class FileNodeController {
     public XNodeFileInfoValue parseHeaderFile(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody HeaderFileRequest req) {
         FilePath header = FileNodeDtos.fromDto(req.header());
-        FilePathPolicy.checkFile(header);
+        ParsePrecount.checkHeader(FilePathPolicy.checkFile(header));
         XMXNodeFileInfo info = FileNodeDtos.fromDto(req.info());
         return exclusive(sid, h, x -> {
             x.legacy.setAllInfo(info);
             x.legacy.parcingHeaderFile(header);
             return infoOf(x.legacy);
         });
+    }
+
+    // 헤더 파일만 읽어 돌려주고 노드 info는 바꾸지 않습니다. 읽지 못하면 value가 null입니다. 요청의 info는 쓰지 않습니다.
+    @PostMapping(HANDLE + "/" + ApiPaths.READ_HEADER_FILE)
+    public XNodeFileInfoValue readHeaderFile(@PathVariable("sid") String sid, @PathVariable("h") String h,
+            @RequestBody HeaderFileRequest req) {
+        FilePath header = FileNodeDtos.fromDto(req.header());
+        ParsePrecount.checkHeader(FilePathPolicy.checkFile(header));
+        return exclusive(sid, h, x -> new XNodeFileInfoValue(FileNodeDtos.toDto(x.legacy.readHeaderFile(header))));
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.PARSE)

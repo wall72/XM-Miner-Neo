@@ -390,15 +390,15 @@ public class HeaderSelectPanel extends JPanel {
 
       if (jRadioButton_header.isSelected()) {
           if ( (info.hdrdata.path != null) && !(jTextField_hdr.getText().equals("")) )  {
-              agent.parcing(info.hdrdata);
-              tableRepaint();
+              if (agent.parcing(info.hdrdata)) tableRepaint();
+              else errors.accept("헤더파일을 읽지 못했습니다.");
           } else CXMDialog.errorDialog(this, "헤더파일 선택버튼을 이용하여 헤더파일을 선택해 주십시오.");
       } else  {                                  //if (jRadioButton_del.isSelected())
           delimiter = getColumnDelimiter();
           if (delimiter.equals(""))  CXMDialog.errorDialog(this, "구분자를 입력해 주십시오.");
           else {
-              agent.parcing(delimiter, info.columnNameLinePointer, info.ignoreLinePointer);
-              tableRepaint();
+              if (agent.parcing(delimiter, info.columnNameLinePointer, info.ignoreLinePointer)) tableRepaint();
+              else errors.accept("파일을 나누지 못했습니다.");
           }
       }
   }// end of jButton_preview_actionPerformed

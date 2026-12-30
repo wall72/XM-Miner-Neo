@@ -247,34 +247,46 @@ public class XMBXNodeFile implements Runnable
     		return new String(newname);
   	}
 
+  	// 헤더 파일만 읽고 노드 상태는 바꾸지 않습니다. 컬럼 정보를 읽지 못하면 null입니다. 구분자가 없는 헤더는
+  	// delimiter가 null입니다(SPEC-20261230-file-extractor-fixes REQ-8, REQ-15).
   	public XMXNodeFileInfo readHeaderFile(FilePath hdr)
   	{
-  			return null;
-  	}
+  			String path = makeFilePath(hdr);
+  			if (path == null) return null;
+  			CXMColumnInfoManager cman = new CXMColumnInfoManager();
+  			try {
+  					cman.readColumnInfo(path);
+  			} catch (FaultDataException e) {
+  					return null;
+  			}
+  			CXMMetaDataReader mman = new CXMMetaDataReader();
+  			mman.setFileStatus(path);
+  			XMXNodeFileInfo info = new XMXNodeFileInfo();
+  			info.hdrdata = hdr;
+  			info.delimiter = mman.getProfile("COLUMN_DELIMITER");
+  			info.numberOfColumns = cman.getNumberOfColumns();
+  			info.columnInfo = cman.getColumnInfoList();
+  			info.enumList = cman.getEnumerationList();
+  			return info;
+  	}// end of readHeaderFile
 
+  	// 헤더를 읽고 구분자까지 있을 때만 반영합니다. 컬럼명 줄은 지우고 커멘트 줄은 남깁니다(REQ-7, REQ-8, D-6).
   	public void parcingHeaderFile(FilePath hdr)
   	{
  			System.out.println("parcingHeaderFile [XMBXNodeFileImpl] is called...");
-  			_cman.removeFilterInfo();
+  			XMXNodeFileInfo header = readHeaderFile(hdr);
+  			if (header == null || header.delimiter == null || header.delimiter.isEmpty()) return;
   			if (_info == null) {
   					_info = new XMXNodeFileInfo();
   					_info.nullvalue = "";
   			}
+  			_cman.removeFilterInfo();
   			_info.hdrdata = hdr;
-  			_info.delimiter = "";	
-
-    		try {
-      				_cman.readColumnInfo(makeFilePath(hdr));
-      				_info.numberOfColumns = _cman.getNumberOfColumns();
-      				_info.columnInfo = _cman.getColumnInfoList();
-      				_info.enumList = _cman.getEnumerationList();
-//      		System.out.println("enum list length is " + _info.enumList.length);
-//      		for (int i=0; i<_info.enumList.length; i++) System.out.println(" key is " + _info.enumList[i].key);      		
-      				CXMMetaDataReader mman = new CXMMetaDataReader();
-          		mman.setFileStatus(makeFilePath(hdr));
-      				_info.delimiter = mman.getProfile("COLUMN_DELIMITER");
-    		} catch (FaultDataException e) {
-    		}
+  			_info.delimiter = header.delimiter;
+  			_info.numberOfColumns = header.numberOfColumns;
+  			_info.columnInfo = header.columnInfo;
+  			_info.enumList = header.enumList;
+  			_info.columnNameLinePointer = -1;
   	}// end of parcingHeaderFile
 
   	public void parcing(String delimiter, int cnamePointer, int ignoreLinePointer) 

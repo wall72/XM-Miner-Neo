@@ -475,10 +475,14 @@ public class ModifyPanel extends JPanel {
   // 구분 기호 창의 확인 결과를 적용합니다. value는 헤더 파일(FilePath) 또는 구분자(String)입니다.
   void applyHeaderSelection(String dtype, Object value)
   {
-      if (dtype.equals("HEADERFILE")) {
-          agent.parcing((FilePath)value);
-      } else {
-          agent.parcing((String)value, info.columnNameLinePointer, info.ignoreLinePointer);
+      boolean done = dtype.equals("HEADERFILE") ? agent.parcing((FilePath)value)
+              : agent.parcing((String)value, info.columnNameLinePointer, info.ignoreLinePointer);
+      if (!done) {
+          // 실패하면 창을 열기 전 설정을 유지합니다(SPEC-20261230-file-extractor-fixes REQ-8).
+          restore(tmpfilename2);
+          agent.setAllInfo(info);
+          errors.accept(dtype.equals("HEADERFILE") ? "헤더파일을 읽지 못했습니다." : "파일을 나누지 못했습니다.");
+          return;
       }
       info = agent.getAllInfo();
 

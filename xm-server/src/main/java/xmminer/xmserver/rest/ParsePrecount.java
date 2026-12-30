@@ -1,6 +1,7 @@
 package xmminer.xmserver.rest;
 
 import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Path;
 
@@ -51,6 +52,31 @@ final class ParsePrecount {
         }
         if (nameLine >= 0) {
             FilePathPolicy.checkCells(nameLine + 1L, columns);
+        }
+    }
+
+    // 헤더 파일의 NUMBER_OF_COLUMNS를 MAX_COUNT로 묶습니다. 레거시 readColumnInfo가 new ColumnInfoType[수]로
+    // 선할당하기 때문입니다(SPEC-20261230-file-extractor-fixes Plan 6). 키와 문자 집합은 CXMMetaDataReader처럼 읽고, 읽기
+    // 실패나 수가 아닌 값은 레거시에 맡깁니다. 줄 길이 상한은 check와 같습니다.
+    static void checkHeader(Path header) {
+        try (BufferedReader in = new BufferedReader(new FileReader(header.toFile()))) {
+            String line;
+            while ((line = readLine(in)) != null) {
+                int a = line.indexOf('[');
+                int b = line.indexOf(']');
+                if (a < 0 || b <= a || !line.substring(a + 1, b).equals("NUMBER_OF_COLUMNS")) {
+                    continue;
+                }
+                try {
+                    if (Integer.parseInt(line.substring(b + 1)) > FilePathPolicy.MAX_COUNT) {
+                        throw reject();
+                    }
+                } catch (NumberFormatException e) {
+                    // 레거시가 헤더 오류로 끝냅니다.
+                }
+            }
+        } catch (IOException e) {
+            // 레거시가 헤더 오류로 끝냅니다.
         }
     }
 
