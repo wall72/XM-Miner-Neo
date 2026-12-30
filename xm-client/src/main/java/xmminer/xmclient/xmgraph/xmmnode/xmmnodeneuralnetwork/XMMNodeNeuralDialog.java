@@ -586,15 +586,9 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
    jCheckBox_Learn.setSelected(MethodLearn);
    jCheckBox_Test.setSelected(MethodTest);
 
-	int arraylength,LearnArcPos = -1,TestArcPos = -1;
- 	arraylength=m_InArcList.length;
-	for(int i=0;i<arraylength;i++)
-    {
-	  if (m_InArcList[i].equals(m_sSelectedLearnData))
-	      LearnArcPos = i;
-	  if (m_InArcList[i].equals(m_sSelectedTestData))
-	      TestArcPos = i;
-     }
+	int arraylength,LearnArcPos,TestArcPos;
+	LearnArcPos = savedPosition(m_InArcList, m_sSelectedLearnData);
+	TestArcPos = savedPosition(m_InArcList, m_sSelectedTestData);
 
     if (LearnArcPos < 0)
           jComboBox_LearnInput.setSelectedIndex(0);
@@ -607,17 +601,8 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
 	      jComboBox_TestInput.setSelectedIndex(TestArcPos);
 
 
- 	arraylength=m_OutArcList.length;
-    LearnArcPos = -1;
-    TestArcPos  = -1;
-
-	for(int i=0;i<arraylength;i++)
-    {
-	  if (m_OutArcList[i].equals(m_sSelectedLearnOutput))
-	      LearnArcPos = i;
-	  if (m_OutArcList[i].equals(m_sSelectedTestOutput))
-	      TestArcPos = i;
-     }
+	LearnArcPos = savedPosition(m_OutArcList, m_sSelectedLearnOutput);
+	TestArcPos = savedPosition(m_OutArcList, m_sSelectedTestOutput);
 
     if (LearnArcPos < 0)
           jComboBox_LearnOutput.setSelectedIndex(0);
@@ -671,6 +656,21 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
 
    return;
   }
+  // 저장한 선택 이름이 있는 마지막 순번이고, 없으면 -1입니다. 데이터 노드의 기본 이름은 저장한 언어와 지금 언어가
+  // 달라도 같은 이름으로 봅니다(SPEC-20261230-ui-language REQ-8, REQ-9).
+  private static int savedPosition(String[] names, String saved)
+  {
+    int exact = -1, byDefaultName = -1;
+    for (int i = 0; i < names.length; i++)
+    {
+      if (names[i].equals(saved))
+        exact = i;
+      else if (xmminer.xmclient.XMText.isDefaultDataName(saved) && xmminer.xmclient.XMText.isDefaultDataName(names[i]))
+        byDefaultName = i;
+    }
+    return exact >= 0 ? exact : byDefaultName;
+  }
+
     ////----------리스트  값 세팅 ---------/////
  private void setList()
  {

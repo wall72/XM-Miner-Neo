@@ -185,7 +185,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
   public String GetText()
   {
     //return(super.toString() + ".XMDNodePartitioning");
-    return("Partitioning");
+    return(XMText.get("node.partitioning"));
   }
 
   // Operation

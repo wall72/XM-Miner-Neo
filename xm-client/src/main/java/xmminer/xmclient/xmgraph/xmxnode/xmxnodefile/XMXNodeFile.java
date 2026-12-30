@@ -70,7 +70,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 
   public String GetText()
   {
-  	return("File Extract");
+  	return(XMText.get("node.fileExtract"));
   }
 
   // Operation

@@ -55,7 +55,7 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
   }
 
   public String GetText(){
-    return("Sequence");
+    return(XMText.get("node.sequence"));
   }
 
   // Operation

@@ -69,7 +69,7 @@ public class XMVNode extends XMNode implements Serializable
   // Operation
   public String GetText()
   {
-    return("Data");
+    return(XMText.get("node.data"));
   }
 
   public String GetMetaFilename()

@@ -103,7 +103,7 @@ public class XMMNodeNeuralNetwork extends XMMNode implements Serializable
 
   public String GetText()
   {
-    return("NN");
+    return(XMText.get("node.neuralNetwork"));
   }
 
   // Operation

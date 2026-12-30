@@ -73,7 +73,7 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
   public String GetText()
   {
     //return(super.toString() + ".XMDNodeCalculate");
-    return("Calculate");
+    return(XMText.get("node.calculate"));
   }
 
   // Operation

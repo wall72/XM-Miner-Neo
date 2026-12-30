@@ -234,7 +234,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
            break;
     }*/
     String text=null;
-	text=new String("C45");
+	text=XMText.get("node.c45");
 
     return(text);
   }

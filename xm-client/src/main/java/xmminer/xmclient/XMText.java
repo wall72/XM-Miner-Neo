@@ -34,6 +34,12 @@ public final class XMText {
         return bundle.getString(key);
     }
 
+    /** 어느 언어로든 데이터 노드의 기본 이름인지입니다. 저장된 선택 이름을 다른 언어에서 맞출 때 씁니다. */
+    public static boolean isDefaultDataName(String name) {
+        return new XMText_En().getString("node.data").equals(name)
+                || new XMText_Ko().getString("node.data").equals(name);
+    }
+
     /** get(key)의 문구를 {@link String#format} 양식으로 씁니다. */
     public static String format(String key, Object... args) {
         return String.format(get(key), args);

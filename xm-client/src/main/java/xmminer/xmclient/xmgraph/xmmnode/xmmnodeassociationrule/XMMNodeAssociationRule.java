@@ -59,7 +59,7 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
   }
 
   public String GetText(){
-    return("Association");
+    return(XMText.get("node.association"));
   }
 
   // Operation

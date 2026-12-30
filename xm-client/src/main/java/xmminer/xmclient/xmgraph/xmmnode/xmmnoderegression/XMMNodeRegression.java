@@ -74,7 +74,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
   // Operation
   public String GetText()
   {
-    return("Regression");
+    return(XMText.get("node.regression"));
   }
 
   public int OnConnectedFrom(JFrame frame, XMGraph graph, XMGraphElement element)

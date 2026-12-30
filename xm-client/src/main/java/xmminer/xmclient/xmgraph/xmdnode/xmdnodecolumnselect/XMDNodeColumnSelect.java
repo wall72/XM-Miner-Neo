@@ -73,7 +73,7 @@ public class XMDNodeColumnSelect extends XMDNode implements Serializable
   
   public String GetText()
   {    
-    return("Column Select");
+    return(XMText.get("node.columnSelect"));
   }
 
   // Operation
