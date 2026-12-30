@@ -1,6 +1,7 @@
 package xmminer.xmclient.xmgraph.xmxnode.xmxnodedb;
 
 import xmminer.xmapi.DbSettings;
+import xmminer.xmclient.XMText;
 import xmminer.xmclient.rest.DbNodeException;
 import xmminer.xmclient.rest.RemoteXNodeDB;
 
@@ -31,7 +32,7 @@ public class DBExt_Client_Module {
   }
 
   public void startDialog(String projectname){
-    DBLogin_Dialog s = new DBLogin_Dialog(_Frame, "Connect to DataBase",true,this, projectname);
+    DBLogin_Dialog s = new DBLogin_Dialog(_Frame, XMText.get("db.title.connect"),true,this, projectname);
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension frameSize = s.getSize();
     if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;

@@ -42,7 +42,7 @@ public class XNodeDBDialogPrgBar extends JDialog {
 	jProgressBar1.setMinimumSize(new Dimension(10, 14));
 	jProgressBar1.setPreferredSize(new Dimension(300, 30));
 	jProgressBar1.setStringPainted(true);
-	jButton1.setText("Cancel");
+	jButton1.setText(xmminer.xmclient.XMText.get("db.cancel"));
 	jButton1.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton1_actionPerformed(e);

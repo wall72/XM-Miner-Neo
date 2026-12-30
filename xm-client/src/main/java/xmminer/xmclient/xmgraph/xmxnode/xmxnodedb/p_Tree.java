@@ -9,6 +9,7 @@ import java.util.Vector;
 import java.util.Enumeration;
 import java.util.StringTokenizer;
 import java.awt.event.*;
+import xmminer.xmclient.XMText;
 
 public class p_Tree extends JPanel {
   BorderLayout borderLayout1 = new BorderLayout();
@@ -53,12 +54,12 @@ public class p_Tree extends JPanel {
   }
 
   private void jbInit() throws Exception {
-    DMT = new DefaultMutableTreeNode("Database Extract");
+    DMT = new DefaultMutableTreeNode(XMText.get("db.tree.root"));
     String val = "Oracle"; // SPEC-20261223-oracle19c-only REQ-2
     DBList = new  DefaultMutableTreeNode(val)  ;
 
     jLabel1.setBorder(BorderFactory.createLoweredBevelBorder());
-    jLabel1.setText("  테이블 리스트");
+    jLabel1.setText("  " + XMText.get("db.tree.tables"));
     jSplitPane1.setOrientation(JSplitPane.VERTICAL_SPLIT);
     jSplitPane1.setMinimumSize(new Dimension(240, 64));
     jSplitPane1.setLastDividerLocation(300);
@@ -66,7 +67,7 @@ public class p_Tree extends JPanel {
     jPanel2.setLayout(borderLayout2);
     jPanel1.setLayout(gridLayout2);
     jLabel2.setMinimumSize(new Dimension(10, 10));
-    jLabel2.setText("관련 테이블 및 컬럼 ");
+    jLabel2.setText(XMText.get("db.tree.related") + " ");
     this.setBorder(BorderFactory.createRaisedBevelBorder());
     this.setMinimumSize(new Dimension(100, 100));
     this.setPreferredSize(new Dimension(350, 501));
@@ -108,7 +109,7 @@ public class p_Tree extends JPanel {
     test = _DCM.getTableNames();
     // 목록을 못 읽으면 빈 트리를 두고 알립니다(SPEC-20261225-rest-db-node REQ-9).
     if(test == null){
-      if(frame1 != null) frame1.showError("Could not read the table list of the database.");
+      if(frame1 != null) frame1.showError(XMText.get("db.tableList.failed"));
       return;
     }
 

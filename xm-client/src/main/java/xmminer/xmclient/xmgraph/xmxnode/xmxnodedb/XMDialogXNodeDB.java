@@ -134,14 +134,14 @@ public class XMDialogXNodeDB extends JDialog {
 	button_ok.setBorder(border1);
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("확인");
+    button_ok.setText(XMText.get("db.ok"));
     button_ok.addActionListener(new DBExtractor_dialog_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
 	button_cancel.setBorder(border1);
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("취소");
+    button_cancel.setText(XMText.get("db.cancel"));
     button_cancel.addActionListener(new DBExtractor_dialog_button_cancel_actionAdapter(this));
     addWindowListener(new DBExtractor_dialog_this_windowAdapter(this));
     panel1.setLayout(gridBagLayout1);
@@ -156,7 +156,7 @@ public class XMDialogXNodeDB extends JDialog {
     jButton1.setMinimumSize(new Dimension(100, 40));
     jButton1.setPreferredSize(new Dimension(100, 40));
     jButton1.setMargin(new Insets(2, 2, 2, 2));
-    jButton1.setText("전체삭제");
+    jButton1.setText(XMText.get("db.removeAll"));
     jButton1.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton1_actionPerformed(e);
@@ -166,7 +166,7 @@ public class XMDialogXNodeDB extends JDialog {
 	jButton2.setMaximumSize(new Dimension(100, 40));
     jButton2.setMinimumSize(new Dimension(100, 40));
     jButton2.setPreferredSize(new Dimension(100, 40));
-    jButton2.setText("삭제");
+    jButton2.setText(XMText.get("db.remove"));
     jButton2.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton2_actionPerformed(e);
@@ -176,7 +176,7 @@ public class XMDialogXNodeDB extends JDialog {
 	jButton3.setMaximumSize(new Dimension(100, 40));
     jButton3.setMinimumSize(new Dimension(100, 40));
     jButton3.setPreferredSize(new Dimension(100, 40));
-    jButton3.setText("추가");
+    jButton3.setText(XMText.get("db.add"));
     jButton3.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton3_actionPerformed(e);
@@ -191,14 +191,16 @@ public class XMDialogXNodeDB extends JDialog {
     jPanel2.setPreferredSize(new Dimension(20, 20));
     jPanel2.setLayout(gridLayout1);
     jButton4.setFont(new java.awt.Font("Dialog", 0, 12));
-	jButton4.setText("jButton4");
+	jButton4.setText("▼");
+    jButton4.setMargin(new Insets(0, 0, 0, 0));
     jButton4.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton4_actionPerformed(e);
       }
     });
     jButton5.setFont(new java.awt.Font("Dialog", 0, 12));
-	jButton5.setText("jButton5");
+	jButton5.setText("▲");
+    jButton5.setMargin(new Insets(0, 0, 0, 0));
     jButton5.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e) {
         jButton5_actionPerformed(e);
@@ -262,14 +264,16 @@ public class XMDialogXNodeDB extends JDialog {
     jSplitPane3.setOrientation(JSplitPane.VERTICAL_SPLIT);
     jPanel12.setLayout(borderLayout12);
     jButton7.setFont(new java.awt.Font("Dialog", 0, 12));
-	jButton7.setText("jButton7");
+	jButton7.setText("▼");
+    jButton7.setMargin(new Insets(0, 0, 0, 0));
     jButton7.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton7_actionPerformed(e);
       }
     });
     jButton6.setFont(new java.awt.Font("Dialog", 0, 12));
-	jButton6.setText("jButton6");
+	jButton6.setText("▲");
+    jButton6.setMargin(new Insets(0, 0, 0, 0));
     jButton6.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton6_actionPerformed(e);
@@ -284,7 +288,7 @@ public class XMDialogXNodeDB extends JDialog {
     panel2.add(jSplitPane1, BorderLayout.CENTER);
     jSplitPane1.add(pTree, JSplitPane.LEFT);
     jSplitPane1.add(jTabbedPane1, JSplitPane.RIGHT);
-    jTabbedPane1.add(jPanel_colList, "컬럼 리스트");
+    jTabbedPane1.add(jPanel_colList, XMText.get("db.tab.columns"));
     jPanel_colList.add(jSplitPane2, BorderLayout.CENTER);
     jSplitPane2.add(pTable, JSplitPane.LEFT);
     jSplitPane2.add(jPanel8, JSplitPane.RIGHT);
@@ -295,12 +299,12 @@ public class XMDialogXNodeDB extends JDialog {
     jPanel8.add(jPanel10, BorderLayout.CENTER);
     jPanel10.add(jScrollPane1, BorderLayout.CENTER);
     jScrollPane1.getViewport().add(jList1, null);
-    jTabbedPane1.add(jPanel_view, "데이터 뷰");
+    jTabbedPane1.add(jPanel_view, XMText.get("db.tab.data"));
     jPanel_view.add(jPanel2, BorderLayout.EAST);
     jPanel2.add(jButton5, null);
     jPanel2.add(jButton4, null);
     jPanel_view.add(pt, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel_sqlMaker, "SQL문 보기");
+    jTabbedPane1.add(jPanel_sqlMaker, XMText.get("db.tab.sql"));
     jPanel_sqlMaker.add(jPanel3, BorderLayout.CENTER);
     jPanel3.add(jPanel7, BorderLayout.NORTH);
     //jPanel7.add(jButton8, null);
@@ -310,7 +314,7 @@ public class XMDialogXNodeDB extends JDialog {
     jSplitPane4.add(jScrollPane2, JSplitPane.BOTTOM);
     jScrollPane2.getViewport().add(jTextArea2, null);
     jScrollPane3.getViewport().add(jTextArea1, null);
-    jTabbedPane1.add(jPanel6, "미리보기");
+    jTabbedPane1.add(jPanel6, XMText.get("db.tab.preview"));
     jPanel6.add(jSplitPane3, BorderLayout.CENTER);
     jSplitPane3.add(jScrollPane4, JSplitPane.BOTTOM);
     jScrollPane4.getViewport().add(jTextArea3, null);
@@ -372,14 +376,14 @@ public class XMDialogXNodeDB extends JDialog {
     try{
       dcm.saveSettings(node.m_projectname, vec2Str(cols), vec2Str(types), vec2Str(tabs), node.m_index, treeRow);
     }catch(DbNodeException e){
-      return "Could not save the settings. " + e.getMessage();
+      return XMText.get("db.settings.saveFailed") + e.getMessage();
     }
     node.SetChanged(true);
     return null;
   }
 
   void showError(String message){
-    JOptionPane.showMessageDialog(this, message, "DB Extract", JOptionPane.ERROR_MESSAGE);
+    JOptionPane.showMessageDialog(this, message, XMText.get("db.title.extract"), JOptionPane.ERROR_MESSAGE);
   }
 
   public String int2Str(int i){
@@ -425,7 +429,7 @@ public class XMDialogXNodeDB extends JDialog {
     tabName = tab_name;
     test = DCM.getColumnAll(tabName);
     if(test == null){
-      showError("Could not read the column list of the table.");
+      showError(XMText.get("db.columnList.failed"));
       return;
     }
     String val = "";
@@ -437,7 +441,8 @@ public class XMDialogXNodeDB extends JDialog {
       str2Arr = returnIndexOfString(val,str2Arr, i);
     }
 
-    String[] cn = {"","Column Name","Type","Length","Null"};
+    String[] cn = {"",XMText.get("db.col.name"),XMText.get("db.col.type"),XMText.get("db.col.length"),
+        XMText.get("db.col.null")};
     det.setHeaderList(cn,str2Arr);
 
     pTable.jTable1.tableChanged(new TableModelEvent(det));
@@ -448,7 +453,7 @@ public class XMDialogXNodeDB extends JDialog {
     tableFirstPreview();
     String a[] = DCM.getFKTable(tabName);
     if(a == null){
-      showError("Could not read the related tables.");
+      showError(XMText.get("db.related.failed"));
       a = new String[0];
     }
     pTree.jList1.setListData(a);
@@ -478,7 +483,7 @@ public class XMDialogXNodeDB extends JDialog {
     Object[][] obj = DCM.sqlGenView(rowNum ,tabName, rowSet);
     String strObj = (String)obj[0][0];
     if(strObj.compareTo("none") == 0 || tabList == null) {
-      showError("Could not read the table data.");
+      showError(XMText.get("db.data.failed"));
     }else if(strObj.compareTo("NONE") != 0) {
       tb.setHeaderList(tabList,obj);
       pt.jTable1.tableChanged(new TableModelEvent(tb));
@@ -524,7 +529,7 @@ public class XMDialogXNodeDB extends JDialog {
     String[] tabList = DCM.getColumnList(tabName);
     Object[][] obj = DCM.sqlQuery(tabName);
     if(obj == null || tabList == null){
-      showError("Could not read the table data.");
+      showError(XMText.get("db.data.failed"));
       return;
     }
 
