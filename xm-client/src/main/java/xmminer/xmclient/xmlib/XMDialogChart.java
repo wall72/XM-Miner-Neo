@@ -92,7 +92,7 @@ public class XMDialogChart extends JDialog
     JPanel stack = new ChartStack();
     for (JFreeChart chart : charts)
     {
-      ChartPanel panel = new ChartPanel(chart);
+      ChartPanel panel = XMChartPanelText.create(chart);
       // ChartPanel의 기본 선호 크기(1024x768) 대신 차트당 최소 크기를 둡니다.
       panel.setPreferredSize(new Dimension(MIN_CHART_WIDTH, MIN_CHART_HEIGHT));
       stack.add(panel);

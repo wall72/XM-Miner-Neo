@@ -120,7 +120,8 @@ class XMTextTest {
     }
 
     // Ko에 영문만 있어도 되는 키입니다. 약어·고유명입니다(Interview Q2).
-    private static final Set<String> ENGLISH_IN_KOREAN = Set.of("node.c45");
+    private static final Set<String> ENGLISH_IN_KOREAN = Set.of("node.c45", "chart.PNG...", "chart.PDF...",
+            "chart.SVG...");
 
     private static void checkPair(ListResourceBundle en, ListResourceBundle ko, Set<String> englishAllowed) {
         Map<String, String> english = entries(en);
