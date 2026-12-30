@@ -105,7 +105,7 @@ class QueryNodeRunFailureTest {
         protected boolean confirm(String message, String title) {
             questions.add(title);
             // 실행 확인만 "예"입니다. 열 속성 생성은 "아니오"입니다.
-            return !title.startsWith("칼럼");
+            return !title.equals(xmminer.xmclient.XMText.get("dnode.query.profileTitle"));
         }
 
         @Override

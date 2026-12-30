@@ -283,7 +283,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
   // 연결 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구와 반환값을 확인합니다(SPEC-20261223-client-ui-english-dialogs REQ-3).
   // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
   public static java.util.function.BiConsumer<JFrame, String> connectionNotice =
-      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Initialization Error", JOptionPane.WARNING_MESSAGE);
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, XMText.get("notice.initError"),JOptionPane.WARNING_MESSAGE);
 
   // Edit
   public int Edit(JFrame frame, XMGraph graph)
@@ -292,12 +292,12 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
     // 출력은 학습용과 검증용 두 개가 모두 있어야 합니다.
     if (GetInElement(0, graph) == null)
     {
-      connectionNotice.accept(frame, "No input node is connected.");
+      connectionNotice.accept(frame, XMText.get("notice.noInput"));
       return XMGESTAT_EDIT_NOCHANGE;
     }
     if (GetOutElement(0, graph) == null || GetOutElement(1, graph) == null)
     {
-      connectionNotice.accept(frame, "No output node is connected.");
+      connectionNotice.accept(frame, XMText.get("notice.noOutput"));
       return XMGESTAT_EDIT_NOCHANGE;
     }
     previous_index = GetInElement(0, graph).GetUniqueId();
@@ -307,7 +307,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 	XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
     {
-      JOptionPane.showMessageDialog(frame, "Cannot get the schema of " + errNode.GetName() + ".");
+      JOptionPane.showMessageDialog(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
 
@@ -315,7 +315,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 
 	SetCORBA();
 
-	XMDialogDNodePartitioning ddp = new XMDialogDNodePartitioning(frame,"Partitioning V1.0",true,m_sDNodePartitioning,this);
+	XMDialogDNodePartitioning ddp = new XMDialogDNodePartitioning(frame,XMText.get("dnode.title.partitioning"),true,m_sDNodePartitioning,this);
   	Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
        Dimension frameSize = ddp.getSize();
        if (frameSize.height > screenSize.height)
@@ -348,7 +348,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 
   public JDialog CreateDialog(JFrame frame)
   {
-    return(new DNodeDialogPrgBar(frame, "Partitioning...", true, this));
+    return(new DNodeDialogPrgBar(frame, XMText.get("dnode.progress.partitioning"), true, this));
   }
 
   public class ThreadProgress implements Runnable {
@@ -414,19 +414,19 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		}
 		catch (Exception e)
 		{
-			showWarningDialog(frame, "객체의 정보가 적절하게 초기화 되지 않았습니다 !", "초기화에러");
+			showWarningDialog(frame, XMText.get("dnode.notInitialized"), XMText.get("notice.initError"));
 			return(1);
 		}
 
 		// 연결 안내는 Edit와 같은 영문 문구로 띄우고, 반환값은 기존 오류 값 1을 둡니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
 		if (GetInElement(0, graph) == null)
 		{
-			connectionNotice.accept(frame, "No input node is connected.");
+			connectionNotice.accept(frame, XMText.get("notice.noInput"));
 			return(1);
 		}
 		if (GetOutElement(0, graph) == null || GetOutElement(1, graph) == null)
 		{
-			connectionNotice.accept(frame, "No output node is connected.");
+			connectionNotice.accept(frame, XMText.get("notice.noOutput"));
 			return(1);
 		}
 		previous_index = GetInElement(0, graph).GetUniqueId();
@@ -445,7 +445,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		}
 		catch (xmminer.xmclient.rest.XmApiException e)
 		{
-			showWarningDialog(frame, "객체의 정보가 적절하게 초기화 되지 않았습니다 !", "초기화에러");
+			showWarningDialog(frame, XMText.get("dnode.notInitialized"), XMText.get("notice.initError"));
 			return XMGESTAT_RUN_ERROR;
 		}
 	}
@@ -459,7 +459,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		int r = m_sDNodePartitioning.setFileStatus(project_name,previous_arc,training_arc,validation_arc,"run");
 		if (r!=0) 
 		{
-			showWarningDialog(frame, "객체의 정보가 적절하게 초기화 되지 않았습니다 !", "초기화에러");
+			showWarningDialog(frame, XMText.get("dnode.notInitialized"), XMText.get("notice.initError"));
 			return XMGESTAT_RUN_ERROR;
 		}
 		
@@ -474,7 +474,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		}
 		catch (Exception e)
 		{
-			showWarningDialog(frame, "데이터에 변동이 있거나 데이터가 준비되지 않았습니다 !", "초기화에러");
+			showWarningDialog(frame, XMText.get("dnode.dataChanged"), XMText.get("notice.initError"));
 			return(1);
 		}
 

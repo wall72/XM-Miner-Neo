@@ -10,6 +10,7 @@ import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.XMDialogGraphElement;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.*;
 import xmminer.xmclient.rest.RemoteDNodePartitioning;
+import xmminer.xmclient.XMText;
 
 public class XMDialogDNodePartitioning extends JDialog {
 
@@ -161,15 +162,15 @@ public class XMDialogDNodePartitioning extends JDialog {
 	  titledBorder1 = new TitledBorder("");
 	  border2 = BorderFactory.createEmptyBorder(5,5,0,5);
 	  border3 = BorderFactory.createEtchedBorder(Color.white,new Color(173, 172, 161));
-	  titledBorder2 = new TitledBorder(border3,"TRAINING");
+	  titledBorder2 = new TitledBorder(border3,XMText.get("dnode.partitioning.training"));
 	  border4 = BorderFactory.createEtchedBorder(Color.white,new Color(173, 172, 161));
-	  titledBorder3 = new TitledBorder(border4,"TESTING");
+	  titledBorder3 = new TitledBorder(border4,XMText.get("dnode.partitioning.testing"));
 	  border5 = BorderFactory.createLineBorder(Color.gray,1);
 	  border6 = BorderFactory.createLineBorder(Color.white,1);
-	  titledBorder4 = new TitledBorder(BorderFactory.createEtchedBorder(Color.white,new Color(173, 172, 161)),"TRAINING");
+	  titledBorder4 = new TitledBorder(BorderFactory.createEtchedBorder(Color.white,new Color(173, 172, 161)),XMText.get("dnode.partitioning.training"));
 	  border7 = BorderFactory.createEtchedBorder(Color.white,new Color(173, 172, 161));
 	  border8 = BorderFactory.createEtchedBorder(Color.white,new Color(173, 172, 161));
-	  titledBorder5 = new TitledBorder(BorderFactory.createEtchedBorder(Color.white,new Color(173, 172, 161)),"TESTING");
+	  titledBorder5 = new TitledBorder(BorderFactory.createEtchedBorder(Color.white,new Color(173, 172, 161)),XMText.get("dnode.partitioning.testing"));
 	  border9 = BorderFactory.createLineBorder(Color.gray,1);
 	  border10 = BorderFactory.createLineBorder(Color.gray,1);
 	  jPanel1.setLayout(flowLayout1);
@@ -177,14 +178,14 @@ public class XMDialogDNodePartitioning extends JDialog {
 	  button_ok.setBorder(border1);
 	  button_ok.setMinimumSize(new Dimension(90, 30));
 	  button_ok.setPreferredSize(new Dimension(90, 30));
-	  button_ok.setText("확인");
+	  button_ok.setText(XMText.get("dnode.ok"));
 	  button_ok.addActionListener(new XMDialogDNodePartitioning_button_ok_actionAdapter(this));
 	  button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
 	  button_cancel.setBorder(border1);
 	  button_cancel.setMaximumSize(new Dimension(90, 30));
 	  button_cancel.setMinimumSize(new Dimension(90, 30));
 	  button_cancel.setPreferredSize(new Dimension(90, 30));
-	  button_cancel.setText("취소");
+	  button_cancel.setText(XMText.get("dnode.cancel"));
 	  button_cancel.addActionListener(new XMDialogDNodePartitioning_button_cancel_actionAdapter(this));
 	  this.addWindowListener(new XMDialogDNodePartitioning_this_windowAdapter(this));
 	  panel1.setLayout(borderLayout6);
@@ -209,7 +210,7 @@ public class XMDialogDNodePartitioning extends JDialog {
     jPanel21.setLayout(borderLayout3);
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel3.setText("데이터 분할 파일 전체 행수");
+    jLabel3.setText(XMText.get("dnode.partitioning.totalRows"));
     jTextField3.setBorder(border5);
     jTextField3.setPreferredSize(new Dimension(150, 22));
     jTextField3.setEditable(false);
@@ -220,7 +221,7 @@ public class XMDialogDNodePartitioning extends JDialog {
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel2.setPreferredSize(new Dimension(90, 18));
     jLabel2.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel2.setText("분할행 갯수");
+    jLabel2.setText(XMText.get("dnode.partitioning.rows"));
     jTextField2.setPreferredSize(new Dimension(210, 22));
     jTextField2.setHorizontalAlignment(SwingConstants.RIGHT);
 
@@ -250,23 +251,23 @@ public class XMDialogDNodePartitioning extends JDialog {
     jLabel7.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel7.setPreferredSize(new Dimension(90, 18));
     jLabel7.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel7.setText("분할범위");
+    jLabel7.setText(XMText.get("dnode.partitioning.range"));
     jPanel24.setLayout(flowLayout5);
     jLabel8.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel8.setMaximumSize(new Dimension(150, 18));
     jLabel8.setPreferredSize(new Dimension(90, 18));
     jLabel8.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel8.setText("분할범위");
+    jLabel8.setText(XMText.get("dnode.partitioning.range"));
     jLabel9.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel9.setMaximumSize(new Dimension(150, 18));
     jLabel9.setPreferredSize(new Dimension(90, 18));
     jLabel9.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel9.setText("분할비율(%)");
+    jLabel9.setText(XMText.get("dnode.partitioning.rate"));
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel6.setPreferredSize(new Dimension(90, 18));
     jLabel6.setToolTipText("");
     jLabel6.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel6.setText("분할비율(%)");
+    jLabel6.setText(XMText.get("dnode.partitioning.rate"));
 
     borderLayout5.setHgap(10);
     borderLayout5.setVgap(10);
@@ -293,16 +294,16 @@ public class XMDialogDNodePartitioning extends JDialog {
 	jLabel4.setPreferredSize(new Dimension(90, 18));
 	jLabel4.setHorizontalAlignment(SwingConstants.LEFT);
 	jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel4.setText("분할행 갯수");
+	jLabel4.setText(XMText.get("dnode.partitioning.rows"));
 	jLabel5.setMaximumSize(new Dimension(150, 18));
 	jLabel5.setPreferredSize(new Dimension(90, 18));
     jLabel5.setHorizontalAlignment(SwingConstants.LEFT);
 	jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel5.setText("분할비율(%)");
+	jLabel5.setText(XMText.get("dnode.partitioning.rate"));
 	jLabel1.setMaximumSize(new Dimension(150, 18));
 	jLabel1.setPreferredSize(new Dimension(90, 18));
 	jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel1.setText("분할비율(%)");
+	jLabel1.setText(XMText.get("dnode.partitioning.rate"));
 	gridLayout1.setRows(2);
 	flowLayout3.setHgap(10);
 	flowLayout3.setVgap(10);
@@ -327,7 +328,7 @@ public class XMDialogDNodePartitioning extends JDialog {
     flowLayout5.setVgap(10);
     panel1.add(panel2, BorderLayout.CENTER);
     panel2.add(jTabbedPane1, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel2, "         무작위 분할         ");
+    jTabbedPane1.add(jPanel2, XMText.get("dnode.partitioning.tab.random"));
     jPanel2.add(jPanel7, BorderLayout.CENTER);
     jPanel7.add(jPanel4, null);
     jPanel4.add(jLabel4, null);
@@ -339,7 +340,7 @@ public class XMDialogDNodePartitioning extends JDialog {
     jPanel13.add(jTextField5, null);
     jPanel13.add(jLabel1, null);
     jPanel13.add(jTextField4, null);
-    jTabbedPane1.add(jPanel3, "          순차적 분할          ");
+    jTabbedPane1.add(jPanel3, XMText.get("dnode.partitioning.tab.sequential"));
     jPanel3.add(jPanel16, BorderLayout.CENTER);
     jPanel16.add(jPanel20, null);
     jPanel20.add(jLabel7, null);
@@ -453,7 +454,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 				Integer.parseInt(jTextField5.getText()) > Integer.parseInt(jTextField3.getText())
 				)
 			{
-				showWarningDialog("입력값이 잘못되었습니다 ! 1", "입력에러");
+				showWarningDialog(XMText.format("dnode.partitioning.invalid", 1), XMText.get("dnode.inputError"));
 			}
 			else
 			{
@@ -464,7 +465,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		}
 		catch (Exception ae)
 		{
-			showWarningDialog("입력값이 잘못되었습니다 ! 2", "입력에러");
+			showWarningDialog(XMText.format("dnode.partitioning.invalid", 2), XMText.get("dnode.inputError"));
 			System.out.println(ae);
 		}
     }
@@ -477,7 +478,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 				jTextField9.getText().equals("") ||
 				jTextField8.getText().equals("") || Integer.parseInt(jTextField8.getText()) < 0)
 			{
-				showWarningDialog("입력값이 잘못되었습니다 ! 3", "입력에러");
+				showWarningDialog(XMText.format("dnode.partitioning.invalid", 3), XMText.get("dnode.inputError"));
 			}
 			else
 			{
@@ -492,7 +493,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		}
 		catch (Exception ae)
 		{
-			showWarningDialog("입력값이 잘못되었습니다 ! 4", "입력에러");
+			showWarningDialog(XMText.format("dnode.partitioning.invalid", 4), XMText.get("dnode.inputError"));
 		}
     }
   }
@@ -605,7 +606,7 @@ public class XMDialogDNodePartitioning extends JDialog {
   // protected: headless 테스트가 덮어씁니다.
   protected void showWarningDialog()
   {
-     optionPane.showMessageDialog(m_frame,"메타 정보가 존재하지 않습니다.","메타 정보 처리 확인", optionPane.WARNING_MESSAGE);
+     optionPane.showMessageDialog(m_frame,XMText.get("dnode.meta.missing"),XMText.get("dnode.meta.check"), optionPane.WARNING_MESSAGE);
   }
 
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////

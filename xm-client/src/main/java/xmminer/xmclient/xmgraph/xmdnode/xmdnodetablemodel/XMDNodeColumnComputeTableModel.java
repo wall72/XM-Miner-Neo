@@ -19,9 +19,9 @@ public class XMDNodeColumnComputeTableModel extends AbstractTableModel
       data[i][1] = column_type[i];
       data[i][2] = "C"+i;
     }        
-    table_column[0] = "칼럼명"; 
-    table_column[1] = "칼럼형태";
-    table_column[2] = "연산칼럼명";
+    table_column[0] = xmminer.xmclient.XMText.get("dnode.col.name");
+    table_column[1] = xmminer.xmclient.XMText.get("dnode.col.columnType");
+    table_column[2] = xmminer.xmclient.XMText.get("dnode.col.computed");
   }
 
   public int getColumnCount()

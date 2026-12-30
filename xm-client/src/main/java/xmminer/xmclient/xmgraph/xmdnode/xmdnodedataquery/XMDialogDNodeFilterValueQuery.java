@@ -8,6 +8,7 @@ import javax.swing.event.*;
 import javax.swing.table.TableColumn;
 import java.util.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel.*;
+import xmminer.xmclient.XMText;
 
 public class XMDialogDNodeFilterValueQuery extends JDialog
 {
@@ -75,17 +76,17 @@ public class XMDialogDNodeFilterValueQuery extends JDialog
     jPanel5.setLayout(gridLayout1);
     gridLayout1.setColumns(4);
     jButton3.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton3.setText("처음");
+    jButton3.setText(XMText.get("dnode.query.first"));
     jButton4.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton4.setText("마지막");
+    jButton4.setText(XMText.get("dnode.query.last"));
     jButton5.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton5.setText("다음");
+    jButton5.setText(XMText.get("dnode.query.next"));
     jButton6.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton6.setText("이전");
+    jButton6.setText(XMText.get("dnode.query.previous"));
     jPanel5.setPreferredSize(new Dimension(284, 22));
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton1.setPreferredSize(new Dimension(75, 33));
-    jButton1.setText("확인");
+    jButton1.setText(XMText.get("dnode.ok"));
     jButton1.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {

@@ -180,7 +180,9 @@ class DNodeLanguageTest {
         }
         for (Path file : files) {
             for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
-                if (!line.strip().startsWith("//") && LITERAL.matcher(line).find()) {
+                // 문구 키는 화면에 보이는 문자열이 아니므로 지우고 봅니다.
+                String text = line.replaceAll("XMText\\.(get|format)\\(\"[^\"]*\"", "XMText(");
+                if (!line.strip().startsWith("//") && LITERAL.matcher(text).find()) {
                     found.add(file.getFileName() + ": " + line.strip());
                 }
             }

@@ -33,9 +33,9 @@ public class XMDNodeFilterValueQueryTableModel extends AbstractTableModel
          data[i][2] = percent_value[i];
          System.out.println("p_value="+data[i][2]);
       }
-      table_column[0] = "필터링된 값";
-      table_column[1] = "빈도";
-      table_column[2] = "비율";
+      table_column[0] = xmminer.xmclient.XMText.get("dnode.col.filtered");
+      table_column[1] = xmminer.xmclient.XMText.get("dnode.col.frequency");
+      table_column[2] = xmminer.xmclient.XMText.get("dnode.col.ratio");
   }
 
   public int getColumnCount()

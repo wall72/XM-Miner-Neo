@@ -13,6 +13,7 @@ import xmminer.xmclient.xmgraph.XMDialogGraphElement;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel.*;
 import xmminer.xmclient.rest.RemoteDNodeColumnSelect;
+import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.*;
 
 public class XMDialogDNodeColumnSelect extends JDialog
@@ -122,14 +123,14 @@ public class XMDialogDNodeColumnSelect extends JDialog
     button_ok.setBorder(border1);
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("확인");
+    button_ok.setText(XMText.get("dnode.ok"));
     button_ok.addActionListener(new XMDialogDNodeColumnSelect_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
     button_cancel.setBorder(border1);
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("취소");
+    button_cancel.setText(XMText.get("dnode.cancel"));
     button_cancel.addActionListener(new XMDialogDNodeColumnSelect_button_cancel_actionAdapter(this));
     this.addWindowListener(new XMDialogDNodeColumnSelect_this_windowClosingAdapter(this));
     panel1.setLayout(gridBagLayout1);
@@ -147,19 +148,19 @@ public class XMDialogDNodeColumnSelect extends JDialog
     jScrollPane1.setPreferredSize(new Dimension(530, 404));
     jPanel6.setLayout(borderLayout3);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel1.setText("칼럼 리스트 ");
+    jLabel1.setText(XMText.get("dnode.columnSelect.columnList"));
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel2.setText("분석대상칼럼");
+    jLabel2.setText(XMText.get("dnode.columnSelect.target"));
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setBorder(BorderFactory.createEtchedBorder());
     jLabel3.setHorizontalAlignment(SwingConstants.CENTER);
     jLabel3.setHorizontalTextPosition(SwingConstants.CENTER);
-    jLabel3.setText("분석대상칼럼수");
+    jLabel3.setText(XMText.get("dnode.columnSelect.targetCount"));
     jTextField1.setHorizontalAlignment(SwingConstants.RIGHT);
     borderLayout2.setHgap(10);
     jTable1.setCellSelectionEnabled(true);
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton1.setText("속성 정보 생성");
+    jButton1.setText(XMText.get("dnode.columnSelect.createProfile"));
     jButton1.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -233,7 +234,7 @@ public class XMDialogDNodeColumnSelect extends JDialog
 
   private void showWarningDialog()
   {
-     optionPane.showMessageDialog(m_frame,"메타 정보가 존재하지 않습니다.","메타 정보 처리 확인", optionPane.WARNING_MESSAGE);
+     optionPane.showMessageDialog(m_frame,XMText.get("dnode.meta.missing"),XMText.get("dnode.meta.check"), optionPane.WARNING_MESSAGE);
   }
 
   private void setTableModel()
@@ -380,9 +381,9 @@ public class XMDialogDNodeColumnSelect extends JDialog
 
   private void openCalDialog()
   {
-        Object[] options = {"예","아니오"};
+        Object[] options = {XMText.get("dnode.query.yes"),XMText.get("dnode.query.no")};
         int ops = optionPane.showOptionDialog
-        (this,"속성 정보가 없는 칼럼이 존재합니다. 속성 정보를 생성하시겠습니까?","속성 정보 생성",
+        (this,XMText.get("dnode.columnSelect.profileQuestion"),XMText.get("dnode.columnSelect.profileTitle"),
         JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,options,options[0]);
         if (ops==0)
         {

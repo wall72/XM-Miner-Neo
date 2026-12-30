@@ -14,6 +14,7 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.*;
 import xmminer.xmclient.rest.RemoteDNodeCalculate;
+import xmminer.xmclient.XMText;
 import java.beans.*;
 
 public class XMDialogDNodeCalculate extends JDialog
@@ -195,7 +196,7 @@ System.out.println("d12");
     jPanel4.setPreferredSize(new Dimension(160, 10));
     jPanel4.setLayout(borderLayout4);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel1.setText("칼럼 리스트");
+    jLabel1.setText(XMText.get("dnode.calculate.columnList"));
     jPanel8.setPreferredSize(new Dimension(10, 252));
     jPanel8.setLayout(borderLayout6);
     borderLayout2.setHgap(5);
@@ -211,7 +212,7 @@ System.out.println("d12");
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setBorder(BorderFactory.createEtchedBorder());
     jLabel3.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel3.setText("[  계산 조건  ]");
+    jLabel3.setText(XMText.get("dnode.calculate.condition"));
     borderLayout6.setVgap(5);
     jPanel13.setLayout(gridLayout2);
     gridLayout2.setColumns(2);
@@ -219,7 +220,7 @@ System.out.println("d12");
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton1.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton1.setPreferredSize(new Dimension(90, 29));
-    jButton1.setText("확인");
+    jButton1.setText(XMText.get("dnode.ok"));
     jButton1.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -229,7 +230,7 @@ System.out.println("d12");
     jButton2.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton2.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton2.setPreferredSize(new Dimension(90, 29));
-    jButton2.setText("취소");
+    jButton2.setText(XMText.get("dnode.cancel"));
     jButton2.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -240,7 +241,7 @@ System.out.println("d12");
     jPanel7.setPreferredSize(new Dimension(138, 24));
     jPanel7.setLayout(borderLayout5);
     jPanel3.setPreferredSize(new Dimension(454, 420));
-    jCheckBox6.setText("모든 칼럼 선택");
+    jCheckBox6.setText(XMText.get("dnode.calculate.allColumns"));
     jCheckBox6.setFont(new java.awt.Font("Dialog", 0, 12));
     jCheckBox6.addChangeListener(new javax.swing.event.ChangeListener() {
 
@@ -248,7 +249,7 @@ System.out.println("d12");
         jCheckBox6_stateChanged(e);
       }
     });
-    jRadioButton1.setText("평균값");
+    jRadioButton1.setText(XMText.get("dnode.calculate.mean"));
     jRadioButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton1.addChangeListener(new javax.swing.event.ChangeListener() {
 
@@ -256,7 +257,7 @@ System.out.println("d12");
         jRadioButton1_stateChanged(e);
       }
     });
-    jRadioButton2.setText("최대값");
+    jRadioButton2.setText(XMText.get("dnode.calculate.max"));
     jRadioButton2.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton2.addChangeListener(new javax.swing.event.ChangeListener() {
 
@@ -264,7 +265,7 @@ System.out.println("d12");
         jRadioButton2_stateChanged(e);
       }
     });
-    jRadioButton3.setText("최소값");
+    jRadioButton3.setText(XMText.get("dnode.calculate.min"));
     jRadioButton3.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton3.addChangeListener(new javax.swing.event.ChangeListener() {
 
@@ -272,7 +273,7 @@ System.out.println("d12");
         jRadioButton3_stateChanged(e);
       }
     });
-    jRadioButton4.setText("필터링");
+    jRadioButton4.setText(XMText.get("dnode.calculate.filtering"));
     jRadioButton4.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton4.addChangeListener(new javax.swing.event.ChangeListener() {
 
@@ -280,7 +281,7 @@ System.out.println("d12");
         jRadioButton4_stateChanged(e);
       }
     });
-    jRadioButton5.setText("Missing비율(%)");
+    jRadioButton5.setText(XMText.get("dnode.calculate.missing"));
     jRadioButton5.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton5.addChangeListener(new javax.swing.event.ChangeListener() {
 
@@ -515,9 +516,9 @@ System.out.println("d12");
       }
       if (v==0)
       {
-         Object[] options={"확인"};
+         Object[] options={XMText.get("dnode.ok")};
          int ops = optionPane.showOptionDialog
-         (this,"최소한 한 가지 이상 계산 조건을 선택하셔야 합니다.","계산 조건 선택 오류",
+         (this,XMText.get("dnode.calculate.noCondition"),XMText.get("dnode.calculate.noConditionTitle"),
          JOptionPane.OK_OPTION,JOptionPane.WARNING_MESSAGE,null,options,options[0]);
          jTable1.setRowSelectionInterval(pre_selected_row_number,pre_selected_row_number);
         // setRadioButtons(pre_select_type);
@@ -701,7 +702,7 @@ System.out.println("d12");
   // 실행 실패를 알립니다. protected: headless 테스트가 덮어씁니다(SPEC-20261224-rest-dnode-query AC-4).
   protected void showRunFailure()
   {
-     JOptionPane.showMessageDialog(this, "실행에 실패했습니다. 결과를 저장하지 않았습니다.", "실행 오류",
+     JOptionPane.showMessageDialog(this, XMText.get("dnode.run.failed"), XMText.get("dnode.run.errorTitle"),
          JOptionPane.ERROR_MESSAGE);
   }
 

@@ -12,6 +12,7 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.*;
 import xmminer.xmclient.rest.RemoteDNodeDataQuery;
+import xmminer.xmclient.XMText;
 
 public class XMDialogDNodeDataQuery extends JDialog
 {
@@ -207,14 +208,14 @@ public class XMDialogDNodeDataQuery extends JDialog
     button_ok.setBorder(border1);
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("확인");
+    button_ok.setText(XMText.get("dnode.ok"));
     button_ok.addActionListener(new XMDialogDNodeDataQuery_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
     button_cancel.setBorder(border1);
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("취소");
+    button_cancel.setText(XMText.get("dnode.cancel"));
     button_cancel.addActionListener(new XMDialogDNodeDataQuery_button_cancel_actionAdapter(this));
     this.addWindowListener(new XMDialogDNodeDataQuery_this_windowClosingAdapter(this));
     //this.addWindowListener(new XMDialogDNodeDataQuery_this_windowOpenedAdapter(this));
@@ -244,32 +245,32 @@ public class XMDialogDNodeDataQuery extends JDialog
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setPreferredSize(new Dimension(89, 18));
     jLabel3.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel3.setText("평균값");
+    jLabel3.setText(XMText.get("dnode.query.mean"));
     jPanel8.setLayout(borderLayout6);
     jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel4.setPreferredSize(new Dimension(89, 18));
     jLabel4.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel4.setText("최대값");
+    jLabel4.setText(XMText.get("dnode.query.max"));
     jPanel9.setLayout(borderLayout7);
     jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel5.setPreferredSize(new Dimension(89, 18));
     jLabel5.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel5.setText("최소값");
+    jLabel5.setText(XMText.get("dnode.query.min"));
     jPanel10.setLayout(borderLayout8);
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel6.setPreferredSize(new Dimension(89, 18));
     jLabel6.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel6.setText("최다빈도값");
+    jLabel6.setText(XMText.get("dnode.query.mode"));
     jPanel11.setLayout(borderLayout9);
     jLabel7.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel7.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel7.setText("Missing 비율(%)");
+    jLabel7.setText(XMText.get("dnode.query.missing"));
     jPanel12.setLayout(borderLayout10);
     jPanel7.setPreferredSize(new Dimension(93, 138));
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel1.setText("검색 칼럼");
+    jLabel1.setText(XMText.get("dnode.query.searchColumn"));
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton1.setText("칼럼 속성 생성");
+    jButton1.setText(XMText.get("dnode.query.createProfile"));
     jButton1.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -284,7 +285,7 @@ public class XMDialogDNodeDataQuery extends JDialog
     jPanel16.setPreferredSize(new Dimension(10, 20));
     jPanel18.setLayout(borderLayout13);
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel2.setText("검색 조건");
+    jLabel2.setText(XMText.get("dnode.query.condition"));
     jPanel19.setLayout(gridLayout2);
     gridLayout2.setRows(3);
     jPanel20.setLayout(gridLayout3);
@@ -312,7 +313,7 @@ public class XMDialogDNodeDataQuery extends JDialog
     jLabel12.setText("=");
     jPanel27.setLayout(borderLayout18);
     jLabel13.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel13.setText("선택조건");
+    jLabel13.setText(XMText.get("dnode.query.combine"));
     jPanel28.setLayout(borderLayout19);
     jPanel18.setPreferredSize(new Dimension(0, 120));
     borderLayout14.setHgap(5);
@@ -323,7 +324,8 @@ public class XMDialogDNodeDataQuery extends JDialog
     jPanel29.setLayout(gridLayout6);
     gridLayout6.setColumns(3);
     jButton2.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton2.setText("검색");
+    jButton2.setText(XMText.get("dnode.query.search"));
+    jButton2.setMargin(new Insets(2,2,2,2));
     jButton2.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -331,7 +333,8 @@ public class XMDialogDNodeDataQuery extends JDialog
       }
     });
     jButton3.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton3.setText("저장");
+    jButton3.setText(XMText.get("dnode.query.save"));
+    jButton3.setMargin(new Insets(2,2,2,2));
     jButton3.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -339,7 +342,8 @@ public class XMDialogDNodeDataQuery extends JDialog
       }
     });
     jButton4.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton4.setText("삭제");
+    jButton4.setText(XMText.get("dnode.query.delete"));
+    jButton4.setMargin(new Insets(2,2,2,2));
     jButton4.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -351,7 +355,8 @@ public class XMDialogDNodeDataQuery extends JDialog
     jPanel33.setLayout(borderLayout21);
     jPanel34.setLayout(gridLayout7);
     jButton5.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton5.setText("이전");
+    jButton5.setText(XMText.get("dnode.query.previous"));
+    jButton5.setMargin(new Insets(2,2,2,2));
     jButton5.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -359,7 +364,8 @@ public class XMDialogDNodeDataQuery extends JDialog
       }
     });
     jButton6.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton6.setText("마지막");
+    jButton6.setText(XMText.get("dnode.query.last"));
+    jButton6.setMargin(new Insets(2,2,2,2));
     jButton6.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -367,7 +373,8 @@ public class XMDialogDNodeDataQuery extends JDialog
       }
     });
     jButton7.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton7.setText("다음");
+    jButton7.setText(XMText.get("dnode.query.next"));
+    jButton7.setMargin(new Insets(2,2,2,2));
     jButton7.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -375,7 +382,8 @@ public class XMDialogDNodeDataQuery extends JDialog
       }
     });
     jButton8.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton8.setText("처음");
+    jButton8.setText(XMText.get("dnode.query.first"));
+    jButton8.setMargin(new Insets(2,2,2,2));
     jButton8.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -385,7 +393,7 @@ public class XMDialogDNodeDataQuery extends JDialog
     jPanel34.setPreferredSize(new Dimension(474, 22));
     jComboBox1.addItemListener(new XMDialogDNodeDataQuery_jComboBox1_itemAdapter(this));
     jButton9.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton9.setText("필터링값 보기");
+    jButton9.setText(XMText.get("dnode.query.showFilter"));
     jButton9.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -429,7 +437,7 @@ public class XMDialogDNodeDataQuery extends JDialog
       }
     });
     jButton10.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton10.setText("검색조건초기화");
+    jButton10.setText(XMText.get("dnode.query.reset"));
     jButton10.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -559,7 +567,7 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   private void showWarningDialog()
   {
-     optionPane.showMessageDialog(m_frame,"메타 정보가 존재하지 않습니다.","메타 정보 처리 확인", optionPane.WARNING_MESSAGE);
+     optionPane.showMessageDialog(m_frame,XMText.get("dnode.meta.missing"),XMText.get("dnode.meta.check"), optionPane.WARNING_MESSAGE);
   }
 
   private void setComboBox()
@@ -776,7 +784,7 @@ public class XMDialogDNodeDataQuery extends JDialog
       int r = sdq.setFilterValueQueryInitStatus(column_name);
       sdq.setFilterValueReadStatus(0);
       sdq.setFilterValue();
-      XMDialogDNodeFilterValueQuery fvq = new XMDialogDNodeFilterValueQuery(m_frame,"필터링값 보기",true,this);
+      XMDialogDNodeFilterValueQuery fvq = new XMDialogDNodeFilterValueQuery(m_frame,XMText.get("dnode.query.filterTitle"),true,this);
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension frameSize = fvq.getSize();
       if (frameSize.height > screenSize.height)
@@ -981,7 +989,7 @@ public class XMDialogDNodeDataQuery extends JDialog
   // 예/아니오 질문입니다. protected: headless 테스트가 덮어씁니다(SPEC-20261224-rest-dnode-query AC-4).
   protected boolean confirm(String message, String title)
   {
-        Object[] options = {"예","아니오"};
+        Object[] options = {XMText.get("dnode.query.yes"),XMText.get("dnode.query.no")};
         int ops = optionPane.showOptionDialog
         (this,message,title,
         JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,options,options[0]);
@@ -991,7 +999,7 @@ public class XMDialogDNodeDataQuery extends JDialog
   // 실행 실패를 알립니다. protected: headless 테스트가 덮어씁니다(SPEC-20261224-rest-dnode-query AC-4).
   protected void showRunFailure()
   {
-     JOptionPane.showMessageDialog(this, "실행에 실패했습니다. 결과를 저장하지 않았습니다.", "실행 오류",
+     JOptionPane.showMessageDialog(this, XMText.get("dnode.run.failed"), XMText.get("dnode.run.errorTitle"),
          JOptionPane.ERROR_MESSAGE);
   }
 
@@ -999,7 +1007,7 @@ public class XMDialogDNodeDataQuery extends JDialog
   private boolean openDeleteWarningDialog()
   {
         run_failed = false;
-        if (confirm("현재 입력된  검색 조건에 해당하는 데이터를 삭제하시겠습니까?","삭제 확인"))
+        if (confirm(XMText.get("dnode.query.deleteQuestion"),XMText.get("dnode.query.deleteTitle")))
         {
             cdq.setTransStatus(0);
             cdq.Run(m_frame,null);
@@ -1063,7 +1071,7 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   private void execCalQuestionDialog()
   {
-        if (confirm("칼럼 속성 정보를 새로 생성하시겠습니까?","칼럼 속성 정보 생성 확인"))
+        if (confirm(XMText.get("dnode.query.profileQuestion"),XMText.get("dnode.query.profileTitle")))
         {
             XMDNodeCalculate graphElement = new XMDNodeCalculate(0);
             graphElement.setDialog(this,cdq.next_index,1);
@@ -1074,7 +1082,7 @@ public class XMDialogDNodeDataQuery extends JDialog
   private boolean openSaveWarningDialog()
   {
         run_failed = false;
-        if (confirm("현재 입력된  검색 조건에 해당하는 데이터를 저장하시겠습니까?","저장 확인"))
+        if (confirm(XMText.get("dnode.query.saveQuestion"),XMText.get("dnode.query.saveTitle")))
         {
             cdq.setTransStatus(1);
             cdq.Run(m_frame,null);
@@ -1085,9 +1093,9 @@ public class XMDialogDNodeDataQuery extends JDialog
 
   private void badSelectionWarningDialog()
   {
-       Object[] options={"확인"};
+       Object[] options={XMText.get("dnode.ok")};
        int ops = optionPane.showOptionDialog
-       (this,"현재의 작업을 선택할 수 없습니다.","작업 선택 오류",
+       (this,XMText.get("dnode.query.badSelection"),XMText.get("dnode.query.badSelectionTitle"),
        JOptionPane.OK_OPTION,JOptionPane.WARNING_MESSAGE,null,options,options[0]);
   }
 

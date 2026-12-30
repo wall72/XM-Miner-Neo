@@ -41,7 +41,7 @@ public class DNodeDialogPrgBar extends JDialog {
     panel1.setLayout(borderLayout1);
     borderLayout1.setVgap(5);
     jPanel1.setLayout(borderLayout2);
-    jButton1.setText("취소");
+    jButton1.setText(xmminer.xmclient.XMText.get("dnode.cancel"));
     jButton1.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {

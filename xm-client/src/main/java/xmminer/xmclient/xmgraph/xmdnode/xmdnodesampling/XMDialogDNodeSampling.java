@@ -23,6 +23,7 @@ import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.XMDialogGraphElement;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodesampling.*;
 import xmminer.xmclient.rest.RemoteDNodeSampling;
+import xmminer.xmclient.XMText;
 
 public class XMDialogDNodeSampling extends JDialog
 {
@@ -232,14 +233,14 @@ public class XMDialogDNodeSampling extends JDialog
     button_ok.setBorder(border1);
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("확인");
+    button_ok.setText(XMText.get("dnode.ok"));
     button_ok.addActionListener(new XMDialogDNodeSampling_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
     button_cancel.setBorder(border1);
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("취소");
+    button_cancel.setText(XMText.get("dnode.cancel"));
     button_cancel.addActionListener(new XMDialogDNodeSampling_button_cancel_actionAdapter(this));
     this.addWindowListener(new XMDialogDNodeSampling_this_windowAdapter(this));
     panel1.setLayout(borderLayout6);
@@ -263,7 +264,7 @@ public class XMDialogDNodeSampling extends JDialog
     jPanel11.setLayout(borderLayout10);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel1.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel1.setText("추출 행 갯수");
+    jLabel1.setText(XMText.get("dnode.sampling.rows"));
     jTextField1.setHorizontalAlignment(SwingConstants.RIGHT);
     jTextField1.addKeyListener(new XMDialogDNodeSampling_jTextField1_keyAdapter(this));
 
@@ -277,7 +278,7 @@ public class XMDialogDNodeSampling extends JDialog
 
 	jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel2.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel2.setText("추출 비율(%)");
+    jLabel2.setText(XMText.get("dnode.sampling.rate"));
     jTextField2.setHorizontalAlignment(SwingConstants.RIGHT);
 
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
@@ -297,7 +298,7 @@ public class XMDialogDNodeSampling extends JDialog
     jPanel21.setLayout(borderLayout3);
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel3.setText("데이터 추출 파일 전체 행수");
+    jLabel3.setText(XMText.get("dnode.sampling.totalRows"));
     jTextField3.setPreferredSize(new Dimension(150, 22));
 	jTextField3.setEditable(false);
     jTextField3.setHorizontalAlignment(SwingConstants.RIGHT);
@@ -310,14 +311,12 @@ public class XMDialogDNodeSampling extends JDialog
     jPanel25.setLayout(borderLayout9);
     jPanel28.setLayout(flowLayout7);
     jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel4.setPreferredSize(new Dimension(80, 18));
     jLabel4.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel4.setText("추출 행 갯수");
+    jLabel4.setText(XMText.get("dnode.sampling.rows"));
     jPanel30.setLayout(flowLayout9);
     jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel5.setPreferredSize(new Dimension(80, 18));
     jLabel5.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel5.setText("추출 비율(%) ");
+    jLabel5.setText(XMText.get("dnode.sampling.rate"));
 
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
 	/*
@@ -369,7 +368,7 @@ public class XMDialogDNodeSampling extends JDialog
     flowLayout2.setVgap(25);
     flowLayout3.setVgap(30);
     jCheckBox2.setFont(new java.awt.Font("Dialog", 0, 12));
-    jCheckBox2.setText("  복원 추출");
+    jCheckBox2.setText(XMText.get("dnode.sampling.replacement"));
     gridLayout17.setColumns(2);
     jPanel34.setLayout(gridLayout17);
     jPanel34.setPreferredSize(new Dimension(400, 30));
@@ -379,27 +378,26 @@ public class XMDialogDNodeSampling extends JDialog
     jPanel32.setBorder(BorderFactory.createEtchedBorder());
     jPanel32.setPreferredSize(new Dimension(400, 65));
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel6.setPreferredSize(new Dimension(80, 18));
     jLabel6.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel6.setText("군집 갯수 ");
+    jLabel6.setText(XMText.get("dnode.sampling.clusters"));
     jPanel35.setPreferredSize(new Dimension(92, 20));
 	flowLayout6.setVgap(15);
 	flowLayout8.setVgap(15);
 	flowLayout11.setVgap(20);
 	this.setResizable(false);
 	jCheckBox1.setFont(new java.awt.Font("Dialog", 0, 12));
-	jCheckBox1.setText("  복원 추출");
+	jCheckBox1.setText(XMText.get("dnode.sampling.replacement"));
 	jCheckBox1.setHorizontalAlignment(SwingConstants.CENTER);
 	jpnlSystematicSampling.setLayout(borderLayout5);
     jpnlSysSampling_1.setLayout(borderLayout11);
     jPanel4.setBorder(BorderFactory.createEtchedBorder());
     jPanel4.setPreferredSize(new Dimension(400, 80));
     jPanel4.setLayout(flowLayout12);
-    jLabel7.setText("추출 행 갯수");
+    jLabel7.setText(XMText.get("dnode.sampling.rows"));
     jPanel6.setBorder(BorderFactory.createEtchedBorder());
     jPanel6.setPreferredSize(new Dimension(400, 80));
     jPanel6.setLayout(flowLayout10);
-    jLabel8.setText("K (전체 데이터 수 / 추출 행 갯수)");
+    jLabel8.setText(XMText.get("dnode.sampling.interval"));
     jtxtfSysSampling_K.setEditable(false);
     jtxtfSysSampling_K.setHorizontalAlignment(SwingConstants.RIGHT);
     flowLayout12.setVgap(25);
@@ -487,7 +485,7 @@ public class XMDialogDNodeSampling extends JDialog
 //    flowLayout5.setVgap(3);
 	panel1.add(panel2, BorderLayout.CENTER);
     panel2.add(jTabbedPane1, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel2, "   무작위 추출   ");
+    jTabbedPane1.add(jPanel2, XMText.get("dnode.sampling.tab.random"));
     jPanel2.add(jPanel7, BorderLayout.CENTER);
     jPanel7.add(jPanel10, BorderLayout.NORTH);
     jPanel10.add(jLabel1, null);
@@ -497,7 +495,7 @@ public class XMDialogDNodeSampling extends JDialog
     jPanel13.add(jTextField2, null);
     jPanel7.add(jPanel11, BorderLayout.SOUTH);
 	jPanel11.add(jCheckBox1, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel5, "      군집 추출      ");
+    jTabbedPane1.add(jPanel5, XMText.get("dnode.sampling.tab.cluster"));
     jPanel5.add(jPanel3, BorderLayout.CENTER);
     jPanel3.add(jPanel23, BorderLayout.NORTH);
     jPanel23.add(jPanel28, null);
@@ -523,7 +521,7 @@ public class XMDialogDNodeSampling extends JDialog
     jPanel1.add(button_cancel, null);
 
 // Modified by Sun Jee Hun ////////////////////////////////////////////////////////
-    jTabbedPane1.add(jpnlSystematicSampling, " 체계적 표본추출 ");
+    jTabbedPane1.add(jpnlSystematicSampling, XMText.get("dnode.sampling.tab.systematic"));
     jpnlSystematicSampling.add(jpnlSysSampling_1, BorderLayout.CENTER);
     jpnlSysSampling_1.add(jPanel4, BorderLayout.NORTH);
     jPanel4.add(jLabel7, null);
@@ -595,13 +593,13 @@ public class XMDialogDNodeSampling extends JDialog
   // 입력 에러 발생시 나타나는 경고 박스
   private void showWarningInputError(String msg)
   {
-	  optionPane.showMessageDialog(m_frame, msg, "입력에러", optionPane.WARNING_MESSAGE);
+	  optionPane.showMessageDialog(m_frame, msg, XMText.get("dnode.inputError"), optionPane.WARNING_MESSAGE);
   }
 
   // protected: headless 테스트가 덮어씁니다.
   protected void showWarningDialog()
   {
-     optionPane.showMessageDialog(m_frame,"메타 정보가 존재하지 않습니다.","메타 정보 처리 확인", optionPane.WARNING_MESSAGE);
+     optionPane.showMessageDialog(m_frame,XMText.get("dnode.meta.missing"),XMText.get("dnode.meta.check"), optionPane.WARNING_MESSAGE);
   }
 
   // OK 버튼
@@ -697,11 +695,11 @@ public class XMDialogDNodeSampling extends JDialog
 	  }
 	  else if (sampling_number <= 0)
 	  {
-		  showWarningInputError("추출 행의 수는 0 보다 커야 합니다!");
+		  showWarningInputError(XMText.get("dnode.sampling.rowsNotPositive"));
 	  }
 	  else if (sampling_number > total_data_number)
 	  {
-		  showWarningInputError("추출 행의 수는 전체 데이터 수보다 적어야 합니다!");
+		  showWarningInputError(XMText.get("dnode.sampling.rowsTooMany"));
 	  }
 
     }
