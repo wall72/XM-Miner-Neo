@@ -365,10 +365,6 @@ public class ExtractRunner
       		long d = 0;
       		int dcount = 0;
 
-			//=======================
-			int tmpsize;
-			boolean datechecked = false;
-			//=======================
       		for (int i=0; i<numberOfColumns; i++) {
           		if (cTypeList[i].use) {
               			if (cTypeList[i].type.equals("DATE")) {
@@ -381,15 +377,8 @@ public class ExtractRunner
               						try {
               							d = (dFormatter.parse(new String(inBuffer, columnLocList[i][0], columnLocList[i][1])).getTime()) / 1000;
               							date[dcount] = Long.toString(d);
-										//=================================
-										if (datechecked == false)
-										{
-										  tmpsize = columnLocList[i][1];
-										  columnLocList[i][1] = date[dcount].length();
-                                          for (int j=i+1; j<numberOfColumns; j++) columnLocList[i][0] = columnLocList[i][0] - tmpsize - date[dcount].length();
-										  datechecked = true;
-										}
-										//=================================
+										// .cidx의 길이는 .data에 쓰는 초 값의 길이입니다.
+										columnLocList[i][1] = date[dcount].length();
               							outLength += date[dcount++].length();
               						} catch (ParseException e) {}
               					}// end of else
