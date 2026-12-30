@@ -21,8 +21,8 @@ class DialogVNodeCharacterizationTest {
     @Test
     void statisticsOfNumericColumns(@TempDir Path tmp) {
         try (XmTestProject p = new XmTestProject(tmp, "prj")) {
-            assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("\"ID\"", "INTEGER", "\"age\"", "INTEGER",
-                    "\"visit\"", "FLOAT", "\"sending_mail\"", "INTEGER"), true, "yyyy-MM-dd") > 0);
+            assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("ID", "INTEGER", "age", "INTEGER",
+                    "visit", "FLOAT", "sending_mail", "INTEGER"), true, "yyyy-MM-dd") > 0);
             XMBDialogVNode v = new XMBDialogVNode();
             assertEquals(0, v.Initialize(p.name(), "arc1"));
             v.InitializeRunning();

@@ -39,7 +39,7 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 // 필드 타입이 아직 레거시인 판에서도 같은 시나리오가 돌도록, 그때는 같은 프로세스 안 레거시 객체를 넣습니다.
 class QueryNodeRunFailureTest {
 
-    private static final Map<String, String> TYPES = Map.of("\"ID\"", "INTEGER", "\"age\"", "INTEGER");
+    private static final Map<String, String> TYPES = Map.of("ID", "INTEGER", "age", "INTEGER");
 
     private FakeQueryNodeServer fake;
 
@@ -130,9 +130,9 @@ class QueryNodeRunFailureTest {
         }
         XMBDNodeCalculate legacy = new XMBDNodeCalculate();
         legacy.setFileStatus("prj", "arc1");
-        legacy.setCalColumnList(new String[] {"\"age\""});
+        legacy.setCalColumnList(new String[] {"age"});
         legacy.setCalColumnType(new String[] {"INTEGER"});
-        legacy.setCalOptionList("\"age\"", new int[] {1, 0, 0, 0, 0});
+        legacy.setCalOptionList("age",new int[] {1, 0, 0, 0, 0});
         return legacy;
     }
 
@@ -227,10 +227,10 @@ class QueryNodeRunFailureTest {
         set(d, owner, "sc", server);
         set(d, owner, "cc", calculate(server));
         Hashtable<String, boolean[]> columns = new Hashtable<>();
-        columns.put("\"age\"", new boolean[] {true, false, false, false, false});
+        columns.put("age", new boolean[] {true, false, false, false, false});
         set(d, owner, "column_h", columns);
         Hashtable<String, String> types = new Hashtable<>();
-        types.put("\"age\"", "INTEGER");
+        types.put("age", "INTEGER");
         set(d, owner, "type_h", types);
         set(d, owner, "set_property_h", new Hashtable<>());
         set(d, owner, "cal_option_list", new int[5]);
@@ -288,12 +288,12 @@ class QueryNodeRunFailureTest {
             startFake(FakeQueryNodeServer.Outcome.DONE);
             CalculateDialog d = calculateDialog();
             Hashtable<String, boolean[]> columns = new Hashtable<>();
-            columns.put("\"age\"", new boolean[] {true, false, true, false, false});
-            columns.put("\"job\"", new boolean[] {false, false, false, true, true});
+            columns.put("age", new boolean[] {true, false, true, false, false});
+            columns.put("job", new boolean[] {false, false, false, true, true});
             set(d, XMDialogDNodeCalculate.class, "column_h", columns);
             Hashtable<String, String> types = new Hashtable<>();
-            types.put("\"age\"", "INTEGER");
-            types.put("\"job\"", "STRING");
+            types.put("age", "INTEGER");
+            types.put("job", "STRING");
             set(d, XMDialogDNodeCalculate.class, "type_h", types);
             assertDoesNotThrow(() -> QueryNodeFields.invoke(d, XMDialogDNodeCalculate.class,
                     "jButton1_actionPerformed", ActionEvent.class));
@@ -304,7 +304,7 @@ class QueryNodeRunFailureTest {
                 sent.put(r.column(), java.util.Arrays.stream(r.option()).boxed().toList());
             }
             assertEquals(2, fake.optionBodies.size());
-            assertEquals(Map.of("\"age\"", List.of(1, 0, 1, 0, 0), "\"job\"", List.of(0, 0, 0, 1, 1)), sent);
+            assertEquals(Map.of("age", List.of(1, 0, 1, 0, 0), "job",List.of(0, 0, 0, 1, 1)), sent);
         }
     }
 

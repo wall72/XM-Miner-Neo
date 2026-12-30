@@ -12,6 +12,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.ColumnInfoType;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmutil.CXMMetaDataSaver;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.CsvLine;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.SourceCharset;
 
 public class ExtractRunner 
@@ -119,6 +120,7 @@ public class ExtractRunner
     		dFormatter = formatter;
     		String ERROR_FILE_EXTENTION = ".err";
     		byte[] CRLF = "\n".getBytes();
+    		String delimiter = new String(inColumnDelimiter);
     		byte[] ERR_DEL = " : ".getBytes();
     		long numberOfLines = -1;
     		
@@ -168,19 +170,27 @@ public class ExtractRunner
         						&& (keeper.keepRunning()) 
         					) {  
 
-            				// inBuffer에 한줄을 집어넣는다.
+							// .err에는 원본 줄을 적습니다. 값은 컬럼명·미리보기와 같은 규칙(CsvLine)으로 나눈 필드를 구분자 없이
+							// 이어 붙인 inBuffer에서 읽습니다(SPEC-20261230-file-extractor-fixes REQ-3).
 							// arc의 .data는 UTF-8로 씁니다(SPEC-20261223-file-data-encoding REQ-5, D-3).
-							inBuffer = line.getBytes(StandardCharsets.UTF_8);
-            				int inLength = inBuffer.length;
+							String[] fields = CsvLine.split(line, delimiter);
+							byte[] lineBuffer = line.getBytes(StandardCharsets.UTF_8);
+							int fieldStart[] = new int[fields.length];
+							ByteArrayOutputStream values = new ByteArrayOutputStream(lineBuffer.length);
+							for (int i=0; i<fields.length; i++) {
+								fieldStart[i] = values.size();
+								values.writeBytes(fields[i].getBytes(StandardCharsets.UTF_8));
+							}
+							inBuffer = values.toByteArray();
             				line = null;
-            				sindex = slength = 0;
-            				
-            				for (int i=0; i<inLength; i++) {
-                				if ((inBuffer[i] == inColumnDelimiter[0]) && equals(inBuffer,i,inColumnDelimiter)) { //구분자 포착
+
+            				for (int i=0; i<fields.length-1; i++) {
                    						if (columnCount >= numberOfColumns)  {
                    								checkResult = false;
                    								break;
                    						}
+										sindex = fieldStart[i];
+										slength = fieldStart[i+1] - sindex;
                    						columnLocList[columnCount][0] = sindex;
           	   							if (slength == 0) {
           	   									// if column is space then pass
@@ -197,15 +207,12 @@ public class ExtractRunner
                     							checkResult = false;
                     							break;
                 						}
-                   						columnCount++;          	   
-                   						sindex = i+1;
-                   						slength = 0;
-                				} else {
-                    					slength++;
-                				}// end of else
+                   						columnCount++;
             				}// end of for
 
             				if ((checkResult == true) && ((columnCount+1) == numberOfColumns)) {
+								sindex = fieldStart[columnCount];
+								slength = inBuffer.length - sindex;
                 				columnLocList[columnCount][0] = sindex;
         							if (slength == 0) {
                 						columnLocList[columnCount][1] = 0;
@@ -219,7 +226,7 @@ public class ExtractRunner
                    						checkResult = false;
                     					errLineCount++;
                     					fouterr.write((int)lineCount);                    					fouterr.write(ERR_DEL);
-            	    						fouterr.write(inBuffer);            	    						fouterr.write(CRLF);
+            	    						fouterr.write(lineBuffer);            	    						fouterr.write(CRLF);
                 				}
                 
                 				if (checkResult) {
@@ -237,7 +244,7 @@ public class ExtractRunner
                 	
             				} else { // mal formed rows
                 				fouterr.write((int)lineCount);                				fouterr.write(ERR_DEL);
-            						fouterr.write(inBuffer);            		fouterr.write(CRLF);
+            						fouterr.write(lineBuffer);            		fouterr.write(CRLF);
             				}// end of else
            				
            				checkResult = true;

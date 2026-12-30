@@ -36,7 +36,7 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 // 조건으로 돌도록, 필드 타입이 레거시이면 그 Edit 객체를 넣습니다(레거시 Sampling close()는 Edit 객체가 필요함).
 class DNodeRunFailureTest {
 
-    private static final Map<String, String> TYPES = Map.of("\"ID\"", "INTEGER", "\"age\"", "INTEGER");
+    private static final Map<String, String> TYPES = Map.of("ID", "INTEGER", "age", "INTEGER");
 
     private FakeDNodeServer fake;
     private final List<String> warnings = new ArrayList<>();

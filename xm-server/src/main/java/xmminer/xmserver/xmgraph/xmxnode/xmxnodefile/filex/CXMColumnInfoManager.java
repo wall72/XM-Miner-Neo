@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.TreeSet;
 
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.CsvLine;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmutil.*;
 
 public class CXMColumnInfoManager implements Serializable {
@@ -74,27 +75,30 @@ public class CXMColumnInfoManager implements Serializable {
           // 컬럼 정보를 읽어들인다.
           for (int i=0; i<numberOfColumns; i++) {
               	String clist[] = file.getProfiles(list[i]);
-					if (clist[0].equals("INTEGER")) { 
-							colsInfoList[i] = new ColumnInfoType(list[i], "INTEGER", true);
+					// 키는 파일에 적힌 그대로 찾고, 컬럼명과 Enumeration 값은 감싼 "를 벗깁니다
+					// (SPEC-20261230-file-extractor-fixes REQ-1, REQ-3).
+					String name = CsvLine.unquote(list[i]);
+					if (clist[0].equals("INTEGER")) {
+							colsInfoList[i] = new ColumnInfoType(name, "INTEGER", true);
 					} else if (clist[0].equals("REAL")) {
-							colsInfoList[i] = new ColumnInfoType(list[i], "FLOAT", true);
+							colsInfoList[i] = new ColumnInfoType(name, "FLOAT", true);
 					} else if (clist[0].equals("DATE")) {
-							colsInfoList[i] = new ColumnInfoType(list[i], "DATE", true);
+							colsInfoList[i] = new ColumnInfoType(name, "DATE", true);
 					} else if (clist[0].equals("STRING")) {
 							if (clist[5].equals("not_filtered")) {
-									colsInfoList[i] = new ColumnInfoType(list[i], "STRING", true);
+									colsInfoList[i] = new ColumnInfoType(name, "STRING", true);
 							} else {
 									String flist[] = file.getProfiles(list[i]+ENUMERATION_FILTERING_VALUE);
-									if (flist == null) colsInfoList[i] = new ColumnInfoType(list[i], "ENUMERATION", true);
+									if (flist == null) colsInfoList[i] = new ColumnInfoType(name, "ENUMERATION", true);
 									else {
-            								colsInfoList[i] = new ColumnInfoType(list[i], "ENUMERATION", true);
+            								colsInfoList[i] = new ColumnInfoType(name, "ENUMERATION", true);
 											TreeSet en = new TreeSet();
-											for (int j=0; j<flist.length; j++)  en.add(flist[j]);
-											filterInfo.put(list[i], en);
+											for (int j=0; j<flist.length; j++)  en.add(CsvLine.unquote(flist[j]));
+											filterInfo.put(name, en);
 									}
 							}// end of else
 					} else {
-							colsInfoList[i] = new ColumnInfoType(list[i], "STRING", true);
+							colsInfoList[i] = new ColumnInfoType(name, "STRING", true);
 					}// end of else
           } // end of for
       } catch (NumberFormatException e) {

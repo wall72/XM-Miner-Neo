@@ -25,8 +25,8 @@ import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XmTestProject;
 // SPEC-20261224-rest-dnode-query D-5: 최빈값을 끈 문자열 열에는 앞서 계산한 열의 최빈값이 남지 않습니다.
 class QueryNodeModeCarryOverTest extends QueryNodeTestBase {
 
-    private static final String WORKCLASS = "\"Col002\"";
-    private static final String EDUCATION = "\"Col004\"";
+    private static final String WORKCLASS = "Col002";
+    private static final String EDUCATION = "Col004";
     private static final int MODE = 3;
 
     private String calculate;

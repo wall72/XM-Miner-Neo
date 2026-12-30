@@ -25,7 +25,7 @@ class CorbaTableCharacterizationTest {
     @Test
     void tableReadsRowsAndPages(@TempDir Path tmp) {
         try (XmTestProject p = new XmTestProject(tmp, "prj")) {
-            assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("\"ID\"", "INTEGER", "\"age\"", "INTEGER"),
+            assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("ID", "INTEGER", "age", "INTEGER"),
                     true, "yyyy-MM-dd") > 0);
             XMBCORBATable t = new XMBCORBATable();
             assertEquals(0, t.Initialize(p.userDir() + "/", p.name(), "arc1", 7));
@@ -33,8 +33,8 @@ class CorbaTableCharacterizationTest {
             d.line("rows " + t.GetNumberOfRows());
             d.line("columns " + String.join("|", t.GetColumnNames()));
             d.line("profile NUMBER_OF_COLUMNS " + t.GetProfile("NUMBER_OF_COLUMNS"));
-            d.line("profiles \"age\" " + String.join("|", t.GetProfiles("\"age\"")));
-            t.SetQueryColumns(new String[] {"\"job\"", "\"age\""});
+            d.line("profiles age " + String.join("|", t.GetProfiles("age")));
+            t.SetQueryColumns(new String[] {"job", "age"});
             d.section("GetRows(5, 3)");
             for (String[] r : t.GetRows(5, 3)) {
                 d.line(String.join("|", r));
@@ -58,13 +58,13 @@ class CorbaTableCharacterizationTest {
     @Test
     void fTableCountsUniqueValues(@TempDir Path tmp) {
         try (XmTestProject p = new XmTestProject(tmp, "prj")) {
-            assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("\"ID\"", "INTEGER", "\"age\"", "INTEGER"),
+            assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("ID", "INTEGER", "age", "INTEGER"),
                     true, "yyyy-MM-dd") > 0);
             XMBCORBAFTable f = new XMBCORBAFTable();
             assertEquals(0, f.Initialize(p.name(), "arc1"));
             f.InitializeRunning();
             TableDump d = new TableDump();
-            for (String column : new String[] {"\"job\"", "\"age\""}) {
+            for (String column : new String[] {"job", "age"}) {
                 assertEquals(XMGEStatus.RUN_SUCCESS, f.Run(column));
                 List<String> values = new ArrayList<>();
                 for (String[] uv : f.GetUniqueValueCount(column)) {

@@ -33,7 +33,7 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 // 반환 값과 쓴 파일을 비교합니다. 순차 분할은 바이트가 같아야 하고, 난수를 쓰는 분할·추출은 크기·서로소·부분집합을 봅니다.
 class RemoteSplitNodeEquivalenceTest {
 
-    private static final Map<String, String> TYPES = Map.of("\"ID\"", "INTEGER", "\"age\"", "INTEGER");
+    private static final Map<String, String> TYPES = Map.of("ID", "INTEGER", "age", "INTEGER");
 
     private FakeDNodeServer fake;
 

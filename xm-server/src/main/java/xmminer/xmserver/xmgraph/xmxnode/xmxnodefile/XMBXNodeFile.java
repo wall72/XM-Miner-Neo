@@ -309,7 +309,7 @@ public class XMBXNodeFile implements Runnable
   	{   	  
     	  	ColumnInfoType[] cInfo = new ColumnInfoType[cname.length];
 	  		for (int i=0; i<cname.length; i++) {
-		  			cInfo[i] = new ColumnInfoType(cname[i], "STRING", true);
+		  			cInfo[i] = new ColumnInfoType(cname[i].isEmpty() ? "CName_" + i : cname[i], "STRING", true);
 	  		}
 	  		return cInfo;
   	}// end of makeDefaultColumnInfo

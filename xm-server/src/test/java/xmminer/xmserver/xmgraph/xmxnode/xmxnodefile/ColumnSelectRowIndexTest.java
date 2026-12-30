@@ -39,7 +39,7 @@ class ColumnSelectRowIndexTest {
 
     private void extract() {
         assertEquals(true, project.extractCsv("cosmetic.csv", 1,
-                XmTestProject.types("\"ID\"", "INTEGER", "\"age\"", "INTEGER"), true, "yyyy-MM-dd") > 0);
+                XmTestProject.types("ID", "INTEGER", "age", "INTEGER"), true, "yyyy-MM-dd") > 0);
     }
 
     // 대화상자처럼 첫 두 열을 고르고 저장합니다.

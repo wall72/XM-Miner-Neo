@@ -94,7 +94,7 @@ class TableEndpointTest {
 
     private static XmTestProject project(Path tmp) {
         XmTestProject p = new XmTestProject(tmp, "prj");
-        assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("\"ID\"", "INTEGER", "\"age\"", "INTEGER"),
+        assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("ID", "INTEGER", "age", "INTEGER"),
                 true, "yyyy-MM-dd") > 0);
         return p;
     }
@@ -160,7 +160,7 @@ class TableEndpointTest {
             assertEquals(204, saved.status(), saved.body());
             Path written = p.projectDir().resolve("out/server_table7.csv");
             assertTrue(Files.isRegularFile(written), "server_table7.csv under <minerdir>/xmminer/user/prj/out");
-            assertTrue(Files.readString(written).startsWith("\"ID\","), "header line");
+            assertTrue(Files.readString(written).startsWith("ID,"), "header line");
             assertEquals(List.of(clientPath), tree(clientPath), "files written under the client path");
             assertEquals(204, RawHttp.delete(port, ApiPaths.handle(sessionId, ApiPaths.TABLES, h)).status());
         }
@@ -182,10 +182,10 @@ class TableEndpointTest {
                     .value());
             assertNull(JSON.readValue(post(call(h, ApiPaths.PROFILE), new NameRequest("NO_SUCH_KEY")).body(),
                     StringValue.class).value(), "null stays null");
-            assertArrayEquals(local.GetProfiles("\"age\""), JSON.readValue(
-                    post(call(h, ApiPaths.PROFILES), new NameRequest("\"age\"")).body(), StringArrayValue.class)
+            assertArrayEquals(local.GetProfiles("age"), JSON.readValue(
+                    post(call(h, ApiPaths.PROFILES), new NameRequest("age")).body(), StringArrayValue.class)
                     .value());
-            String[] columns = {"\"job\"", "\"age\""};
+            String[] columns = {"job", "age"};
             assertEquals(local.SetQueryColumns(columns), JSON.readValue(
                     post(call(h, ApiPaths.QUERY_COLUMNS), new NamesRequest(columns)).body(), IntValue.class).value());
             assertArrayEquals(local.GetRows(5, 3), JSON.readValue(
