@@ -111,7 +111,7 @@ approval: {by: user, at: 2026-12-30, basis: "승인 (Recommended)", digest: "sha
 
 ## Result
 
-근거는 2026-12-30에 c9a4d13에서 `./gradlew --no-daemon build --rerun-tasks`를 다시 돌린 결과입니다. exit 0, 테스트 1059개(core 11, server 508, client 540), 실패·건너뜀 0으로 구현 쪽 보고와 같았습니다. AC별 테스트 수는 이 실행의 테스트 결과 XML에서 셌고, `verify:`의 필터 명령은 따로 실행하지 않았습니다. 수정 전 실패는 테스트를 수정보다 먼저 커밋한 git log 순서만 확인했고 다시 재현하지 않았습니다. 독립 감사는 아직입니다.
+근거는 2026-12-30에 c9a4d13에서 `./gradlew --no-daemon build --rerun-tasks`를 다시 돌린 결과입니다. exit 0, 테스트 1059개(core 11, server 508, client 540), 실패·건너뜀 0으로 구현 쪽 보고와 같았습니다. AC별 테스트 수는 이 실행의 테스트 결과 XML에서 셌고, `verify:`의 필터 명령은 따로 실행하지 않았습니다. 수정 전 실패는 테스트를 수정보다 먼저 커밋한 git log 순서만 확인했고 다시 재현하지 않았습니다. 독립 감사(head `dea11a8`, base `4b543d2`)는 차단 지적 0건, 비차단 7건입니다.
 
 - AC-1: met — `CsvLineTest` 10개 통과 (638aa3f → 27a781d)
 - AC-2: met — `CXMDataFileReaderTest` 7, `FileNodeTempRowCountTest` 12, `ParsePrecountTest` 5개 통과 (003852e → df3915f)
@@ -120,14 +120,14 @@ approval: {by: user, at: 2026-12-30, basis: "승인 (Recommended)", digest: "sha
 - AC-5: met — `FileNodeHeaderFileTest` 5, `HeaderSelectPanelTest` 16개 통과 (b98dd45 → 4b7069a, 833c477 → 8ae127d)
 - AC-6: met — `XMBXNodeFileGetRowsTest` 8, `HeaderSelectPanelTest` 16개 통과 (e938bc1 → 1300a7f, 30ff010 → 66a98ec)
 - AC-7: met — `FileNodeEnumerationTest` 6개 통과. 빈·없는 목록 수집, 전부 빈 값일 때 행 보존, 다음 실행에 이전 목록 없음을 포함합니다 (a4b9db5 → 768bc43)
-- AC-8: 부분 확인 — `HeaderSetPanelTest` 12개 통과(취소, 되돌리기, 무선택 적용, 이름 변경) (44861e8 → 4bf2d8b). `Dialog_HeaderSet`의 X 닫기는 자동 테스트가 없습니다. 코드에서는 `windowClosing`이 취소 버튼 동작을 부르는 것만 확인했고, 화면 확인이 남았습니다
+- AC-8: met — `HeaderSetPanelTest` 12개 통과(취소, 되돌리기, 무선택 적용, 이름 변경) (44861e8 → 4bf2d8b). `Dialog_HeaderSet`의 X 닫기는 자동 테스트가 없고, 사용자 화면 확인(AC-12)으로 확인했습니다
 - AC-9: met — `FileNodeEndpointTest` 22, `HeaderSetPanelTest` 12개 통과 (12a9a1b → 874d15a)
 - AC-10: met — `ColumnSelect*Test` 통과(server의 Characterization 2, RefreshEndpoint 7, DataFile 7, RowIndex 6, UnusedColumn 3) (f9489a7 → 5b453bc)
 - AC-11: met — 위 전체 빌드 exit 0, c9a4d13에서 `moai trailer-check main..HEAD` ok(27개 커밋, findings 0). `git diff 4b543d2 -- xm-server/src/test/resources/golden`은 6개 파일 180줄 추가·180줄 삭제이고, 모두 따옴표 제거에서 온 것입니다
   - 텍스트 줄: 이전 줄에서 `"`를 지우면 해시·크기 줄을 빼고 새 줄과 같은 집합입니다. 줄 순서는 골든이 정렬해 적기 때문에 바뀌었습니다
   - `arc1.data`·`cidx`·`ridx` 해시: 4b543d2와 c9a4d13에서 `cosmetic.csv`를 각각 추출해 비교했습니다. 해시는 이전·새 골든과 일치합니다. 데이터는 `"` 200개를 뺀 것과 바이트 단위로 같고, 컬럼 색인으로 나눈 필드도 `"`만 빠졌으며, 행 색인은 양쪽 모두 행 시작 위치와 맞습니다
   - `arc1_2.data` 크기 96 → 82: 값·건수 7쌍이 같고 `"` 14개만 빠졌습니다. 쌍의 순서는 `Hashtable` 순서라 달라집니다
-- AC-12: not_run — 사용자 화면 확인이 아직입니다
+- AC-12: met — 사용자 답 "화면 확인 모두 pass" (2026-12-30)
 
 ### 한계와 남은 것
 
