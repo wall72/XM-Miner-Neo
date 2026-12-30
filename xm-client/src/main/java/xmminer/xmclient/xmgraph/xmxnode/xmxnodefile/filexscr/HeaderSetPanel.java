@@ -461,6 +461,10 @@ public class HeaderSetPanel extends JPanel {
   {
       ColumnInfoTableModel cmodel = new ColumnInfoTableModel(cList);
       table.setModel((TableModel)cmodel);
+      // 표에서 사용 여부를 직접 바꾸면 라디오도 맞춥니다(SPEC-20261230-column-info-chart-fixes REQ-7).
+      cmodel.addTableModelListener(e -> {
+          if (e.getColumn() == 2 && selectedRowCount == 1) showUse(selectedRowIndices[0]);
+      });
       TableColumn column = null;
       column = jTable_cInfo.getColumnModel().getColumn(0);
       column.setPreferredWidth(80);
@@ -502,8 +506,7 @@ public class HeaderSetPanel extends JPanel {
 
           String selectedType = (String)jTable_cInfo.getValueAt(selectedRowIndex,1);
           jComboBox_type.setSelectedItem(selectedType);
-          Boolean use = (Boolean)jTable_cInfo.getValueAt(selectedRowIndex, 2);
-         	jRadioButton_use.setSelected(use.booleanValue());
+          showUse(selectedRowIndex);
 
        	refreshEnumList(selectedRowIndex);
 
@@ -514,6 +517,13 @@ public class HeaderSetPanel extends JPanel {
           selectedRowIndices = jTable_cInfo.getSelectedRows();
           jList1.setListData(new Vector());
       }
+  }
+
+  // ButtonGroup은 setSelected(false)를 무시하므로 값에 맞는 라디오를 선택합니다.
+  private void showUse(int row)
+  {
+      boolean use = (Boolean)jTable_cInfo.getValueAt(row, 2);
+      (use ? jRadioButton_use : jRadioButton_notuse).setSelected(true);
   }
 
   // Enumeration 값 목록은 컬럼 순서대로 듭니다. 컬럼명을 바꿔도 목록이 따라가고, 저장할 때 화면의 이름을 키로 씁니다
