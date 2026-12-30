@@ -34,7 +34,7 @@ public class DirectoryTableModel extends AbstractTableModel
             		data[i][1] = new JLabel(" ", JLabel.RIGHT);
             } else {
             		data[i][0] = new JLabel(flist[i].getName(), textIcon, JLabel.LEFT);
-            		data[i][2] = new JLabel("file");
+            		data[i][2] = fileTypeLabel();
             		data[i][1] = new JLabel(makeSize(flist[i].length()), JLabel.RIGHT);
             }
         }
@@ -62,11 +62,19 @@ public class DirectoryTableModel extends AbstractTableModel
             } else {
             		data[i][0] = new JLabel(dirList[index].nodeName, textIcon, JLabel.LEFT);
             		data[i][1] = new JLabel(dirList[index].nodeSize, JLabel.RIGHT);
-            		data[i][2] = new JLabel("file");
+            		data[i][2] = fileTypeLabel();
             		data[i][3] = new JLabel(dirList[index].nodeDate);
             }// end of else		 
         }// end of for
     }// end of constructor
+
+    // 형식 칸입니다. 파일인지는 문구가 언어마다 달라 xm.isFile 표시로 압니다.
+    private static JLabel fileTypeLabel()
+    {
+        JLabel label = new JLabel("file");
+        label.putClientProperty("xm.isFile", Boolean.TRUE);
+        return label;
+    }
 
     public String getColumnName(int col) { return columnNames[col]; }
     public int getColumnCount() {   return columnNames.length;   }

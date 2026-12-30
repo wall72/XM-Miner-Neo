@@ -386,7 +386,7 @@ public class FileSelectPanel extends JPanel {
           model.setSelectionInterval(tindex,tindex);
           int selectedIndex = jTable_sdir.getSelectedRow();
           JLabel label = (JLabel) jTable_sdir.getValueAt(selectedIndex,2);
-          if (label.getText().equals("file")) {
+          if (Boolean.TRUE.equals(label.getClientProperty("xm.isFile"))) {
               String index = sDirList[selectedServerDirTreeIndex].childnodeNames[selectedIndex];
               selectedServerFileIndex = new Integer(index).intValue();
               selectedServerFile = getSelectedServerFile();
@@ -474,7 +474,7 @@ public class FileSelectPanel extends JPanel {
       int selectedIndex = jTable_sdir.getSelectedRow();
 		JLabel label = (JLabel) jTable_sdir.getValueAt(selectedIndex,2);
       // 트리 선택이 없으면 고른 파일을 바꾸지 않습니다(SPEC-20261223-client-ui-english-dialogs REQ-7).
-      if (label.getText().equals("file") && jTree_sdir.getSelectionPath() != null) {
+      if (Boolean.TRUE.equals(label.getClientProperty("xm.isFile")) && jTree_sdir.getSelectionPath() != null) {
           String index = sDirList[selectedServerDirTreeIndex].childnodeNames[selectedIndex];
           selectedServerFileIndex = new Integer(index).intValue();
           selectedServerFile = getSelectedServerFile();
@@ -512,7 +512,7 @@ public class FileSelectPanel extends JPanel {
 //     nlabel.setForeground(Color.darkGray);
 //     jTable_cdir.setValueAt(nlabel, selectedIndex,0);
 //      jTable_cdir.tableChanged(null);
-      if (label.getText().equals("file")) {
+      if (Boolean.TRUE.equals(label.getClientProperty("xm.isFile"))) {
       		label = (JLabel)jTable_cdir.getValueAt(selectedIndex,0);
           selectedClientFile =  this.selectedClientDirTreeNode + dirDel
                               + label.getText();
