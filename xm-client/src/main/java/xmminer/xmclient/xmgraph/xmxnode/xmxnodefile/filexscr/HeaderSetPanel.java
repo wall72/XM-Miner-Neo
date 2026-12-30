@@ -1,7 +1,10 @@
 package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filexscr;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Vector;
-import java.util.Hashtable;
 import java.awt.*;
 import java.io.*;
 import javax.swing.*;
@@ -73,9 +76,11 @@ public class HeaderSetPanel extends JPanel {
   public XMXNodeFileInfo info = null;
   int selectedRowCount = -1;
   int selectedRowIndices[] = null;
-  Hashtable enumListTable = null;
-  EnumListTableFiller filler = null;
-  boolean fillOK = false;
+  private Vector[] rowEnums = null;
+  // 창을 연 시점의 설정입니다. 이 배열들은 고치지 않고 새 배열로 바꾸기만 합니다.
+  private ColumnInfoType[] openedColumns = null;
+  private EnumerationType[] openedEnums = null;
+  private String openedPattern = null;
   JLabel jLabel8 = new JLabel();
   JRadioButton jRadio_dSelect = new JRadioButton();
   JComboBox jComboBox_dPattern = new JComboBox();
@@ -91,8 +96,10 @@ public class HeaderSetPanel extends JPanel {
       agent = a;
       info = i;
       save(tmpfilename);
-      filler = new EnumListTableFiller(i.enumList);
-      filler.start();
+      openedColumns = i.columnInfo;
+      openedEnums = i.enumList;
+      openedPattern = i.datePattern;
+      rowEnums = enumsByRow(i.columnInfo, i.enumList);
       jbInit();
     	fillContents();
     } catch(Exception ex) {
@@ -428,28 +435,8 @@ public class HeaderSetPanel extends JPanel {
           System.out.println("info.columnNameLinePointer : " + info.columnNameLinePointer);
           System.out.println("info.ignoreLinePointer : " + info.ignoreLinePointer);
 
-      	  int lineCount = 0;
-          if (info.ignoreLinePointer != -1) {
-              lineCount = info.ignoreLinePointer;
-              if (info.columnNameLinePointer > info.ignoreLinePointer) lineCount++;
-          } else if (info.columnNameLinePointer != -1) {
-              lineCount = 1;
-          }
-          System.out.println("lineCount is " + lineCount);
-          String[][] tData = agent.getInterface().getRows(info.srcdata, lineCount+10);
-          String[][] sampleData = null;
-          if (tData.length == (lineCount+10)) {
-              sampleData = new String[10][tData[0].length];
-              for (int i=0; i<10; i++)
-                  for (int j=0; j<tData[i].length; j++) {
-                      sampleData[i][j] = tData[lineCount+i][j];
-                  }
-          } else {
-              sampleData = new String[tData[0].length - lineCount][tData[0].length];
-              for (int i=0; i<sampleData.length; i++)
-                  for (int j=0; j<tData[i].length; i++)
-                      sampleData[i][j] = tData[lineCount+i][j];
-          }
+          // 커멘트·컬럼명 줄은 서버가 건너뜁니다(SPEC-20261230-file-extractor-fixes REQ-9).
+          String[][] sampleData = agent.getInterface().getRows(info.srcdata, 10);
 
       	  String[] cnames = new String[info.numberOfColumns];
       	  for (int i=0; i<info.numberOfColumns; i++)
@@ -491,6 +478,8 @@ public class HeaderSetPanel extends JPanel {
   void jTable_cInfo_mouseClicked(MouseEvent e)
   {
       this.setModifiedAreaEnabled(true);
+      // 여러 행을 고르면 값 목록은 편집하지 않습니다.
+      this.setEnumListAreaEnabled(false);
       selectedRowCount = jTable_cInfo.getSelectedRowCount();
       selectedRowIndices = new int[selectedRowCount];
 
@@ -507,78 +496,65 @@ public class HeaderSetPanel extends JPanel {
 
           jTable_data.setColumnSelectionInterval(selectedRowIndex,selectedRowIndex);
 
-          if (selectedType.equals("ENUMERATION")) {
-              this.setEnumListAreaEnabled(true);
-          }
-      } else if (selectedRowCount > 1) {
+          this.setEnumListAreaEnabled(selectedType.equals("ENUMERATION"));
+      } else {
           selectedRowIndices = jTable_cInfo.getSelectedRows();
+          jList1.setListData(new Vector());
       }
   }
 
-  private Hashtable fillEnumListTable(EnumerationType[] enumList)
+  // Enumeration 값 목록은 컬럼 순서대로 듭니다. 컬럼명을 바꿔도 목록이 따라가고, 저장할 때 화면의 이름을 키로 씁니다
+  // (SPEC-20261230-file-extractor-fixes REQ-14).
+  private static Vector[] enumsByRow(ColumnInfoType[] columns, EnumerationType[] enumList)
   {
-      Hashtable table = new Hashtable();
-      for (int i=0; i<enumList.length; i++) {
-          table.put(enumList[i].key, strArrayToVector(enumList[i].values));
+      Map<String, String[]> byName = new HashMap<>();
+      if (enumList != null)
+          for (EnumerationType e : enumList) byName.put(e.key, e.values);
+      Vector[] rows = new Vector[columns.length];
+      for (int i=0; i<columns.length; i++) {
+          String[] values = byName.get(columns[i].name);
+          rows[i] = values == null ? new Vector() : new Vector(Arrays.asList(values));
       }
-      return table;
+      return rows;
   }
-  private EnumerationType[] getEnumListFromTable(Hashtable table)
+
+  // 빈 목록은 넣지 않습니다. 추출이 데이터에서 모읍니다(REQ-12).
+  private EnumerationType[] getEnumListFromRows()
   {
-      if (fillOK) {
-      		int size = table.size();
-      		EnumerationType[] eList = new EnumerationType[size];
-      		Object[] keys = table.keySet().toArray();
-      		for (int i=0; i<size; i++) {
-      				eList[i] = new EnumerationType( (String)keys[i], vectorToStrArray((Vector)table.get(keys[i])));
-//          eList[i].key = ;
-//          eList[i].values = vectorToStrArray((Vector)table.get(keys[i]));
-      		}
-      		return eList;
-      	} else {
-      		return null;
-      	}
+      Map<String, String[]> byName = new LinkedHashMap<>();
+      for (int i=0; i<rowEnums.length; i++) {
+          if (!rowEnums[i].isEmpty())
+              byName.put((String)jTable_cInfo.getValueAt(i, 0), (String[])rowEnums[i].toArray(new String[0]));
+      }
+      return byName.entrySet().stream()
+              .map(e -> new EnumerationType(e.getKey(), e.getValue()))
+              .toArray(EnumerationType[]::new);
   }
 
   private void refreshEnumList(int index)
   {
-      String key = info.columnInfo[index].name;
-      if (fillOK) {
-      			System.out.println("fill OK using vector");
-      			Vector values = (Vector)enumListTable.get(key);
-//      		System.out.println("refresh Enumeration List");
-      			if (values != null) {
-         				jList1.setListData(values);
-      			} else {
-        				String[] emptyvalues = {" "};
-        				jList1.setListData(emptyvalues);
-      			}
-      } else if (!filler.isAlive()) {
-      			System.out.println("thread is dead. using vector");
-      			fillOK = true;
-      			enumListTable = filler.getTable();
-      			Vector values = (Vector)enumListTable.get(key);
-//      		System.out.println("refresh Enumeration List");
-      			if (values != null) {
-         				jList1.setListData(values);
-      			} else {
-        				String[] emptyvalues = {" "};
-        				jList1.setListData(emptyvalues);
-      			}
-      	} else {
-      			System.out.println("thread is alive. using array");
-      			int i=0;
-      			for (; i<info.enumList.length; i++) {
-      					if (info.enumList[i].key.equals(key)) break;
-      			}
-      			if (i < info.enumList.length) {
-      					jList1.setListData(info.enumList[i].values);
-      			} else {
-        				String[] emptyvalues = {" "};
-        				jList1.setListData(emptyvalues);
-      			}
-      	}// end of else
+      jList1.setListData(rowEnums[index]);
   }// end of refreshEnumList
+
+  // 행을 고르지 않은 상태로 되돌립니다.
+  private void clearRowSelection()
+  {
+      selectedRowCount = 0;
+      selectedRowIndices = new int[0];
+      setModifiedAreaEnabled(false);
+      setEnumListAreaEnabled(false);
+      jList1.setListData(new Vector());
+      jTextArea1.setText("");
+  }
+
+  // 취소·X 닫기·되돌리기는 창을 연 시점의 설정을 같은 info 객체에 복원합니다(REQ-13, D-7).
+  void revert()
+  {
+      if (info == null) return;
+      info.columnInfo = openedColumns;
+      info.enumList = openedEnums;
+      info.datePattern = openedPattern;
+  }
 
   void jComboBox_type_itemStateChanged(ItemEvent e)
   {
@@ -589,11 +565,7 @@ public class HeaderSetPanel extends JPanel {
           tmodel.setValueAt(newItemState, selectedRowIndices[i], 1);
       }
       jTable_cInfo.tableChanged(new TableModelEvent(tmodel, selectedRowIndices[0], 1));
-      if (newItemState.equals("ENUMERATION")) {
-          this.setEnumListAreaEnabled(true);
-      } else {
-          this.setEnumListAreaEnabled(false);
-      }
+      this.setEnumListAreaEnabled(newItemState.equals("ENUMERATION") && selectedRowCount == 1);
   }
 
   void jRadioButton_use_itemStateChanged(ItemEvent e)
@@ -624,14 +596,20 @@ public class HeaderSetPanel extends JPanel {
   }
 
   void jButton_undo_actionPerformed(ActionEvent e) {
+      revert();
       refreshColumnInfoToTable(info.columnInfo, jTable_cInfo);
-      enumListTable = fillEnumListTable(info.enumList);
+      rowEnums = enumsByRow(info.columnInfo, info.enumList);
+      clearRowSelection();
+      // 날짜 칸은 창을 열 때의 모양으로 둡니다.
+      jRadio_dSelect.setSelected(true);
+      jComboBox_dPattern.setSelectedIndex(0);
+      jTextField_dPattern.setText("");
   }
 
   void jButton_reflect_actionPerformed(ActionEvent e)
   {
       info.columnInfo = getCurrentTableValues();
-      info.enumList = getEnumListFromTable(enumListTable);
+      info.enumList = getEnumListFromRows();
   }
 
   private ColumnInfoType[] getCurrentTableValues()
@@ -646,14 +624,10 @@ public class HeaderSetPanel extends JPanel {
       return cInfo;
   }
 
-  public void stopThread() {
-  		if (filler.isAlive()) 		filler.requestStop();
-  }
   public void reflectModifiedInfo()
   {
       info.columnInfo = getCurrentTableValues();
-      EnumerationType[] elist =  getEnumListFromTable(enumListTable);
-      if (elist != null)     info.enumList = elist;
+      info.enumList = getEnumListFromRows();
       if (jRadio_dSelect.isSelected()) {
           info.datePattern = (String) jComboBox_dPattern.getSelectedItem();
       } else {
@@ -683,63 +657,56 @@ public class HeaderSetPanel extends JPanel {
   {
       Vector eList = getCurrentEnumList(jList1);
       if (this.selectedRowCount ==1) {
-          int selectedIndex = this.selectedRowIndices[0];
-          String key = (String)jTable_cInfo.getValueAt(selectedIndex, 0);
-          enumListTable.put(key, eList);
+          rowEnums[this.selectedRowIndices[0]] = eList;
       }
   }
 
   void jButton_add_actionPerformed(ActionEvent e)
   {
       Vector eList = getCurrentEnumList(jList1);
-      String[] userInput = parcingUserInput( jTextArea1.getLineCount(), jTextArea1.getText() );
-      for (int i=0; i<userInput.length; i++){
-          if (!eList.contains(userInput[i]))
-      		    eList.addElement(userInput[i]);
+      // 빈 줄은 값이 아닙니다.
+      for (String value : jTextArea1.getText().split("\n")) {
+          if (!value.isBlank() && !eList.contains(value))
+              eList.addElement(value);
       }
       jList1.setListData(eList);
       modifyColumnInfoEnumList();
       jTextArea1.setText("");
   }
 
-  private String[] parcingUserInput(int lineCount, String input)
-  {
-      byte[] bs = "\n".getBytes();
-      int crlf = (int)bs[0];
-      String output[] = new String[lineCount];
+  // 참고할 헤더 파일을 고르는 곳(취소하면 null)과 오류를 알리는 곳입니다. 테스트가 대화상자 없이 바꿉니다.
+  java.util.function.Supplier<FilePath> headerChooser = () -> null;
+  java.util.function.Consumer<String> errors = msg -> CXMDialog.errorDialog(this, msg);
 
-      for (int i=0; i<lineCount-1; i++) {
-          int endP = input.indexOf(crlf);
-          output[i] = input.substring(0, endP);
-          input = input.substring(endP+1);
-      }
-      output[lineCount-1] = input;
-      return output;
-  }
-
-  private Vector strArrayToVector(String input[])
-  {
-      Vector v = new Vector(3,2);
-      int size = input.length;
-      for (int i=0; i<size; i++) {
-          v.addElement(input[i]);
-      }
-      return v;
-  }
-
-  private String[] vectorToStrArray(Vector input)
-  {
-      int size = input.size();
-      String s[] = new String[size];
-      for (int i=0; i<size; i++) {
-          s[i] = (String)input.elementAt(i);
-      }
-      return s;
-  }
-
+  // 고른 헤더 파일의 컬럼명·타입·Enumeration을 화면에 가져옵니다. 저장은 '적용'·'확인'이, 버리기는
+  // '되돌리기'·'취소'가 합니다(SPEC-20261230-file-extractor-fixes REQ-15, REQ-16).
   void jButton_ref_actionPerformed(ActionEvent e)
   {
+      FilePath file = headerChooser.get();
+      if (file == null) return;
+      XMXNodeFileInfo header;
+      try {
+          header = agent.getInterface().readHeaderFile(file);
+      } catch (RuntimeException ex) {
+          System.out.println(ex.getMessage());
+          header = null;
+      }
+      if (header == null) errors.accept("헤더파일을 읽지 못했습니다.");
+      else if (!applyReference(header)) errors.accept("컬럼 수가 달라 적용하지 않았습니다.");
+  }
 
+  // 컬럼 수가 같을 때만 화면에 옮깁니다. 헤더 파일에는 사용 여부가 없어 모두 '사용'입니다(D-3).
+  // 구분자와 데이터 파일 설정은 건드리지 않습니다.
+  boolean applyReference(XMXNodeFileInfo header)
+  {
+      if (header.columnInfo.length != info.numberOfColumns) return false;
+      ColumnInfoType[] columns = new ColumnInfoType[header.columnInfo.length];
+      for (int i=0; i<columns.length; i++)
+          columns[i] = new ColumnInfoType(header.columnInfo[i].name, header.columnInfo[i].type, true);
+      refreshColumnInfoToTable(columns, jTable_cInfo);
+      rowEnums = enumsByRow(columns, header.enumList);
+      clearRowSelection();
+      return true;
   }
 
   void jRadio_dSelect_itemStateChanged(ItemEvent e) {

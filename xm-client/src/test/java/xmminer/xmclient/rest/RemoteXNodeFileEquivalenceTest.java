@@ -198,8 +198,8 @@ class RemoteXNodeFileEquivalenceTest {
 
     @Test
     void mixedTypesWithEnumeration(@TempDir Path dir) throws Exception {
-        sample(dir, "cosmetic.csv", true, Map.of("\"ID\"", "INTEGER", "\"age\"", "INTEGER", "\"visit\"", "FLOAT",
-                "\"rank\"", "ENUMERATION"), "yyyy-MM-dd");
+        sample(dir, "cosmetic.csv", true, Map.of("ID", "INTEGER", "age", "INTEGER", "visit", "FLOAT",
+                "rank", "ENUMERATION"), "yyyy-MM-dd");
     }
 
     @Test

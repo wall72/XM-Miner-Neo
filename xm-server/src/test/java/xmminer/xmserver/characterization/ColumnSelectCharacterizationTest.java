@@ -20,7 +20,7 @@ class ColumnSelectCharacterizationTest {
     @Test
     void keepsSelectedColumns(@TempDir Path tmp) {
         try (XmTestProject p = new XmTestProject(tmp, "prj")) {
-            assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("\"ID\"", "INTEGER", "\"age\"", "INTEGER"),
+            assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("ID", "INTEGER", "age", "INTEGER"),
                     true, "yyyy-MM-dd") > 0);
             XMBDNodeColumnSelect c = new XMBDNodeColumnSelect();
             assertEquals(0, c.setFileStatus(p.name(), "arc1", "arc2"));
@@ -28,7 +28,7 @@ class ColumnSelectCharacterizationTest {
             d.line("columns " + String.join("|", c.getColumnList()));
             d.line("types " + String.join("|", c.getColumnType()));
             d.line("calDialogOpen " + c.getCalDialogOpen());
-            c.setNewColumnList(new String[] {"\"age\"", "\"job\"", "\"rank\""});
+            c.setNewColumnList(new String[] {"age", "job", "rank"});
             c.close();
             d.meta(p.meta("arc1"));
             d.meta(p.meta("arc2"));

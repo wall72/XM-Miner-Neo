@@ -188,7 +188,7 @@ public class XMBXNodeFile implements Runnable
     
     		System.out.println("\n extract information....\n");
     		System.out.println("# of column : " + _info.numberOfColumns + " = " + _info.columnInfo.length);
-    		System.out.println("# of enumerationlist : " + _info.enumList.length);
+    		System.out.println("# of enumerationlist : " + (_info.enumList == null ? 0 : _info.enumList.length));
     		System.out.println("datePattern : " + _info.datePattern);
     
     		ExtractRunner runner = new ExtractRunner();
@@ -247,29 +247,46 @@ public class XMBXNodeFile implements Runnable
     		return new String(newname);
   	}
 
-  	public void parcingHeaderFile(FilePath hdr) 
+  	// 헤더 파일만 읽고 노드 상태는 바꾸지 않습니다. 컬럼 정보를 읽지 못하면 null입니다. 구분자가 없는 헤더는
+  	// delimiter가 null입니다(SPEC-20261230-file-extractor-fixes REQ-8, REQ-15).
+  	public XMXNodeFileInfo readHeaderFile(FilePath hdr)
+  	{
+  			String path = makeFilePath(hdr);
+  			if (path == null) return null;
+  			CXMColumnInfoManager cman = new CXMColumnInfoManager();
+  			try {
+  					cman.readColumnInfo(path);
+  			} catch (FaultDataException e) {
+  					return null;
+  			}
+  			CXMMetaDataReader mman = new CXMMetaDataReader();
+  			mman.setFileStatus(path);
+  			XMXNodeFileInfo info = new XMXNodeFileInfo();
+  			info.hdrdata = hdr;
+  			info.delimiter = mman.getProfile("COLUMN_DELIMITER");
+  			info.numberOfColumns = cman.getNumberOfColumns();
+  			info.columnInfo = cman.getColumnInfoList();
+  			info.enumList = cman.getEnumerationList();
+  			return info;
+  	}// end of readHeaderFile
+
+  	// 헤더를 읽고 구분자까지 있을 때만 반영합니다. 컬럼명 줄은 지우고 커멘트 줄은 남깁니다(REQ-7, REQ-8, D-6).
+  	public void parcingHeaderFile(FilePath hdr)
   	{
  			System.out.println("parcingHeaderFile [XMBXNodeFileImpl] is called...");
-  			_cman.removeFilterInfo();
+  			XMXNodeFileInfo header = readHeaderFile(hdr);
+  			if (header == null || header.delimiter == null || header.delimiter.isEmpty()) return;
   			if (_info == null) {
   					_info = new XMXNodeFileInfo();
   					_info.nullvalue = "";
   			}
+  			_cman.removeFilterInfo();
   			_info.hdrdata = hdr;
-  			_info.delimiter = "";	
-
-    		try {
-      				_cman.readColumnInfo(makeFilePath(hdr));
-      				_info.numberOfColumns = _cman.getNumberOfColumns();
-      				_info.columnInfo = _cman.getColumnInfoList();
-      				_info.enumList = _cman.getEnumerationList();
-//      		System.out.println("enum list length is " + _info.enumList.length);
-//      		for (int i=0; i<_info.enumList.length; i++) System.out.println(" key is " + _info.enumList[i].key);      		
-      				CXMMetaDataReader mman = new CXMMetaDataReader();
-          		mman.setFileStatus(makeFilePath(hdr));
-      				_info.delimiter = mman.getProfile("COLUMN_DELIMITER");
-    		} catch (FaultDataException e) {
-    		}
+  			_info.delimiter = header.delimiter;
+  			_info.numberOfColumns = header.numberOfColumns;
+  			_info.columnInfo = header.columnInfo;
+  			_info.enumList = header.enumList;
+  			_info.columnNameLinePointer = -1;
   	}// end of parcingHeaderFile
 
   	public void parcing(String delimiter, int cnamePointer, int ignoreLinePointer) 
@@ -290,15 +307,18 @@ public class XMBXNodeFile implements Runnable
   					System.out.println("src data is " + _info.srcdata.path[0] + " , " + _info.srcdata.filename
   							+ "  " + cnamePointer + "  " + ignoreLinePointer);
   					CXMDataFileReader reader = new CXMDataFileReader(makeFilePath(_info.srcdata), delimiter);
-  					if (cnamePointer == -1) 	reader.setIgnoreLinePointer(ignoreLinePointer);
-  					_info.numberOfColumns = reader.calNumberOfColumns();
-  					if (cnamePointer != -1) {
-  							String[][] cname = reader.readRows(cnamePointer+1);
-  							if (cname[cnamePointer].length == _info.numberOfColumns)
-  								_info.columnInfo = makeDefaultColumnInfo(cname[cnamePointer]);
-  							else _info.columnInfo = makeDefaultColumnInfo(_info.numberOfColumns);
-  					} else {
+  					// 컬럼명 줄이 있으면 원본의 그 줄에서, 없으면 건너뛸 줄 다음 줄에서 열 수를 셉니다
+  					// (SPEC-20261230-file-extractor-fixes REQ-9). 컬럼명 줄이 파일 끝 너머면 첫 줄의 열 수와 기본 이름입니다.
+  					if (cnamePointer == -1) {
+  							reader.setIgnoreLinePointer(ignoreLinePointer);
+  							_info.numberOfColumns = reader.calNumberOfColumns();
   							_info.columnInfo = makeDefaultColumnInfo(_info.numberOfColumns);
+  					} else {
+  							String line = reader.readLine(cnamePointer);
+  							String[] cname = CsvLine.split(line != null ? line : reader.readLine(0), delimiter);
+  							_info.numberOfColumns = cname.length;
+  							_info.columnInfo = line != null ? makeDefaultColumnInfo(cname)
+  									: makeDefaultColumnInfo(cname.length);
   					}
   			} catch (Exception e) {
   				e.printStackTrace();
@@ -309,7 +329,7 @@ public class XMBXNodeFile implements Runnable
   	{   	  
     	  	ColumnInfoType[] cInfo = new ColumnInfoType[cname.length];
 	  		for (int i=0; i<cname.length; i++) {
-		  			cInfo[i] = new ColumnInfoType(cname[i], "STRING", true);
+		  			cInfo[i] = new ColumnInfoType(cname[i].isEmpty() ? "CName_" + i : cname[i], "STRING", true);
 	  		}
 	  		return cInfo;
   	}// end of makeDefaultColumnInfo
@@ -506,6 +526,8 @@ public class XMBXNodeFile implements Runnable
     	try {
     			CXMDataFileReader data = new CXMDataFileReader(makeFilePath(file),_info.delimiter);
     			data.setNumberOfColumns(_info.numberOfColumns);
+    			// 추출처럼 커멘트·컬럼명 줄을 원본 줄 번호로 건너뜁니다(SPEC-20261230-file-extractor-fixes REQ-9).
+    			data.setIgnoreLinePointer(_info.ignoreLinePointer);
     			rows = data.readRows(numberOfRows);
         	data.close();
     	} catch (IOException e) {

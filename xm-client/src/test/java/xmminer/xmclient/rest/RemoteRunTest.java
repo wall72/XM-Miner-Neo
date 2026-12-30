@@ -44,8 +44,8 @@ class RemoteRunTest {
     private static final String TOKEN = Base64.getUrlEncoder().withoutPadding()
             .encodeToString("XM_SENTINEL_RUN_TOKEN_0123456789abcdefg".getBytes(StandardCharsets.US_ASCII));
 
-    private static final Map<String, String> VNODE_TYPES = Map.of("\"ID\"", "INTEGER", "\"age\"", "INTEGER",
-            "\"visit\"", "FLOAT", "\"sending_mail\"", "INTEGER");
+    private static final Map<String, String> VNODE_TYPES = Map.of("ID", "INTEGER", "age", "INTEGER",
+            "visit", "FLOAT", "sending_mail", "INTEGER");
 
     private HttpServer fake;
 
@@ -95,7 +95,7 @@ class RemoteRunTest {
             assertTrue(f.IsRunning(), "F-table IsRunning after InitializeRunning, before Run");
             List<Boolean> fSeen = new ArrayList<>();
             f.run.remoteEnded = () -> fSeen.add(f.IsRunning());
-            assertEquals(XMGEStatus.RUN_SUCCESS, f.Run("\"job\""));
+            assertEquals(XMGEStatus.RUN_SUCCESS, f.Run("job"));
             assertEquals(List.of(true), fSeen, "F-table IsRunning after the remote run ended, before Run returned");
             assertFalse(f.IsRunning(), "F-table IsRunning after Run returned");
             f.Finalize();
@@ -269,7 +269,7 @@ class RemoteRunTest {
         RemoteCorbaFTable f = new RemoteCorbaFTable();
         assertEquals(0, f.Initialize("prj", "arc1"));
         assertEquals(0, f.InitializeRunning());
-        assertEquals(RunStates.FAILED_RESULT, f.Run("\"job\""));
+        assertEquals(RunStates.FAILED_RESULT, f.Run("job"));
         assertFalse(f.IsRunning(), "F-table IsRunning after a FAILED run");
         f.Finalize();
     }

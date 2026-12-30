@@ -1,6 +1,8 @@
 package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -138,6 +140,66 @@ class FileNodeTempRowCountTest {
         folder.getAllInfo().srcdata = new FilePath(new String[] {XmTestProject.DIR_SOURCE}, "folder.csv");
         folder.createMetafile(1);
         assertEquals(0, rows());
+    }
+
+    // 아래 세 테스트: SPEC-20261230-file-extractor-fixes AC-2 (REQ-1, REQ-2, REQ-3)
+    private static String[] names(XMBXNodeFile n) {
+        return Stream.of(n.getAllInfo().columnInfo).map(c -> c.name).toArray(String[]::new);
+    }
+
+    private String data() throws IOException {
+        return Files.readString(project.data("arc1"), StandardCharsets.UTF_8);
+    }
+
+    private String errors() throws IOException {
+        return Files.readString(project.index("arc1.err"), StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void quotedFieldsAreNamedCountedAndExtractedWithoutQuotes() throws IOException {
+        XMBXNodeFile n = node("\"name\",\"n,m\",\"\"\n\"a,b\",\"1\",\"\"\n\"c \"\"d\"\"\",2,x\n\"e,f\",z,y\n", true,
+                0, Map.of("n,m", "INTEGER"));
+        assertArrayEquals(new String[] {"name", "n,m", "CName_2"}, names(n));
+        assertSameAsExtraction(2, n);
+        assertEquals("a,b1c \"d\"2x", data());
+        // 행마다 열 끝 위치를 2바이트씩 적습니다: (3, 4, 4), (5, 6, 7)
+        assertArrayEquals(new byte[] {3, 0, 4, 0, 4, 0, 5, 0, 6, 0, 7, 0},
+                Files.readAllBytes(project.index("arc1.cidx")));
+        assertTrue(errors().contains("\"e,f\",z,y"), "오류 줄은 원본 그대로: " + errors());
+    }
+
+    @Test
+    void quotedNullSignIsNull() throws IOException {
+        XMBXNodeFile n = node("a,b\n\"?\",\"??\"\n", true, 0, Map.of("a", "INTEGER"));
+        n.getAllInfo().nullvalue = "?";
+        assertSameAsExtraction(1, n);
+        assertEquals("??", data());
+    }
+
+    // 여러 글자 구분자의 앞부분으로 끝나는 줄도 다른 줄의 추출을 막지 않습니다.
+    @Test
+    void partOfAMultiCharacterDelimiterIsPartOfTheValue() throws IOException {
+        XMBXNodeFile n = node("a,b\n1||2\n3||4|\n", true, 0, Map.of());
+        n.parcing("||", -1, 0);
+        assertSameAsExtraction(2, n);
+        assertEquals("1234|", data());
+    }
+
+    // 헤더 파일의 감싼 "도 벗깁니다(컬럼명, Enumeration 값).
+    @Test
+    void headerFileNamesAndEnumerationValuesAreUnquoted() throws IOException {
+        XMBXNodeFile n = node("\"a\",\"b\"\n1,\"x\"\n2,\"q\"\n", true, 0, Map.of());
+        Files.writeString(project.sourceDir().resolve("t.hdr"), "[NUMBER_OF_COLUMNS]2\n[COLUMN_LIST]\"a\"^\"b\"\n"
+                + "[\"a\"]INTEGER^INFINITE^DISCRETE^CARDINAL^not_sorted^not_filtered\n"
+                + "[\"b\"]STRING^FINITE^DISCRETE^NOMINAL^not_sorted^filtered\n"
+                + "[\"b\"_FILTERING_VALUE]\"x\"^\"y\"\n[COLUMN_DELIMITER],\n", StandardCharsets.UTF_8);
+        n.parcingHeaderFile(new FilePath(new String[] {XmTestProject.DIR_SOURCE}, "t.hdr"));
+        n.getAllInfo().ignoreLinePointer = 0;
+        assertArrayEquals(new String[] {"a", "b"}, names(n));
+        assertEquals("b", n.getAllInfo().enumList[0].key);
+        assertArrayEquals(new String[] {"x", "y"}, n.getAllInfo().enumList[0].values);
+        assertSameAsExtraction(1, n);
+        assertEquals("1x", data());
     }
 
     private Map<String, String> artifacts() throws IOException {

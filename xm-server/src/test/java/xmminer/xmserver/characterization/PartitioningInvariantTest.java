@@ -29,7 +29,7 @@ class PartitioningInvariantTest {
     @Test
     void partitionsAreDisjointSubsetsWithRequestedSizes(@TempDir Path tmp) {
         try (XmTestProject p = new XmTestProject(tmp, "prj")) {
-            long total = p.extractCsv("cosmetic.csv", 1, XmTestProject.types("\"ID\"", "INTEGER", "\"age\"",
+            long total = p.extractCsv("cosmetic.csv", 1, XmTestProject.types("ID", "INTEGER", "age",
                     "INTEGER"), true, "yyyy-MM-dd");
             assertEquals(20, total);
 

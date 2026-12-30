@@ -32,9 +32,9 @@ import xmminer.xmserver.xmlib.XMBCORBATable;
 // 비교합니다. 두 경로는 같은 샘플을 같은 방법으로 추출한 프로젝트 둘(prjA: 같은 프로세스, prjB: REST)을 씁니다.
 class RemoteTableEquivalenceTest {
 
-    private static final Map<String, String> TABLE_TYPES = Map.of("\"ID\"", "INTEGER", "\"age\"", "INTEGER");
-    private static final Map<String, String> VNODE_TYPES = Map.of("\"ID\"", "INTEGER", "\"age\"", "INTEGER",
-            "\"visit\"", "FLOAT", "\"sending_mail\"", "INTEGER");
+    private static final Map<String, String> TABLE_TYPES = Map.of("ID", "INTEGER", "age", "INTEGER");
+    private static final Map<String, String> VNODE_TYPES = Map.of("ID", "INTEGER", "age", "INTEGER",
+            "visit", "FLOAT", "sending_mail", "INTEGER");
 
     @BeforeAll
     static void start() {
@@ -75,8 +75,8 @@ class RemoteTableEquivalenceTest {
         d.add("columns " + show(call(t, "GetColumnNames")));
         d.add("profile " + call(t, "GetProfile", "NUMBER_OF_COLUMNS"));
         d.add("profile missing " + call(t, "GetProfile", "NO_SUCH_KEY"));
-        d.add("profiles age " + show(call(t, "GetProfiles", "\"age\"")));
-        d.add("SetQueryColumns " + call(t, "SetQueryColumns", (Object) new String[] {"\"job\"", "\"age\""}));
+        d.add("profiles age " + show(call(t, "GetProfiles", "age")));
+        d.add("SetQueryColumns " + call(t, "SetQueryColumns", (Object) new String[] {"job", "age"}));
         d.add("GetRows(5, 3) " + show(call(t, "GetRows", 5, 3)));
         d.add("GetRows(18, 10) " + show(call(t, "GetRows", 18, 10)));
         d.add("GetRows(20, 1) " + show(call(t, "GetRows", 20, 1)));
@@ -90,7 +90,7 @@ class RemoteTableEquivalenceTest {
         List<String> d = new ArrayList<>();
         d.add("Initialize " + call(f, "Initialize", project, "arc1"));
         d.add("InitializeRunning " + call(f, "InitializeRunning"));
-        for (String column : new String[] {"\"job\"", "\"age\""}) {
+        for (String column : new String[] {"job", "age"}) {
             d.add("Run " + column + " " + call(f, "Run", column));
             d.add("progress " + call(f, "GetPBMin") + " " + call(f, "GetPBValue") + " " + call(f, "GetPBMax") + " "
                     + call(f, "GetPBDescription"));
@@ -158,7 +158,7 @@ class RemoteTableEquivalenceTest {
             assertTrue(home.extract("prjB", "cosmetic.csv", TABLE_TYPES) > 0);
             List<String> local = fTableScenario(new XMBCORBAFTable(), "prjA", home.projectDir("prjA"));
             List<String> remote = fTableScenario(new RemoteCorbaFTable(), "prjB", home.projectDir("prjB"));
-            assertTrue(local.contains("Run \"job\" " + XMGEStatus.RUN_SUCCESS), local.toString());
+            assertTrue(local.contains("Run job " + XMGEStatus.RUN_SUCCESS), local.toString());
             assertTrue(local.contains("unique table files 8"), local.toString());
             assertEquals(local, remote);
         }

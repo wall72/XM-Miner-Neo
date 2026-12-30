@@ -38,6 +38,16 @@ public class CXMDataFileReader
 		}
 	}
 
+	// 원본 파일의 index번째 줄(0부터)입니다. 그 줄이 없으면 null입니다.
+	public String readLine(int index) throws IOException
+	{
+		try (BufferedReader fin = SourceCharset.open(filename)) {
+			String line = fin.readLine();
+			for (int i=0; i<index && line != null; i++) line = fin.readLine();
+			return line;
+		}
+	}
+
 	public void setNumberOfColumns(int numOfCols)
 	{
 		numberOfColumns = numOfCols;
@@ -57,15 +67,9 @@ public class CXMDataFileReader
 			for (int i=0; i<= ignoreLinePointer; i++) in.readLine();
 
 		while ( ((line = in.readLine()) != null) && (rowCount <numOfRows) ) {
-			if (calculateColumnCount(line) == numberOfColumns) {
-				int columnCount = 0;
-				int sindex = 0;
-				int found;
-				while ((found = line.indexOf(delimiter, sindex)) >= 0) {
-					rows[rowCount][columnCount++] = line.substring(sindex, found);
-					sindex = found + delimiter.length();
-				}
-				rows[rowCount][columnCount] = line.substring(sindex);
+			String[] fields = CsvLine.split(line, delimiter);
+			if (fields.length == numberOfColumns) {
+				rows[rowCount] = fields;
 				rowCount++;
 			}// end of if
 		}// end of while
@@ -86,14 +90,7 @@ public class CXMDataFileReader
 	// 구분자가 겹치지 않게 앞에서부터 셉니다. 빈 구분자는 레거시처럼 예외로 끝납니다(레거시는 delimiter[0]의 AIOOBE).
 	private int calculateColumnCount(String line)
 	{
-		if (delimiter.isEmpty()) throw new IllegalArgumentException("Column delimiter is empty.");
-		int count = 1;
-		int found = line.indexOf(delimiter);
-		while (found >= 0) {
-			count++;
-			found = line.indexOf(delimiter, found + delimiter.length());
-		}
-		return count;
+		return CsvLine.split(line, delimiter).length;
 	}
 
 }

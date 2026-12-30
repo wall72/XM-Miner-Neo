@@ -34,11 +34,11 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 // 반환 값과 프로젝트의 모든 파일을 비교합니다.
 class RemoteQueryNodeEquivalenceTest {
 
-    private static final Map<String, String> TYPES = Map.of("\"Col001\"", "INTEGER", "\"Col003\"", "INTEGER",
-            "\"Col005\"", "INTEGER", "\"Col011\"", "INTEGER");
+    private static final Map<String, String> TYPES = Map.of("Col001", "INTEGER", "Col003", "INTEGER",
+            "Col005", "INTEGER", "Col011", "INTEGER");
 
-    private static final String AGE = "\"Col001\"";
-    private static final String JOB = "\"Col002\"";
+    private static final String AGE = "Col001";
+    private static final String JOB = "Col002";
 
     private FakeQueryNodeServer fake;
 
@@ -92,7 +92,7 @@ class RemoteQueryNodeEquivalenceTest {
         add(d, t, "setFileStatus", project, "arc1", "arc2");
         getters(d, t);
         add(d, t, "getCalDialogOpen");
-        call(t, "setNewColumnList", (Object) new String[] {JOB, AGE, "\"Col005\""});
+        call(t, "setNewColumnList", (Object) new String[] {JOB, AGE, "Col005"});
         call(t, "close");
         return d;
     }
@@ -112,7 +112,7 @@ class RemoteQueryNodeEquivalenceTest {
         add(d, t, "GetPBValue");
         add(d, t, "getResultValue", AGE);
         add(d, t, "getResultValue", JOB);
-        add(d, t, "getResultValue", "\"Col003\"");
+        add(d, t, "getResultValue", "Col003");
         call(t, "close");
         return d;
     }

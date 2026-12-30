@@ -14,6 +14,8 @@ import javax.swing.*;
 import javax.swing.table.*;
 import java.awt.event.*;
 
+import xmminer.xmclient.xmlib.XMDialogTable;
+
 public class XMDialogVNodeStatistics extends JDialog
 {
   JPanel panelMain = new JPanel();
@@ -93,7 +95,6 @@ public class XMDialogVNodeStatistics extends JDialog
   }
 
   void jMenuItem1_actionPerformed(ActionEvent e){
-	String formatted = null;
     String c = "\n";
     byte[] enter = c.getBytes();
 
@@ -102,25 +103,11 @@ public class XMDialogVNodeStatistics extends JDialog
 	if (!dir.exists()) dir.mkdir();
     FileOutputStream FOS = new FileOutputStream(m_projectpath+m_projectname+"/out/client_stat"+m_id+".csv");
 
-	for(int k=0; k<tm.m_columnNames.length; k++){
-      if(k==0){
-	    formatted = tm.m_columnNames[k];
-	    continue;
-	  }
-	  formatted = formatted + "," + tm.m_columnNames[k];
-	}
-	FOS.write(formatted.getBytes());
+	FOS.write(XMDialogTable.csvLine(tm.m_columnNames).getBytes());
 	FOS.write(enter);
 
 	for(int i=0; i<tm.m_data.length; i++){
-	  for(int j=0; j<tm.m_data[i].length; j++){
-	    if(j==0){
-		  formatted = (String)tm.m_data[i][j];
-		  continue;
-		}
-	    formatted = formatted + "," + (String)tm.m_data[i][j];
-	  }
-      FOS.write(formatted.getBytes());
+      FOS.write(XMDialogTable.csvLine(tm.m_data[i]).getBytes());
       FOS.write(enter);
 	}
     FOS.close();

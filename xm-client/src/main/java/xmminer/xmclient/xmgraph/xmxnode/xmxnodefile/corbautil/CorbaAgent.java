@@ -37,18 +37,25 @@ public class CorbaAgent {
 
   public RemoteXNodeFile getInterface() { return bxnodefile; }
 
-  public void parcing(FilePath hdrdata) {
+  // 헤더 파일을 읽어 반영했으면 true입니다. 먼저 읽기만 해 보고, 실패하면 노드 설정을 바꾸지 않습니다.
+  public boolean parcing(FilePath hdrdata) {
       try {
+          XMXNodeFileInfo header = bxnodefile.readHeaderFile(hdrdata);
+          if (header == null || header.delimiter == null || header.delimiter.isEmpty()) return false;
           bxnodefile.parcingHeaderFile(hdrdata);
+          return true;
       } catch (Exception e) {
           System.out.println(e.getMessage());
+          return false;
       }
   }
-  public void parcing(String delimiter, int i, int j) {
+  public boolean parcing(String delimiter, int i, int j) {
       try {
           bxnodefile.parcing(delimiter, i, j);
+          return true;
       } catch (Exception e) {
           System.out.println(e.getMessage());
+          return false;
       }
   }
   public void setAllInfo(XMXNodeFileInfo info) {

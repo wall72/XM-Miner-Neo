@@ -57,6 +57,14 @@ class ParsePrecountTest {
         }
     }
 
+    // SPEC-20261230-file-extractor-fixes AC-2 (REQ-3): 따옴표 안의 구분 문자는 열을 늘리지 않습니다.
+    @Test
+    void delimitersInsideQuotesAreNotCounted() {
+        assertEquals(2, ParsePrecount.columnCount("\"a,b\",c", ","));
+        assertEquals(1, ParsePrecount.columnCount("\"a||b\"", "||"));
+        assertEquals(3, ParsePrecount.columnCount("\"a,b,c", ","), "짝이 맞지 않으면 그대로 자릅니다");
+    }
+
     // 줄 끝은 BufferedReader.readLine과 같습니다(\n, \r, \r\n, 마지막 줄 끝 없음).
     @Test
     void lineEndsMatchBufferedReader() throws Exception {

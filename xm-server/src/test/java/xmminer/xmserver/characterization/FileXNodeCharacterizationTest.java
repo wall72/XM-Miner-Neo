@@ -51,8 +51,8 @@ class FileXNodeCharacterizationTest {
     @Test
     void mixedTypesWithEnumeration(@TempDir Path tmp) {
         Golden.assertMatches("filex/cosmetic.txt",
-                extractAndDump(tmp, "cosmetic.csv", XmTestProject.types("\"ID\"", "INTEGER", "\"age\"", "INTEGER",
-                        "\"visit\"", "FLOAT", "\"rank\"", "ENUMERATION"), true, "yyyy-MM-dd"));
+                extractAndDump(tmp, "cosmetic.csv", XmTestProject.types("ID", "INTEGER", "age", "INTEGER",
+                        "visit", "FLOAT", "rank", "ENUMERATION"), true, "yyyy-MM-dd"));
     }
 
     @Test

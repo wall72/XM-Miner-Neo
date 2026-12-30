@@ -94,7 +94,7 @@ class TableEndpointTest {
 
     private static XmTestProject project(Path tmp) {
         XmTestProject p = new XmTestProject(tmp, "prj");
-        assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("\"ID\"", "INTEGER", "\"age\"", "INTEGER"),
+        assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("ID", "INTEGER", "age", "INTEGER"),
                 true, "yyyy-MM-dd") > 0);
         return p;
     }
@@ -160,9 +160,26 @@ class TableEndpointTest {
             assertEquals(204, saved.status(), saved.body());
             Path written = p.projectDir().resolve("out/server_table7.csv");
             assertTrue(Files.isRegularFile(written), "server_table7.csv under <minerdir>/xmminer/user/prj/out");
-            assertTrue(Files.readString(written).startsWith("\"ID\","), "header line");
+            assertTrue(Files.readString(written).startsWith("ID,"), "header line");
             assertEquals(List.of(clientPath), tree(clientPath), "files written under the client path");
             assertEquals(204, RawHttp.delete(port, ApiPaths.handle(sessionId, ApiPaths.TABLES, h)).status());
+        }
+    }
+
+    // SPEC-20261230-file-extractor-fixes AC-3 (REQ-4): 구분 문자나 "가 든 값만 감싸므로 내보낸 CSV를 다시 읽으면 같은 값입니다.
+    @Test
+    void savedCsvQuotesOnlyValuesThatNeedIt(@TempDir Path tmp) throws Exception {
+        try (XmTestProject p = new XmTestProject(tmp, "prj")) {
+            Files.writeString(p.sourceDir().resolve("q.csv"),
+                    "\"n,m\",q\n\"x,y\",\"say \"\"hi\"\"\"\nplain,2\n");
+            assertEquals(2, p.extractCsv("q.csv", 1, XmTestProject.types(), true, "yyyy-MM-dd"));
+            XMBCORBATable local = new XMBCORBATable();
+            assertEquals(0, local.Initialize(p.userDir() + "/", p.name(), "arc1", 7));
+            local.SaveAllRows();
+            local.Finalize();
+
+            assertEquals(List.of("\"n,m\",q", "\"x,y\",\"say \"\"hi\"\"\"", "plain,2"),
+                    Files.readAllLines(p.projectDir().resolve("out/server_table7.csv")));
         }
     }
 
@@ -182,10 +199,10 @@ class TableEndpointTest {
                     .value());
             assertNull(JSON.readValue(post(call(h, ApiPaths.PROFILE), new NameRequest("NO_SUCH_KEY")).body(),
                     StringValue.class).value(), "null stays null");
-            assertArrayEquals(local.GetProfiles("\"age\""), JSON.readValue(
-                    post(call(h, ApiPaths.PROFILES), new NameRequest("\"age\"")).body(), StringArrayValue.class)
+            assertArrayEquals(local.GetProfiles("age"), JSON.readValue(
+                    post(call(h, ApiPaths.PROFILES), new NameRequest("age")).body(), StringArrayValue.class)
                     .value());
-            String[] columns = {"\"job\"", "\"age\""};
+            String[] columns = {"job", "age"};
             assertEquals(local.SetQueryColumns(columns), JSON.readValue(
                     post(call(h, ApiPaths.QUERY_COLUMNS), new NamesRequest(columns)).body(), IntValue.class).value());
             assertArrayEquals(local.GetRows(5, 3), JSON.readValue(

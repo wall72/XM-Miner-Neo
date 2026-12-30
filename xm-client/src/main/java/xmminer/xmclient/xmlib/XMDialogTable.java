@@ -16,6 +16,7 @@ import javax.swing.table.*;
 
 import xmminer.xmclient.xmlib.*;
 import xmminer.xmclient.xmgraph.*;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.CsvLine;
 
 public class XMDialogTable extends JDialog
 {
@@ -107,9 +108,17 @@ public class XMDialogTable extends JDialog
     getContentPane().add(panelMain);
   }
   
+  // CSV 한 줄입니다. 구분 문자, ", 개행이 든 값만 "로 감쌉니다(SPEC-20261230-file-extractor-fixes REQ-4).
+  public static String csvLine(Object[] cells){
+	StringBuilder line = new StringBuilder();
+	for(int i=0; i<cells.length; i++){
+	  if(i>0) line.append(",");
+	  line.append(CsvLine.quote(String.valueOf(cells[i]), ","));
+	}
+	return line.toString();
+  }
+
   void jMenuItem1_actionPerformed(ActionEvent e){
-	String formatted = null;
-    String[] m_AllCols;
 	String[][] m_AllRows;
     String c = "\n";
     byte[] enter = c.getBytes();
@@ -119,27 +128,12 @@ public class XMDialogTable extends JDialog
 	if (!dir.exists()) dir.mkdir();
     FileOutputStream FOS = new FileOutputStream(m_projectpath+m_projectname+"/out/client_table"+m_id+".csv");
 	
-	m_AllCols = tm.GetAllCols();
-	for(int k=0; k<m_AllCols.length; k++){
-      if(k==0){
-	    formatted = m_AllCols[k];
-	    continue;
-	  }
-	  formatted = formatted + "," + m_AllCols[k];
-	}
-	FOS.write(formatted.getBytes());
+	FOS.write(csvLine(tm.GetAllCols()).getBytes());
 	FOS.write(enter);
 
     m_AllRows = tm.GetAllRows();
 	for(int i=0; i<m_AllRows.length; i++){
-	  for(int j=0; j<m_AllRows[i].length; j++){
-	    if(j==0){
-		  formatted = m_AllRows[i][j];
-		  continue;
-		}
-	    formatted = formatted + "," + m_AllRows[i][j];
-	  }
-      FOS.write(formatted.getBytes());
+      FOS.write(csvLine(m_AllRows[i]).getBytes());
       FOS.write(enter);
 	}
     FOS.close();

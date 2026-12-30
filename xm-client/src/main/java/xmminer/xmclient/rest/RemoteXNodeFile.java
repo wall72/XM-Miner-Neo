@@ -124,6 +124,13 @@ public final class RemoteXNodeFile {
                 XNodeFileInfoValue.class, XmRemote.LONG_CALL));
     }
 
+    // 읽기만 합니다. 응답은 기억한 info에 복사하지 않고 새 객체입니다. 서버가 읽지 못하면 null입니다.
+    public XMXNodeFileInfo readHeaderFile(FilePath hdr) {
+        return FileNodeDtos.fromDto(call(ApiPaths.READ_HEADER_FILE,
+                new HeaderFileRequest(null, FileNodeDtos.toDto(hdr)), XNodeFileInfoValue.class, XmRemote.LONG_CALL)
+                .value());
+    }
+
     public void parcing(String delimiter, int cnamePointer, int ignoreLinePointer) {
         adopt(call(ApiPaths.PARSE, new ParseRequest(sharedDto(), delimiter, cnamePointer, ignoreLinePointer),
                 XNodeFileInfoValue.class, XmRemote.LONG_CALL));

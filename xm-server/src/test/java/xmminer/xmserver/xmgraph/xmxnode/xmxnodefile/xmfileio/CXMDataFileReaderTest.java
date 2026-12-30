@@ -69,6 +69,13 @@ class CXMDataFileReaderTest {
                 read("이름,도시\n홍길동,서울", ",", 2, 2));
     }
 
+    // SPEC-20261230-file-extractor-fixes AC-2 (REQ-3): 미리보기도 감싼 "를 벗기고 그 안의 구분 문자에서 자르지 않습니다.
+    @Test
+    void quotedFieldsAreOneColumnWithoutQuotes() throws IOException {
+        assertEquals(List.of(List.of("이름", "주소"), List.of("홍,길동", "say \"hi\"")),
+                read("\"이름\",\"주소\"\n\"홍,길동\",\"say \"\"hi\"\"\"\n", ",", 2, 2));
+    }
+
     // 빈 구분자는 열을 셀 수 없으므로 영문 메시지의 IllegalArgumentException으로 끝납니다(레거시는 AIOOBE).
     @Test
     void emptyDelimiterIsRejected() throws IOException {

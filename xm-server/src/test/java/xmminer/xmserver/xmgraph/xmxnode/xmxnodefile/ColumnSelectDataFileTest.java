@@ -41,7 +41,7 @@ class ColumnSelectDataFileTest {
 
     private void extract(int arc) {
         assertTrue(project.extractCsv("cosmetic.csv", arc,
-                XmTestProject.types("\"ID\"", "INTEGER", "\"age\"", "INTEGER"), true, "yyyy-MM-dd") > 0);
+                XmTestProject.types("ID", "INTEGER", "age", "INTEGER"), true, "yyyy-MM-dd") > 0);
     }
 
     private void select(String in, String out) {
@@ -156,9 +156,9 @@ class ColumnSelectDataFileTest {
     private void calculate() {
         XMBDNodeCalculate node = new XMBDNodeCalculate();
         node.setFileStatus(project.name(), "arc1");
-        node.setCalColumnList(new String[] {"\"age\""});
+        node.setCalColumnList(new String[] {"age"});
         node.setCalColumnType(new String[] {"INTEGER"});
-        node.setCalOptionList("\"age\"", new int[] {1, 0, 0, 0, 0});
+        node.setCalOptionList("age",new int[] {1, 0, 0, 0, 0});
         node.GetPBMin();
         node.GetPBMax();
         assertEquals(0, node.Run());

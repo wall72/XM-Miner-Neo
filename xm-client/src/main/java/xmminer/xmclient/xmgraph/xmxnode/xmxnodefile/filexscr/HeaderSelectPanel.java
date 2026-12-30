@@ -14,6 +14,7 @@ import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextable.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.CsvLine;
 
 public class HeaderSelectPanel extends JPanel {
 
@@ -60,6 +61,12 @@ public class HeaderSelectPanel extends JPanel {
   public boolean hdrfileExist = false;
   public boolean delimiterSelect = false;
   ModifyPanel upperPanel = null;
+  // 지금 미리보기 표를 만든 설정입니다. 표의 행을 원본 줄 번호로 바꿀 때 씁니다.
+  private String tableDelimiter = "";
+  private int tableColumns = 0;
+  private int tableIgnore = -1;
+  // 오류를 알리는 곳입니다. 테스트가 대화상자 없이 바꿉니다.
+  java.util.function.Consumer<String> errors = msg -> CXMDialog.errorDialog(this, msg);
 
   Point location = null;
   JButton jButton_setCName = new JButton();
@@ -312,11 +319,15 @@ public class HeaderSelectPanel extends JPanel {
       } catch (Exception e) {
           CXMDialog.errorDialog(this, e.getMessage());
       }
+      // 다시 열면 지난 방식이 선택돼 있어 그대로 확인할 수 있습니다(SPEC-20261230-file-extractor-fixes REQ-7).
       if (!info.hdrdata.filename.equals("")) {
+          setHeaderSelected(true);
           this.jTextField_hdr.setText(info.hdrdata.filename);
       } else if (!info.delimiter.equals("")) {
+          setHeaderSelected(false);
           prnDelimiter(info.delimiter);
       }
+      showLinePointers();
   }
 
   private void prnDelimiter(String del)
@@ -344,7 +355,8 @@ public class HeaderSelectPanel extends JPanel {
   void setHeaderInputEnabled(boolean b)
   {
       jTextField_hdr.setEnabled(b);
-      jTextField_hdr.setEditable(b);
+      // 파일은 찾기 단추로만 고릅니다. 직접 입력한 이름은 쓰이지 않습니다.
+      jTextField_hdr.setEditable(false);
       jButton_hdrSearch.setEnabled(b);
   }
 
@@ -388,15 +400,15 @@ public class HeaderSelectPanel extends JPanel {
 
       if (jRadioButton_header.isSelected()) {
           if ( (info.hdrdata.path != null) && !(jTextField_hdr.getText().equals("")) )  {
-              agent.parcing(info.hdrdata);
-              tableRepaint();
+              if (agent.parcing(info.hdrdata)) tableRepaint();
+              else errors.accept("헤더파일을 읽지 못했습니다.");
           } else CXMDialog.errorDialog(this, "헤더파일 선택버튼을 이용하여 헤더파일을 선택해 주십시오.");
       } else  {                                  //if (jRadioButton_del.isSelected())
           delimiter = getColumnDelimiter();
           if (delimiter.equals(""))  CXMDialog.errorDialog(this, "구분자를 입력해 주십시오.");
           else {
-              agent.parcing(delimiter, info.columnNameLinePointer, info.ignoreLinePointer);
-              tableRepaint();
+              if (agent.parcing(delimiter, info.columnNameLinePointer, info.ignoreLinePointer)) tableRepaint();
+              else errors.accept("파일을 나누지 못했습니다.");
           }
       }
   }// end of jButton_preview_actionPerformed
@@ -407,46 +419,74 @@ public class HeaderSelectPanel extends JPanel {
 
       try {
           // 서버에서 데이틀 가져와서 테일블에 보여준다.
-      	  int lineCount = 0;
-          if (info.ignoreLinePointer != -1) {
-              lineCount = info.ignoreLinePointer;
-              if (info.columnNameLinePointer > info.ignoreLinePointer) lineCount++;
-          } else if (info.columnNameLinePointer != -1) {
-              lineCount = 1;
-          }
-          System.out.println("lineCount is " + lineCount);
-          String[][] tData = agent.getInterface().getRows(info.srcdata, lineCount+10);
-          String[][] sampleData = null;
-          if (tData.length == (lineCount+10)) {
-              sampleData = new String[10][tData[0].length];
-              for (int i=0; i<10; i++)
-                  for (int j=0; j<tData[i].length; j++) {
-                      sampleData[i][j] = tData[lineCount+i][j];
-                  }
-          } else {
-              sampleData = new String[tData[0].length - lineCount][tData[0].length];
-              for (int i=0; i<sampleData.length; i++)
-                  for (int j=0; j<tData[i].length; i++)
-                      sampleData[i][j] = tData[lineCount+i][j];
-          }
-
-//          String rows[][] = agent.getInterface().getRows(info.srcdata, 10);
-          System.out.println("get row : " + sampleData[0][0]);
-          MyTableModel model = new MyTableModel(sampleData, makeColumnNameList(sampleData[0].length));
+          // 커멘트·컬럼명 줄은 서버가 건너뜁니다(SPEC-20261230-file-extractor-fixes REQ-9).
+          String[][] sampleData = dataRows(agent.getInterface().getRows(info.srcdata, 10));
+          MyTableModel model = new MyTableModel(sampleData, makeColumnNameList(info.numberOfColumns));
           jTable_src.setModel((TableModel)model);
+          tableDelimiter = info.delimiter;
+          tableColumns = info.numberOfColumns;
+          tableIgnore = info.ignoreLinePointer;
+          showLinePointers();
           cardLayout1.show(jPanel9, "TABLE");
       } catch (Exception e) {
           e.printStackTrace();
-          CXMDialog.errorDialog(this, e.getMessage());
+          errors.accept(e.getMessage());
       }
 	}// end of tableRepaint
 
   String[] makeColumnNameList(int numOfCols)
   {
-        Utility util = new Utility();
         String line[] = new String[numOfCols];
-        for (int i=0; i<numOfCols; i++) line[i] = "CName_" + util.int2Str(numOfCols);
+        for (int i=0; i<numOfCols; i++) {
+            boolean named = info.columnInfo != null && i < info.columnInfo.length && !info.columnInfo[i].name.isEmpty();
+            line[i] = named ? info.columnInfo[i].name : "CName_" + i;
+        }
         return line;
+  }
+
+  // getRows는 모자란 행을 빈 문자열로 채우므로 끝의 빈 행을 뺍니다. 데이터 끝의 값이 모두 빈 행도 함께 빠집니다.
+  private static String[][] dataRows(String[][] rows)
+  {
+      int count = rows.length;
+      while (count > 0 && java.util.Arrays.stream(rows[count-1]).allMatch(String::isEmpty)) count--;
+      return java.util.Arrays.copyOf(rows, count);
+  }
+
+  // 미리보기 표의 row번째 행이 원본의 몇 번째 줄(0부터)인지 셉니다. 표는 ignore 다음 줄부터 열 수가 맞는 줄만
+  // 보여주므로 같은 규칙으로 셉니다. 없으면 -1입니다.
+  static int originalLine(String[] lines, String delimiter, int columns, int ignore, int row)
+  {
+      int found = 0;
+      for (int i = ignore+1; i < lines.length; i++) {
+          if (CsvLine.split(lines[i], delimiter).length == columns && found++ == row) return i;
+      }
+      return -1;
+  }
+
+  // 표 또는 목록에서 고른 줄의 원본 줄 번호입니다. 표에서 여러 줄을 고르면 마지막 줄입니다. 고른 줄이 없으면 -1입니다.
+  private int selectedLine()
+  {
+      int[] rows = jTable_src.getSelectedRows();
+      if (rows.length == 0) {
+          int[] index = jList_src.getSelectedIndices();
+          return index.length == 0 ? -1 : index[index.length-1];
+      }
+      try {
+          // 서버가 한 번에 주는 줄은 10000줄까지입니다.
+          String[] lines = agent.getInterface().getLines(info.srcdata, 10000);
+          return originalLine(lines, tableDelimiter, tableColumns, tableIgnore, rows[rows.length-1]);
+      } catch (Exception e) {
+          errors.accept(e.getMessage());
+          return -1;
+      }
+  }
+
+  private void showLinePointers()
+  {
+      jTextField_nameline.setText(info.columnNameLinePointer < 0 ? ""
+              : Integer.toString(info.columnNameLinePointer+1));
+      jTextField_comline.setText(info.ignoreLinePointer < 0 ? ""
+              : "1 - " + Integer.toString(info.ignoreLinePointer+1));
   }
 
   void jRadioButton_del_actionPerformed(ActionEvent e)
@@ -460,37 +500,19 @@ public class HeaderSelectPanel extends JPanel {
   }
 
   void jButton_setCName_actionPerformed(ActionEvent e) {
-      int count = this.jTable_src.getSelectedRowCount();
-      if (count == 1) {
-          info.columnNameLinePointer = jTable_src.getSelectedRow();
-          info.ignoreLinePointer = info.columnNameLinePointer;
-      } else {
-          count = this.jList_src.getSelectedIndex();
-          if (count >= 0) {
-              info.columnNameLinePointer = count;
-              info.ignoreLinePointer = info.columnNameLinePointer;
-          }
-      }
-      this.jTextField_nameline.setText(Integer.toString(info.columnNameLinePointer+1));
-      this.jTextField_comline.setText(Integer.toString(info.ignoreLinePointer+1));
+      int line = selectedLine();
+      if (line < 0) return;
+      info.columnNameLinePointer = line;
+      info.ignoreLinePointer = Math.max(info.ignoreLinePointer, line);
+      showLinePointers();
   }
 
   void jButton_setComment_actionPerformed(ActionEvent e) {
-      int count = this.jTable_src.getSelectedRowCount();
-      if (count > 0) {
-        if (count > 1) {
-          int[] index = jTable_src.getSelectedRows();
-          info.ignoreLinePointer = index[count-1];
-        } else {
-          info.ignoreLinePointer = jTable_src.getSelectedRow();
-        }
-        return;
-      }
-      int[] index = this.jList_src.getSelectedIndices();
+      int line = selectedLine();
       // 고른 줄이 없으면 값과 표시 칸을 그대로 둡니다(SPEC-20261223-file-data-encoding REQ-8).
-      if (index.length == 0) return;
-      info.ignoreLinePointer = index[index.length-1];
-      this.jTextField_comline.setText("1 - " + Integer.toString(info.ignoreLinePointer+1));
+      if (line < 0) return;
+      info.ignoreLinePointer = Math.max(line, info.columnNameLinePointer);
+      showLinePointers();
   }
 
 }// end of HeaderSelectPanel CLASS

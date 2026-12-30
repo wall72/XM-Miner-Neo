@@ -31,7 +31,7 @@ class RecordingXNodeFile extends XMBXNodeFile {
     // 파일을 읽거나 쓰는 메서드(경로 거절 때 0회여야 함)입니다.
     int fileCalls() {
         return count("getLines", "getRows", "getDefaultNextLines", "getDefaultPreviousLines", "parcingHeaderFile",
-                "parcing", "createMetafile", "extract", "PerformRunning", "fileUpload", "setAllInfo");
+                "readHeaderFile", "parcing", "createMetafile", "extract", "PerformRunning", "fileUpload", "setAllInfo");
     }
 
     @Override
@@ -50,6 +50,12 @@ class RecordingXNodeFile extends XMBXNodeFile {
     public void parcingHeaderFile(FilePath hdr) {
         count("parcingHeaderFile");
         super.parcingHeaderFile(hdr);
+    }
+
+    @Override
+    public XMXNodeFileInfo readHeaderFile(FilePath hdr) {
+        count("readHeaderFile");
+        return super.readHeaderFile(hdr);
     }
 
     @Override

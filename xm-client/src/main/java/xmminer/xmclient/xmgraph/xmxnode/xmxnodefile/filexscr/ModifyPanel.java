@@ -235,6 +235,12 @@ public class ModifyPanel extends JPanel {
     });
     jTextField_nullValue.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_nullValue.setPreferredSize(new Dimension(60, 22));
+    // 특별 기호는 라디오를 고른 뒤에 입력한 값도 남깁니다(SPEC-20261230-file-extractor-fixes REQ-6).
+    jTextField_nullValue.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+      public void insertUpdate(javax.swing.event.DocumentEvent e) { keepTypedNullValue(); }
+      public void removeUpdate(javax.swing.event.DocumentEvent e) { keepTypedNullValue(); }
+      public void changedUpdate(javax.swing.event.DocumentEvent e) { keepTypedNullValue(); }
+    });
 //    jScrollPane1.setPreferredSize(new Dimension(300, 100));
     jLabel4.setText(" ");
     jLabel2.setText(" ");
@@ -332,6 +338,16 @@ public class ModifyPanel extends JPanel {
     nullGroup.add(jRadio_ns_none);
     nullGroup.add(jRadio_ns_space);
     nullGroup.add(jRadio_ns_etc);
+    // 구분 기호는 '헤더 선택' 창에서 정합니다. 여기서는 현재 값만 보입니다(REQ-5).
+    jRadioButton_comma.setEnabled(false);
+    jRadioButton_space.setEnabled(false);
+    jRadioButton_semi.setEnabled(false);
+    jRadioButton_etc.setEnabled(false);
+  }
+
+  private void keepTypedNullValue()
+  {
+      if (info != null && jRadio_ns_etc.isSelected()) info.nullvalue = jTextField_nullValue.getText();
   }
 
   private void fillContents()
@@ -351,8 +367,9 @@ public class ModifyPanel extends JPanel {
       } else if (nullvalue.equals(" ")) {
           this.jRadio_ns_space.setSelected(true);
       } else {
-          this.jRadio_ns_etc.setSelected(true);
+          // 입력칸을 먼저 채웁니다. 라디오를 먼저 고르면 빈 입력칸 값이 설정을 덮습니다.
           this.jTextField_nullValue.setText(nullvalue);
+          this.jRadio_ns_etc.setSelected(true);
       }
   }
 
@@ -460,19 +477,7 @@ public class ModifyPanel extends JPanel {
      if (frame.inputValues.size() > 0) {
         String s = (String)frame.inputValues.get(0);
         if (s.equals("OK")) {
-            String dtype = (String)frame.inputValues.get(1);
-            if (dtype.equals("HEADERFILE")) {
-                FilePath t = (FilePath)frame.inputValues.get(2);
-                agent.parcing((FilePath)frame.inputValues.get(2));
-//                System.out.println("headerfilename is " + t.filename);
-            } else {
-                agent.parcing((String)frame.inputValues.get(2), info.columnNameLinePointer, info.ignoreLinePointer);
-//                System.out.println("delimiter is " + (String)frame.inputValues.get(2));
-            }
-            info = agent.getAllInfo();
-
-            prnDelimiter(info.delimiter);
-
+            applyHeaderSelection((String)frame.inputValues.get(1), frame.inputValues.get(2));
         } else {
             restore(tmpfilename2);
             agent.setAllInfo(info);
@@ -480,6 +485,26 @@ public class ModifyPanel extends JPanel {
      }// end of if
 
   }// end of jBtn_hdrSelect_actionPerformed
+
+  // 오류를 알리는 곳입니다. 테스트가 대화상자 없이 바꿉니다.
+  java.util.function.Consumer<String> errors = msg -> CXMDialog.errorDialog(this, msg);
+
+  // 구분 기호 창의 확인 결과를 적용합니다. value는 헤더 파일(FilePath) 또는 구분자(String)입니다.
+  void applyHeaderSelection(String dtype, Object value)
+  {
+      boolean done = dtype.equals("HEADERFILE") ? agent.parcing((FilePath)value)
+              : agent.parcing((String)value, info.columnNameLinePointer, info.ignoreLinePointer);
+      if (!done) {
+          // 실패하면 창을 열기 전 설정을 유지합니다(SPEC-20261230-file-extractor-fixes REQ-8).
+          restore(tmpfilename2);
+          agent.setAllInfo(info);
+          errors.accept(dtype.equals("HEADERFILE") ? "헤더파일을 읽지 못했습니다." : "파일을 나누지 못했습니다.");
+          return;
+      }
+      info = agent.getAllInfo();
+
+      prnDelimiter(info.delimiter);
+  }
 
   private void prnDelimiter(String del)
   {
@@ -496,6 +521,9 @@ public class ModifyPanel extends JPanel {
   void jBtn_colsInfoSet_actionPerformed(ActionEvent e) {
      InputFrame frame = new InputFrame();
      Dialog_HeaderSet dial = new Dialog_HeaderSet(fr, frame, "File Extraction", true, agent, info);
+     // '다른 파일 참고'는 대상 파일과 같은 선택 창으로 헤더 파일을 고릅니다.
+     Point chooserLoc = new Point((int)location.getX()+50, (int)location.getY()+50);
+     dial.panel2.headerChooser = () -> createFileSelectDialog(info.hdrdata, chooserLoc);
    //  dial.setLocation(new Point((int)location.getX()+50, (int)location.getY()+50));
      Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
      Dimension dialogSize = dial.getSize();
@@ -506,9 +534,8 @@ public class ModifyPanel extends JPanel {
 
 
 
-     String s = (String)frame.inputValues.get(0);
-     if (s.equals("OK")) {
-        info = (XMXNodeFileInfo)frame.inputValues.get(1);
+     if (!frame.inputValues.isEmpty() && frame.inputValues.get(0).equals("OK")) {
+        info =(XMXNodeFileInfo)frame.inputValues.get(1);
         this.jTextField_colNum.setText(new Integer(info.numberOfColumns).toString());
         this.printColumnInfoToTable(jTable1,120,100,80);
 

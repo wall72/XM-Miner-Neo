@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -35,8 +36,64 @@ class XMBXNodeFileGetRowsTest {
         info.delimiter = delimiter;
         info.nullvalue = "";
         info.numberOfColumns = numberOfColumns;
+        // 건너뛸 줄 없음(-1). getRows는 ignoreLinePointer까지 건너뜁니다.
+        info.ignoreLinePointer = -1;
+        info.columnNameLinePointer = -1;
         node.setAllInfo(info);
         return node;
+    }
+
+    private static XMBXNodeFile parsed(XmTestProject p, String body, int nameLine, int ignoreLine)
+            throws IOException {
+        XMBXNodeFile node = node(p, ",", -1);
+        Files.writeString(p.sourceDir().resolve(SOURCE), body, StandardCharsets.UTF_8);
+        node.parcing(",", nameLine, ignoreLine);
+        return node;
+    }
+
+    private static String[] names(XMBXNodeFile node) {
+        return Stream.of(node.getAllInfo().columnInfo).map(c -> c.name).toArray(String[]::new);
+    }
+
+    // 아래 네 테스트: SPEC-20261230-file-extractor-fixes AC-6 (REQ-9)
+    @Test
+    void commentLinesAreSkippedByTheOriginalLineNumber(@TempDir Path tmp) throws Exception {
+        try (XmTestProject p = new XmTestProject(tmp, "prj")) {
+            // 커멘트 줄의 열 수가 데이터와 같아도 건너뜁니다.
+            XMBXNodeFile node = parsed(p, "x,y\nmemo\nname,age\nhong,30\n", 2, 2);
+
+            assertArrayEquals(new String[][] {{"hong", "30"}, {"", ""}}, node.getRows(source(), 2));
+        }
+    }
+
+    @Test
+    void columnsAndNamesComeFromTheOriginalNameLine(@TempDir Path tmp) throws Exception {
+        try (XmTestProject p = new XmTestProject(tmp, "prj")) {
+            // 열 수가 다른 설명 줄이 앞에 있어도 이름 줄의 원본 번호로 읽습니다.
+            XMBXNodeFile node = parsed(p, "title\nmemo,x,y\nname,age\nhong,30\n", 2, 2);
+
+            assertEquals(2, node.getAllInfo().numberOfColumns);
+            assertArrayEquals(new String[] {"name", "age"}, names(node));
+        }
+    }
+
+    // 경계: 마지막 줄이 이름 줄이면 읽고, 파일 끝 너머면 첫 줄의 열 수와 기본 이름입니다.
+    @Test
+    void aNameLineBeyondTheFileFallsBackToTheFirstLine(@TempDir Path tmp) throws Exception {
+        try (XmTestProject p = new XmTestProject(tmp, "prj")) {
+            assertArrayEquals(new String[] {"c", "d", "e"}, names(parsed(p, "a,b\nc,d,e\n", 1, 1)));
+            assertArrayEquals(new String[] {"CName_0", "CName_1"}, names(parsed(p, "a,b\nc,d,e\n", 2, 2)));
+        }
+    }
+
+    @Test
+    void withoutANameLineTheColumnsComeFromTheLineAfterTheComments(@TempDir Path tmp) throws Exception {
+        try (XmTestProject p = new XmTestProject(tmp, "prj")) {
+            XMBXNodeFile node = parsed(p, "title\nhong,30\n", -1, 0);
+
+            assertArrayEquals(new String[] {"CName_0", "CName_1"}, names(node));
+            assertArrayEquals(new String[][] {{"hong", "30"}}, node.getRows(source(), 1));
+        }
     }
 
     private static FilePath source() {

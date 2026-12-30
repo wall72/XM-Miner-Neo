@@ -47,6 +47,8 @@ public final class ApiPaths {
     public static final String NEXT_LINES = "next-lines";
     public static final String PREVIOUS_LINES = "previous-lines";
     public static final String PARSE_HEADER_FILE = "parse-header-file";
+    // 노드 상태를 바꾸지 않고 헤더 파일만 읽습니다(SPEC-20261230-file-extractor-fixes REQ-8, REQ-15).
+    public static final String READ_HEADER_FILE = "read-header-file";
     public static final String PARSE = "parse";
     public static final String SET_ALL_INFO = "set-all-info";
     public static final String ALL_INFO = "all-info";

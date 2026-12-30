@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.TreeSet;
 
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.CsvLine;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmutil.*;
 
 public class CXMColumnInfoManager implements Serializable {
@@ -13,6 +14,10 @@ public class CXMColumnInfoManager implements Serializable {
   ColumnInfoType[] colsInfoList = null;
   int numberOfColumns = -1;
   Hashtable filterInfo = new Hashtable(3);
+
+  // 헤더 파일에서 받는 컬럼 수의 상한입니다.
+  // @cc:careful rest.FilePathPolicy.MAX_COUNT와 같은 값이어야 합니다(이 패키지는 rest에 기대지 않습니다).
+  static final int MAX_COLUMNS = 10000;
 
   public Hashtable getFilterInfo() { return filterInfo; };
   public void setFilterInfo(Hashtable f) { filterInfo = f; }
@@ -23,9 +28,14 @@ public class CXMColumnInfoManager implements Serializable {
   public int getNumberOfColumns() { return numberOfColumns; }
   public void setColumnInfoList(ColumnInfoType[] cInfoList) { colsInfoList = cInfoList; }
   public ColumnInfoType[] getColumnInfoList() { return colsInfoList; }
+  // 이전 실행의 목록(추출하면서 모은 값 포함)은 버립니다. 값 목록이 없거나 비면 설정이 없는 것으로 보고 키를 넣지
+  // 않아 추출이 데이터에서 모읍니다(SPEC-20261230-file-extractor-fixes REQ-12).
   public void setEnumerationList(EnumerationType[] enumList)
   {
+  		filterInfo = new Hashtable(3);
+  		if (enumList == null) return;
   		for (int i=0; i<enumList.length; i++) {
+  				if (enumList[i].values == null || enumList[i].values.length == 0) continue;
   				TreeSet vList = new TreeSet();
   				for (int j=0; j<enumList[i].values.length; j++) {
   						vList.add(enumList[i].values[j]);
@@ -65,36 +75,41 @@ public class CXMColumnInfoManager implements Serializable {
           // 컬럼 수를 읽어들인다.
           String str = file.getProfile(NUMBER_OF_COLUMNS);
           numberOfColumns = str2Int(str);
-          colsInfoList = new ColumnInfoType[numberOfColumns];
           // 컬럼 이름의 리스트를 읽어들인다.
           String list[] = file.getProfiles(COLUMN_LIST);
 //          if (list == null) throw new FaultDataException("Fault Header File");
-          if (numberOfColumns != list.length) throw new FaultDataException("Number of column list is not matched.");
+          // 파일에 적힌 수로 배열을 만들기 전에 목록 길이와 상한에 맞춥니다.
+          if (list == null || numberOfColumns != list.length || numberOfColumns > MAX_COLUMNS)
+              throw new FaultDataException("Number of column list is not matched.");
+          colsInfoList = new ColumnInfoType[numberOfColumns];
 
           // 컬럼 정보를 읽어들인다.
           for (int i=0; i<numberOfColumns; i++) {
               	String clist[] = file.getProfiles(list[i]);
-					if (clist[0].equals("INTEGER")) { 
-							colsInfoList[i] = new ColumnInfoType(list[i], "INTEGER", true);
+					// 키는 파일에 적힌 그대로 찾고, 컬럼명과 Enumeration 값은 감싼 "를 벗깁니다
+					// (SPEC-20261230-file-extractor-fixes REQ-1, REQ-3).
+					String name = CsvLine.unquote(list[i]);
+					if (clist[0].equals("INTEGER")) {
+							colsInfoList[i] = new ColumnInfoType(name, "INTEGER", true);
 					} else if (clist[0].equals("REAL")) {
-							colsInfoList[i] = new ColumnInfoType(list[i], "FLOAT", true);
+							colsInfoList[i] = new ColumnInfoType(name, "FLOAT", true);
 					} else if (clist[0].equals("DATE")) {
-							colsInfoList[i] = new ColumnInfoType(list[i], "DATE", true);
+							colsInfoList[i] = new ColumnInfoType(name, "DATE", true);
 					} else if (clist[0].equals("STRING")) {
 							if (clist[5].equals("not_filtered")) {
-									colsInfoList[i] = new ColumnInfoType(list[i], "STRING", true);
+									colsInfoList[i] = new ColumnInfoType(name, "STRING", true);
 							} else {
 									String flist[] = file.getProfiles(list[i]+ENUMERATION_FILTERING_VALUE);
-									if (flist == null) colsInfoList[i] = new ColumnInfoType(list[i], "ENUMERATION", true);
+									if (flist == null) colsInfoList[i] = new ColumnInfoType(name, "ENUMERATION", true);
 									else {
-            								colsInfoList[i] = new ColumnInfoType(list[i], "ENUMERATION", true);
+            								colsInfoList[i] = new ColumnInfoType(name, "ENUMERATION", true);
 											TreeSet en = new TreeSet();
-											for (int j=0; j<flist.length; j++)  en.add(flist[j]);
-											filterInfo.put(list[i], en);
+											for (int j=0; j<flist.length; j++)  en.add(CsvLine.unquote(flist[j]));
+											filterInfo.put(name, en);
 									}
 							}// end of else
 					} else {
-							colsInfoList[i] = new ColumnInfoType(list[i], "STRING", true);
+							colsInfoList[i] = new ColumnInfoType(name, "STRING", true);
 					}// end of else
           } // end of for
       } catch (NumberFormatException e) {
@@ -202,7 +217,9 @@ public class CXMColumnInfoManager implements Serializable {
         				vlist = new String[elist.size()];
         				for (int j=0; j<elist.size(); j++) vlist[j] = (String)tlist[j];
         					// print [column name_FILTERING_VALUE]
-        				file.setProfiles((String)keys[i]+ENUMERATION_FILTERING_VALUE, vlist);
+        				// 모을 값이 없었으면(모두 빈 값이거나 사용 안 함) 빈 문자열로 적습니다. setProfiles는 빈 배열을 못 씁니다.
+        				if (vlist.length == 0) file.setProfile((String)keys[i]+ENUMERATION_FILTERING_VALUE, "");
+        				else file.setProfiles((String)keys[i]+ENUMERATION_FILTERING_VALUE, vlist);
         		} else {
         		} 
       }

@@ -21,17 +21,17 @@ class CalculateCharacterizationTest {
     @Test
     void numericAndNominalStatistics(@TempDir Path tmp) {
         try (XmTestProject p = new XmTestProject(tmp, "prj")) {
-            assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("\"ID\"", "INTEGER", "\"age\"", "INTEGER",
-                    "\"visit\"", "FLOAT"), true, "yyyy-MM-dd") > 0);
-            String[] columns = {"\"age\"", "\"visit\"", "\"job\""};
+            assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("ID", "INTEGER", "age", "INTEGER",
+                    "visit", "FLOAT"), true, "yyyy-MM-dd") > 0);
+            String[] columns = {"age", "visit", "job"};
             String[] types = {"INTEGER", "REAL", "STRING"};
             XMBDNodeCalculate c = new XMBDNodeCalculate();
             c.setFileStatus(p.name(), "arc1");
             c.setCalColumnList(columns);
             c.setCalColumnType(types);
-            c.setCalOptionList("\"age\"", new int[] {1, 1, 1, 0, 1});
-            c.setCalOptionList("\"visit\"", new int[] {1, 1, 1, 0, 1});
-            c.setCalOptionList("\"job\"", new int[] {0, 0, 0, 1, 1});
+            c.setCalOptionList("age", new int[] {1, 1, 1, 0, 1});
+            c.setCalOptionList("visit", new int[] {1, 1, 1, 0, 1});
+            c.setCalOptionList("job", new int[] {0, 0, 0, 1, 1});
             assertEquals(1, c.GetPBMin());
             assertEquals(20 * columns.length, c.GetPBMax());
             assertEquals(0, c.Run());
