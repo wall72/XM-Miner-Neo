@@ -49,7 +49,7 @@ Extract from File 노드는 구분 문자로 나눈 필드 전체를 감싼 `"`�
 - JDK 21
 - 그래픽 화면(Swing)
 - DB를 쓸 때는 Oracle 19c. 접속 URL은 `jdbc:oracle:thin:@`로 시작해야 합니다(예: `jdbc:oracle:thin:@//127.0.0.1:1521/ORCL`).
-- Linux에서는 한글 폰트(예: Debian·Ubuntu의 `fonts-nanum`). 영문으로 띄워도 일부 대화상자에 한글 문구가 남아 있습니다.
+- Linux에서는 한글 폰트(예: Debian·Ubuntu의 `fonts-nanum`). 영문으로 띄워도 일부 대화상자에 한글 문구가 남아 있고, 한글로 띄워도 노드 설정 창 일부에는 영문 문구가 남아 있습니다.
 
 의존 라이브러리는 Gradle이 Maven Central에서 받습니다(버전은 `gradle/libs.versions.toml`).
 
@@ -60,13 +60,14 @@ Extract from File 노드는 구분 문자로 나눈 필드 전체를 감싼 `"`�
 ```sh
 ./gradlew build                      # 컴파일, 테스트, jar
 ./gradlew test                       # 테스트만
-./gradlew :xm-client:run             # 앱 실행
-./gradlew :xm-client:run --args=1    # 한국어 메뉴로 실행
+./gradlew :xm-client:run             # 앱 실행(영문 화면)
+./gradlew :xm-client:run --args=ko   # 한글 화면으로 실행
 ./gradlew :xm-client:run -PminerDir=/path/to/home   # 다른 앱 홈으로 실행
 ./gradlew :xm-client:installDist     # 배포본 만들기
 ```
 
-- `installDist`는 `xm-client/build/install/xm-client/`에 배포본을 만듭니다. `bin/xm-client`(Windows는 `bin/xm-client.bat`)로 띄우고, 한국어 메뉴는 `bin/xm-client 1`입니다.
+- `installDist`는 `xm-client/build/install/xm-client/`에 배포본을 만듭니다. `bin/xm-client`(Windows는 `bin/xm-client.bat`)로 띄우고, 한글 화면은 `bin/xm-client ko`입니다.
+- 언어 인자는 `en`(기본값)과 `ko`입니다. 그 밖의 값은 사용법을 출력하고 영문으로 실행합니다.
 - `-PminerDir`의 상대 경로는 저장소 루트를 기준으로 풉니다.
 
 처음 써 볼 때는 `xmfiles/`의 예제 CSV를 `~/.xmminer/xmfiles`에 복사합니다. 그다음 Extract from File 노드를 놓고 데이터 노드와 분석 노드를 연결합니다.
