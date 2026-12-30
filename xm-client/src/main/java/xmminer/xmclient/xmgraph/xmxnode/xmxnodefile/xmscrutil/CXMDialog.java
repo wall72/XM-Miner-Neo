@@ -4,6 +4,7 @@ import javax.swing.JPanel;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.ImageIcon;
+import xmminer.xmclient.XMText;
 
 public class CXMDialog //extends JPanel
 {
@@ -12,8 +13,8 @@ public class CXMDialog //extends JPanel
 	{
     ImageIcon icon = null;//new ImageIcon("orange.gif");
 		return (String)JOptionPane.showInputDialog(frame,
-					"원하는 데이터의 위치를 선택하세요.",
-					"File Extraction",
+					XMText.get("file.chooseLocation"),
+					XMText.get("file.title.extraction"),
 					JOptionPane.PLAIN_MESSAGE,
 					icon,
 					loc,
@@ -22,8 +23,8 @@ public class CXMDialog //extends JPanel
   public static String getInputStringDialog(JFrame frame, String msg)
   {
     return JOptionPane.showInputDialog(frame,
-            "Error: Get Input String",
-            "File Extraction",
+            XMText.get("file.inputString"),
+            XMText.get("file.title.extraction"),
             JOptionPane.QUESTION_MESSAGE);
   }
 
@@ -31,8 +32,8 @@ public class CXMDialog //extends JPanel
 	{
     ImageIcon icon = null;//new ImageIcon("orange.gif");
 		return (String)JOptionPane.showInputDialog(frame,
-					"원하는 데이터의 타입을 선택하세요.",
-					"File Extraction",
+					XMText.get("file.chooseType"),
+					XMText.get("file.title.extraction"),
 					JOptionPane.PLAIN_MESSAGE,
 					icon,
 					type,
@@ -42,31 +43,30 @@ public class CXMDialog //extends JPanel
 	public static void notReadyMessage(JPanel panel)
 	{
 		JOptionPane.showMessageDialog(panel,
-					"아직 화일이 준비 되지 않았습니다.",
-					"File Extraction",
+					XMText.get("file.notReady"),
+					XMText.get("file.title.extraction"),
 					JOptionPane.INFORMATION_MESSAGE);
 	}
 
 	public static void msgDialog(JPanel panel, String msg)
 	{
 		JOptionPane.showMessageDialog(panel,
-//					"화일 에러입니다.",
-					"전송되었습니다.",
-					"File Extraction",
+					XMText.get("file.sent"),
+					XMText.get("file.title.extraction"),
 					JOptionPane.INFORMATION_MESSAGE);
 	}
 
 	// 받은 메시지를 보이고, 없으면 기본 문구를 씁니다.
 	static String errorText(String msg)
 	{
-		return msg == null || msg.isBlank() ? "화일 에러입니다." : msg;
+		return msg == null || msg.isBlank() ? XMText.get("file.error") : msg;
 	}
 
 	public static void errorDialog(JPanel panel, String msg)
 	{
 		JOptionPane.showMessageDialog(panel,
 					errorText(msg),
-					"File Extraction",
+					XMText.get("file.title.extraction"),
 					JOptionPane.ERROR_MESSAGE);
 	}
 
@@ -74,17 +74,17 @@ public class CXMDialog //extends JPanel
 	{
 		JOptionPane.showMessageDialog(frame,
 					errorText(msg),
-					"File Extraction",
+					XMText.get("file.title.extraction"),
 					JOptionPane.ERROR_MESSAGE);
 	}
 
   public static int confirmExtractionDialog(JFrame frame, String datafile, String headerfile)
   {
-    Object[] options = {"Yes", "No"};
+    Object[] options = {XMText.get("file.yes"), XMText.get("file.no")};
     return JOptionPane.showOptionDialog(frame,
-          "New datafile name : " + datafile + "\n" + "New headerfile name : " + headerfile + "\n"
-          +"위의 이름으로 새로운 데이터와 헤더를 생성하시겠습니까?",
-          "File Extraction",
+          XMText.get("file.newDataName") + datafile + "\n" + XMText.get("file.newHeaderName") + headerfile + "\n"
+          + XMText.get("file.confirmCreate"),
+          XMText.get("file.title.extraction"),
           JOptionPane.YES_NO_OPTION,
           JOptionPane.QUESTION_MESSAGE,
           null,
@@ -94,10 +94,10 @@ public class CXMDialog //extends JPanel
 
   public static int questionDialog(JPanel panel, String msg)
   {
-    Object[] options = {"Yes", "No"};
+    Object[] options = {XMText.get("file.yes"), XMText.get("file.no")};
     return JOptionPane.showOptionDialog(panel,
           msg,
-          "File Extraction",
+          XMText.get("file.title.extraction"),
           JOptionPane.YES_NO_OPTION,
           JOptionPane.QUESTION_MESSAGE,
           null,
@@ -107,11 +107,11 @@ public class CXMDialog //extends JPanel
 
   public static int confirmExtractionDialog(JPanel panel, String datafile)
   {
-    Object[] options = {"Yes", "No"};
+    Object[] options = {XMText.get("file.yes"), XMText.get("file.no")};
     return JOptionPane.showOptionDialog(panel,
-          "New datafile name : " + datafile + "\n" 
-          +"위의 이름으로 새로운 데이터와 헤더를 생성하시겠습니까?",
-          "File Extraction",
+          XMText.get("file.newDataName") + datafile + "\n"
+          + XMText.get("file.confirmCreate"),
+          XMText.get("file.title.extraction"),
           JOptionPane.YES_NO_OPTION,
           JOptionPane.QUESTION_MESSAGE,
           null,
@@ -122,8 +122,8 @@ public class CXMDialog //extends JPanel
   public static String getInputStringDialog(JPanel panel, String msg)
   {
     return JOptionPane.showInputDialog(panel,
-            "Error: Get Input String",
-            "File Extraction",
+            XMText.get("file.inputString"),
+            XMText.get("file.title.extraction"),
             JOptionPane.QUESTION_MESSAGE);
   }
 

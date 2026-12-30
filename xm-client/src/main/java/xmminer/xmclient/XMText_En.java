@@ -123,6 +123,21 @@ public class XMText_En extends ListResourceBundle
 	{ "file.mod.usedColumns", "Used Columns" },
 	{ "file.mod.consecutive", "Empty" },
 	{ "file.mod.special", "Custom marker" },
+	{ "file.yes", "Yes" },
+	{ "file.no", "No" },
+	{ "file.title.extractor", "File Extractor" },
+	{ "file.title.extracting", "File Extracting..." },
+	{ "file.noOutputNode", "There is no output node." },
+	{ "file.chooseLocation", "Select the location of the data." },
+	{ "file.chooseType", "Select the data type." },
+	{ "file.inputString", "Error: Get Input String" },
+	{ "file.notReady", "The file is not ready yet." },
+	{ "file.sent", "The file was transferred." },
+	{ "file.error", "File error." },
+	{ "file.newDataName", "New datafile name : " },
+	{ "file.newHeaderName", "New headerfile name : " },
+	{ "file.confirmCreate", "Create new data and header files with the names above?" },
+	{ "file.uploadQuestion", "Upload this file to the server? \n If so, enter the file name to use on the server." },
     };
   }
 }

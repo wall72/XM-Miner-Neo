@@ -123,6 +123,21 @@ public class XMText_Ko extends ListResourceBundle
 	{ "file.mod.usedColumns", "사용 컬럼 수" },
 	{ "file.mod.consecutive", "연속된 구분기호" },
 	{ "file.mod.special", "특별한 누락데이터 표시기호" },
+	{ "file.yes", "예" },
+	{ "file.no", "아니요" },
+	{ "file.title.extractor", "파일 추출" },
+	{ "file.title.extracting", "파일 추출 중..." },
+	{ "file.noOutputNode", "출력할 노드가 없습니다." },
+	{ "file.chooseLocation", "원하는 데이터의 위치를 선택하세요." },
+	{ "file.chooseType", "원하는 데이터의 타입을 선택하세요." },
+	{ "file.inputString", "오류: 문자열 입력" },
+	{ "file.notReady", "아직 화일이 준비 되지 않았습니다." },
+	{ "file.sent", "전송되었습니다." },
+	{ "file.error", "화일 에러입니다." },
+	{ "file.newDataName", "새 데이터 파일 이름 : " },
+	{ "file.newHeaderName", "새 헤더 파일 이름 : " },
+	{ "file.confirmCreate", "위의 이름으로 새로운 데이터와 헤더를 생성하시겠습니까?" },
+	{ "file.uploadQuestion", "이 파일을 서버로 업로드하시겠습니까? \n 그러시다면 서버에서의 파일 이름을 입력해주십시오." },
     };
   }
 }
