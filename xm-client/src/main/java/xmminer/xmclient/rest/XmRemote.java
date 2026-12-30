@@ -82,6 +82,10 @@ public final class XmRemote {
         }
     }
 
+    static String startFailedNotice() {
+        return START_FAILED_MESSAGE;
+    }
+
     private static void failStart(IntConsumer exit) {
         System.err.println(START_FAILED_MESSAGE);
         if (!GraphicsEnvironment.isHeadless()) {
