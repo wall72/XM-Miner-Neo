@@ -86,3 +86,31 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 - 영문 모드에도 서버 탭 수정 날짜의 "오전/오후"와 미리보기 순서 오류 문구가 한글로 남습니다(D-5).
 - DB 추출·로그인 실패의 사유는 서버가 준 영문이 붙습니다(D-5).
 - 고정 크기 창(`pack` + 크기 변경 불가)은 headless로 잘림을 다 확인할 수 없습니다(AC-9).
+
+## Result
+
+검증 대상은 `56072d2`입니다. 이 절을 쓰면서 `56072d2`의 테스트 XML 결과(`*/build/test-results/test/`)에서 개수를 확인했고, AC-5·AC-6의 grep과 AC-8의 `git diff`를 다시 실행했습니다.
+
+- AC-1: met — `XMTextTest` 9건 통과, 실패 0
+- AC-2: met — 26건 통과, 실패 0
+- AC-3: met — `XNodeFileLanguageTest` 11건 통과, 실패 0
+- AC-4: met — 41건 통과, 실패 0
+- AC-5: met — grep 0줄
+- AC-6: met — grep 0줄
+- AC-7: met — 32건 통과, 실패 0. `serialver` 3개 값이 기준과 일치(구현 에이전트 실행)
+- AC-8: met — 부모 세션에서 `./gradlew build --rerun-tasks` exit 0. XML 결과는 1145건 통과, 실패·건너뜀 0(`xm-client` 625, `xm-server` 509, `xm-core` 11). `git diff --exit-code ee02e4e -- xm-server xm-api xm-core` exit 0
+- AC-9: 미확인 — 사용자의 화면 확인이 남았습니다.
+
+구현 중에 정한 것:
+
+- DB 창에서 `jButton4`~`jButton7`로 보이던 좁은 버튼은 ▲/▼로 바꿨습니다.
+- 원래 한글만 있던 문구의 영문은 새로 작성했습니다.
+- DB 로그인 창은 라벨 폭을 69px에서 80px로 늘리고, New 버튼의 고정 크기를 없애고, 드라이버 값 칸을 240px에서 200px로 줄였습니다. 이 배치는 자동 테스트가 없어 화면 확인이 필요합니다.
+- `ModifyPanel`의 주석 블록 안 한 줄에 `//`를 더했습니다.
+
+문서 정리: `XMDialogXNodeDB`의 주석 두 줄에서 "영문 오류"라는 설명을 고쳤습니다(주석만 변경). README의 DB 비밀번호 설명에 한글 화면의 버튼 이름 `신규`를 더했습니다.
+
+남은 것:
+
+- `CXMDialog.getInputStringDialog`와 `msgDialog`가 받은 메시지를 무시해 업로드 질문이 표시되지 않습니다. 기존 결함이고 고치지 않았습니다.
+- `moai check affected`는 실행하지 않았습니다(`not_run`).

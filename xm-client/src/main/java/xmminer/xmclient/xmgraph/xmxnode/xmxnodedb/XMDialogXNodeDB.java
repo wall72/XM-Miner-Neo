@@ -346,7 +346,7 @@ public class XMDialogXNodeDB extends JDialog {
     System.out.println("#[TRACE MSG: XMXNodeDB] Saving Meta files...");
 
     String error = save(DCM, _XND, _vec, _vec2, _vec3, selectedTreeRow());
-    // 실패하면 창을 연 채로 영문 오류를 보입니다(SPEC-20261225-db-server-sql REQ-12).
+    // 실패하면 창을 연 채로 오류를 보입니다(SPEC-20261225-db-server-sql REQ-12).
     if(error != null){
       showError(error);
       return;
@@ -370,7 +370,7 @@ public class XMDialogXNodeDB extends JDialog {
   }
 
   // 화면 없이 테스트하는 이음새입니다. 성공하면 설정을 저장하고 노드를 "변경됨"으로 두고 null을 돌려줍니다.
-  // 메타 생성과 설정 저장은 서버가 요청 하나로 합니다. 실패하면 영문 오류를 돌려주고 "변경됨"으로 두지 않습니다
+  // 메타 생성과 설정 저장은 서버가 요청 하나로 합니다. 실패하면 오류 문구를 돌려주고 "변경됨"으로 두지 않습니다
   // (SPEC-20261225-db-server-sql REQ-12, SPEC-20261225-rest-db-node REQ-8, REQ-9).
   static String save(DBExt_Client_Module dcm, XMXNodeDB node, Vector cols, Vector tabs, Vector types, int treeRow){
     try{
