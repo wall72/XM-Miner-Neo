@@ -521,6 +521,9 @@ public class ModifyPanel extends JPanel {
   void jBtn_colsInfoSet_actionPerformed(ActionEvent e) {
      InputFrame frame = new InputFrame();
      Dialog_HeaderSet dial = new Dialog_HeaderSet(fr, frame, "File Extraction", true, agent, info);
+     // '다른 파일 참고'는 대상 파일과 같은 선택 창으로 헤더 파일을 고릅니다.
+     Point chooserLoc = new Point((int)location.getX()+50, (int)location.getY()+50);
+     dial.panel2.headerChooser = () -> createFileSelectDialog(info.hdrdata, chooserLoc);
    //  dial.setLocation(new Point((int)location.getX()+50, (int)location.getY()+50));
      Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
      Dimension dialogSize = dial.getSize();

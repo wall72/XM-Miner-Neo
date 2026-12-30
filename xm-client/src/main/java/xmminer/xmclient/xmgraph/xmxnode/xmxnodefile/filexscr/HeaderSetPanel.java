@@ -678,9 +678,35 @@ public class HeaderSetPanel extends JPanel {
   java.util.function.Supplier<FilePath> headerChooser = () -> null;
   java.util.function.Consumer<String> errors = msg -> CXMDialog.errorDialog(this, msg);
 
+  // 고른 헤더 파일의 컬럼명·타입·Enumeration을 화면에 가져옵니다. 저장은 '적용'·'확인'이, 버리기는
+  // '되돌리기'·'취소'가 합니다(SPEC-20261230-file-extractor-fixes REQ-15, REQ-16).
   void jButton_ref_actionPerformed(ActionEvent e)
   {
+      FilePath file = headerChooser.get();
+      if (file == null) return;
+      XMXNodeFileInfo header;
+      try {
+          header = agent.getInterface().readHeaderFile(file);
+      } catch (RuntimeException ex) {
+          System.out.println(ex.getMessage());
+          header = null;
+      }
+      if (header == null) errors.accept("헤더파일을 읽지 못했습니다.");
+      else if (!applyReference(header)) errors.accept("컬럼 수가 달라 적용하지 않았습니다.");
+  }
 
+  // 컬럼 수가 같을 때만 화면에 옮깁니다. 헤더 파일에는 사용 여부가 없어 모두 '사용'입니다(D-3).
+  // 구분자와 데이터 파일 설정은 건드리지 않습니다.
+  boolean applyReference(XMXNodeFileInfo header)
+  {
+      if (header.columnInfo.length != info.numberOfColumns) return false;
+      ColumnInfoType[] columns = new ColumnInfoType[header.columnInfo.length];
+      for (int i=0; i<columns.length; i++)
+          columns[i] = new ColumnInfoType(header.columnInfo[i].name, header.columnInfo[i].type, true);
+      refreshColumnInfoToTable(columns, jTable_cInfo);
+      rowEnums = enumsByRow(columns, header.enumList);
+      clearRowSelection();
+      return true;
   }
 
   void jRadio_dSelect_itemStateChanged(ItemEvent e) {
