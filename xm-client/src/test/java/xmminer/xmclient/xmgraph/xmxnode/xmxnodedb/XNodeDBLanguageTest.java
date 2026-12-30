@@ -170,6 +170,20 @@ class XNodeDBLanguageTest {
         assertKorean(screenTexts());
     }
 
+    // 조회 결과가 없을 때의 열 머리글입니다. 창이 있어야 채워지는 표라 문구 키와 소스만 봅니다.
+    @Test
+    void theEmptyResultColumnHeaderFollowsTheLanguage() throws Exception {
+        String source = Files.readString(Path.of(System.getProperty("xm.client.src.dir"),
+                "xmminer/xmclient/xmgraph/xmxnode/xmxnodedb/XMDialogXNodeDB.java"), StandardCharsets.UTF_8);
+        assertEquals(List.of(), source.lines().map(String::strip).filter(l -> l.contains("{\"data\"}")).toList());
+        assertEquals(2, source.split("XMText\\.get\\(\"db\\.col\\.data\"\\)", -1).length - 1);
+
+        XMText.setLanguage(0);
+        assertEquals("data", XMText.get("db.col.data"));
+        XMText.setLanguage(1);
+        assertEquals("데이터", XMText.get("db.col.data"));
+    }
+
     private static final Pattern LITERAL = Pattern.compile(
             "(setText\\(|TitledBorder\\(|jTabbedPane1\\.add\\(\\w+, |showError\\(|super\\(\\w+, |return "
                     + "|Dialog\\([^\"\\n]*?, |showNotice\\(frame, ?|new DefaultMutableTreeNode\\()"

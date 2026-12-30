@@ -315,6 +315,14 @@ class XNodeFileLanguageTest {
         assertTrue(p.jButton_upload.isEnabled());
     }
 
+    // 헤더·구분자를 고르지 않고 확인을 누를 때의 안내입니다. 창은 headless에서 만들 수 없어 문구만 봅니다.
+    @Test
+    void theNeedTargetNoticeHasOneObjectParticle() {
+        XMText.setLanguage(1);
+
+        assertEquals("대상 파일이나 구분자를 선택해 주십시오.", XMText.get("file.head.needTarget"));
+    }
+
     // 창 제목, 버튼, 안내 문구를 코드에 직접 적은 곳입니다.
     private static final Pattern LITERAL = Pattern.compile(
             "(setText\\(|setTitle\\(|super\\(\\w+, |showInputDialog\\(|Dialog\\([^\"\\n]*?, |errors?\\.accept\\()"
