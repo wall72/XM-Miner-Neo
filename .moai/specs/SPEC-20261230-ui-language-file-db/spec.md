@@ -115,7 +115,7 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 - `CXMDialog.getInputStringDialog`와 `msgDialog`가 받은 메시지를 무시해 업로드 질문이 표시되지 않습니다. 기존 결함이고 고치지 않았습니다.
 - `moai check affected`는 실행하지 않았습니다(`not_run`).
 
-독립 감사(`68634c5`, base `ee02e4e`): 차단 1건(한글 모드의 빈 DB 결과 열 머리글 `data`, REQ-2). `65c945c`에서 `db.col.data`로 옮기고 "구분자를 을" 오타를 함께 고쳤습니다. 수리 뒤 `build --rerun-tasks` exit 0(627건, 실패 0), AC-5·AC-6 grep 0줄. 이 열 머리글은 창을 headless에서 만들 수 없어 소스 검사와 문구 값만 확인합니다.
+독립 감사(`68634c5`, base `ee02e4e`): 차단 1건(한글 모드의 빈 DB 결과 열 머리글 `data`, REQ-2). `65c945c`에서 `db.col.data`로 옮기고 "구분자를 을" 오타를 함께 고쳤습니다. 수리 뒤 `build --rerun-tasks` exit 0(`xm-client` 627건, 전체 1147건, 실패 0), AC-5·AC-6 grep 0줄. 이 열 머리글은 창을 headless에서 만들 수 없어 소스 검사와 문구 값만 확인합니다.
 
 비차단으로 남긴 것:
 
