@@ -91,3 +91,30 @@ approval: {by: user, at: 2026-12-30, basis: "승인 (Recommended)", digest: "sha
 
 - 노드 클래스 여러 개는 `serialVersionUID`가 없어 구조를 바꾸면 저장본이 열리지 않습니다(D-6, AC-4).
 - 창 제목의 한글은 WSLg에서 보이지 않을 수 있습니다(D-3, AC-9).
+
+## Result
+
+확인 기준은 `04fc3d6`입니다. AC-9는 아직 확인하지 않았습니다.
+
+- AC-1: met — `XMMinerLanguageTest` 9개, 실패 0
+- AC-2: met — `XMTextTest` 9개, 실패 0
+- AC-3: met — `XMTextTest` 9개, 실패 0
+- AC-4: met — `XMNodeLanguageTest` 11개와 `SavedProjectCompatTest` 16개, 실패 0
+- AC-5: met — `XMNodeLanguageTest` 11개, 실패 0
+- AC-6: met — `XMNodeLanguageTest` 11개 실패 0, `popup…setText("` 하드코딩 검색 결과 0줄
+- AC-7: met — `README.md`의 숫자 인자 검색 0, `--args=ko` 검색 1
+- AC-8: met — `./gradlew --no-daemon build --rerun-tasks` exit 0(부모 세션 재실행), `git diff --exit-code 4306165 -- xm-server xm-api xm-core` exit 0, `xm-client` 테스트 XML 합계 607개에 실패·오류·건너뜀 0
+- AC-9: 미확인 — 사용자의 화면 확인이 남았습니다.
+
+AC-1~AC-7의 verify 명령은 `b061ba0`에서 통과했고, 그 뒤 코드 변경은 `XMXNodeFile.java` 들여쓰기 한 줄입니다. 위 테스트 개수는 `04fc3d6` 커밋 뒤에 생긴 XML 결과에서 읽었고, 검색 두 가지는 `04fc3d6`에서 다시 실행했습니다. 새 테스트는 구현보다 앞선 커밋에 두었습니다. 수정 전 실패 출력은 이 절에 옮기지 않았습니다.
+
+구현 중 정한 것:
+
+- 영문 모드의 Swing locale은 `Locale.ROOT`입니다. `Locale.ENGLISH`로 찾으면 JVM 기본 언어의 묶음으로 넘어갑니다.
+- 한글 번들에서 Episode는 "에피소드", XM-Error는 "XM-Miner 오류:"로 씁니다.
+- `XMNode`·`XMVNode`의 안내 창 가운데 headless에서 띄울 수 없는 두 창은 소스 검사로만 확인합니다.
+
+남은 것:
+
+- V 노드 대화상자 제목 "Data"와 D·M 노드의 안내 문구는 다음 SPEC에서 옮깁니다.
+- `--args=ko`로 앱을 띄우는 자동 검사는 없습니다.

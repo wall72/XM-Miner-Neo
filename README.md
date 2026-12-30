@@ -49,7 +49,7 @@ Extract from File 노드는 구분 문자로 나눈 필드 전체를 감싼 `"`�
 - JDK 21
 - 그래픽 화면(Swing)
 - DB를 쓸 때는 Oracle 19c. 접속 URL은 `jdbc:oracle:thin:@`로 시작해야 합니다(예: `jdbc:oracle:thin:@//127.0.0.1:1521/ORCL`).
-- Linux에서는 한글 폰트(예: Debian·Ubuntu의 `fonts-nanum`). 영문으로 띄워도 일부 대화상자에 한글 문구가 남아 있고, 한글로 띄워도 노드 설정 창 일부에는 영문 문구가 남아 있습니다.
+- Linux에서는 한글 폰트(예: Debian·Ubuntu의 `fonts-nanum`). 영문으로 띄워도 일부 대화상자에 한글 문구가 남아 있고, 한글로 띄워도 노드 창과 안내 문구 일부에는 영문이 남아 있습니다.
 
 의존 라이브러리는 Gradle이 Maven Central에서 받습니다(버전은 `gradle/libs.versions.toml`).
 
