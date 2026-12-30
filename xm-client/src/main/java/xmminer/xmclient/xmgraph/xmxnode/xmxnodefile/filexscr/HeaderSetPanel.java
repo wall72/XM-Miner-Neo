@@ -396,6 +396,7 @@ public class HeaderSetPanel extends JPanel {
 
     this.setModifiedAreaEnabled(false);
     this.setEnumListAreaEnabled(false);
+    updateDateAreaEnabled();
 
     showDatePattern(info.datePattern);
 
@@ -477,6 +478,7 @@ public class HeaderSetPanel extends JPanel {
       // 표에서 사용 여부를 직접 바꾸면 라디오도 맞춥니다(SPEC-20261230-column-info-chart-fixes REQ-7).
       cmodel.addTableModelListener(e -> {
           if (e.getColumn() == 2 && selectedRowCount == 1) showUse(selectedRowIndices[0]);
+          if (e.getColumn() == 1) updateDateAreaEnabled();
       });
       TableColumn column = null;
       column = jTable_cInfo.getColumnModel().getColumn(0);
@@ -507,6 +509,7 @@ public class HeaderSetPanel extends JPanel {
           clearRowSelection();
           return;
       }
+      updateDateAreaEnabled();
       this.setModifiedAreaEnabled(true);
       // 여러 행을 고르면 값 목록은 편집하지 않습니다.
       this.setEnumListAreaEnabled(false);
@@ -579,8 +582,23 @@ public class HeaderSetPanel extends JPanel {
       selectedRowIndices = new int[0];
       setModifiedAreaEnabled(false);
       setEnumListAreaEnabled(false);
+      updateDateAreaEnabled();
       jList1.setListData(new Vector());
       jTextArea1.setText("");
+  }
+
+  // 날짜 패턴 칸은 선택한 행이 모두 DATE일 때에만 씁니다(SPEC-20261230-column-info-chart-fixes REQ-13).
+  // 콤보와 입력란은 그중에서도 고른 라디오 쪽만 엽니다.
+  private void updateDateAreaEnabled()
+  {
+      int[] rows = jTable_cInfo.getSelectedRows();
+      boolean date = rows.length > 0
+              && Arrays.stream(rows).allMatch(row -> "DATE".equals(jTable_cInfo.getValueAt(row, 1)));
+      jLabel8.setEnabled(date);
+      jRadio_dSelect.setEnabled(date);
+      jRadio_dEdit.setEnabled(date);
+      jComboBox_dPattern.setEnabled(date && jRadio_dSelect.isSelected());
+      jTextField_dPattern.setEnabled(date && jRadio_dEdit.isSelected());
   }
 
   // 취소·X 닫기·되돌리기는 창을 연 시점의 설정을 같은 info 객체에 복원합니다(REQ-13, D-7).
@@ -743,13 +761,11 @@ public class HeaderSetPanel extends JPanel {
   }
 
   void jRadio_dSelect_itemStateChanged(ItemEvent e) {
-      this.jComboBox_dPattern.setEnabled(true);
-      this.jTextField_dPattern.setEnabled(false);
+      updateDateAreaEnabled();
   }
 
   void jRadio_dEdit_itemStateChanged(ItemEvent e) {
-      this.jComboBox_dPattern.setEnabled(false);
-      this.jTextField_dPattern.setEnabled(true);
+      updateDateAreaEnabled();
   }
 
   void jComboBox_dPattern_itemStateChanged(ItemEvent e) {
