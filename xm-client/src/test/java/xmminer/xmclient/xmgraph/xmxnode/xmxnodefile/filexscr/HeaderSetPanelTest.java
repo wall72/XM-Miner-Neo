@@ -450,7 +450,14 @@ class HeaderSetPanelTest {
     private static final String LISTED_PATTERN = "h:mm a";
     private static final String CUSTOM_PATTERN = "yyyy-MM-dd HH:mm";
 
+    // 날짜 칸은 DATE 행을 골라야 쓸 수 있습니다(REQ-13).
+    private static void selectDateRow(HeaderSetPanel p) {
+        p.jTable_cInfo.setValueAt("DATE", 0, 1);
+        selectOnly(p, 0, 0);
+    }
+
     private static void assertPatternSelected(HeaderSetPanel p, String pattern) {
+        selectDateRow(p);
         assertTrue(p.jRadio_dSelect.isSelected(), "'권장 타입 중 택 1'");
         assertEquals(pattern, p.jComboBox_dPattern.getSelectedItem());
         assertEquals("", p.jTextField_dPattern.getText());
@@ -459,6 +466,7 @@ class HeaderSetPanelTest {
     }
 
     private static void assertPatternTyped(HeaderSetPanel p, String pattern) {
+        selectDateRow(p);
         assertTrue(p.jRadio_dEdit.isSelected(), "'사용자 편집'");
         assertEquals(pattern, p.jTextField_dPattern.getText());
         assertTrue(p.jTextField_dPattern.isEnabled());
@@ -528,6 +536,128 @@ class HeaderSetPanelTest {
         assertPatternTyped(p, CUSTOM_PATTERN);
         p.reflectModifiedInfo();
         assertEquals(CUSTOM_PATTERN, info.datePattern);
+    }
+
+    // SPEC-20261230-column-info-chart-fixes AC-8 (REQ-13)
+    // 쓸 수 있을 때에도 콤보와 입력란은 고른 라디오 쪽만 열립니다.
+    private static void assertDateArea(HeaderSetPanel p, boolean enabled) {
+        assertEquals(enabled, p.jLabel8.isEnabled(), "날짜 칸 제목");
+        assertEquals(enabled, p.jRadio_dSelect.isEnabled(), "'권장 타입 중 택 1'");
+        assertEquals(enabled, p.jRadio_dEdit.isEnabled(), "'사용자 편집'");
+        assertEquals(enabled && p.jRadio_dSelect.isSelected(), p.jComboBox_dPattern.isEnabled(), "패턴 콤보");
+        assertEquals(enabled && p.jRadio_dEdit.isSelected(), p.jTextField_dPattern.isEnabled(), "패턴 입력란");
+    }
+
+    // 이름(STRING), 색(DATE), 크기(DATE)
+    private XMXNodeFileInfo dateInfo() throws Exception {
+        XMXNodeFileInfo info = info();
+        info.columnInfo[1].type = "DATE";
+        info.columnInfo[2].type = "DATE";
+        return info;
+    }
+
+    @Test
+    void theDateAreaIsDisabledWithoutASelection() throws Exception {
+        HeaderSetPanel p = panel(dateInfo());
+        assertDateArea(p, false);
+
+        p.jRadio_dEdit.setSelected(true);
+        assertDateArea(p, false);
+        p.jRadio_dSelect.setSelected(true);
+        assertDateArea(p, false);
+    }
+
+    @Test
+    void theDateAreaNeedsEverySelectedRowToBeADate() throws Exception {
+        HeaderSetPanel p = panel(dateInfo());
+
+        select(p, 1, 1);
+        assertDateArea(p, true);
+        p.jRadio_dEdit.setSelected(true);
+        assertDateArea(p, true);
+        p.jRadio_dSelect.setSelected(true);
+        assertDateArea(p, true);
+        select(p, 0, 0);
+        assertDateArea(p, false);
+        pressDown(p);
+        assertDateArea(p, true);
+        selectOnly(p, 1, 2);
+        assertDateArea(p, true);
+        p.jButton_all_actionPerformed(null);
+        assertDateArea(p, false);
+        selectOnly(p, 2, 2);
+        p.jTable_cInfo.clearSelection();
+        assertDateArea(p, false);
+    }
+
+    @Test
+    void selectingAllDateRowsEnablesTheDateArea() throws Exception {
+        XMXNodeFileInfo info = dateInfo();
+        info.columnInfo[0].type = "DATE";
+        HeaderSetPanel p = panel(info);
+
+        p.jButton_all_actionPerformed(null);
+
+        assertDateArea(p, true);
+    }
+
+    @Test
+    void theDateAreaFollowsTheTypeCombo() throws Exception {
+        HeaderSetPanel p = panel(info());
+        select(p, 0, 0);
+        assertDateArea(p, false);
+
+        p.jComboBox_type.setSelectedItem("DATE");
+        assertDateArea(p, true);
+        p.jComboBox_type.setSelectedItem("STRING");
+        assertDateArea(p, false);
+        selectOnly(p, 0, 2);
+        p.jComboBox_type.setSelectedItem("DATE");
+        assertDateArea(p, true);
+    }
+
+    @Test
+    void theDateAreaFollowsATypeChangedInTheTable() throws Exception {
+        HeaderSetPanel p = panel(dateInfo());
+        selectOnly(p, 1, 2);
+
+        p.jTable_cInfo.setValueAt("STRING", 2, 1);
+        assertDateArea(p, false);
+        p.jTable_cInfo.setValueAt("DATE", 2, 1);
+        assertDateArea(p, true);
+        p.jTable_cInfo.setValueAt("INTEGER", 0, 1);
+        assertDateArea(p, true);
+    }
+
+    @Test
+    void undoAndAnotherHeaderDisableTheDateArea() throws Exception {
+        HeaderSetPanel p = panel(dateInfo());
+        select(p, 1, 1);
+
+        p.jButton_undo_actionPerformed(null);
+        assertDateArea(p, false);
+        select(p, 1, 1);
+        assertDateArea(p, true);
+
+        refer(p, REFERENCE);
+        assertDateArea(p, false);
+        p.jTable_cInfo.setValueAt("DATE", 0, 1);
+        select(p, 0, 0);
+        assertDateArea(p, true);
+    }
+
+    @Test
+    void confirmingWithADisabledDateAreaKeepsThePattern() throws Exception {
+        XMXNodeFileInfo info = info();
+        for (String pattern : new String[] {LISTED_PATTERN, CUSTOM_PATTERN}) {
+            info.datePattern = pattern;
+            HeaderSetPanel p = panel(info);
+            assertDateArea(p, false);
+
+            p.reflectModifiedInfo();
+
+            assertEquals(pattern, info.datePattern);
+        }
     }
 
     @Test
