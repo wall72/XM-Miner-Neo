@@ -235,6 +235,12 @@ public class ModifyPanel extends JPanel {
     });
     jTextField_nullValue.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_nullValue.setPreferredSize(new Dimension(60, 22));
+    // 특별 기호는 라디오를 고른 뒤에 입력한 값도 남깁니다(SPEC-20261230-file-extractor-fixes REQ-6).
+    jTextField_nullValue.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+      public void insertUpdate(javax.swing.event.DocumentEvent e) { keepTypedNullValue(); }
+      public void removeUpdate(javax.swing.event.DocumentEvent e) { keepTypedNullValue(); }
+      public void changedUpdate(javax.swing.event.DocumentEvent e) { keepTypedNullValue(); }
+    });
 //    jScrollPane1.setPreferredSize(new Dimension(300, 100));
     jLabel4.setText(" ");
     jLabel2.setText(" ");
@@ -332,6 +338,16 @@ public class ModifyPanel extends JPanel {
     nullGroup.add(jRadio_ns_none);
     nullGroup.add(jRadio_ns_space);
     nullGroup.add(jRadio_ns_etc);
+    // 구분 기호는 '헤더 선택' 창에서 정합니다. 여기서는 현재 값만 보입니다(REQ-5).
+    jRadioButton_comma.setEnabled(false);
+    jRadioButton_space.setEnabled(false);
+    jRadioButton_semi.setEnabled(false);
+    jRadioButton_etc.setEnabled(false);
+  }
+
+  private void keepTypedNullValue()
+  {
+      if (info != null && jRadio_ns_etc.isSelected()) info.nullvalue = jTextField_nullValue.getText();
   }
 
   private void fillContents()
@@ -351,8 +367,9 @@ public class ModifyPanel extends JPanel {
       } else if (nullvalue.equals(" ")) {
           this.jRadio_ns_space.setSelected(true);
       } else {
-          this.jRadio_ns_etc.setSelected(true);
+          // 입력칸을 먼저 채웁니다. 라디오를 먼저 고르면 빈 입력칸 값이 설정을 덮습니다.
           this.jTextField_nullValue.setText(nullvalue);
+          this.jRadio_ns_etc.setSelected(true);
       }
   }
 
