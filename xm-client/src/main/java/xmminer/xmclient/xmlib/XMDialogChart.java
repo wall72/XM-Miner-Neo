@@ -10,6 +10,7 @@ package xmminer.xmclient.xmlib;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.util.List;
 import javax.swing.*;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
@@ -22,8 +23,11 @@ public class XMDialogChart extends JDialog
   BorderLayout borderLayoutMain = new BorderLayout();
   JScrollPane scrollPaneCenter;
   XMChartModel m_chartModel;
-  // 차트를 위에서 아래로 쌓습니다. PIE는 따로 한 칸을 씁니다(XMChartFactory).
-  JPanel panelCharts = new JPanel(new GridLayout(0, 1));
+  public static final int DEFAULT_WINDOW_WIDTH = 1100;
+  public static final int DEFAULT_WINDOW_HEIGHT = 900;
+  static final int MIN_CHART_WIDTH = 480;
+  static final int MIN_CHART_HEIGHT = 360;
+  static final Dimension PACK_VIEW_SIZE = new Dimension(1024, 768);
   JFrame m_frame;
   JMenuBar jMenuBar1 = new JMenuBar();
   JMenu jMenu1 = new JMenu();
@@ -54,10 +58,7 @@ public class XMDialogChart extends JDialog
     scrollPaneCenter = new JXMScrollPane(m_frame);
 
     // 머리글·바닥글·축 제목·격자·범례는 XMChartFactory가 넣고, 끌어서 확대는 ChartPanel이 합니다.
-    for (JFreeChart chart : XMChartFactory.CreateCharts(m_chartModel))
-    {
-      panelCharts.add(new ChartPanel(chart));
-    }
+    JPanel panelCharts = CreateChartStack(XMChartFactory.CreateCharts(m_chartModel));
 
     jMenu1.setText("File");
     jMenuItem1.setText("Print");
@@ -84,6 +85,36 @@ public class XMDialogChart extends JDialog
     panelMain.add(jMenuBar1, BorderLayout.NORTH);
     scrollPaneCenter.getViewport().add(panelCharts, null);
     getContentPane().add(panelMain);
+  }
+
+  static JPanel CreateChartStack(List<JFreeChart> charts)
+  {
+    JPanel stack = new JPanel(new GridLayout(0, 1));
+    for (JFreeChart chart : charts)
+    {
+      stack.add(new ChartPanel(chart));
+    }
+    return(stack);
+  }
+
+  public static Rectangle WorkArea(Rectangle screen, Insets insets)
+  {
+    return(new Rectangle(screen));
+  }
+
+  public static Rectangle WindowBounds(String widthText, String heightText, Rectangle workArea)
+  {
+    int width, height;
+    try
+    {
+      width = Integer.parseInt(widthText);
+      height = Integer.parseInt(heightText);
+    }
+    catch (Exception exception)
+    {
+      width = height = 0;
+    }
+    return(new Rectangle(0, 0, width, height));
   }
 
   void jMenuItem1_actionPerformed(ActionEvent e)
