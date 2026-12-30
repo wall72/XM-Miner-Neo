@@ -155,6 +155,9 @@ public class HeaderSetPanel extends JPanel {
         jTable_cInfo_mouseClicked(e);
       }
     });
+    // 방향키처럼 마우스를 쓰지 않는 선택 변경도 수정 영역에 옮깁니다
+    // (SPEC-20261230-column-info-chart-fixes REQ-5).
+    jTable_cInfo.getSelectionModel().addListSelectionListener(e -> showSelectedRows());
 
     jPanel1.setPreferredSize(new Dimension(200, 230));
     jPanel1.setLayout(gridBagLayout5);
@@ -477,6 +480,16 @@ public class HeaderSetPanel extends JPanel {
 
   void jTable_cInfo_mouseClicked(MouseEvent e)
   {
+      showSelectedRows();
+  }
+
+  private void showSelectedRows()
+  {
+      // 선택한 행이 없으면 수정할 대상이 없습니다. 되돌리기처럼 표를 새로 채울 때도 여기로 옵니다(REQ-6).
+      if (jTable_cInfo.getSelectedRowCount() == 0) {
+          clearRowSelection();
+          return;
+      }
       this.setModifiedAreaEnabled(true);
       // 여러 행을 고르면 값 목록은 편집하지 않습니다.
       this.setEnumListAreaEnabled(false);
