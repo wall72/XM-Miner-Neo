@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261230-ui-language
 title: "실행 언어에 따른 화면 표시와 언어 인자 개선"
-status: approved
+status: completed
 revision: 1
 created: 2026-12-30
 approval: {by: user, at: 2026-12-30, basis: "승인 (Recommended)", digest: "sha256:e333914878827cb8ab0ff710fb9cd7385c6429a3ab46f1eb26940ade48d2f85c"}
