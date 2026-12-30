@@ -134,7 +134,10 @@ class SavedProjectCompatTest {
         "XMGraph, 8236665111824367786",
         "xmxnode.xmxnodefile.XMXNodeFile, -3169462679518822315",
         "xmmnode.xmmnodeassociationrule.assoInputDialog, 2367826592272753870",
-        "xmmnode.xmmnodesequencerule.seqInputDialog, 7719977473689544006"
+        "xmmnode.xmmnodesequencerule.seqInputDialog, 7719977473689544006",
+        // SPEC-20261230-ui-language AC-4: 151a0dd판에서 serialver가 계산한 값입니다.
+        "XMVNode, 3926430167362553445",
+        "xmxnode.xmxnodedb.XMXNodeDB, 8789034715353827123"
     })
     void changedClassesKeepTheirSerialVersion(String name, long expected) throws Exception {
         Class<?> type = Class.forName("xmminer.xmclient.xmgraph." + name, false, getClass().getClassLoader());

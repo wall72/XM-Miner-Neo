@@ -131,10 +131,10 @@ final class NeuralNodeFields {
         set(d, DIALOG, "m_HiddenNode", new String[3]);
         call(d, "bind", NODE, node);
         for (String box : new String[] {"jComboBox_LearnInput", "jComboBox_TestInput"}) {
-            combo(d, box, "in");
+            combo(d, box, (String[]) node(node, "m_InArcList"));
         }
         for (String box : new String[] {"jComboBox_LearnOutput", "jComboBox_TestOutput"}) {
-            combo(d, box, "out");
+            combo(d, box, (String[]) node(node, "m_OutArcList"));
         }
         combo(d, "jComboBox_HiddenLayerNum", "1", "2", "3");
         call(d, "openServer", null, null);
