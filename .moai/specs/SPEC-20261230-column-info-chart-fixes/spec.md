@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261230-column-info-chart-fixes
 title: "컬럼 정보 창·DATE 색인·차트 창 결함 수정"
-status: approved
+status: completed
 revision: 2
 created: 2026-12-30
 approval: {by: user, at: 2026-12-30, basis: "Date 가 설정된 경우에만 아래 Date Pattern 이 Enable 하도록 수정해", digest: "sha256:ac8032ad312b821955a02385ae3285ce8090efaf4a9a0affcb4ffed10b41f818"}
