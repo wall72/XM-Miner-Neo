@@ -1,6 +1,7 @@
 package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,6 +50,31 @@ class DirectoryTableModelTest {
 
         assertEquals(1, model.getRowCount());
         assertEquals("a.csv", ((JLabel) model.getValueAt(0, 0)).getText());
+    }
+
+    private static Object fileMark(DirectoryTableModel model, String name) {
+        for (int i = 0; i < model.getRowCount(); i++) {
+            if (((JLabel) model.getValueAt(i, 0)).getText().equals(name)) {
+                return ((JLabel) model.getValueAt(i, 2)).getClientProperty("xm.isFile");
+            }
+        }
+        throw new AssertionError("목록에 없음: " + name);
+    }
+
+    // SPEC-20261230-ui-language-file-db AC-2 (REQ-3): 파일인지는 보이는 문구가 아니라 라벨의 표시로 압니다.
+    @Test
+    void onlyFileRowsAreMarkedAsFiles(@TempDir Path tmp) throws Exception {
+        Files.writeString(tmp.resolve("a.csv"), "a\n");
+        Files.createDirectory(tmp.resolve("sub"));
+        DirectoryTableModel client = new DirectoryTableModel(tmp.toString());
+        DirectoryType[] list = { folder("root", "1", "2"),
+                new DirectoryType("a.csv", "file", "1KB ", "", new String[] { "NONE" }), folder("sub") };
+        DirectoryTableModel server = new DirectoryTableModel(list, 0);
+
+        assertEquals(Boolean.TRUE, fileMark(client, "a.csv"));
+        assertNull(fileMark(client, "sub"));
+        assertEquals(Boolean.TRUE, fileMark(server, "a.csv"));
+        assertNull(fileMark(server, "sub"));
     }
 
     @Test

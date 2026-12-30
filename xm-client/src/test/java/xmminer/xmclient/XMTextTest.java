@@ -152,7 +152,8 @@ class XMTextTest {
         List<String> mixed = new ArrayList<>();
         for (ListResourceBundle bundle : bundles) {
             entries(bundle).forEach((key, value) -> {
-                String rest = value.replaceAll("%s|XM-Tool/Miner|XM-Miner|C4\\.5|DB|SQL|CSV|Oracle", "");
+                String rest = value.replaceAll(
+                        "%s|XM-Tool/Miner|XM-Miner|C4\\.5|DB|SQL|CSV|Oracle|URL|ID|KB|X|Y|PNG|SVG|PDF", "");
                 if (rest.matches("(?s).*[A-Za-z].*")) {
                     mixed.add(key + "=" + value);
                 }

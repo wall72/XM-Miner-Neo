@@ -142,7 +142,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
    				int outputID = GetOutElement(0, graph).GetUniqueId();
    				m_sXNodeFile.createMetafile(outputID);
 		} catch (NullPointerException ne) {
-				CXMDialog.errorDialog(new JPanel(), "출력할 노드가 없습니다.");
+				CXMDialog.errorDialog(new JPanel(), XMText.get("file.noOutputNode"));
 				return(1);
 		}
     	return(0);
@@ -169,7 +169,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     		agent.setAllInfo(info);
 
     		InputFrame frame1 = new InputFrame();
-    		ModifyDialog edit = new ModifyDialog(frame, frame1, "File Extractor V1.0", true, agent, info, new Point(50,50));
+            ModifyDialog edit = new ModifyDialog(frame, frame1, XMText.get("file.title.extractor") + " V1.0", true, agent, info, new Point(50,50));
 
             Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
             Dimension dialogSize = edit.getSize();
@@ -234,7 +234,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
                     dialog.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
                     dialog.setVisible(true);
 				} catch (NullPointerException ne) {
-					CXMDialog.errorDialog(new JPanel(), "출력할 노드가 없습니다.");
+					CXMDialog.errorDialog(new JPanel(), XMText.get("file.noOutputNode"));
 					return 1;
 				}
     			m_sXNodeFile.disconnect();
@@ -248,7 +248,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   // Run
   public JDialog CreateDialog(JFrame frame)
   {
-    return (JDialog)new XMDialogXNodeFile(frame, this, "File Extracting...", true);
+    return (JDialog)new XMDialogXNodeFile(frame, this, XMText.get("file.title.extracting"), true);
     //return(null);
   }
 

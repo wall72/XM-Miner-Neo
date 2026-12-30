@@ -19,7 +19,7 @@ public class FileUploader {
   public String questionDialog(String oldfilename)
   {
   	return CXMDialog.getInputStringDialog(new JPanel(), oldfilename + "\n"
-          + "이 파일을 서버로 Upload 하시겠습니까? \n 그러시다면 서버에서의 파일 이름을 입력해주십시오.");
+          + xmminer.xmclient.XMText.get("file.uploadQuestion"));
   }
   // 읽거나 보내지 못하면 false입니다.
   public boolean upload(String oldfilename, String name)

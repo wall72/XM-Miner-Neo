@@ -19,6 +19,7 @@ import xmminer.xmapi.StringTableValue;
 import xmminer.xmapi.UploadChunkRequest;
 import xmminer.xmapi.XNodeFileInfoDto;
 import xmminer.xmapi.XNodeFileInfoValue;
+import xmminer.xmclient.XMText;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.DirectoryType;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FaultDataException;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.FileNodeDtos;
@@ -39,7 +40,7 @@ public final class RemoteXNodeFile {
     // 레거시 FaultDataException 문구(XMBXNodeFile.java:519, 557, 577). 앞의 것은 두 인자 생성자라 getMessage()로도
     // 읽히고, 뒤의 것은 한 인자 생성자라 getMessage()가 null입니다.
     // @cc:careful 레거시 문구를 복제합니다. RemoteXNodeFileEquivalenceTest가 같은 프로세스 안 예외와 비교합니다.
-    static final String COLUMNS_NOT_SET_MESSAGE = "Select a delimiter or a header file first.";
+    // 앞의 문구는 XMText의 file.columnsNotSet이고 영문이 레거시와 같습니다(한글 모드에서는 한글).
     static final String PREVIEW_NOT_STARTED_MESSAGE = "작동 순서를 제대로 따라 주세요.";
 
     private final RemoteHandle handle = new RemoteHandle(ApiPaths.XNODEFILES);
@@ -78,7 +79,8 @@ public final class RemoteXNodeFile {
             return c.run();
         } catch (XmApiException e) {
             if (ErrorCodes.COLUMNS_NOT_SET.equals(e.code())) {
-                throw new FaultDataException(COLUMNS_NOT_SET_MESSAGE, COLUMNS_NOT_SET_MESSAGE);
+                String message = XMText.get("file.columnsNotSet");
+                throw new FaultDataException(message, message);
             }
             if (ErrorCodes.PREVIEW_NOT_STARTED.equals(e.code())) {
                 throw new FaultDataException(PREVIEW_NOT_STARTED_MESSAGE);

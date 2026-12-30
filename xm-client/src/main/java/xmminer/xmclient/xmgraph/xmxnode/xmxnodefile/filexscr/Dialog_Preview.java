@@ -7,6 +7,7 @@ import javax.swing.border.*;
 import javax.swing.event.*;
 
 import xmminer.xmapi.ErrorCodes;
+import xmminer.xmclient.XMText;
 import xmminer.xmclient.rest.XmApiException;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
@@ -86,7 +87,7 @@ public class Dialog_Preview extends JDialog {
       } catch (XmApiException e) {
         // 서버가 파일을 거절한 경우(없는 파일 등)만 알리고, 다른 실패는 그대로 던집니다.
         if (!ErrorCodes.INVALID_FILE_PATH.equals(e.code())) throw e;
-        error.accept("The file cannot be previewed. Check that it exists on the server.");
+        error.accept(XMText.get("file.cannotPreview"));
       } finally {
         if (!shown) {
           previous.setEnabled(false);
@@ -145,7 +146,7 @@ public class Dialog_Preview extends JDialog {
   }
 
   private void jbInit() throws Exception {
-	jLabel1.setText("파일 이름");
+	jLabel1.setText(XMText.get("file.fileName"));
     jTextField1.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField1.setPreferredSize(new Dimension(120, 22));
     jButton_previous.setBorder(BorderFactory.createEtchedBorder());
@@ -190,7 +191,7 @@ public class Dialog_Preview extends JDialog {
 
     button_ok.setBorder(BorderFactory.createRaisedBevelBorder());
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("확인");
+    button_ok.setText(XMText.get("file.ok"));
     button_ok.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         button_ok_actionPerformed(e);
@@ -199,7 +200,7 @@ public class Dialog_Preview extends JDialog {
 
     button_cancel.setBorder(BorderFactory.createRaisedBevelBorder());
     button_cancel.setPreferredSize(new Dimension(110, 50));
-    button_cancel.setText("취소");
+    button_cancel.setText(XMText.get("file.cancel"));
     button_cancel.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         button_cancel_actionPerformed(e);

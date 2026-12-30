@@ -6,12 +6,14 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import java.awt.Dimension;
 
+import xmminer.xmclient.XMText;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.ColumnInfoType;
 
 public class ColumnInfoTableModel extends AbstractTableModel
 {
     Object[][] data = null;
-    String[] columnNames = { "컬럼명", "컬럼타입", "사용여부" };
+    String[] columnNames = { XMText.get("file.column.colName"), XMText.get("file.column.colType"),
+            XMText.get("file.column.colUse") };
 
     public ColumnInfoTableModel(ColumnInfoType[] cList)
     {        

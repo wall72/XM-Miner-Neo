@@ -95,7 +95,7 @@ public class XMXNodeDB extends XMXNode implements Serializable{
     try{
       return dcm.settings(m_projectname);
     }catch(DbNodeException e){
-      showNotice(frame,"Could not read the saved settings. " + e.getMessage());
+      showNotice(frame,XMText.get("db.settings.readFailed") + e.getMessage());
       return null;
     }
   }
@@ -122,12 +122,12 @@ public class XMXNodeDB extends XMXNode implements Serializable{
       if((dcm.check()) == false ) return(1);
       // 테이블 목록을 못 읽으면 창을 열지 않고 알립니다(SPEC-20261225-db-server-sql REQ-12).
       if(dcm.getTableNames() == null){
-        showNotice(frame,"Could not read the table list of the database.");
+        showNotice(frame,XMText.get("db.tableList.failed"));
         return XMGESTAT_EDIT_NOCHANGE;
       }
       DbSettings settings = readSettings(frame, dcm);
       if(settings == null) return XMGESTAT_EDIT_NOCHANGE;
-      m_XMDialogXNodeDB = new XMDialogXNodeDB(frame, "DB Extractor V0.9", true, dcm, this, graph, settings);
+      m_XMDialogXNodeDB = new XMDialogXNodeDB(frame, XMText.get("db.title.extractor") + " V0.9", true, dcm, this, graph, settings);
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension frameSize = m_XMDialogXNodeDB.getSize();
       if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -137,7 +137,7 @@ public class XMXNodeDB extends XMXNode implements Serializable{
 	  if(GetChanged() == true) return XMGESTAT_EDIT_CRITICALCHANGE;
 	  else return XMGESTAT_EDIT_NOCHANGE;
     }catch(NullPointerException ne){
-      JOptionPane.showMessageDialog(frame,"출력할 Data Node가 없습니다!");
+      JOptionPane.showMessageDialog(frame,XMText.get("db.noDataNode"));
       return XMGESTAT_EDIT_NOCHANGE;
     }
   }
@@ -160,13 +160,12 @@ public class XMXNodeDB extends XMXNode implements Serializable{
   }
 
   public JDialog CreateDialog(JFrame frame){
-    return(new XNodeDBDialogPrgBar(frame, this, "DB Extracting...", true));
+    return(new XNodeDBDialogPrgBar(frame, this, XMText.get("db.title.extracting"), true));
   }
 
 
   // 진행 조회나 중지 요청이 실패해 이번 실행의 결과를 확인할 수 없습니다(SPEC-20261225-rest-db-node REQ-12).
   private transient volatile boolean m_runUnconfirmed;
-  private static final String UNCONFIRMED = "DB Extract failed: The run status could not be confirmed.";
 
   // 진행 창은 실행 스레드가 살아 있는 동안 남습니다. 최대값(행 수)은 실행 스레드가 센 뒤에 알 수 있습니다.
   private void followProgress(Thread worker, XNodeDBDialogPrgBar dialog){
@@ -222,7 +221,7 @@ public class XMXNodeDB extends XMXNode implements Serializable{
 
     XMGraphElement out = GetOutElement(0, graph);
     if (out == null){
-      showNotice(frame,"DB Extract has no output data node.");
+      showNotice(frame,XMText.get("db.run.noOutput"));
       return(XMGESTAT_RUN_ERROR);
     }
     m_index = out.GetUniqueId();
@@ -234,7 +233,7 @@ public class XMXNodeDB extends XMXNode implements Serializable{
     try{
       dcm.connectSaved(m_projectname);
     }catch(DbNodeException e){
-      showNotice(frame,"DB Extract failed: " + e.getMessage());
+      showNotice(frame,XMText.get("db.run.failedPrefix") + e.getMessage());
       return(XMGESTAT_RUN_ERROR);
     }
 
@@ -244,7 +243,7 @@ public class XMXNodeDB extends XMXNode implements Serializable{
       server.InitRunning();
       m_pbMin = server.GetPBMin();
     }catch(XmApiException e){
-      showNotice(frame,"DB Extract failed: The run could not be started.");
+      showNotice(frame,XMText.get("db.run.notStarted"));
       return(XMGESTAT_RUN_ERROR);
     }
     JDialog dialog = openProgressDialog(frame);
@@ -276,12 +275,12 @@ public class XMXNodeDB extends XMXNode implements Serializable{
       }
     }
     if (m_runUnconfirmed){
-      showNotice(frame, UNCONFIRMED);
+      showNotice(frame, XMText.get("db.run.unconfirmed"));
       return(XMGESTAT_RUN_ERROR);
     }
     if (result[0] == XMGESTAT_RUN_ERROR){
       String reason = server.GetRunError();
-      showNotice(frame, reason == null ? "DB Extract failed." : "DB Extract failed: " + reason);
+      showNotice(frame, reason == null ? XMText.get("db.run.failed") : XMText.get("db.run.failedPrefix") + reason);
     }
     return(result[0]);
   }

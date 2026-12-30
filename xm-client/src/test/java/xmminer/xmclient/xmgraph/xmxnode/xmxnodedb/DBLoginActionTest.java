@@ -153,7 +153,16 @@ class DBLoginActionTest {
     @Test
     void delimitersAndLineBreaksAreRefusedWithTheReason() throws Exception {
         for (String[] bad : new String[][] {{URL + "^", PW}, {URL, "a\nb"}, {URL, "a\rb"}}) {
-            assertEquals(DBLogin_Dialog.BAD_LOGIN_TEXT, login(module(), bad[0], bad[1], true));
+            assertEquals("The URL, login ID and password must not contain '^' or a line break.",
+                    login(module(), bad[0], bad[1], true));
+        }
+        // 안내는 실행 언어입니다(SPEC-20261230-ui-language-file-db AC-4).
+        xmminer.xmclient.XMText.setLanguage(1);
+        try {
+            assertEquals("URL, 로그인 ID, 비밀번호에는 '^'나 줄바꿈을 쓸 수 없습니다.",
+                    login(module(), URL + "^", PW, true));
+        } finally {
+            xmminer.xmclient.XMText.setLanguage(0);
         }
         assertEquals(List.of(), jdbc.connects);
         assertEquals(List.of(), metaLines("Login_info"));

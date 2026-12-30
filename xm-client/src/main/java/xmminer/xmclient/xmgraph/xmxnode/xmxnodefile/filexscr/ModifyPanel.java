@@ -11,6 +11,7 @@ import java.io.*;
 
 import xmminer.xmclient.ProjectStreams;
 import xmminer.xmclient.XMAppHome;
+import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextable.*;
@@ -34,7 +35,8 @@ public class ModifyPanel extends JPanel {
   public DirectoryType[] serverDirList = null;
 
   private Object[][] data = {{" ", " ", " "},{" ", " ", " "},{" ", " ", " "},{" ", " ", " "},{" ", " ", " "},{" ", " ", " "},{" ", " ", " "}};
-  private String[] col = { "컬럼명","컬럼타입","사용여부"};
+  private String[] col = { XMText.get("file.column.colName"), XMText.get("file.column.colType"),
+      XMText.get("file.column.colUse")};
 
   Border border1;
   GridBagLayout gridBagLayout1 = new GridBagLayout();
@@ -116,25 +118,23 @@ public class ModifyPanel extends JPanel {
   }
   private void jbInit() throws Exception {
     border1 = BorderFactory.createRaisedBevelBorder();
-    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"대상 파일");
-    titledBorder1 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"구분 기호");
-    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"컬럼 정보");
-    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"누락데이터 표시");
+    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("file.mod.target"));
+    titledBorder1 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("file.mod.delimiter"));
+    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("file.mod.columns"));
+    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("file.mod.missing"));
     this.setMinimumSize(new Dimension(380, 320));
     this.setPreferredSize(new Dimension(380, 320));
     this.setLayout(gridBagLayout2);
     gridLayout1.setHgap(4);
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel3.setMaximumSize(new Dimension(60, 18));
-    jLabel3.setPreferredSize(new Dimension(55, 18));
     jLabel3.setHorizontalTextPosition(SwingConstants.LEFT);
-    jLabel3.setText("파일 이름");
+    jLabel3.setText(XMText.get("file.fileName"));
     jBtn_srcSelect.setFont(new java.awt.Font("Dialog", 0, 12));
     jBtn_srcSelect.setBorder(BorderFactory.createEtchedBorder());
     jBtn_srcSelect.setMaximumSize(new Dimension(90, 22));
     jBtn_srcSelect.setMinimumSize(new Dimension(90, 22));
     jBtn_srcSelect.setPreferredSize(new Dimension(90, 22));
-    jBtn_srcSelect.setText("수정");
+    jBtn_srcSelect.setText(XMText.get("file.mod.edit"));
     //jBtn_srcSelect.setIcon(findIcon);
     jBtn_srcSelect.addActionListener(new ModifyPanel_jBtn_srcSelect_actionAdapter(this));
     jBtn_colsInfoSet.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -142,7 +142,7 @@ public class ModifyPanel extends JPanel {
     jBtn_colsInfoSet.setMaximumSize(new Dimension(90, 22));
     jBtn_colsInfoSet.setMinimumSize(new Dimension(90, 22));
     jBtn_colsInfoSet.setPreferredSize(new Dimension(90, 22));
-    jBtn_colsInfoSet.setText("수정");
+    jBtn_colsInfoSet.setText(XMText.get("file.mod.edit"));
     //jBtn_colsInfoSet.setIcon(findIcon);
     jBtn_colsInfoSet.addActionListener(new ModifyPanel_jBtn_colsInfoSet_actionAdapter(this));
     jPanel2.setBorder(titledBorder2);
@@ -158,7 +158,7 @@ public class ModifyPanel extends JPanel {
     jBtn_hdrSelect.setMaximumSize(new Dimension(90, 22));
     jBtn_hdrSelect.setMinimumSize(new Dimension(90, 22));
     jBtn_hdrSelect.setPreferredSize(new Dimension(90, 22));
-    jBtn_hdrSelect.setText("수정");
+    jBtn_hdrSelect.setText(XMText.get("file.mod.edit"));
     //jBtn_hdrSelect.setIcon(findIcon);
     jBtn_hdrSelect.addActionListener(new ModifyPanel_jBtn_hdrSelect_actionAdapter(this));
     jPanel4.setBorder(titledBorder3);
@@ -181,24 +181,24 @@ public class ModifyPanel extends JPanel {
       }
     });
     jLabel12.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel12.setText("총 컬럼 수");
+    jLabel12.setText(XMText.get("file.mod.columnTotal"));
 //    this.add(jPanel2, new GridBagConstraints(0, 2, 1, 1, 1.0, 0.0
 //            ,GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(2, 2, 2, 2), 0, 0));
 //    this.add(this, new GridBagConstraints(0, 1, 1, 1, 1.0, 1.0
 //            ,GridBagConstraints.NORTH, GridBagConstraints.BOTH, new Insets(2, 5, 2, 5), 0, 0));
-    jRadioButton_comma.setText("쉼표");
+    jRadioButton_comma.setText(XMText.get("file.delim.comma"));
     jRadioButton_comma.setFont(new java.awt.Font("Dialog", 0, 12));
-    jRadioButton_space.setText("공백");
+    jRadioButton_space.setText(XMText.get("file.delim.space"));
     jRadioButton_space.setFont(new java.awt.Font("Dialog", 0, 12));
-    jRadioButton_semi.setText("세미콜론");
+    jRadioButton_semi.setText(XMText.get("file.delim.semicolon"));
     jRadioButton_semi.setFont(new java.awt.Font("Dialog", 0, 12));
-    jRadioButton_etc.setText("기타");
+    jRadioButton_etc.setText(XMText.get("file.delim.other"));
     jRadioButton_etc.setFont(new java.awt.Font("Dialog", 0, 12));
     jTextField_etc.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_etc.setPreferredSize(new Dimension(60, 22));
     jTextField_etc.setEditable(false);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel1.setText("개");
+    jLabel1.setText(XMText.get("file.mod.countUnit"));
     jTextField_colNum.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_colNum.setMinimumSize(new Dimension(60, 22));
     jTextField_colNum.setPreferredSize(new Dimension(60, 22));
@@ -208,7 +208,7 @@ public class ModifyPanel extends JPanel {
     jPanel1.setBorder(titledBorder4);
     jPanel1.setPreferredSize(new Dimension(360, 75));
     jPanel1.setLayout(gridBagLayout6);
-    jRadio_ns_none.setText("연속된 구분기호 (a,,b)");
+    jRadio_ns_none.setText(XMText.get("file.mod.consecutive") + " (a,,b)");
     jRadio_ns_none.setActionCommand("");
     jRadio_ns_none.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadio_ns_none.addItemListener(new java.awt.event.ItemListener() {
@@ -217,7 +217,7 @@ public class ModifyPanel extends JPanel {
         jRadio_ns_none_itemStateChanged(e);
       }
     });
-    jRadio_ns_space.setText("공백 (a, ,b)");
+    jRadio_ns_space.setText(XMText.get("file.delim.space") + " (a, ,b)");
     jRadio_ns_space.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadio_ns_space.addItemListener(new java.awt.event.ItemListener() {
 
@@ -225,7 +225,7 @@ public class ModifyPanel extends JPanel {
         jRadio_ns_space_itemStateChanged(e);
       }
     });
-    jRadio_ns_etc.setText("특별한 누락데이터 표시기호");
+    jRadio_ns_etc.setText(XMText.get("file.mod.special"));
     jRadio_ns_etc.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadio_ns_etc.addItemListener(new java.awt.event.ItemListener() {
 
@@ -251,14 +251,14 @@ public class ModifyPanel extends JPanel {
     jScrollPane1.setPreferredSize(new Dimension(500, 160));
     jLabel9.setText(" ");
     jLabel10.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel10.setText("사용 컬럼 수 ");
+    jLabel10.setText(XMText.get("file.mod.usedColumns") + " ");
     jTextField_useNum.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_useNum.setMinimumSize(new Dimension(60, 22));
     jTextField_useNum.setPreferredSize(new Dimension(60, 22));
     jTextField_useNum.setEditable(false);
     jTextField_useNum.setHorizontalAlignment(SwingConstants.RIGHT);
     jLabel11.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel11.setText("개");
+    jLabel11.setText(XMText.get("file.mod.countUnit"));
     jTable1.setEnabled(false);
     jTable1.setPreferredSize(new Dimension(500, 160));
 
@@ -415,7 +415,7 @@ public class ModifyPanel extends JPanel {
               }
             };
             worker.start();
-            CXMDialog.msgDialog(this. "서버에서 디렉토리 정보를 가져오는 중입니다.");
+//          CXMDialog.msgDialog(this. "서버에서 디렉토리 정보를 가져오는 중입니다.");
             serverDirList = (DirectoryType[])worker.get();
             */
             serverDirList = agent.bxnodefile.getDirectoryInfo();
@@ -464,7 +464,7 @@ public class ModifyPanel extends JPanel {
 
      InputFrame frame = new InputFrame();
      Point newLoc = new Point((int)location.getX()+50, (int)location.getY()+50);
-     Dialog_HeaderSelect dial = new Dialog_HeaderSelect(fr, frame, "File Extraction", true, agent, newLoc, this);
+     Dialog_HeaderSelect dial = new Dialog_HeaderSelect(fr, frame, XMText.get("file.title.extraction"), true, agent, newLoc, this);
 
      Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
      Dimension dialogSize = dial.getSize();
@@ -498,7 +498,7 @@ public class ModifyPanel extends JPanel {
           // 실패하면 창을 열기 전 설정을 유지합니다(SPEC-20261230-file-extractor-fixes REQ-8).
           restore(tmpfilename2);
           agent.setAllInfo(info);
-          errors.accept(dtype.equals("HEADERFILE") ? "헤더파일을 읽지 못했습니다." : "파일을 나누지 못했습니다.");
+          errors.accept(XMText.get(dtype.equals("HEADERFILE") ? "file.headerReadFailed" : "file.splitFailed"));
           return;
       }
       info = agent.getAllInfo();
@@ -520,7 +520,7 @@ public class ModifyPanel extends JPanel {
 
   void jBtn_colsInfoSet_actionPerformed(ActionEvent e) {
      InputFrame frame = new InputFrame();
-     Dialog_HeaderSet dial = new Dialog_HeaderSet(fr, frame, "File Extraction", true, agent, info);
+     Dialog_HeaderSet dial = new Dialog_HeaderSet(fr, frame, XMText.get("file.title.extraction"), true, agent, info);
      // '다른 파일 참고'는 대상 파일과 같은 선택 창으로 헤더 파일을 고릅니다.
      Point chooserLoc = new Point((int)location.getX()+50, (int)location.getY()+50);
      dial.panel2.headerChooser = () -> createFileSelectDialog(info.hdrdata, chooserLoc);

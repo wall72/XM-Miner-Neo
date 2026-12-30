@@ -18,12 +18,11 @@ import xmminer.xmapi.RunStates;
 import xmminer.xmapi.StringArrayValue;
 import xmminer.xmapi.StringTableValue;
 import xmminer.xmapi.StringValue;
+import xmminer.xmclient.XMText;
 
 // DB X노드 REST 프록시(SPEC-20261225-rest-db-node REQ-1, REQ-10~REQ-12). 메서드 이름은 레거시 객체를 따릅니다.
 // 핸들은 첫 서버 호출에서 열고 닫지 않습니다(접속은 재접속·Run 끝·창 닫기에서 닫힙니다).
 public final class RemoteXNodeDB {
-
-    static final String UNREACHABLE = "The server could not be reached.";
 
     private final RemoteHandle handle = new RemoteHandle(ApiPaths.DBNODES);
     private final RemoteRun run = new RemoteRun(handle);
@@ -47,7 +46,8 @@ public final class RemoteXNodeDB {
         if (ErrorCodes.DB_FAILED.equals(e.code())) {
             return e.getMessage();
         }
-        return ErrorCodes.UNAVAILABLE.equals(e.code()) ? UNREACHABLE : "Request failed (" + e.code() + ").";
+        return ErrorCodes.UNAVAILABLE.equals(e.code()) ? XMText.get("db.server.unreachable")
+                : XMText.format("db.server.requestFailed", e.code());
     }
 
     private <T> T request(String method, Object body, Class<T> type) throws DbNodeException {

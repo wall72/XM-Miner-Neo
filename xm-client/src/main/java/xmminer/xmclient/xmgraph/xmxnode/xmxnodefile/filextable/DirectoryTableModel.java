@@ -8,12 +8,14 @@ import java.lang.StringBuffer;
 import java.util.GregorianCalendar;
 import java.util.Calendar;
 
+import xmminer.xmclient.XMText;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
 
 public class DirectoryTableModel extends AbstractTableModel
 {
     Object[][] data = null;
-    String[] columnNames = { "이름", "크기", "형식", "수정한 날짜" };
+    String[] columnNames = { XMText.get("file.column.name"), XMText.get("file.column.size"),
+            XMText.get("file.column.kind"), XMText.get("file.column.date") };
     ImageIcon textIcon = new ImageIcon(DirectoryTableModel.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/document.gif"));
     ImageIcon folderIcon = new ImageIcon(DirectoryTableModel.class.getResource("/xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/cf.gif"));
 
@@ -30,11 +32,11 @@ public class DirectoryTableModel extends AbstractTableModel
             data[i][3] = new JLabel(makeDate(flist[i].lastModified(), calendar));
             if (flist[i].isDirectory()) {
             		data[i][0] = new JLabel(flist[i].getName(), folderIcon, JLabel.LEFT);
-            		data[i][2] = new JLabel("파일 폴더");
+                data[i][2] = new JLabel(XMText.get("file.type.folder"));
             		data[i][1] = new JLabel(" ", JLabel.RIGHT);
             } else {
             		data[i][0] = new JLabel(flist[i].getName(), textIcon, JLabel.LEFT);
-            		data[i][2] = new JLabel("file");
+                data[i][2] = fileTypeLabel();
             		data[i][1] = new JLabel(makeSize(flist[i].length()), JLabel.RIGHT);
             }
         }
@@ -57,16 +59,24 @@ public class DirectoryTableModel extends AbstractTableModel
             if (dirList[index].nodeType.equals("folder")) {
             		data[i][0] = new JLabel(dirList[index].nodeName, folderIcon, JLabel.LEFT);
             		data[i][1] = new JLabel(dirList[index].nodeSize, JLabel.RIGHT);
-            		data[i][2] = new JLabel("파일 폴더");
+                data[i][2] = new JLabel(XMText.get("file.type.folder"));
             		data[i][3] = new JLabel(dirList[index].nodeDate);
             } else {
             		data[i][0] = new JLabel(dirList[index].nodeName, textIcon, JLabel.LEFT);
             		data[i][1] = new JLabel(dirList[index].nodeSize, JLabel.RIGHT);
-            		data[i][2] = new JLabel("file");
+                data[i][2] = fileTypeLabel();
             		data[i][3] = new JLabel(dirList[index].nodeDate);
             }// end of else		 
         }// end of for
     }// end of constructor
+
+    // 형식 칸입니다. 파일인지는 문구가 언어마다 달라 xm.isFile 표시로 압니다.
+    private static JLabel fileTypeLabel()
+    {
+        JLabel label = new JLabel(XMText.get("file.type.file"));
+        label.putClientProperty("xm.isFile", Boolean.TRUE);
+        return label;
+    }
 
     public String getColumnName(int col) { return columnNames[col]; }
     public int getColumnCount() {   return columnNames.length;   }
@@ -92,8 +102,7 @@ public class DirectoryTableModel extends AbstractTableModel
 				if (d < 10) whenMake.append('0');
 				whenMake.append(d);
 				m = calendar.get(Calendar.AM_PM);
-				if (m == 0) 	whenMake.append(" 오전 ");
-				else 	whenMake.append(" 오후 ");
+				whenMake.append(' ').append(XMText.get(m == 0 ? "file.am" : "file.pm")).append(' ');
 				m = calendar.get(Calendar.HOUR);
 				whenMake.append(new Integer(m).toString());
 				m = calendar.get(Calendar.MINUTE);

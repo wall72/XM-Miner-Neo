@@ -181,6 +181,30 @@ class FileSelectPanelTest {
         assertEquals("sample.csv", p.selectedServerFile.filename);
     }
 
+    // SPEC-20261230-ui-language-file-db AC-2 (REQ-3): 형식 칸의 문구가 바뀌어도 파일은 파일로 고릅니다.
+    @Test
+    void aFileIsPickedWhateverItsTypeColumnSays(@TempDir Path tmp) throws Exception {
+        Path userHome = Files.createDirectory(tmp.resolve("u"));
+        Files.writeString(userHome.resolve("local.csv"), "a\n");
+        System.setProperty("user.home", userHome.toString());
+        FileSelectPanel p = panel(tmp.resolve("h"));
+
+        p.jTree_sdir.setSelectionPath(path(p.jTree_sdir, "DIR0"));
+        ((JLabel) p.jTable_sdir.getValueAt(0, 2)).setText("x");
+        p.jTable_sdir.setRowSelectionInterval(0, 0);
+        p.jTable_sdir_mouseClicked(null);
+        assertNotNull(p.selectedServerFile);
+
+        int row = 0;
+        while (!((JLabel) p.jTable_cdir.getValueAt(row, 0)).getText().equals("local.csv")) {
+            row++;
+        }
+        ((JLabel) p.jTable_cdir.getValueAt(row, 2)).setText("x");
+        p.jTable_cdir.setRowSelectionInterval(row, row);
+        p.jTable_cdir_mouseClicked(null);
+        assertNotNull(p.selectedClientFile);
+    }
+
     @Test
     void myComputerPaneListsTheUserHome(@TempDir Path tmp) throws Exception {
         Path userHome = Files.createDirectory(tmp.resolve("u"));

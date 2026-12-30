@@ -5,6 +5,7 @@ import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.border.*;
 
+import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
@@ -46,14 +47,14 @@ public class Dialog_HeaderSelect extends JDialog {
     button_ok.setBorder(BorderFactory.createRaisedBevelBorder());
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("확인");
+    button_ok.setText(XMText.get("file.ok"));
     button_ok.addActionListener(new Dialog_HeaderSelect_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
     button_cancel.setBorder(BorderFactory.createRaisedBevelBorder());
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("취소");
+    button_cancel.setText(XMText.get("file.cancel"));
     button_cancel.addActionListener(new Dialog_HeaderSelect_button_cancel_actionAdapter(this));
     this.addWindowListener(new Dialog_HeaderSelect_this_windowAdapter(this));
     panel1.setLayout(gridBagLayout1);
@@ -79,7 +80,7 @@ public class Dialog_HeaderSelect extends JDialog {
               panel2.getHeaderFile(), panel2.getColumnDelimiter())) {
           dispose();
       } else {
-          CXMDialog.errorDialog(new JPanel(), "대상 파일이나 구분자를 을 선택해 주십시오.");
+          CXMDialog.errorDialog(new JPanel(), XMText.get("file.head.needTarget"));
       }
   }// end of button_ok_actionPerformed
 

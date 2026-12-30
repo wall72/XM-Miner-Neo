@@ -1,11 +1,13 @@
 package xmminer.xmclient.xmgraph.xmxnode.xmxnodedb;
 
 import javax.swing.table.AbstractTableModel;
+import xmminer.xmclient.XMText;
 
 class TableModel extends AbstractTableModel{
   Object[][] i_data = {{"","",new Integer(4),"",""},{"","",new Integer(3),"",""},{"","",new Integer(2),"",""},{"","",new Integer(1),"",""}};
 
-  String[] cn = {"","Column Name","Type","Length","isNull"};
+  String[] cn = {"",XMText.get("db.col.name"),XMText.get("db.col.type"),XMText.get("db.col.length"),
+      XMText.get("db.col.isNull")};
 
   public int getColumnCount() {
    return cn.length;

@@ -2,11 +2,13 @@ package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextable;
 
 import javax.swing.table.*;
 import javax.swing.JComboBox;
+import xmminer.xmclient.XMText;
 
 public class ColumnNameTableModel extends AbstractTableModel
 {
     Object[][] data = null;
-    String[] columnNames = { "컬럼명", "컬럼타입", "사용여부" };
+    String[] columnNames = { XMText.get("file.column.colName"), XMText.get("file.column.colType"),
+            XMText.get("file.column.colUse") };
 
     public ColumnNameTableModel(Object[][] c)
     {

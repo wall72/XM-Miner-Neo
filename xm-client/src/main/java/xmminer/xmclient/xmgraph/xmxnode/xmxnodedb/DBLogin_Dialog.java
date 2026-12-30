@@ -4,6 +4,7 @@ import java.awt.*;
 import javax.swing.*;
 import java.awt.event.*;
 import java.sql.*;
+import xmminer.xmclient.XMText;
 import xmminer.xmclient.rest.DbNodeException;
 
 public class DBLogin_Dialog extends JDialog {
@@ -39,12 +40,6 @@ public class DBLogin_Dialog extends JDialog {
   // New를 누를 때의 URL 틀: 서비스 이름 형식(D-1). SID·기술자 형식도 받습니다.
   static final String URL_TEMPLATE = "jdbc:oracle:thin:@//127.0.0.1:1521/ORCL";
 
-  // 접속 실패 문구(REQ-4). 드라이버 오류 문구는 URL이나 자격 증명을 담을 수 있어 보이지 않습니다.
-  static final String LOGIN_FAILED = "Could not connect to the database. Check the URL, login ID and password.";
-
-  // 저장 형식(^ 구분 한 줄)을 깨는 값은 접속 때 거절합니다(SPEC-20261225-rest-db-node D-3). 서버도 거절합니다.
-  static final String BAD_LOGIN_TEXT = "The URL, login ID and password must not contain '^' or a line break.";
-
   //Constructor
   public DBLogin_Dialog(JFrame frame, String title, boolean modal, DBExt_Client_Module d, String projectname) {
     super(frame, title, modal);
@@ -63,13 +58,13 @@ public class DBLogin_Dialog extends JDialog {
   void jbInit() throws Exception {
     panel1.setLayout(borderLayout1);
     jButton1.setActionCommand("CANCEL_Btn");
-    jButton1.setText("Cancel");
+    jButton1.setText(XMText.get("db.cancel"));
     jButton1.addActionListener(new DBLogin_Dialog_jButton1_actionAdapter(this));
     jButton2.setMaximumSize(new Dimension(73, 29));
     jButton2.setMinimumSize(new Dimension(73, 29));
     jButton2.setPreferredSize(new Dimension(73, 29));
     jButton2.setActionCommand("OK_Btn");
-    jButton2.setText("OK");
+    jButton2.setText(XMText.get("db.ok"));
     jButton2.addActionListener(new DBLogin_Dialog_jButton2_actionAdapter(this));
     jPanel1.setLayout(gridLayout1);
     gridLayout1.setRows(4);
@@ -77,12 +72,12 @@ public class DBLogin_Dialog extends JDialog {
     jLabel1.setFont(new java.awt.Font("Dialog", 1, 12));
     jLabel1.setHorizontalAlignment(SwingConstants.RIGHT);
     jLabel1.setHorizontalTextPosition(SwingConstants.LEFT);
-    jLabel1.setText("Driver Name");
+    jLabel1.setText(XMText.get("db.login.driver"));
     jLabel2.setBackground(Color.darkGray);
     jLabel2.setFont(new java.awt.Font("Dialog", 1, 12));
-    jLabel2.setMaximumSize(new Dimension(69, 18));
-    jLabel2.setMinimumSize(new Dimension(69, 18));
-    jLabel2.setPreferredSize(new Dimension(69, 18));
+    jLabel2.setMaximumSize(new Dimension(80, 18));
+    jLabel2.setMinimumSize(new Dimension(80, 18));
+    jLabel2.setPreferredSize(new Dimension(80, 18));
     jLabel2.setHorizontalAlignment(SwingConstants.RIGHT);
     jLabel2.setHorizontalTextPosition(SwingConstants.LEFT);
     jLabel2.setText("URL");
@@ -93,12 +88,12 @@ public class DBLogin_Dialog extends JDialog {
     jTextField1.setText(URL_TEMPLATE);
     jLabel3.setBackground(Color.darkGray);
     jLabel3.setFont(new java.awt.Font("Dialog", 1, 12));
-    jLabel3.setMaximumSize(new Dimension(69, 18));
-    jLabel3.setMinimumSize(new Dimension(69, 18));
-    jLabel3.setPreferredSize(new Dimension(69, 18));
+    jLabel3.setMaximumSize(new Dimension(80, 18));
+    jLabel3.setMinimumSize(new Dimension(80, 18));
+    jLabel3.setPreferredSize(new Dimension(80, 18));
     jLabel3.setHorizontalAlignment(SwingConstants.RIGHT);
     jLabel3.setHorizontalTextPosition(SwingConstants.LEFT);
-    jLabel3.setText("Login ID");
+    jLabel3.setText(XMText.get("db.login.id"));
     jTextField2.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField2.setMaximumSize(new Dimension(280, 24));
     jTextField2.setMinimumSize(new Dimension(280, 24));
@@ -106,12 +101,12 @@ public class DBLogin_Dialog extends JDialog {
     jTextField2.setText("");
     jLabel4.setBackground(Color.darkGray);
     jLabel4.setFont(new java.awt.Font("Dialog", 1, 12));
-    jLabel4.setMaximumSize(new Dimension(69, 18));
-    jLabel4.setMinimumSize(new Dimension(69, 18));
-    jLabel4.setPreferredSize(new Dimension(69, 18));
+    jLabel4.setMaximumSize(new Dimension(80, 18));
+    jLabel4.setMinimumSize(new Dimension(80, 18));
+    jLabel4.setPreferredSize(new Dimension(80, 18));
     jLabel4.setHorizontalAlignment(SwingConstants.RIGHT);
     jLabel4.setHorizontalTextPosition(SwingConstants.LEFT);
-    jLabel4.setText("Password");
+    jLabel4.setText(XMText.get("db.login.password"));
     jPasswordField1.setText("");
     jPasswordField1.setPreferredSize(new Dimension(280, 24));
     jPasswordField1.setMaximumSize(new Dimension(280, 24));
@@ -120,14 +115,14 @@ public class DBLogin_Dialog extends JDialog {
     jLabelDriver.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabelDriver.setMaximumSize(new Dimension(280, 24));
     jLabelDriver.setMinimumSize(new Dimension(280, 24));
-    jLabelDriver.setPreferredSize(new Dimension(240, 24));
+    // 더 넓으면 드라이버 줄의 신규 버튼이 다음 줄로 밀려 보이지 않습니다.
+    jLabelDriver.setPreferredSize(new Dimension(200, 24));
     jPanel1.setBorder(BorderFactory.createEtchedBorder());
     jPanel2.setBackground(SystemColor.activeCaptionBorder);
     panel1.setMaximumSize(new Dimension(400, 200));
     panel1.setMinimumSize(new Dimension(400, 200));
     panel1.setPreferredSize(new Dimension(400, 200));
-    jButton4.setPreferredSize(new Dimension(59, 29));
-    jButton4.setText("New");
+    jButton4.setText(XMText.get("db.login.new"));
     jButton4.addActionListener(new DBLogin_Dialog_jButton4_actionAdapter(this));
     jPanel3.setPreferredSize(new Dimension(350, 39));
     jPanel6.setMinimumSize(new Dimension(350, 34));
@@ -166,8 +161,8 @@ public class DBLogin_Dialog extends JDialog {
         jPasswordField1.setText("");
       }
     }catch(DbNodeException e){
-      JOptionPane.showMessageDialog(this, "Could not read the saved login. " + e.getMessage(), "DB Login",
-          JOptionPane.ERROR_MESSAGE);
+      JOptionPane.showMessageDialog(this, XMText.get("db.login.readFailed") + e.getMessage(),
+          XMText.get("db.title.login"), JOptionPane.ERROR_MESSAGE);
     }
 
     jTextField1.setEditable(false);
@@ -183,8 +178,8 @@ public class DBLogin_Dialog extends JDialog {
         new String(jPasswordField1.getPassword()), checkboolean, m_projectname);
     setCursor(oldCursor);
     if(error == null) dispose();
-    // 실패하면 대화상자를 연 채로 영문 오류를 보입니다(SPEC-20261223-oracle19c-only REQ-4).
-    else JOptionPane.showMessageDialog(this, error, "DB Login", JOptionPane.ERROR_MESSAGE);
+    // 실패하면 대화상자를 연 채로 오류를 보입니다(SPEC-20261223-oracle19c-only REQ-4).
+    else JOptionPane.showMessageDialog(this, error, XMText.get("db.title.login"), JOptionPane.ERROR_MESSAGE);
   }
 
   // 접속합니다. 접속 정보 저장과 (New일 때) 설정 비우기는 서버가 합니다. 성공하면 null, 실패하면 오류 문구를
@@ -192,13 +187,17 @@ public class DBLogin_Dialog extends JDialog {
   static String connectAndSave(DBExt_Client_Module dcm, String url, String loginID, String password,
       boolean checkboolean, String projectname) {
     for(String value : new String[] {url, loginID, password}){
-      if(value.indexOf('^') >= 0 || value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0) return BAD_LOGIN_TEXT;
+      // 저장 형식(^ 구분 한 줄)을 깨는 값은 접속 때 거절합니다(SPEC-20261225-rest-db-node D-3). 서버도 거절합니다.
+      if(value.indexOf('^') >= 0 || value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0){
+        return XMText.get("db.login.badText");
+      }
     }
     try{
       dcm.dbConnect(projectname, url, loginID, password, !checkboolean);
       return null;
     }catch(DbNodeException e){
-      return LOGIN_FAILED;
+      // 접속 실패 문구(REQ-4). 드라이버 오류 문구는 URL이나 자격 증명을 담을 수 있어 보이지 않습니다.
+      return XMText.get("db.login.failed");
     }
   }
 
