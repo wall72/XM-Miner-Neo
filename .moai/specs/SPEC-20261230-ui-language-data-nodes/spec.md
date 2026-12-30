@@ -94,7 +94,7 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 - AC-6: met — 원래 명령은 3단계 대상인 `TreeDLG.java`의 3줄에 걸렸습니다. 2026-12-31 사용자가 '검색 범위 좁히기'를 골라 명령을 고쳤고, 좁힌 명령은 `343725b`에서 0줄.
 - AC-7: met — 구현 에이전트가 `c2a1e0b`에서 verify 명령 exit 0.
 - AC-8: met — 부모 세션이 `343725b`에서 `build --rerun-tasks` exit 0, `git diff --exit-code ee02e4e -- xm-server xm-api xm-core` exit 0. XML 결과의 테스트 수는 xm-client 638개, 전체 1,158개(xm-client 638, xm-server 509, xm-core 11)이고 실패·오류·건너뜀은 0입니다.
-- AC-9: met — 2026-12-31 사용자 화면 확인, 요청한 6개 항목 모두 pass. 사용자가 '컬럼 생성'(Column Compute) 노드와 Episode Rule이 화면에 없다고 알렸고, 별도 SPEC으로 나중에 진행하기로 했습니다.
+- AC-9: met — 2026-12-31 사용자 화면 확인, 요청한 6개 항목 모두 pass. 사용자가 '컬럼 생성'(Column Compute) 노드와 Episode Rule이 화면에 없다고 알렸고, 별도 SPEC으로 나중에 진행하기로 했습니다. 확인 결과 두 메뉴 항목은 정의만 있고 메뉴·노드 바에 붙어 있지 않으며, 원본 기준선(`88c55ce`)에서도 같습니다. 따라서 캔버스에 놓을 수 있는 데이터 노드는 4종(데이터 분할, 데이터 추출, 데이터 선택, 컬럼 선택)입니다. 이 SPEC의 "5종"은 내부에서만 쓰는 `XMDNodeCalculate`를 포함한 수입니다.
 
 ### 구현 중 정한 것
 
