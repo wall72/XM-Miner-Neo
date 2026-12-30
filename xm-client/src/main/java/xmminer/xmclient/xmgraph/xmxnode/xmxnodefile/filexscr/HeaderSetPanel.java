@@ -18,6 +18,7 @@ import javax.swing.table.TableCellEditor;
 import javax.swing.table.JTableHeader;
 import javax.swing.border.*;
 import xmminer.xmclient.ProjectStreams;
+import xmminer.xmclient.XMText;
 
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
@@ -124,14 +125,14 @@ public class HeaderSetPanel extends JPanel {
     jPanel9.setPreferredSize(new Dimension(200, 230));
     jPanel9.setLayout(gridBagLayout4);
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel3.setText("컬럼 정보를 수정하세요...");
+    jLabel3.setText(XMText.get("file.set.hint"));
     jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel4.setPreferredSize(new Dimension(60, 18));
-    jLabel4.setText("컬럼정보");
+    jLabel4.setText(XMText.get("file.set.columns"));
     jButton_ref.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton_ref.setBorder(BorderFactory.createEtchedBorder());
     jButton_ref.setPreferredSize(new Dimension(113, 20));
-    jButton_ref.setText("다른 파일 참고");
+    jButton_ref.setText(XMText.get("file.set.reference"));
    // jButton_ref.setIcon(brwsIcon);
     jButton_ref.addActionListener(new java.awt.event.ActionListener()
     {
@@ -142,7 +143,7 @@ public class HeaderSetPanel extends JPanel {
       }
     });
     jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel5.setText("데이터 샘플");
+    jLabel5.setText(XMText.get("file.set.sample"));
     jPanel6.setLayout(gridBagLayout6);
     jPanel6.setPreferredSize(new Dimension(650, 180));
 
@@ -164,20 +165,19 @@ public class HeaderSetPanel extends JPanel {
     jPanel2.setPreferredSize(new Dimension(200, 230));
     jPanel2.setLayout(gridBagLayout1);
     jButton_all.setFont(new java.awt.Font("Dialog", 0, 12));
-    jButton_all.setActionCommand("모두 선택");
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel1.setText("Enumeration 목록");
+    jLabel1.setText(XMText.get("file.set.enumList"));
     jScrollPane1.setPreferredSize(new Dimension(180, 220));
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel2.setText("컬럼 타입 수정");
+    jLabel2.setText(XMText.get("file.set.typeEdit"));
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel6.setText(" 사용여부 수정");
+    jLabel6.setText(" " + XMText.get("file.set.useEdit"));
     jButton_reflect.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton_reflect.setBorder(BorderFactory.createEtchedBorder());
     jButton_reflect.setMaximumSize(new Dimension(60, 22));
     jButton_reflect.setMinimumSize(new Dimension(60, 22));
     jButton_reflect.setPreferredSize(new Dimension(60, 22));
-    jButton_reflect.setText("적용");
+    jButton_reflect.setText(XMText.get("file.set.apply"));
     //jButton_reflect.setIcon(saveIcon);
     jButton_reflect.addActionListener(new java.awt.event.ActionListener()
     {
@@ -207,7 +207,7 @@ public class HeaderSetPanel extends JPanel {
 
     jRadioButton_notuse.setPreferredSize(new Dimension(73, 22));
     jRadioButton_notuse.setMinimumSize(new Dimension(73, 22));
-    jRadioButton_notuse.setText("사용안함");
+    jRadioButton_notuse.setText(XMText.get("file.set.notUse"));
     jRadioButton_notuse.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton_notuse.addItemListener(new java.awt.event.ItemListener()
     {
@@ -219,7 +219,7 @@ public class HeaderSetPanel extends JPanel {
     });
     jRadioButton_use.setPreferredSize(new Dimension(49, 22));
     jRadioButton_use.setMinimumSize(new Dimension(49, 22));
-    jRadioButton_use.setText("사용");
+    jRadioButton_use.setText(XMText.get("file.set.use"));
     jRadioButton_use.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton_use.addItemListener(new java.awt.event.ItemListener()
     {
@@ -230,13 +230,13 @@ public class HeaderSetPanel extends JPanel {
       }
     });
     jLabel7.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel7.setText("Enumeration 목록 편집");
+    jLabel7.setText(XMText.get("file.set.enumEdit"));
     jButton_delete.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton_delete.setBorder(BorderFactory.createEtchedBorder());
     jButton_delete.setMaximumSize(new Dimension(180, 22));
     jButton_delete.setMinimumSize(new Dimension(120, 22));
     jButton_delete.setPreferredSize(new Dimension(180, 22));
-    jButton_delete.setText("선택된 타입 삭제");
+    jButton_delete.setText(XMText.get("file.set.deleteType"));
     jButton_delete.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -250,7 +250,7 @@ public class HeaderSetPanel extends JPanel {
     jButton_add.setMaximumSize(new Dimension(180, 22));
     jButton_add.setMinimumSize(new Dimension(97, 22));
     jButton_add.setPreferredSize(new Dimension(180, 22));
-    jButton_add.setText("목록에 추가");
+    jButton_add.setText(XMText.get("file.set.add"));
     jButton_add.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -263,8 +263,8 @@ public class HeaderSetPanel extends JPanel {
     jTextArea1.setLineWrap(true);
     jTextArea1.setWrapStyleWord(true);
     jLabel8.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel8.setText("날짜(Date) 타입 선택");
-    jRadio_dSelect.setText("권장 타입 중 택 1");
+    jLabel8.setText(XMText.get("file.set.dateType"));
+    jRadio_dSelect.setText(XMText.get("file.set.recommended"));
     jRadio_dSelect.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadio_dSelect.addItemListener(new java.awt.event.ItemListener() {
 
@@ -272,7 +272,7 @@ public class HeaderSetPanel extends JPanel {
         jRadio_dSelect_itemStateChanged(e);
       }
     });
-    jRadio_dEdit.setText("사용자 편집");
+    jRadio_dEdit.setText(XMText.get("file.set.custom"));
     jRadio_dEdit.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadio_dEdit.addItemListener(new java.awt.event.ItemListener() {
 
@@ -297,7 +297,7 @@ public class HeaderSetPanel extends JPanel {
     jButton_all.setMaximumSize(new Dimension(60, 22));
     jButton_all.setMinimumSize(new Dimension(60, 22));
     jButton_all.setPreferredSize(new Dimension(60, 22));
-    jButton_all.setText("모두 선택");
+    jButton_all.setText(XMText.get("file.set.selectAll"));
     //jButton_all.setIcon(allIcon);
     jButton_all.addActionListener(new java.awt.event.ActionListener() {
 
@@ -309,8 +309,7 @@ public class HeaderSetPanel extends JPanel {
     jButton_undo.setMaximumSize(new Dimension(60, 22));
     jButton_undo.setMinimumSize(new Dimension(60, 22));
     jButton_undo.setPreferredSize(new Dimension(60, 22));
-    jButton_undo.setActionCommand("선택");
-    jButton_undo.setText("되돌리기");
+    jButton_undo.setText(XMText.get("file.set.undo"));
     //jButton_undo.setIcon(undoIcon);
     jButton_undo.addActionListener(new java.awt.event.ActionListener() {
 
@@ -742,8 +741,8 @@ public class HeaderSetPanel extends JPanel {
           System.out.println(ex.getMessage());
           header = null;
       }
-      if (header == null) errors.accept("헤더파일을 읽지 못했습니다.");
-      else if (!applyReference(header)) errors.accept("컬럼 수가 달라 적용하지 않았습니다.");
+      if (header == null) errors.accept(XMText.get("file.headerReadFailed"));
+      else if (!applyReference(header)) errors.accept(XMText.get("file.set.countMismatch"));
   }
 
   // 컬럼 수가 같을 때만 화면에 옮깁니다. 헤더 파일에는 사용 여부가 없어 모두 '사용'입니다(D-3).
