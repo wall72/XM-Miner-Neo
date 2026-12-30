@@ -32,11 +32,11 @@ public class DirectoryTableModel extends AbstractTableModel
             data[i][3] = new JLabel(makeDate(flist[i].lastModified(), calendar));
             if (flist[i].isDirectory()) {
             		data[i][0] = new JLabel(flist[i].getName(), folderIcon, JLabel.LEFT);
-            		data[i][2] = new JLabel(XMText.get("file.type.folder"));
+                data[i][2] = new JLabel(XMText.get("file.type.folder"));
             		data[i][1] = new JLabel(" ", JLabel.RIGHT);
             } else {
             		data[i][0] = new JLabel(flist[i].getName(), textIcon, JLabel.LEFT);
-            		data[i][2] = fileTypeLabel();
+                data[i][2] = fileTypeLabel();
             		data[i][1] = new JLabel(makeSize(flist[i].length()), JLabel.RIGHT);
             }
         }
@@ -59,12 +59,12 @@ public class DirectoryTableModel extends AbstractTableModel
             if (dirList[index].nodeType.equals("folder")) {
             		data[i][0] = new JLabel(dirList[index].nodeName, folderIcon, JLabel.LEFT);
             		data[i][1] = new JLabel(dirList[index].nodeSize, JLabel.RIGHT);
-            		data[i][2] = new JLabel(XMText.get("file.type.folder"));
+                data[i][2] = new JLabel(XMText.get("file.type.folder"));
             		data[i][3] = new JLabel(dirList[index].nodeDate);
             } else {
             		data[i][0] = new JLabel(dirList[index].nodeName, textIcon, JLabel.LEFT);
             		data[i][1] = new JLabel(dirList[index].nodeSize, JLabel.RIGHT);
-            		data[i][2] = fileTypeLabel();
+                data[i][2] = fileTypeLabel();
             		data[i][3] = new JLabel(dirList[index].nodeDate);
             }// end of else		 
         }// end of for

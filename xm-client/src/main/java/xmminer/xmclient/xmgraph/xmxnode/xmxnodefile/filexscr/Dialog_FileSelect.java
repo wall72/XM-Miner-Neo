@@ -31,7 +31,7 @@ public class Dialog_FileSelect extends JDialog
 
   public Dialog_FileSelect(JFrame fr, InputFrame f, boolean modal, CorbaAgent a, Point loc, FilePath selectedFile, DirectoryType[] dList)
   {
-    	super(fr, XMText.get("file.title.select"), modal);
+        super(fr, XMText.get("file.title.select"), modal);
 		this.fr = fr;
     	frame = f;
     	agent = a;

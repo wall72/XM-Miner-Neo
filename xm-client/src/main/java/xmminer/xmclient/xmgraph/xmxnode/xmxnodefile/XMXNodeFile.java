@@ -169,7 +169,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     		agent.setAllInfo(info);
 
     		InputFrame frame1 = new InputFrame();
-    		ModifyDialog edit = new ModifyDialog(frame, frame1, XMText.get("file.title.extractor") + " V1.0", true, agent, info, new Point(50,50));
+            ModifyDialog edit = new ModifyDialog(frame, frame1, XMText.get("file.title.extractor") + " V1.0", true, agent, info, new Point(50,50));
 
             Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
             Dimension dialogSize = edit.getSize();
