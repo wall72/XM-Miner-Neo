@@ -1,5 +1,6 @@
 package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil;
 
+import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextree.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
 
@@ -19,7 +20,7 @@ public class DirectoryInfoMaker {
    
   public JTree makeClientDirectoryInfo(ClientTreeMakerThread thread)
   {
-      DefaultMutableTreeNode top = new DefaultMutableTreeNode("내 컴퓨터");
+      DefaultMutableTreeNode top = new DefaultMutableTreeNode(XMText.get("file.myComputer"));
       ClientDirectoryTreeModel treeModel = new ClientDirectoryTreeModel(thread, top);
       return new JTree((TreeModel)treeModel);
   }

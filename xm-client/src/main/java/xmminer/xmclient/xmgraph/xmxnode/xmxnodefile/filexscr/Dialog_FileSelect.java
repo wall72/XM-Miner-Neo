@@ -1,5 +1,6 @@
 package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filexscr;
 
+import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextree.ServerDirectoryTreeModel;
@@ -30,7 +31,7 @@ public class Dialog_FileSelect extends JDialog
 
   public Dialog_FileSelect(JFrame fr, InputFrame f, boolean modal, CorbaAgent a, Point loc, FilePath selectedFile, DirectoryType[] dList)
   {
-    	super(fr, "File Select", modal);
+    	super(fr, XMText.get("file.title.select"), modal);
 		this.fr = fr;
     	frame = f;
     	agent = a;
@@ -52,14 +53,14 @@ public class Dialog_FileSelect extends JDialog
     button_ok.setBorder(BorderFactory.createRaisedBevelBorder());
     button_ok.setMinimumSize(new Dimension(90, 30));
     button_ok.setPreferredSize(new Dimension(90, 30));
-    button_ok.setText("확인");
+    button_ok.setText(XMText.get("file.ok"));
     button_ok.addActionListener(new Dialog_FileSelect_button_ok_actionAdapter(this));
     button_cancel.setFont(new java.awt.Font("Dialog", 0, 12));
     button_cancel.setBorder(BorderFactory.createRaisedBevelBorder());
     button_cancel.setMaximumSize(new Dimension(90, 30));
     button_cancel.setMinimumSize(new Dimension(90, 30));
     button_cancel.setPreferredSize(new Dimension(90, 30));
-    button_cancel.setText("취소");
+    button_cancel.setText(XMText.get("file.cancel"));
     button_cancel.addActionListener(new Dialog_FileSelect_button_cancel_actionAdapter(this));
     this.addWindowListener(new Dialog_FileSelect_this_windowAdapter(this));
     panel1.setLayout(gridBagLayout1);
@@ -87,10 +88,10 @@ public class Dialog_FileSelect extends JDialog
               frame.inputValues.add(panel2.selectedServerFile);
               dispose();
           } else {
-              CXMDialog.errorDialog(panel2, "대상 파일을 선택해 주십시오.");
+              CXMDialog.errorDialog(panel2, XMText.get("file.needTarget"));
           }
       } else {
-          CXMDialog.errorDialog(panel2, "마이닝 서버에서 파일을 선택해 주십시오.");
+          CXMDialog.errorDialog(panel2, XMText.get("file.needServerFile"));
       }
   }
 

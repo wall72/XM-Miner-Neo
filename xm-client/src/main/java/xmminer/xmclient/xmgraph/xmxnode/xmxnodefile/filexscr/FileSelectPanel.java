@@ -12,6 +12,7 @@ import java.io.*;
 import javax.swing.table.TableColumnModel;
 import javax.swing.DefaultListSelectionModel;
 import javax.swing.tree.*;
+import xmminer.xmclient.XMText;
 //import javax.swing.event.TableModelEvent;
 
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
@@ -110,7 +111,7 @@ public class FileSelectPanel extends JPanel {
   }
   private void jbInit() throws Exception
   {
-    ctreeModel = new ClientDirectoryTreeModel(new DefaultMutableTreeNode("내 컴퓨터"));
+    ctreeModel = new ClientDirectoryTreeModel(new DefaultMutableTreeNode(XMText.get("file.myComputer")));
     jTree_cdir = new JTree((TreeModel)ctreeModel);
     jTree_cdir.addTreeWillExpandListener(new DirWillExpandListener());
     jTree_cdir.setShowsRootHandles(true);
@@ -165,9 +166,9 @@ public class FileSelectPanel extends JPanel {
     jPanel3.setPreferredSize(new Dimension(400, 30));
     jPanel3.setLayout(gridBagLayout3);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel1.setText("선택된 파일 위치");
+	jLabel1.setText(XMText.get("file.pane.location"));
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel2.setText("선택된 파일 이름");
+	jLabel2.setText(XMText.get("file.pane.name"));
     jTextField_name.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_name.setMinimumSize(new Dimension(120, 22));
     jTextField_name.setPreferredSize(new Dimension(120, 22));
@@ -177,7 +178,7 @@ public class FileSelectPanel extends JPanel {
     jButton_preview.setMaximumSize(new Dimension(90, 22));
     jButton_preview.setMinimumSize(new Dimension(90, 22));
     jButton_preview.setPreferredSize(new Dimension(90, 22));
-    jButton_preview.setText("미리보기");
+    jButton_preview.setText(XMText.get("file.preview"));
     // jButton_preview.setIcon(previewIcon);
     jButton_preview.addActionListener(new java.awt.event.ActionListener() {
 
@@ -190,7 +191,7 @@ public class FileSelectPanel extends JPanel {
     jButton_upload.setMaximumSize(new Dimension(90, 22));
     jButton_upload.setMinimumSize(new Dimension(90, 22));
     jButton_upload.setPreferredSize(new Dimension(90, 22));
-    jButton_upload.setText("Upload");
+    jButton_upload.setText(XMText.get("file.upload"));
     //jButton_upload.setIcon(up);
     jButton_upload.addActionListener(new java.awt.event.ActionListener() {
 
@@ -200,20 +201,20 @@ public class FileSelectPanel extends JPanel {
     });
     jComboBox_loc.setEnabled(false);
 	jComboBox_loc.setFont(new java.awt.Font("Dialog", 0, 12));
-    jComboBox_loc.setMinimumSize(new Dimension(100, 22));
-    jComboBox_loc.setPreferredSize(new Dimension(100, 22));
+    jComboBox_loc.setMinimumSize(new Dimension(130, 22));
+    jComboBox_loc.setPreferredSize(new Dimension(130, 22));
     jPanel4.setLayout(gridBagLayout4);
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel3.setText("모든 폴더");
+	jLabel3.setText(XMText.get("file.pane.allFolders"));
     jPanel5.setLayout(gridBagLayout5);
     jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel4.setText("내용");
+	jLabel4.setText(XMText.get("file.pane.content"));
     jPanel2.setLayout(gridBagLayout6);
     jPanel6.setLayout(gridBagLayout7);
     jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel5.setText("모든 폴더");
+	jLabel5.setText(XMText.get("file.pane.allFolders"));
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel6.setText("내용");
+	jLabel6.setText(XMText.get("file.pane.content"));
     jPanel7.setLayout(gridBagLayout8);
     jTree_sdir.addMouseListener(new java.awt.event.MouseAdapter() {
 
@@ -278,7 +279,7 @@ public class FileSelectPanel extends JPanel {
     this.setBorder(BorderFactory.createEtchedBorder());
 	jTabbedPane1.setFont(new java.awt.Font("Dialog", 0, 12));
 	this.add(jTabbedPane1, new GridBagConstraints(0, 0, 1, 1, 1.0, 1.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(5, 5, 5, 5), 0, 0));
-    jTabbedPane1.add(jPanel1, " 마이닝 서버 ");
+    jTabbedPane1.add(jPanel1, " " + XMText.get("file.server") + " ");
     jPanel1.add(jSplitPane1, new GridBagConstraints(0, 0, 1, 1, 1.0, 1.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(10, 10, 10, 10), 0, 0));
     jSplitPane1.add(jPanel4, JSplitPane.TOP);
     jPanel4.add(jLabel3, new GridBagConstraints(0, 0, 1, 1, 0.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.NONE, new Insets(0, 5, 0, 0), 0, 0));
@@ -288,7 +289,7 @@ public class FileSelectPanel extends JPanel {
     jPanel5.add(jLabel4, new GridBagConstraints(0, 0, 1, 1, 1.0, 0.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(0, 5, 0, 0), 0, 0));
     jPanel5.add(jScrollPane2, new GridBagConstraints(0, 1, 1, 1, 1.0, 1.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(0, 0, 0, 0), 0, 0));
     jScrollPane2.getViewport().add(jTable_sdir, null);
-    jTabbedPane1.add(jPanel2, " 내 컴퓨터 ");
+    jTabbedPane1.add(jPanel2, " " + XMText.get("file.myComputer") + " ");
     jPanel2.add(jSplitPane2, new GridBagConstraints(0, 0, 1, 1, 1.0, 1.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(10, 10, 10, 10), 0, 0));
     jSplitPane2.add(jPanel6, JSplitPane.LEFT);
     jPanel6.add(jLabel5, new GridBagConstraints(0, 0, 1, 1, 0.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.NONE, new Insets(0, 5, 0, 0), 0, 0));
@@ -309,8 +310,8 @@ public class FileSelectPanel extends JPanel {
 
     /** added by YOUNG
        initialize comboBox */
-    this.jComboBox_loc.addItem("마이닝 서버");
-    this.jComboBox_loc.addItem("내 컴퓨터");
+    this.jComboBox_loc.addItem(XMText.get("file.server"));
+    this.jComboBox_loc.addItem(XMText.get("file.myComputer"));
     this.jComboBox_loc.setSelectedIndex(0);
 
     /** added by YOUNG
@@ -412,7 +413,7 @@ public class FileSelectPanel extends JPanel {
   void jButton_preview_actionPerformed(ActionEvent e) {
       int loc = jTabbedPane1.getSelectedIndex();
       if (loc == 0) {
-          Dialog_Preview dial = new Dialog_Preview(fr, "Data Preview", true, selectedServerFile, agent);
+          Dialog_Preview dial = new Dialog_Preview(fr, XMText.get("file.title.preview"), true, selectedServerFile, agent);
           Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
           Dimension dialogSize = dial.getSize();
           if (dialogSize.height > screenSize.height) dialogSize.height = screenSize.height;
@@ -420,7 +421,7 @@ public class FileSelectPanel extends JPanel {
           dial.setLocation((screenSize.width - dialogSize.width) / 2, (screenSize.height - dialogSize.height) / 2);
           dial.setVisible(true);
       } else {
-          Dialog_Preview dial = new Dialog_Preview(fr, "Data Preview", true, this.jTextField_name.getText());
+          Dialog_Preview dial = new Dialog_Preview(fr, XMText.get("file.title.preview"), true, this.jTextField_name.getText());
           dial.setLocation(50,50);
           dial.setVisible(true);
       }
@@ -442,17 +443,17 @@ public class FileSelectPanel extends JPanel {
           showUploadDone();
           this.jTabbedPane1.setSelectedIndex(0);
       } else {
-          CXMDialog.errorDialog(this.jPanel1, "파일 업로드는 클라이언트에 있는 파일에 대해서만 가능합니다.");
+          CXMDialog.errorDialog(this.jPanel1, XMText.get("file.upload.clientOnly"));
       }
   }// end of jButton_upload_actionPerformed
 
   // 업로드 결과 창입니다. 창 없이 테스트할 때 바꿔 끼웁니다.
   void showUploadDone() {
-      CXMDialog.msgDialog(this.jPanel1, "파일 업로드가 끝났습니다. 서버에서 파일을 선택해 주십시오.");
+      CXMDialog.msgDialog(this.jPanel1, XMText.get("file.upload.done"));
   }
 
   void showUploadFailed() {
-      CXMDialog.errorDialog(this.jPanel1, "파일 업로드에 실패했습니다.");
+      CXMDialog.errorDialog(this.jPanel1, XMText.get("file.upload.failed"));
   }
 
   // 업로드 뒤 서버 트리를 새 목록으로 바꾸고 올린 파일을 고릅니다.
