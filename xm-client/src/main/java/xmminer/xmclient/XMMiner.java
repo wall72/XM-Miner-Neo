@@ -39,6 +39,9 @@ public class XMMiner{
 	}
 
 	public static void main(String[] args){
+		// 첫 화면(앱 홈 실패 안내)부터 고른 언어를 쓰도록 맨 앞에서 인자를 읽습니다.
+		int language = languageOf(args);
+
 		// 앱 홈을 먼저 준비합니다. 실패하면 프레임을 만들지 않고 끝냅니다(SPEC-20261222-client-resources-run REQ-3, REQ-4).
 		try{
 			XMAppHome.prepare();
@@ -51,11 +54,11 @@ public class XMMiner{
 		}
 
 		// 내장 서버를 띄우고 세션을 연 뒤에만 프레임을 만듭니다. 실패하면 영문 메시지를 보이고 종료 코드 1로 끝냅니다
-		// (SPEC-20261223-rest-table-vnode REQ-1, REQ-2). openFrame의 예외(숫자가 아닌 언어 인자 등)도 서버를 멈추고 같은 길로 끝냅니다.
-		xmminer.xmclient.rest.XmRemote.startThen(() -> openFrame(args));
+		// (SPEC-20261223-rest-table-vnode REQ-1, REQ-2). openFrame의 예외도 서버를 멈추고 같은 길로 끝냅니다.
+		xmminer.xmclient.rest.XmRemote.startThen(() -> openFrame(language));
 	}
 
-	private static void openFrame(String[] args){
+	private static void openFrame(int language){
 		try{
 			//UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
 			UIManager.setLookAndFeel("javax.swing.plaf.metal.MetalLookAndFeel");
@@ -67,16 +70,19 @@ public class XMMiner{
 		long total = rt.totalMemory();
 		System.out.println("Total Memory: " + String.valueOf(total));
 
-		new XMMiner(languageOf(args));
+		new XMMiner(language);
 	}
 
-	// 인자가 없으면 영문(0), 1이면 한국어 UI입니다(SPEC-20261223-client-ui-english-dialogs REQ-1, D-1).
-	// 숫자가 아닌 인자는 레거시처럼 NumberFormatException입니다(D-8).
+	// 첫 번째 인자가 없거나 en이면 영문(0), ko이면 한글(1)입니다. 그 밖의 값은 사용법을 쓰고 영문으로
+	// 실행합니다(SPEC-20261230-ui-language REQ-1, REQ-2, REQ-3, D-2).
 	static int languageOf(String[] args){
-		if(args.length>0){
-			return Integer.parseInt(args[0]);
-		}else{
+		if(args.length==0 || args[0].equals("en")){
 			return 0;
 		}
+		if(args[0].equals("ko")){
+			return 1;
+		}
+		System.err.println("Usage: xm-client [en|ko]. Unknown language argument; running in English.");
+		return 0;
 	}
 }
