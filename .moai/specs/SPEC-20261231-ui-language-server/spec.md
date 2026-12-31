@@ -107,3 +107,5 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 - 진행 설명 테스트가 화면 값을 직접 단언하는 것은 완료 문구(`완료!`·`Finished!`)뿐입니다. 서버의 Preparing·Calculating·Estimating 문구는 단언하지 않았습니다.
 - `RemoteXNodeFileEquivalenceTest.sample()`은 레거시 결과의 한글 한 문장(`작동 순서를 제대로 따라 주세요.`)을 선택 언어 문구로 바꾼 뒤 비교합니다.
 - `moai check affected`: not_run.
+
+독립 감사(base `f97cd56`): `b4bf191`에서 차단 1건(B-1, 클라이언트 콘솔 로그가 ko에서 한글)을 `dc6a572`에서 고쳤고, `1db5583` 재감사에서 차단 0건과 AC-1~AC-7 통과를 확인했습니다. 위 REQ-7의 남은 차이 두 건은 제품 코드에서 콘솔에 찍는 경로를 찾지 못해 비차단으로 판단했습니다. 감사 뒤 `DbNodeException.java`의 주석 한 줄만 고쳤습니다.
