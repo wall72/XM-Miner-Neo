@@ -4,12 +4,18 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.lang.reflect.Constructor;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.swing.JFrame;
+import javax.swing.table.TableModel;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -126,6 +132,80 @@ class MNodeLanguageTest {
         g.AddNode(node);
         node.Run(null, g);
         return shown;
+    }
+
+    private static final String M_PACKAGE = "xmminer/xmclient/xmgraph/xmmnode/";
+    private static final Pattern LITERAL = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");
+
+    // 창 소스에서 주석·System.out 줄을 뺀 문자열 리터럴 가운데 한글이거나 banned에 있는 것입니다.
+    private static List<String> leftovers(String relative, String... banned) throws IOException {
+        List<String> found = new ArrayList<>();
+        String source = Files.readString(Path.of(System.getProperty("xm.client.src.dir"), M_PACKAGE + relative));
+        for (String line : source.split("\n")) {
+            String code = line.strip();
+            if (code.startsWith("//") || code.startsWith("*") || code.startsWith("/*")
+                    || code.contains("System.out.print")) {
+                continue;
+            }
+            Matcher m = LITERAL.matcher(code);
+            while (m.find()) {
+                if (hasHangul(m.group(1)) || List.of(banned).contains(m.group(1))) {
+                    found.add(relative + ": " + m.group(1));
+                }
+            }
+        }
+        return found;
+    }
+
+    // 패키지 밖에서 볼 수 없는 표 모델을 만듭니다.
+    private static TableModel model(String className, Class<?>[] types, Object... args) throws Exception {
+        Constructor<?> c = Class.forName("xmminer.xmclient.xmgraph.xmmnode." + className)
+                .getDeclaredConstructor(types);
+        c.setAccessible(true);
+        return (TableModel) c.newInstance(args);
+    }
+
+    private static List<String> headers(TableModel model) {
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < model.getColumnCount(); i++) {
+            names.add(model.getColumnName(i));
+        }
+        return names;
+    }
+
+    private static TableModel regressionResult() throws Exception {
+        XMMNodeRegression node = new XMMNodeRegression(XMGraphElement.XMGESTAT_MNODE_REGRESSION);
+        node.m_x = new String[] {"x"};
+        node.m_b = new double[] {1.5, 2.5};
+        node.m_bIntercept = true;
+        return model("xmmnoderegression.XMShowRegressionTableModel", new Class<?>[] {XMMNodeRegression.class}, node);
+    }
+
+    @Test
+    void regressionResultTableFollowsTheLanguage() throws Exception {
+        XMText.setLanguage(0);
+        assertEquals(List.of("Variables", "B(estimated)"), headers(regressionResult()));
+        assertEquals("Intercept", regressionResult().getValueAt(0, 0));
+
+        XMText.setLanguage(1);
+        assertEquals(List.of(), headers(regressionResult()).stream().filter(t -> !isKorean(t, "B")).toList());
+        assertTrue(isKorean((String) regressionResult().getValueAt(0, 0)));
+        // 모델 값과 열 이름은 그대로입니다(REQ-3).
+        assertEquals("x", regressionResult().getValueAt(1, 0));
+        assertEquals(1.5, regressionResult().getValueAt(0, 1));
+    }
+
+    @Test
+    void regressionWindowsKeepNoHardcodedText() throws IOException {
+        List<String> found = new ArrayList<>();
+        found.addAll(leftovers("xmmnoderegression/XMDialogEditMNodeRegression.java", "Select Series", "Intercept",
+                "Basic", "Variable Y is not specified.", "Variables Xs are not specified.", "Data was not prepared.",
+                "Series", "Type", "Axis"));
+        found.addAll(leftovers("xmmnoderegression/XMDialogShowMNodeRegression.java", "OK", "Estimated B", "Source",
+                "Regression", "Residual", "Total", "B (est\\'d)", "Analysis of Variance", "Variables",
+                "B(estimated)"));
+        found.addAll(leftovers("xmmnoderegression/XMDialogMNodeRegression.java", "Description"));
+        assertEquals(List.of(), found);
     }
 
     @Test
