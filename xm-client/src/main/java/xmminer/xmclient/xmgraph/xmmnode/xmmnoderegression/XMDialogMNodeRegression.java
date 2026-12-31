@@ -68,7 +68,7 @@ public class XMDialogMNodeRegression extends JDialog
   {
     border1 = BorderFactory.createRaisedBevelBorder();
     panelCenter.setLayout(borderLayout3);
-    buttonStop.setText("취소");
+    buttonStop.setText(xmminer.xmclient.XMText.get("mnode.cancel"));
     buttonStop.addActionListener(new XMDialogMNodeRegression_buttonStop_actionAdapter(this));
     this.addWindowListener(new XMDialogMNodeRegression_this_windowAdapter(this));
     panelMain.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -78,7 +78,7 @@ public class XMDialogMNodeRegression extends JDialog
     borderLayout1.setVgap(5);
     borderLayout2.setHgap(5);
     labelDescription.setBorder(BorderFactory.createEtchedBorder());
-    labelDescription.setText("Description");
+    labelDescription.setText(xmminer.xmclient.XMText.get("lib.description"));
     panelMain.add(panelBottom, BorderLayout.CENTER);
     panelBottom.add(buttonStop, BorderLayout.EAST);
     panelBottom.add(labelDescription, BorderLayout.CENTER);
