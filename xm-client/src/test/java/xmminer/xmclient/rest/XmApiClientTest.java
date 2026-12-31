@@ -102,6 +102,40 @@ class XmApiClientTest {
         assertEquals(List.of("en", "ko", "ko", "en"), seen);
     }
 
+    // AC-3 (REQ-6): 클라이언트가 만드는 호출 실패 문구는 선택 언어입니다.
+    @Test
+    void callFailureMessagesFollowTheSelectedLanguage() throws Exception {
+        HttpServer garbage = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        garbage.createContext("/", exchange -> {
+            byte[] body = "not json".getBytes(StandardCharsets.US_ASCII);
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        garbage.start();
+        int closedPort;
+        try (ServerSocket s = new ServerSocket(0, 50, InetAddress.getLoopbackAddress())) {
+            closedPort = s.getLocalPort();
+        }
+        try (XmApiClient wrong = new XmApiClient(baseUrl, WRONG_TOKEN);
+                XmApiClient closed = new XmApiClient("http://127.0.0.1:" + closedPort, TOKEN);
+                XmApiClient bad = new XmApiClient("http://127.0.0.1:" + garbage.getAddress().getPort(), TOKEN)) {
+            String[][] expected = {
+                    {"Request failed with HTTP 401", "Server unavailable", "Unexpected response body"},
+                    {"서버 요청이 실패했습니다(상태 코드 401).", "서버를 사용할 수 없습니다.", "서버 응답을 해석하지 못했습니다."}};
+            for (int language : new int[] {0, 1}) {
+                XMText.setLanguage(language);
+                assertEquals(List.of(expected[language]), List.of(
+                        assertThrows(XmApiException.class, wrong::health).getMessage(),
+                        assertThrows(XmApiException.class, closed::health).getMessage(),
+                        assertThrows(XmApiException.class, bad::health).getMessage()));
+            }
+        } finally {
+            XMText.setLanguage(0);
+            garbage.stop(0);
+        }
+    }
+
     @Test
     void createAndCloseSession() {
         try (XmApiClient client = new XmApiClient(baseUrl, TOKEN)) {

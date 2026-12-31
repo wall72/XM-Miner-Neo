@@ -22,6 +22,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import xmminer.xmclient.XMText;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.ColumnInfoType;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.DirectoryType;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.EnumerationType;
@@ -219,10 +220,18 @@ class RemoteXNodeFileEquivalenceTest {
             assertEquals("Select a delimiter or a header file first.", rows.message);
             FaultDataException next = expectFault(remote::getDefaultNextLines);
             assertNull(next.getMessage());
-            assertEquals("작동 순서를 제대로 따라 주세요.", next.message);
+            assertEquals("Follow the steps in order.", next.message);
             FaultDataException previous = expectFault(remote::getDefaultPreviousLines);
             assertNull(previous.getMessage());
-            assertEquals("작동 순서를 제대로 따라 주세요.", previous.message);
+            assertEquals("Follow the steps in order.", previous.message);
+            // SPEC-20261231-ui-language-server AC-3 (REQ-6): 한글 모드의 문구는 레거시 문구입니다.
+            XMText.setLanguage(1);
+            try {
+                assertEquals("작동 순서를 제대로 따라 주세요.", expectFault(remote::getDefaultNextLines).message);
+                assertEquals("작동 순서를 제대로 따라 주세요.", expectFault(remote::getDefaultPreviousLines).message);
+            } finally {
+                XMText.setLanguage(0);
+            }
         }
     }
 
