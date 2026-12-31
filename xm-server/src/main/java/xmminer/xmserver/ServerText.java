@@ -1,6 +1,8 @@
 package xmminer.xmserver;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.ResourceBundle;
 
 /**
@@ -14,7 +16,8 @@ public final class ServerText {
     private static final ResourceBundle EN = new ServerText_En();
     private static final ResourceBundle KO = new ServerText_Ko();
 
-    private static final ThreadLocal<Boolean> KOREAN = new ThreadLocal<>();
+    // 한글 스레드에만 있습니다. 이 스레드에서 만든 한글 문구와 그 영문 짝을 담아, 콘솔 로그를 영문으로 찍습니다.
+    private static final ThreadLocal<Map<String, String>> KOREAN = new ThreadLocal<>();
 
     private ServerText() {
     }
@@ -22,7 +25,7 @@ public final class ServerText {
     /** "ko"면 한글, null을 포함한 그 밖의 값은 영문입니다. */
     public static void setLanguage(String language) {
         if ("ko".equals(language)) {
-            KOREAN.set(Boolean.TRUE);
+            KOREAN.set(new HashMap<>());
         } else {
             KOREAN.remove();
         }
@@ -38,11 +41,33 @@ public final class ServerText {
     }
 
     public static String get(String key) {
-        return (KOREAN.get() == null ? EN : KO).getString(key);
+        Map<String, String> korean = KOREAN.get();
+        if (korean == null) {
+            return EN.getString(key);
+        }
+        String text = KO.getString(key);
+        korean.put(text, EN.getString(key));
+        return text;
     }
 
     /** get(key)의 문구를 {@link String#format} 양식으로 씁니다. */
     public static String format(String key, Object... args) {
-        return String.format(Locale.ROOT, get(key), args);
+        Map<String, String> korean = KOREAN.get();
+        if (korean == null) {
+            return String.format(Locale.ROOT, EN.getString(key), args);
+        }
+        String text = String.format(Locale.ROOT, KO.getString(key), args);
+        korean.put(text, String.format(Locale.ROOT, EN.getString(key), args));
+        return text;
+    }
+
+    /**
+     * 콘솔 로그에 쓸 영문입니다(REQ-7). 이 스레드에서 get·format으로 만든 문구는 영문 짝을, 그 밖의 값은 그대로
+     * 돌려줍니다.
+     */
+    // @cc:careful 화면 문구를 콘솔에도 찍는 곳은 이 값을 씁니다. 문구를 만든 스레드에서 불러야 합니다.
+    public static String english(String text) {
+        Map<String, String> korean = KOREAN.get();
+        return korean == null ? text : korean.getOrDefault(text, text);
     }
 }

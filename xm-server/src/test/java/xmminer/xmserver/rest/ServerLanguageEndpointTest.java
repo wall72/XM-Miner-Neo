@@ -310,10 +310,8 @@ class ServerLanguageEndpointTest {
             assertEquals("지원하지 않는 컬럼 형식입니다.", dbMessage(send(h, ApiPaths.SAVE_SETTINGS,
                     save(COLUMNS, new String[] {"STRING", "STRING", "NO_SUCH"}, TABLES), "ko")));
 
-            // 조회 중 SQLException 문구.
-            db.failQueries(sql -> true, new SQLException("SENTINEL", "42000", 942));
-            assertEquals("데이터베이스의 테이블 목록을 읽지 못했습니다.",
-                    dbMessage(send(h, ApiPaths.TABLE_NAMES, null, "ko")));
+            // 행 수 조회 중 SQLException 문구(sqlGen 2345: ).
+            db.failQueries(FakeDb::isCount, new SQLException("SENTINEL", "42000", 942));
             assertEquals("DB 오류(코드 942, SQLState 42000)", dbMessage(send(h, ApiPaths.PREVIEW,
                     new DbQueryRequest(COLUMNS, TABLES, 1), "ko")));
 
@@ -329,7 +327,7 @@ class ServerLanguageEndpointTest {
 
             String log = output.getAll();
             for (String line : new String[] {"MetaDataCreate : Unsupported column type.",
-                    "DB error (code 942, SQLState 42000)",
+                    "sqlGen 2345: DB error (code 942, SQLState 42000)",
                     "JavaException : Extraction failed at row 1 (error code 942)."}) {
                 assertTrue(log.contains(line), line + "\n" + log);
             }

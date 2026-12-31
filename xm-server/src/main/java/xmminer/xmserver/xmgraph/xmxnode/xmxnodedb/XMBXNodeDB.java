@@ -255,7 +255,7 @@ public class XMBXNodeDB{
       // 중지(Statement.cancel)가 낸 조회 오류는 실패가 아닙니다.
       if(m_bStop) return XMGEStatus.RUN_NORUN;
       m_runError = CXMDataDBModule.safeMessage(e);
-      System.out.println("JavaException : " + m_runError);
+      System.out.println("JavaException : " + ServerText.english(m_runError));
       return XMGEStatus.RUN_ERROR;
     }finally{
       if(_CDDM != null) _CDDM.closeExtractFile();
@@ -356,7 +356,7 @@ public class XMBXNodeDB{
       return true;
     }catch(Exception e){
       String message = CXMDataDBModule.safeMessage(e);
-      System.out.println("MetaDataCreate : " + message);
+      System.out.println("MetaDataCreate : " + ServerText.english(message));
       throw new XNodeDBException(message);
     }
   }
