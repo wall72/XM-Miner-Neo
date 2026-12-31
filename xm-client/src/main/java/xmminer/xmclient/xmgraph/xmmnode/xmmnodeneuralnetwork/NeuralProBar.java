@@ -79,7 +79,7 @@ public class NeuralProBar extends JDialog {
     jLabel_TSS.setPreferredSize(new Dimension(176, 29));
     jLabel_TSS.setHorizontalAlignment(SwingConstants.CENTER);
     jLabel_TSS.setHorizontalTextPosition(SwingConstants.CENTER);
-    jLabel_TSS.setText("총 제곱오차 합");
+    jLabel_TSS.setText(xmminer.xmclient.XMText.get("mnode.nn.tss"));
     jPanel6.setPreferredSize(new Dimension(382, 80));
     jPanel1.setLayout(borderLayout4);
 
@@ -89,7 +89,7 @@ public class NeuralProBar extends JDialog {
     jPanel2.setLayout(borderLayout3);
 
 
-    jButton_Stop.setText("취소");
+    jButton_Stop.setText(xmminer.xmclient.XMText.get("mnode.cancel"));
     jButton_Stop.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton_Stop_actionPerformed(e);
