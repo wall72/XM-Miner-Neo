@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,8 +20,14 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import tools.jackson.databind.json.JsonMapper;
 import xmminer.xmapi.ApiHeaders;
 import xmminer.xmapi.ApiPaths;
+import xmminer.xmapi.DbQueryRequest;
+import xmminer.xmapi.DbRunRequest;
+import xmminer.xmapi.ErrorCodes;
 import xmminer.xmapi.RunStates;
+import xmminer.xmapi.StringTableValue;
+import xmminer.xmapi.StringValue;
 import xmminer.xmserver.ServerText;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.FakeDb;
 
 // SPEC-20261231-ui-language-server AC-2 (REQ-2, REQ-3, REQ-4, REQ-5)
 class ServerLanguageEndpointTest {
@@ -112,6 +119,73 @@ class ServerLanguageEndpointTest {
                 assertEquals(RunStates.DONE, awaitEnd(h).state());
             }
             assertEquals(List.of("xm-legacy-run ko", "xm-legacy-run en"), seen);
+        }
+    }
+
+    // DB 오류 사유, 실행 오류, NULL 칸(REQ-2, REQ-3).
+    @Nested
+    class Database extends DbNodeTestBase {
+
+        private RawHttp.Response send(String handle, String method, Object body, String language)
+                throws IOException {
+            return ServerLanguageEndpointTest.send(port, path(handle, method), body, language);
+        }
+
+        private String dbMessage(RawHttp.Response r) {
+            assertEquals(409, r.status(), r.body());
+            assertEquals(ErrorCodes.DB_FAILED, r.error().code(), r.body());
+            return r.error().message();
+        }
+
+        @Test
+        void aDbFailureFollowsTheLanguageOfItsRequest() throws Exception {
+            String h = open();
+            assertEquals("데이터베이스에 접속되어 있지 않습니다.",
+                    dbMessage(send(h, ApiPaths.TABLE_NAMES, null, "ko")));
+            // 다음 요청에는 남지 않습니다(REQ-5).
+            assertEquals(DbNodeController.NOT_CONNECTED, dbMessage(send(h, ApiPaths.TABLE_NAMES, null, null)));
+            assertEquals(DbNodeController.NOT_CONNECTED, dbMessage(send(h, ApiPaths.TABLE_NAMES, null, "fr")));
+        }
+
+        @Test
+        void aMessageFromTheLegacyNodeIsKorean() throws Exception {
+            String h = connected();
+            db.failQueries(sql -> true, new SQLException("SENTINEL", "42000", 942));
+            assertEquals("DB 오류(코드 942, SQLState 42000)", dbMessage(send(h, ApiPaths.PREVIEW,
+                    new DbQueryRequest(COLUMNS, TABLES, 1), "ko")));
+            assertEquals("DB error (code 942, SQLState 42000)", dbMessage(send(h, ApiPaths.PREVIEW,
+                    new DbQueryRequest(COLUMNS, TABLES, 1), null)));
+        }
+
+        @Test
+        void aNullCellFollowsTheLanguage() throws Exception {
+            db.rows(new Object[] {"KIM", null, "100"});
+            String h = connected();
+            for (String[] expected : new String[][] {{"ko", "(값 없음)"}, {null, "(no value)"}}) {
+                RawHttp.Response r = send(h, ApiPaths.PREVIEW, new DbQueryRequest(COLUMNS, TABLES, 1),
+                        expected[0]);
+                assertEquals(expected[1], ok(r, StringTableValue.class).value()[0][1], r.body());
+                r = send(h, ApiPaths.TABLE_ROWS, named(TABLES[0]), expected[0]);
+                assertEquals(expected[1], ok(r, StringTableValue.class).value()[0][1], r.body());
+            }
+        }
+
+        // 실행 스레드의 오류 문구는 실행을 시작한 요청의 언어입니다(REQ-4).
+        @Test
+        void aRunErrorFollowsTheLanguageOfTheRunRequest() throws Exception {
+            String h = connected();
+            assertNoContent(call(h, ApiPaths.SAVE_SETTINGS, goodSave()));
+            for (String[] expected : new String[][] {
+                    {"ko", "추출이 1행에서 실패했습니다(오류 코드 942)."},
+                    {null, "Extraction failed at row 1 (error code 942)."}}) {
+                db.failQueries(sql -> false, null);
+                assertNoContent(call(h, ApiPaths.CONNECT_SAVED, named(PROJECT)));
+                assertNoContent(call(h, ApiPaths.INITIALIZE_RUNNING, null));
+                db.failQueries(FakeDb::isData, new SQLException("SENTINEL", "42000", 942));
+                assertEquals(202, send(h, ApiPaths.RUN, new DbRunRequest(PROJECT, ARC), expected[0]).status());
+                assertEquals(RunStates.DONE, awaitEnd(h).state());
+                assertEquals(expected[1], ok(call(h, ApiPaths.RUN_ERROR, null), StringValue.class).value());
+            }
         }
     }
 }
