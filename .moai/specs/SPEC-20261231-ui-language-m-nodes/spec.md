@@ -103,3 +103,6 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 - `mnode.needPositive` 안내("0이상의 정수를 입력하세요", "Enter an integer of 0 or more.")가 실제 검사와 다릅니다. 최소 지지도 단위가 '개'일 때 `xmmnodeassociationrule/assoInputDialog.java` 611행과 `xmmnodesequencerule/seqInputDialog.java` 531행은 `min_sup <= 0f`이면 안내를 띄우므로 0은 거부합니다. 값은 `Float.parseFloat`로 읽고(각 606행, 526행) 이 검사에는 정수 여부 조건이 없습니다. 이번 변경에서는 고치지 않았습니다.
 - 서버가 만드는 문구와 언어 전달은 3b에서 다룹니다.
 - `moai check affected`: not_run.
+- 인공신경망 표의 `데이터 타입` 열(120→100)과 `변환함수` 열(150→130)은 좁아졌습니다. 셀 글자가 잘리는지는 화면 확인 대상입니다.
+
+독립 감사(`72e5393`, base `4feaaa4`): 차단 결함 없음, AC-1~AC-6 재실행 통과. 비차단으로 남긴 것은 허용 목록의 `B`·`N`에 단어 경계가 없는 점, `TreeDLG`의 인쇄 작업 이름이 옛 제품명인 점(기존), 새 테스트의 수정 전 실패 출력을 옮기지 않은 점입니다.
