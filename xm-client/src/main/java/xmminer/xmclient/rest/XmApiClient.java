@@ -16,6 +16,7 @@ import xmminer.xmapi.ErrorCodes;
 import xmminer.xmapi.ErrorResponse;
 import xmminer.xmapi.HealthResponse;
 import xmminer.xmapi.SessionResponse;
+import xmminer.xmclient.XMText;
 
 // 내장 REST 서버의 java.net.http 클라이언트(SPEC-20261223-rest-foundation REQ-11, REQ-12, D-12).
 // HttpClient 하나를 다시 씁니다. 2xx가 아니면 상태와 ErrorResponse의 code를 담은 XmApiException을,
@@ -91,6 +92,7 @@ public final class XmApiClient implements AutoCloseable {
         return HttpRequest.newBuilder(base.resolve(path))
                 .timeout(timeout)
                 .header(ApiHeaders.TOKEN, token)
+                .header(ApiHeaders.LANGUAGE, XMText.languageTag())
                 .header("Accept", "application/json");
     }
 
