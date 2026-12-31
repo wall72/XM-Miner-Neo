@@ -24,7 +24,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
@@ -250,6 +253,7 @@ class ServerLanguageEndpointTest {
 
     // DB 오류 사유, 실행 오류, NULL 칸(REQ-2, REQ-3).
     @Nested
+    @ExtendWith(OutputCaptureExtension.class)
     class Database extends DbNodeTestBase {
 
         private RawHttp.Response send(String handle, String method, Object body, String language)
@@ -294,6 +298,43 @@ class ServerLanguageEndpointTest {
                 r = send(h, ApiPaths.TABLE_ROWS, named(TABLES[0]), expected[0]);
                 assertEquals(expected[1], ok(r, StringTableValue.class).value()[0][1], r.body());
             }
+        }
+
+        // 화면 문구를 함께 찍는 콘솔 로그는 요청 언어와 관계없이 영문입니다(REQ-7).
+        @Test
+        void consoleLogsStayEnglishForKoreanRequests(CapturedOutput output) throws Exception {
+            String h = connected();
+            assertNoContent(call(h, ApiPaths.SAVE_SETTINGS, goodSave()));
+
+            // 생성기가 던지는 JavaException 문구(MetaDataCreate).
+            assertEquals("지원하지 않는 컬럼 형식입니다.", dbMessage(send(h, ApiPaths.SAVE_SETTINGS,
+                    save(COLUMNS, new String[] {"STRING", "STRING", "NO_SUCH"}, TABLES), "ko")));
+
+            // 조회 중 SQLException 문구.
+            db.failQueries(sql -> true, new SQLException("SENTINEL", "42000", 942));
+            assertEquals("데이터베이스의 테이블 목록을 읽지 못했습니다.",
+                    dbMessage(send(h, ApiPaths.TABLE_NAMES, null, "ko")));
+            assertEquals("DB 오류(코드 942, SQLState 42000)", dbMessage(send(h, ApiPaths.PREVIEW,
+                    new DbQueryRequest(COLUMNS, TABLES, 1), "ko")));
+
+            // 실행 스레드의 오류 문구(JavaException : ).
+            db.failQueries(sql -> false, null);
+            assertNoContent(call(h, ApiPaths.CONNECT_SAVED, named(PROJECT)));
+            assertNoContent(call(h, ApiPaths.INITIALIZE_RUNNING, null));
+            db.failQueries(FakeDb::isData, new SQLException("SENTINEL", "42000", 942));
+            assertEquals(202, send(h, ApiPaths.RUN, new DbRunRequest(PROJECT, ARC), "ko").status());
+            assertEquals(RunStates.DONE, awaitEnd(h).state());
+            assertEquals("추출이 1행에서 실패했습니다(오류 코드 942).",
+                    ok(call(h, ApiPaths.RUN_ERROR, null), StringValue.class).value());
+
+            String log = output.getAll();
+            for (String line : new String[] {"MetaDataCreate : Unsupported column type.",
+                    "DB error (code 942, SQLState 42000)",
+                    "JavaException : Extraction failed at row 1 (error code 942)."}) {
+                assertTrue(log.contains(line), line + "\n" + log);
+            }
+            assertTrue(log.codePoints().noneMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HANGUL),
+                    log);
         }
 
         // 실행 스레드의 오류 문구는 실행을 시작한 요청의 언어입니다(REQ-4).
