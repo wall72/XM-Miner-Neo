@@ -7,16 +7,23 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import com.sun.net.httpserver.HttpServer;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import xmminer.xmapi.ApiHeaders;
 import xmminer.xmapi.ApiPaths;
+import xmminer.xmclient.XMText;
 import xmminer.xmapi.ErrorCodes;
 import xmminer.xmapi.HealthResponse;
 import xmminer.xmapi.SessionResponse;
@@ -67,6 +74,32 @@ class XmApiClientTest {
             assertEquals(ErrorCodes.UNAUTHORIZED, e.code());
             assertFalse(String.valueOf(e.getMessage()).contains(WRONG_TOKEN));
         }
+    }
+
+    // SPEC-20261231-ui-language-server AC-3 (REQ-1): 요청마다 지금의 실행 언어를 보냅니다.
+    @Test
+    void everyRequestCarriesTheSelectedLanguage() throws Exception {
+        List<String> seen = new CopyOnWriteArrayList<>();
+        HttpServer capture = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        capture.createContext("/", exchange -> {
+            seen.add(String.valueOf(exchange.getRequestHeaders().getFirst(ApiHeaders.LANGUAGE)));
+            exchange.sendResponseHeaders(204, -1);
+            exchange.close();
+        });
+        capture.start();
+        try (XmApiClient client = new XmApiClient("http://127.0.0.1:" + capture.getAddress().getPort(), TOKEN)) {
+            XMText.setLanguage(0);
+            client.closeSession("a");
+            XMText.setLanguage(1);
+            client.closeSession("b");
+            client.delete(ApiPaths.HEALTH, Duration.ofSeconds(5));
+            XMText.setLanguage(0);
+            client.closeSession("c");
+        } finally {
+            XMText.setLanguage(0);
+            capture.stop(0);
+        }
+        assertEquals(List.of("en", "ko", "ko", "en"), seen);
     }
 
     @Test
