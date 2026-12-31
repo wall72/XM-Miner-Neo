@@ -182,7 +182,11 @@ class RemoteXNodeFileEquivalenceTest {
             List<String> remote = scenario(new RemoteXNodeFile(), home.userPath(), "prjB", sample, header, types,
                     pattern);
             assertTrue(local.contains("getAllInfo is the setAllInfo object true"), local.toString());
-            assertEquals(local, remote);
+            // 미리보기 순서 안내만 레거시의 한글 대신 선택 언어(여기서는 영문)입니다(SPEC-20261231-ui-language-server D-4).
+            List<String> expected = local.stream()
+                    .map(l -> l.replace("작동 순서를 제대로 따라 주세요.", XMText.get("file.previewNotStarted")))
+                    .toList();
+            assertEquals(expected, remote);
             assertSameFiles(home.projectDir("prjA"), home.projectDir("prjB"));
         }
     }

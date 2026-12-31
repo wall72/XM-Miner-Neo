@@ -117,13 +117,13 @@ public final class XmApiClient implements AutoCloseable {
         try {
             return JSON.readValue(response.body(), type);
         } catch (JacksonException e) {
-            throw new XmApiException(status, ErrorCodes.UNEXPECTED_RESPONSE, "Unexpected response body");
+            throw new XmApiException(status, ErrorCodes.UNEXPECTED_RESPONSE, XMText.get("api.unexpectedBody"));
         }
     }
 
     // DB_FAILED만 서버의 message를 예외에 싣습니다(SPEC-20261225-rest-db-node D-5).
     private static XmApiException failure(int status, byte[] body) {
-        String fixed = "Request failed with HTTP " + status;
+        String fixed = XMText.format("api.requestFailed", status);
         try {
             ErrorResponse error = JSON.readValue(body, ErrorResponse.class);
             if (error != null && error.code() != null) {
@@ -137,7 +137,7 @@ public final class XmApiClient implements AutoCloseable {
     }
 
     private static XmApiException unavailable() {
-        return new XmApiException(0, ErrorCodes.UNAVAILABLE, "Server unavailable");
+        return new XmApiException(0, ErrorCodes.UNAVAILABLE, XMText.get("api.unavailable"));
     }
 
     @Override
