@@ -30,6 +30,7 @@ import xmminer.xmapi.RunStatus;
 import xmminer.xmapi.StringArrayValue;
 import xmminer.xmapi.StringTableValue;
 import xmminer.xmapi.StringValue;
+import xmminer.xmserver.ServerText;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XMBXNodeDB;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XNodeDBException;
 
@@ -38,6 +39,8 @@ import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XNodeDBException;
 // 저장된 Login_info는 여기서만 읽고, 비밀번호는 어떤 응답에도 싣지 않습니다(REQ-7).
 // @cc:careful DB_FAILED 문구는 응답에 그대로 나갑니다. 레거시 XNodeDBException·JavaException의 고정 문구만 넘기고,
 // 요청 값이나 런타임 예외의 문구는 넘기지 않습니다.
+// 던질 때는 요청 언어의 ServerText를 씁니다. 아래 영문 상수는 ServerText_En과 같아야 합니다
+// (SPEC-20261231-ui-language-server D-3).
 @RestController
 public class DbNodeController {
 
@@ -104,7 +107,7 @@ public class DbNodeController {
     private <R> R query(String sid, String h, String failure, Function<XMBXNodeDB, R> f) {
         return exclusive(sid, h, node -> {
             if (!node.isConnected()) {
-                throw new DbFailedException(NOT_CONNECTED);
+                throw new DbFailedException(ServerText.get("db.notConnected"));
             }
             R value = guarded(failure, () -> f.apply(node));
             if (value == null) {
@@ -131,7 +134,7 @@ public class DbNodeController {
         } catch (XNodeDBException e) {
             throw new DbFailedException(e.message);
         } catch (RuntimeException e) {
-            throw new DbFailedException("Could not connect to the Oracle database.");
+            throw new DbFailedException(ServerText.get("db.connectFailed"));
         }
     }
 
@@ -163,7 +166,7 @@ public class DbNodeController {
         }
         if (!Arrays.equals(login, node.getProfiles("Login_info", project))
                 || (reset && !NONE.equals(node.getProfile("colList", project)))) {
-            throw new DbFailedException(LOGIN_NOT_SAVED);
+            throw new DbFailedException(ServerText.get("db.loginNotSaved"));
         }
     }
 
@@ -172,16 +175,16 @@ public class DbNodeController {
             @RequestBody DbConnectRequest req) {
         checkProject(req.projectName());
         if (!plainLoginText(req.url()) || !plainLoginText(req.loginId()) || !plainLoginText(req.password())) {
-            throw new DbFailedException(BAD_LOGIN_TEXT);
+            throw new DbFailedException(ServerText.get("db.badLoginText"));
         }
         if (req.loginId().isEmpty() || req.password().isEmpty()) {
-            throw new DbFailedException(EMPTY_LOGIN);
+            throw new DbFailedException(ServerText.get("db.emptyLogin"));
         }
         exclusive(sid, h, node -> {
             node.dbDisConnect();
             connectTo(node, req.url(), req.loginId(), req.password());
             try {
-                guarded(LOGIN_NOT_SAVED, () -> {
+                guarded(ServerText.get("db.loginNotSaved"), () -> {
                     saveLogin(node, req.projectName(),
                             new String[] {DRIVER, req.url(), req.loginId(), req.password()}, req.resetSettings());
                     return null;
@@ -235,10 +238,10 @@ public class DbNodeController {
             try {
                 return LoginSecret.decrypt(login[4], login[1], login[2], login[3]);
             } catch (RuntimeException e) {
-                throw new DbFailedException(UNREADABLE_LOGIN);
+                throw new DbFailedException(ServerText.get("db.unreadableLogin"));
             }
         }
-        throw new DbFailedException(UNREADABLE_LOGIN);
+        throw new DbFailedException(ServerText.get("db.unreadableLogin"));
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.CONNECT_SAVED)
@@ -247,9 +250,9 @@ public class DbNodeController {
         checkProject(req.name());
         exclusive(sid, h, node -> {
             node.dbDisConnect();
-            String[] login = guarded(NOT_CONFIGURED, () -> storedLogin(node, req.name()));
+            String[] login = guarded(ServerText.get("db.notConfigured"), () -> storedLogin(node, req.name()));
             if (login == null) {
-                throw new DbFailedException(NOT_CONFIGURED);
+                throw new DbFailedException(ServerText.get("db.notConfigured"));
             }
             // 비밀번호를 먼저 꺼내야 잘린 저장값이 여기서 거절됩니다.
             String password = password(login);
@@ -272,7 +275,7 @@ public class DbNodeController {
             @RequestBody NameRequest req) {
         checkProject(req.name());
         return exclusive(sid, h, node -> {
-            String[] login = guarded("Could not read the settings file.", () -> storedLogin(node, req.name()));
+            String[] login = guarded(ServerText.get("db.settingsUnreadable"), () -> storedLogin(node, req.name()));
             if (login == null) {
                 return new DbLoginInfo(null, null);
             }
@@ -289,13 +292,13 @@ public class DbNodeController {
     @PostMapping(HANDLE + "/" + ApiPaths.TABLE_NAMES)
     public StringArrayValue tableNames(@PathVariable("sid") String sid, @PathVariable("h") String h) {
         return new StringArrayValue(
-                query(sid, h, "Could not read the table list of the database.", XMBXNodeDB::getTableNames));
+                query(sid, h, ServerText.get("db.tableListFailed"), XMBXNodeDB::getTableNames));
     }
 
     @PostMapping(HANDLE + "/" + ApiPaths.COLUMN_DETAILS)
     public StringArrayValue columnDetails(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody NameRequest req) {
-        return new StringArrayValue(query(sid, h, "Could not read the column list of the table.", node -> {
+        return new StringArrayValue(query(sid, h, ServerText.get("db.columnListFailed"), node -> {
             node.classInit();
             return node.getColumnAll(req.name());
         }));
@@ -304,7 +307,7 @@ public class DbNodeController {
     @PostMapping(HANDLE + "/" + ApiPaths.COLUMN_LIST)
     public StringArrayValue columnList(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody NameRequest req) {
-        return new StringArrayValue(query(sid, h, "Could not read the column list of the table.", node -> {
+        return new StringArrayValue(query(sid, h, ServerText.get("db.columnListFailed"), node -> {
             node.classInit();
             return node.getColumnList(req.name());
         }));
@@ -313,7 +316,7 @@ public class DbNodeController {
     @PostMapping(HANDLE + "/" + ApiPaths.RELATED_TABLES)
     public StringArrayValue relatedTables(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody NameRequest req) {
-        return new StringArrayValue(query(sid, h, "Could not read the related tables.", node -> {
+        return new StringArrayValue(query(sid, h, ServerText.get("db.relatedFailed"), node -> {
             node.classInit();
             return node.getFKTable(req.name());
         }));
@@ -324,7 +327,7 @@ public class DbNodeController {
     public StringTableValue tableView(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody DbTableViewRequest req) {
         DNodePolicy.require(req.rowSet() >= 1 && req.rowSet() <= Integer.MAX_VALUE - 20);
-        return new StringTableValue(query(sid, h, "Could not read the table data.", node -> {
+        return new StringTableValue(query(sid, h, ServerText.get("db.tableDataFailed"), node -> {
             node.classInit();
             String[][] rows = node.sqlGenView(null, req.table(), req.rowSet());
             return "none".equals(rows[0][0]) ? null : rows;
@@ -335,7 +338,7 @@ public class DbNodeController {
     public StringTableValue tableRows(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody NameRequest req) {
         return new StringTableValue(
-                query(sid, h, "Could not read the table data.", node -> node.sqlQuery(req.name())));
+                query(sid, h, ServerText.get("db.tableDataFailed"), node -> node.sqlQuery(req.name())));
     }
 
     private interface Generated<R> {
@@ -353,7 +356,7 @@ public class DbNodeController {
     @PostMapping(HANDLE + "/" + ApiPaths.SQL)
     public StringValue sql(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody DbQueryRequest req) {
-        return new StringValue(query(sid, h, "Could not create the SQL.",
+        return new StringValue(query(sid, h, ServerText.get("db.sqlFailed"),
                 node -> generated(() -> node.getSql(req.columns(), req.tables()))));
     }
 
@@ -361,7 +364,7 @@ public class DbNodeController {
     public StringTableValue preview(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody DbQueryRequest req) {
         DNodePolicy.require(req.rowSet() >= 1 && req.rowSet() <= Integer.MAX_VALUE - 20);
-        return new StringTableValue(query(sid, h, "Could not read the preview.",
+        return new StringTableValue(query(sid, h, ServerText.get("db.previewFailed"),
                 node -> generated(() -> node.sqlGenPreview(req.columns(), req.tables(), req.rowSet()))));
     }
 
@@ -380,7 +383,7 @@ public class DbNodeController {
             @RequestBody NameRequest req) {
         String project = req.name();
         checkProject(project);
-        String failure = "Could not read the settings file.";
+        String failure = ServerText.get("db.settingsUnreadable");
         return exclusive(sid, h, node -> guarded(failure, () -> {
             if (!hasDbMeta(project)) {
                 throw new DbFailedException(failure);
@@ -400,7 +403,7 @@ public class DbNodeController {
         boolean empty = req.columns().length == 0;
         if (!empty) {
             if (!node.isConnected()) {
-                throw new DbFailedException(NOT_CONNECTED);
+                throw new DbFailedException(ServerText.get("db.notConnected"));
             }
             generated(() -> node.MetaDataCreate(req.columns(), req.tables(), req.types(), req.index(), project));
         }
@@ -418,7 +421,7 @@ public class DbNodeController {
         if (!saved(node, "colList", columns, project) || !saved(node, "colType", types, project)
                 || !saved(node, "tabList", tables, project) || !count.equals(node.getProfile("colnum", project))
                 || !treeRow.equals(node.getProfile("treeNode", project))) {
-            throw new DbFailedException(SETTINGS_NOT_SAVED);
+            throw new DbFailedException(ServerText.get("db.settingsNotSaved"));
         }
     }
 
@@ -428,7 +431,7 @@ public class DbNodeController {
         checkProject(req.projectName());
         DNodePolicy.require(req.columns() != null && req.types() != null && req.tables() != null
                 && req.index() >= 0);
-        exclusive(sid, h, node -> guarded(SETTINGS_NOT_SAVED, () -> {
+        exclusive(sid, h, node -> guarded(ServerText.get("db.settingsNotSaved"), () -> {
             saveSettings(node, req);
             return null;
         }));
@@ -460,7 +463,7 @@ public class DbNodeController {
         ProjectNamePolicy.check(req.projectName(), "arc" + req.index());
         calls.startRun(sid, h, LegacyHandles.DbNode.class, x -> x.run, x -> {
             if (!x.legacy.isConnected()) {
-                throw new DbFailedException(NOT_CONNECTED);
+                throw new DbFailedException(ServerText.get("db.notConnected"));
             }
         }, x -> {
             try {
