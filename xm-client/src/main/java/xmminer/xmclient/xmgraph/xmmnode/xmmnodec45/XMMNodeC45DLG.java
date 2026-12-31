@@ -1298,7 +1298,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
     for (int i = 0; i < num_columns; i++) {
       column = jTable_Column.getColumnModel().getColumn(i); //return : TableColumnModel, TableColumn
 	  if (i==0)
-  	    column.setPreferredWidth(30);
+        column.setPreferredWidth(30);
 	  else
 	    column.setPreferredWidth(90);
     }//end for
