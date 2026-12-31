@@ -80,3 +80,26 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 
 - 서버가 만드는 진행 설명과 오류 문구는 3b까지 영문 또는 한글로 남습니다.
 - 대부분의 창이 크기를 바꿀 수 없고 headless에서 만들 수 없어 잘림은 화면 확인이 필요합니다(AC-7).
+
+## Result
+
+- AC-1: met — 구현 에이전트가 `dfd9112`에서 AC-1 명령을 실행해 exit 0.
+- AC-2: met — 구현 에이전트가 `dfd9112`에서 AC-2 명령을 실행해 exit 0.
+- AC-3: met — 검색 결과 0줄. `cad7a87`에서도 다시 실행해 0줄.
+- AC-4: met — 처음 명령은 콘솔 로그(`System.out.println`) 3줄에 걸렸습니다. 2026-12-31 사용자가 '로그 제외 추가'를 골라 명령을 고쳤고(`cad7a87`), 고친 명령은 0줄.
+- AC-5: met — 구현 에이전트가 `dfd9112`에서 `SavedProjectCompatTest`를 실행해 exit 0.
+- AC-6: met — 부모 세션이 `cad7a87`에서 `build --rerun-tasks` exit 0, `git diff --exit-code 4feaaa4 -- xm-server xm-api xm-core` exit 0. 테스트 XML 결과에서 직접 센 개수는 `xm-client` 652개, 전체 1,172개(`xm-core` 11, `xm-server` 509 포함)이며 실패·오류·건너뜀은 0입니다.
+- AC-7: 미확인 — 사용자의 두 언어 화면 확인이 남았습니다.
+
+구현 중 정한 것:
+
+- 좁은 고정 폭을 넓혔습니다(`e158028`): 연관규칙·순차패턴 설정 창의 라벨, C4.5의 테스트 체크박스와 컬럼 표 열, 인공신경망 표의 `사용(X)` 열.
+- C4.5 설정 창의 `REDUNNDANCY`는 화면 라벨만 `REDUNDANCY`로 고쳤습니다.
+- 한글 표기를 정리했습니다: 데이타→데이터, 칼럼→컬럼, 생성 되엇습니다→생성되었습니다, 트랙잭션→트랜잭션, 모델 명→모델 이름.
+- `XMTextTest`의 한글 문구 허용 목록에 `%d`, `V1.0`, `B`, `N`을 더했습니다.
+
+남은 것:
+
+- `mnode.needPositive` 안내("0이상의 정수를 입력하세요", "Enter an integer of 0 or more.")가 실제 검사와 다릅니다. 최소 지지도 단위가 '개'일 때 `xmmnodeassociationrule/assoInputDialog.java` 611행과 `xmmnodesequencerule/seqInputDialog.java` 531행은 `min_sup <= 0f`이면 안내를 띄우므로 0은 거부합니다. 값은 `Float.parseFloat`로 읽고(각 606행, 526행) 이 검사에는 정수 여부 조건이 없습니다. 이번 변경에서는 고치지 않았습니다.
+- 서버가 만드는 문구와 언어 전달은 3b에서 다룹니다.
+- `moai check affected`: not_run.
