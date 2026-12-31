@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261231-ui-language-server
 title: "서버가 만드는 화면 문구의 언어 통일"
-status: approved
+status: completed
 branch: spec/ui-language-server-20261231
 revision: 1
 created: 2026-12-31
