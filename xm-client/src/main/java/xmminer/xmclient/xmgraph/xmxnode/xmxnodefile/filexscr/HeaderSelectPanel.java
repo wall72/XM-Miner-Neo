@@ -317,7 +317,7 @@ public class HeaderSelectPanel extends JPanel {
         jList_src.setListData(lines);
         this.jLabel_fname.setText(info.srcdata.filename);
       } catch (Exception e) {
-          CXMDialog.errorDialog(this, e.getMessage());
+          CXMDialog.errorDialog(this, e.getLocalizedMessage());
       }
       // 다시 열면 지난 방식이 선택돼 있어 그대로 확인할 수 있습니다(SPEC-20261230-file-extractor-fixes REQ-7).
       if (!info.hdrdata.filename.equals("")) {
@@ -430,7 +430,7 @@ public class HeaderSelectPanel extends JPanel {
           cardLayout1.show(jPanel9, "TABLE");
       } catch (Exception e) {
           e.printStackTrace();
-          errors.accept(e.getMessage());
+          errors.accept(e.getLocalizedMessage());
       }
 	}// end of tableRepaint
 
@@ -476,7 +476,7 @@ public class HeaderSelectPanel extends JPanel {
           String[] lines = agent.getInterface().getLines(info.srcdata, 10000);
           return originalLine(lines, tableDelimiter, tableColumns, tableIgnore, rows[rows.length-1]);
       } catch (Exception e) {
-          errors.accept(e.getMessage());
+          errors.accept(e.getLocalizedMessage());
           return -1;
       }
   }

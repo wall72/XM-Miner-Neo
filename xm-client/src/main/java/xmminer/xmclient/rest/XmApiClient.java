@@ -117,27 +117,34 @@ public final class XmApiClient implements AutoCloseable {
         try {
             return JSON.readValue(response.body(), type);
         } catch (JacksonException e) {
-            throw new XmApiException(status, ErrorCodes.UNEXPECTED_RESPONSE, XMText.get("api.unexpectedBody"));
+            throw new XmApiException(status, ErrorCodes.UNEXPECTED_RESPONSE, "Unexpected response body",
+                    XMText.get("api.unexpectedBody"));
         }
     }
 
     // DB_FAILED만 서버의 message를 예외에 싣습니다(SPEC-20261225-rest-db-node D-5).
+    // 서버 message는 요청 언어 하나뿐이라, 한글 모드의 콘솔에는 고정 영문을 남깁니다.
     private static XmApiException failure(int status, byte[] body) {
-        String fixed = XMText.format("api.requestFailed", status);
+        String console = "Request failed with HTTP " + status;
+        String screen = XMText.format("api.requestFailed", status);
         try {
             ErrorResponse error = JSON.readValue(body, ErrorResponse.class);
             if (error != null && error.code() != null) {
-                boolean shown = ErrorCodes.DB_FAILED.equals(error.code()) && error.message() != null;
-                return new XmApiException(status, error.code(), shown ? error.message() : fixed);
+                if (ErrorCodes.DB_FAILED.equals(error.code()) && error.message() != null) {
+                    boolean korean = "ko".equals(XMText.languageTag());
+                    return new XmApiException(status, error.code(), korean ? console : error.message(),
+                            error.message());
+                }
+                return new XmApiException(status, error.code(), console, screen);
             }
         } catch (JacksonException e) {
             // 아래의 고정 code로 대신합니다.
         }
-        return new XmApiException(status, ErrorCodes.UNEXPECTED_RESPONSE, fixed);
+        return new XmApiException(status, ErrorCodes.UNEXPECTED_RESPONSE, console, screen);
     }
 
     private static XmApiException unavailable() {
-        return new XmApiException(0, ErrorCodes.UNAVAILABLE, XMText.get("api.unavailable"));
+        return new XmApiException(0, ErrorCodes.UNAVAILABLE, "Server unavailable", XMText.get("api.unavailable"));
     }
 
     @Override

@@ -50,7 +50,7 @@ final class RemoteHandle {
     <T> T call(String method, Object body, Class<T> type, Duration timeout) {
         String h = id;
         if (h == null) {
-            throw new XmApiException(0, ErrorCodes.NOT_FOUND, XMText.get("api.noHandle"));
+            throw new XmApiException(0, ErrorCodes.NOT_FOUND, "No open handle", XMText.get("api.noHandle"));
         }
         XmRemote.Connection c = XmRemote.connection();
         return c.client().post(ApiPaths.call(c.sessionId(), kind, h, method), body, type, timeout);
