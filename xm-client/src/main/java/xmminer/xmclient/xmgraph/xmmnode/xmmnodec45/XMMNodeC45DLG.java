@@ -732,7 +732,7 @@ public class XMMNodeC45DLG extends JDialog
     if(old_MethodLearn)    jCheckBox_Learn.setSelected(true);
     else jCheckBox_Learn.setSelected(false);
 
-    jCheckBox_Test.setPreferredSize(new Dimension(51, 26));
+    jCheckBox_Test.setPreferredSize(new Dimension(70, 26));
     jCheckBox_Test.setText(XMText.get("mnode.test"));
     jCheckBox_Test.setForeground(new java.awt.Color(102, 102, 153));
     jCheckBox_Test.setHorizontalAlignment(SwingConstants.CENTER);
@@ -1298,9 +1298,9 @@ void jButton_ok_mouseClicked(MouseEvent e)
     for (int i = 0; i < num_columns; i++) {
       column = jTable_Column.getColumnModel().getColumn(i); //return : TableColumnModel, TableColumn
 	  if (i==0)
-  	    column.setPreferredWidth(20);
+  	    column.setPreferredWidth(30);
 	  else
-	    column.setPreferredWidth(60);
+	    column.setPreferredWidth(90);
     }//end for
 	System.out.println("tableSetting #6 ");
 

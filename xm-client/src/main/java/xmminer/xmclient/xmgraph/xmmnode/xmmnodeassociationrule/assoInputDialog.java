@@ -146,7 +146,7 @@ public class assoInputDialog extends JDialog {
     jPanel3.setLayout(borderLayout2);
     jPanel6.setLayout(borderLayout3);
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel2.setPreferredSize(new Dimension(70, 30));
+    jLabel2.setPreferredSize(new Dimension(90, 30));
     jLabel2.setText(XMText.get("mnode.modelName"));
     jTextField1.setPreferredSize(new Dimension(120, 22));
     jTextField1.setText("model01");
@@ -301,7 +301,7 @@ public class assoInputDialog extends JDialog {
     jScrollPane1.setPreferredSize(new Dimension(210, 100));
 
     jLabel11.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel11.setPreferredSize(new Dimension(81, 18));
+	jLabel11.setPreferredSize(new Dimension(95, 18));
     jLabel11.setHorizontalAlignment(SwingConstants.RIGHT);
     jLabel11.setText(XMText.get("mnode.transactionCount"));
     jLabel12.setPreferredSize(new Dimension(70, 18));

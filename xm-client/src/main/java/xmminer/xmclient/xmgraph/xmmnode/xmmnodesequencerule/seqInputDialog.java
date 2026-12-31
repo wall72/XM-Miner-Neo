@@ -210,7 +210,7 @@ public class seqInputDialog extends JDialog{
     jLabel7.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel7.setPreferredSize(new Dimension(70, 18));
     jLabel8.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel8.setPreferredSize(new Dimension(60, 18));
+    jLabel8.setPreferredSize(new Dimension(70, 18));
     jLabel8.setText(XMText.get("mnode.columnCount"));
     jLabel9.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel9.setPreferredSize(new Dimension(70, 18));
@@ -265,7 +265,7 @@ public class seqInputDialog extends JDialog{
     jScrollPane1.setPreferredSize(new Dimension(240, 150));
 
     jLabel12.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel12.setPreferredSize(new Dimension(80, 18));
+    jLabel12.setPreferredSize(new Dimension(95, 18));
     jLabel12.setText(XMText.get("mnode.transactionCount"));
     jLabel13.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel13.setPreferredSize(new Dimension(70, 18));

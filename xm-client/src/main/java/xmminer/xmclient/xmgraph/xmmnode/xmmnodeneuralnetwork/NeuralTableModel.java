@@ -18,7 +18,7 @@ class NeuralTableModel extends AbstractTableModel
     new ColumnNameFormatData( "mnode.col.transform", 130, JLabel.CENTER),
     new ColumnNameFormatData( "mnode.col.input", 60, JLabel.CENTER ),
     new ColumnNameFormatData( "mnode.col.output", 60, JLabel.CENTER),
-    new ColumnNameFormatData( "mnode.col.unused", 60, JLabel.CENTER )
+    new ColumnNameFormatData( "mnode.col.unused", 70,JLabel.CENTER )
   };
 
   public static final int COL_NUMBER = 0;

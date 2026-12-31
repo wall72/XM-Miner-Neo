@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Font;
+import java.awt.Insets;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -18,6 +19,7 @@ import java.util.function.BiConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.swing.AbstractButton;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -431,8 +433,7 @@ class MNodeLanguageTest {
         {"xmmnodeneuralnetwork/NeuralProBar.java", "jLabel_TSS", "L", "mnode.nn.tss", "D"},
         {REG, "buttonEditMNodeRegressionBasicOK", "B", "mnode.ok", "D"},
         {REG, "buttonEditMNodeRegressionBasicCancel", "B", "mnode.cancel", "D"},
-        {REG, "labelEditMNodeRegressionBasicCenterTable", "L", "mnode.reg.selectSeries", "D"},
-        {REG, "checkBoxEditMNodeRegressionBasicCenterIntercept", "C", "mnode.reg.intercept", "D"},
+        // 회귀 창의 변수 선택 라벨과 절편 체크박스는 BorderLayout이 패널 폭으로 늘려 고정 폭에 잘리지 않습니다.
         {C45, "jButton_ok", "B", "mnode.ok", "P"},
         {C45, "jButton_caccel", "B", "mnode.cancel", "P"},
         {C45, "jLabel_modelname", "L", "mnode.modelName", "P"},
@@ -459,6 +460,12 @@ class MNodeLanguageTest {
                 JComponent c = component(row[2], XMText.get(row[3]));
                 if (row[4].equals("P")) {
                     c.setFont(new Font("Dialog", Font.PLAIN, 12));
+                }
+                Matcher margin = Pattern.compile("\\b" + row[1]
+                        + "\\.setMargin\\(new Insets\\((\\d+), (\\d+), (\\d+), (\\d+)\\)\\)").matcher(source(row[0]));
+                if (c instanceof AbstractButton button && margin.find()) {
+                    button.setMargin(new Insets(Integer.parseInt(margin.group(1)), Integer.parseInt(margin.group(2)),
+                            Integer.parseInt(margin.group(3)), Integer.parseInt(margin.group(4))));
                 }
                 int need = c.getPreferredSize().width;
                 if (need > width) {
