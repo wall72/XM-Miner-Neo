@@ -34,6 +34,11 @@ public final class XMText {
         return bundle.getString(key);
     }
 
+    /** 서버에 보내는 지금 언어("ko" 또는 "en")입니다(SPEC-20261231-ui-language-server D-1). */
+    public static String languageTag() {
+        return bundle instanceof XMText_Ko ? "ko" : "en";
+    }
+
     /** 어느 언어로든 데이터 노드의 기본 이름인지입니다. 저장된 선택 이름을 다른 언어에서 맞출 때 씁니다. */
     public static boolean isDefaultDataName(String name) {
         return new XMText_En().getString("node.data").equals(name)

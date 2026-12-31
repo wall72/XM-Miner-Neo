@@ -8,6 +8,7 @@ import java.util.Vector;
 import java.text.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.*;
 import xmminer.xmlib.xmtable.*;
+import xmminer.xmserver.ServerText;
 
 public class CXMDataDBModule {
 
@@ -37,19 +38,24 @@ public class CXMDataDBModule {
   // 드라이버 예외 메시지는 값·SQL·URL을 담을 수 있으므로 출력하거나 클라이언트로 보내지 않고
   // 오류 코드와 SQLState만 남깁니다(SPEC-20261223-oracle19c-only REQ-5, 개정 2판 D-10).
   static String dbError(SQLException e) {
-    return "DB error (code " + e.getErrorCode() + ", SQLState " + e.getSQLState() + ")";
+    return ServerText.format("db.errorSql", e.getErrorCode(), e.getSQLState());
   }
 
-  // JavaException은 이 패키지가 만든 영문 메시지라 그대로 쓰고, 그 밖의 예외는 클래스 이름만 남깁니다.
+  // JavaException은 이 패키지가 ServerText로 만든 메시지라 그대로 쓰고, 그 밖의 예외는 클래스 이름만 남깁니다.
   static String safeMessage(Exception e) {
     if (e instanceof SQLException) return dbError((SQLException) e);
     if (e instanceof JavaException) return e.getMessage();
-    return "DB error (" + e.getClass().getSimpleName() + ")";
+    return ServerText.format("db.errorOther", e.getClass().getSimpleName());
+  }
+
+  // 콘솔 로그에 찍는 safeMessage입니다. 요청 언어와 관계없이 영문입니다(SPEC-20261231-ui-language-server REQ-7).
+  private static String logMessage(Exception e) {
+    return ServerText.english(safeMessage(e));
   }
 
   // 이름 대조(SPEC-20261223-oracle19c-only REQ-7, REQ-8). SQL에 넣는 테이블·열 이름은 같은 접속의
   // 테이블 목록(USER_TABLES·USER_VIEWS)과 그 테이블의 열 목록(ResultSetMetaData)에 대소문자까지 정확히 있어야 합니다.
-  // 목록에 없으면 SQL을 실행하지 않고 이름을 담지 않은 영문 메시지로 거절합니다.
+  // 목록에 없으면 SQL을 실행하지 않고 이름을 담지 않은 메시지로 거절합니다.
   // 목록에 있어도 따옴표 없는 Oracle 식별자가 아니면 거절합니다(보안 리뷰: 따옴표 식별자는 공백·따옴표·;·-- 등을
   // 담을 수 있는데 열 목록 질의와 테이블 전체 보기 SQL에는 따옴표 없이 들어갑니다). 첫 글자는 문자, 이어서
   // 문자·숫자·_·$·#만 받습니다.
@@ -66,32 +72,32 @@ public class CXMDataDBModule {
   }
 
   void checkTable(String tableName) throws JavaException {
-    if (!isPlainIdentifier(tableName)) throw new JavaException("Table name is not a plain Oracle identifier.");
+    if (!isPlainIdentifier(tableName)) throw new JavaException(ServerText.get("db.tableNameNotPlain"));
     String[] tables = getTableNames();
     for (int i = 0; i < tables.length; i++) {
       if (tables[i].equals(tableName)) return;
     }
-    throw new JavaException("Table name is not in the table list of this connection.");
+    throw new JavaException(ServerText.get("db.tableNameUnknown"));
   }
 
   void checkColumn(String tableName, String columnName) throws JavaException {
-    if (!isPlainIdentifier(columnName)) throw new JavaException("Column name is not a plain Oracle identifier.");
+    if (!isPlainIdentifier(columnName)) throw new JavaException(ServerText.get("db.columnNameNotPlain"));
     String[] columns = getColumnNames(tableName);
     for (int i = 0; i < columns.length; i++) {
       if (columns[i].equals(columnName)) return;
     }
-    throw new JavaException("Column name is not in the column list of its table.");
+    throw new JavaException(ServerText.get("db.columnNameUnknown"));
   }
 
   // colList의 "테이블.열" 이름은 tabList에 든 테이블의 열이어야 합니다.
   void checkColumns(String[] colList, String[] tabList) throws JavaException {
-    if (colList == null || tabList == null) throw new JavaException("Column and table lists are required.");
+    if (colList == null || tabList == null) throw new JavaException(ServerText.get("db.listsRequired"));
     java.util.List tables = java.util.Arrays.asList(tabList);
     for (int i = 0; i < tabList.length; i++) checkTable(tabList[i]);
     for (int i = 0; i < colList.length; i++) {
       int dot = colList[i] == null ? -1 : colList[i].indexOf(".");
       if (dot < 0 || !tables.contains(colList[i].substring(0, dot))) {
-        throw new JavaException("Column name must be qualified with a table of this query.");
+        throw new JavaException(ServerText.get("db.columnNotQualified"));
       }
       checkColumn(colList[i].substring(0, dot), colList[i].substring(dot + 1));
     }
@@ -100,7 +106,7 @@ public class CXMDataDBModule {
   // 목록을 대조하고 선택 테이블 사이의 FK를 읽어 SELECT를 만듭니다(SPEC-20261225-db-server-sql REQ-3~REQ-6).
   CXMExtractQuery extractQuery(String[] colList, String[] tabList) throws JavaException{
     if (colList == null || colList.length == 0 || tabList == null || tabList.length == 0) {
-      throw new JavaException("Select at least one column and its table.");
+      throw new JavaException(ServerText.get("db.selectColumn"));
     }
     String[] tables = new java.util.LinkedHashSet<>(java.util.Arrays.asList(tabList)).toArray(new String[0]);
     checkColumns(colList, tables);
@@ -123,7 +129,7 @@ public class CXMDataDBModule {
           String parentColumn = _rs.getString(5);
           if (!selected.contains(parent) || parent.equals(child)) continue;
           if (!isPlainIdentifier(childColumn) || !isPlainIdentifier(parentColumn)) {
-            throw new JavaException("Column name is not a plain Oracle identifier.");
+            throw new JavaException(ServerText.get("db.columnNameNotPlain"));
           }
           keys.computeIfAbsent(name, n -> new CXMExtractQuery.ForeignKey(n, child, parent))
               .columns.add(new String[] {childColumn, parentColumn});
@@ -144,7 +150,7 @@ public class CXMDataDBModule {
     try {
       statement.cancel();
     } catch (SQLException e) {
-      System.out.println("cancel : " + safeMessage(e));
+      System.out.println("cancel : " + logMessage(e));
     }
   }
 
@@ -195,11 +201,11 @@ public class CXMDataDBModule {
       _stmt.close();
     }catch(SQLException e){
       System.out.print("sqlGen : ");
-	  System.err.println(safeMessage(e));
+	  System.err.println(logMessage(e));
       throw new JavaException(safeMessage(e));
 	}catch(Exception e){
       System.out.print("sqlGen 2345: ");
-	  System.err.println(safeMessage(e));
+	  System.err.println(logMessage(e));
       throw new JavaException(safeMessage(e));
     }
     return rowCnt;
@@ -225,7 +231,7 @@ public class CXMDataDBModule {
       _VEC.removeAllElements();
 	}catch(SQLException  e5){
 	  System.out.print("getTableNames : ");
-	  System.out.println(safeMessage(e5));
+	  System.out.println(logMessage(e5));
       throw new JavaException(safeMessage(e5));
 	}
 	return _Tables;
@@ -268,7 +274,7 @@ public class CXMDataDBModule {
 
 	}catch(SQLException ee5){
 	  System.out.print("getColumnNames : ");
-	  System.out.println(safeMessage(ee5));
+	  System.out.println(logMessage(ee5));
       throw new JavaException(safeMessage(ee5));
 	}
 	return _Tables;
@@ -318,10 +324,10 @@ public class CXMDataDBModule {
       _Tables = _CCT.vec2Str(_VEC);
 
     }catch(SQLException ee5){
-	  System.out.println(safeMessage(ee5));
+	  System.out.println(logMessage(ee5));
       throw new JavaException(safeMessage(ee5));
     }catch(Exception e5){
-	  System.out.println(safeMessage(e5));
+	  System.out.println(logMessage(e5));
       throw new JavaException(safeMessage(e5));
     }
 	return _Tables;
@@ -341,7 +347,7 @@ public class CXMDataDBModule {
   private String[] plainColumnNames(String tabName) throws JavaException{
     String[] columns = getColumnNames(tabName);
     for(int i = 0; i < columns.length; i++){
-      if(!isPlainIdentifier(columns[i])) throw new JavaException("Column name is not a plain Oracle identifier.");
+      if(!isPlainIdentifier(columns[i])) throw new JavaException(ServerText.get("db.columnNameNotPlain"));
     }
     return columns;
   }
@@ -389,7 +395,7 @@ public class CXMDataDBModule {
         for(int i = 0; i < k; i++){
           if(_rs.getString(i+1) != null) {
             columnValue = _rs.getString(i+1);
-          }else columnValue = "값이 없어요!!!";
+          }else columnValue = ServerText.get("db.noValue");
             obj[tt][i] = columnValue;
         }
         tt++;
@@ -406,11 +412,11 @@ public class CXMDataDBModule {
 
     }catch(SQLException ex){
       System.out.print("sqlGen : ");
-	  System.err.println(safeMessage(ex));
+	  System.err.println(logMessage(ex));
       throw new JavaException(safeMessage(ex));
 	}catch(Exception e){
       System.out.print("sqlGen 2ora: ");
-	  System.err.println(safeMessage(e));
+	  System.err.println(logMessage(e));
       throw new JavaException(safeMessage(e));
     }
     return obj;
@@ -441,7 +447,7 @@ public class CXMDataDBModule {
         for(int i = 0; i < k; i++){
           if(_rs.getString(i+1) != null){
             columnValue = _rs.getString(i+1);
-          }else columnValue = "값이 없어요!!!";
+          }else columnValue = ServerText.get("db.noValue");
           obj[tt][i] = columnValue;
         }
         tt++;
@@ -452,11 +458,11 @@ public class CXMDataDBModule {
 
     }catch(SQLException ex){
 	   System.out.print("sqlGen : ");
-	   System.err.println(safeMessage(ex));
+	   System.err.println(logMessage(ex));
        throw new JavaException(safeMessage(ex));
 	}catch(Exception e){
       System.out.print("sqlGen 2ora: ");
-	  System.err.println(safeMessage(e));
+	  System.err.println(logMessage(e));
       throw new JavaException(safeMessage(e));
     }
     return obj;
@@ -477,13 +483,13 @@ public class CXMDataDBModule {
 
       long rows = cder.extract("temp.txt","arc"+String.valueOf(index),colsNum,devider.getBytes(), projectPath(projectname));
       // runner의 데이터·인덱스 쓰기 실패(-1)도 실행 실패로 돌려줍니다(SPEC-20261223-oracle19c-only REQ-11).
-      if(rows < 0) throw new JavaException("Could not write the extracted data or index files.");
-      if(rows != readRows) throw new JavaException("The extracted file does not have the same number of rows as the query result.");
+      if(rows < 0) throw new JavaException(ServerText.get("db.extractFilesNotWritten"));
+      if(rows != readRows) throw new JavaException(ServerText.get("db.extractRowMismatch"));
     }catch(JavaException je){
       throw je;
     }catch(Exception je){
       // 예외를 삼키지 않고 실행 실패(-1)로 돌려줍니다(SPEC-20261223-oracle19c-only REQ-11).
-      throw new JavaException("Could not write the extracted data (" + je.getClass().getSimpleName() + ").");
+      throw new JavaException(ServerText.format("db.extractNotWritten", je.getClass().getSimpleName()));
     }
   }
 
@@ -519,7 +525,7 @@ public class CXMDataDBModule {
           String value = _rs.getString(ii+1);
           if(value != null) {
             if(value.indexOf(';') >= 0 || value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0) {
-              throw new JavaException("Extraction failed at row " + (u + 1) + " (a value contains ';' or a line break).");
+              throw new JavaException(ServerText.format("db.extractRowDelimiter", u + 1));
             }
             FOS.write(value.getBytes());
           }
@@ -535,9 +541,9 @@ public class CXMDataDBModule {
     }catch(JavaException je){
       throw je;
     }catch(SQLException ex){
-      throw new JavaException("Extraction failed at row " + (u + 1) + " (error code " + ex.getErrorCode() + ").");
+      throw new JavaException(ServerText.format("db.extractRowCode", u + 1, ex.getErrorCode()));
     }catch(Exception e){
-      throw new JavaException("Extraction failed at row " + (u + 1) + " (" + e.getClass().getSimpleName() + ").");
+      throw new JavaException(ServerText.format("db.extractRowError", u + 1, e.getClass().getSimpleName()));
     }
     return u;
   }
@@ -550,7 +556,7 @@ public class CXMDataDBModule {
 	try{
       FOS = new  FileOutputStream(datapath+"temp.txt");
     }catch (FileNotFoundException cte){
-      throw new JavaException("Could not create the temporary extraction file.");
+      throw new JavaException(ServerText.get("db.tempFile"));
     }
   }
 
@@ -560,7 +566,7 @@ public class CXMDataDBModule {
     try {
       FOS.close();
     } catch (IOException e) {
-      System.out.println("closeExtractFile : " + safeMessage(e));
+      System.out.println("closeExtractFile : " + logMessage(e));
     }
   }
 
@@ -592,7 +598,7 @@ public class CXMDataDBModule {
       }
     }catch(SQLException e){
       System.out.print("ora_getFKTable : ");
-      System.out.println(safeMessage(e));
+      System.out.println(logMessage(e));
       throw new JavaException(safeMessage(e));
     }
     return _Tables;

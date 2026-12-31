@@ -7,6 +7,8 @@ import java.util.function.ToIntFunction;
 
 import org.springframework.stereotype.Component;
 
+import xmminer.xmserver.ServerText;
+
 // 핸들 컨트롤러가 함께 쓰는 호출 규칙(SPEC-20261223-rest-table-vnode REQ-5, REQ-6, REQ-7, REQ-8).
 // 핸들은 잠금 안에서 찾습니다. 그래서 닫히는 중인 핸들의 레거시 객체를 부르지 않고, 없거나 다른 종류면 레거시 메서드를
 // 부르기 전에 404입니다. 요청 스레드는 잠금을 2초까지만 기다리고(409 BUSY), 실행 작업 스레드만 끝까지 기다립니다(D-12).
@@ -58,7 +60,10 @@ public class HandleCalls {
             slot.fail();
             throw e;
         }
+        // 작업 스레드의 진행 설명과 오류 문구는 실행을 시작한 요청의 언어입니다(SPEC-20261231-ui-language-server REQ-4).
+        String language = ServerText.language();
         Thread worker = new Thread(() -> {
+            ServerText.setLanguage(language);
             try {
                 // 작업 스레드는 잠금 대기 시간 없이 기다립니다(SessionRegistry.exclusiveWaiting, D-12).
                 slot.finish(registry.exclusiveWaiting(sessionId,

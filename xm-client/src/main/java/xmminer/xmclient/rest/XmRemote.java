@@ -136,7 +136,7 @@ public final class XmRemote {
     public static Connection connection() {
         Connection c = current;
         if (c == null) {
-            throw new XmApiException(0, ErrorCodes.UNAVAILABLE, "Server unavailable");
+            throw new XmApiException(0, ErrorCodes.UNAVAILABLE, "Server unavailable", XMText.get("api.unavailable"));
         }
         return c;
     }

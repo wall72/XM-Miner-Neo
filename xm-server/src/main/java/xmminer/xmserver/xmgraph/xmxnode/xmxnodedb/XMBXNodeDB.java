@@ -8,6 +8,7 @@ import java.sql.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.XMGEStatus;
+import xmminer.xmserver.ServerText;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.XNodeDBException;
 
@@ -79,7 +80,7 @@ public class XMBXNodeDB{
   }
 
   // 아래 세 메서드는 SQL 문장을 받지 않고 열·테이블 목록을 받아 서버가 SELECT를 만듭니다
-  // (SPEC-20261225-db-server-sql REQ-2, REQ-3). 실패는 XNodeDBException의 영문 message로 알립니다(REQ-12).
+  // (SPEC-20261225-db-server-sql REQ-2, REQ-3). 실패는 XNodeDBException의 message(요청의 언어)로 알립니다(REQ-12).
 
   // 화면에 보일 SQL입니다.
   public String getSql(String[] colList, String[] tabList) throws XNodeDBException {
@@ -101,7 +102,7 @@ public class XMBXNodeDB{
   }
 
   private CXMExtractQuery query(String[] colList, String[] tabList) throws JavaException {
-    if(!_CDC.ConCheck()) throw new JavaException("Not connected to the database.");
+    if(!_CDC.ConCheck()) throw new JavaException(ServerText.get("db.notConnected"));
     classInit();
     return _CDDM.extractQuery(colList, tabList);
   }
@@ -228,7 +229,7 @@ public class XMBXNodeDB{
     m_runError = null;
   }
 
-  // 마지막 Run이 실패한 이유(영문)입니다.
+  // 마지막 Run이 실패한 이유(실행을 시작한 요청의 언어)입니다.
   public String GetRunError() {
     return m_runError;
   }
@@ -239,7 +240,7 @@ public class XMBXNodeDB{
     m_bAlive = true;
     try{
       if(m_bStop) return XMGEStatus.RUN_NORUN;
-      if(!_CDC.ConCheck()) throw new JavaException("Not connected to the database.");
+      if(!_CDC.ConCheck()) throw new JavaException(ServerText.get("db.notConnected"));
       classInit();
       CXMExtractQuery query = _CDDM.extractQuery(storedList("colList", projectname), storedList("tabList", projectname));
       m_pbMax = _CDDM.getRowCount(query);
@@ -254,7 +255,7 @@ public class XMBXNodeDB{
       // 중지(Statement.cancel)가 낸 조회 오류는 실패가 아닙니다.
       if(m_bStop) return XMGEStatus.RUN_NORUN;
       m_runError = CXMDataDBModule.safeMessage(e);
-      System.out.println("JavaException : " + m_runError);
+      System.out.println("JavaException : " + ServerText.english(m_runError));
       return XMGEStatus.RUN_ERROR;
     }finally{
       if(_CDDM != null) _CDDM.closeExtractFile();
@@ -278,7 +279,7 @@ public class XMBXNodeDB{
       // 설정 파일이 없으면 읽는 쪽이 예외를 냅니다.
     }
     if(values == null || values.length == 0 || (values.length == 1 && values[0].equals("nonenull"))){
-      throw new JavaException("DB Extract is not configured.");
+      throw new JavaException(ServerText.get("db.extractNotConfigured"));
     }
     return values;
   }
@@ -302,7 +303,7 @@ public class XMBXNodeDB{
     }catch(RuntimeException e){
       // 메타 파일을 읽을 수 없습니다.
     }
-    if(!_CCT.int2Str(rows).equals(saved)) throw new JavaException("Could not write the metadata file.");
+    if(!_CCT.int2Str(rows).equals(saved)) throw new JavaException(ServerText.get("db.metadataNotWritten"));
   }
 
   public boolean KeepRunning () {
@@ -355,7 +356,7 @@ public class XMBXNodeDB{
       return true;
     }catch(Exception e){
       String message = CXMDataDBModule.safeMessage(e);
-      System.out.println("MetaDataCreate : " + message);
+      System.out.println("MetaDataCreate : " + ServerText.english(message));
       throw new XNodeDBException(message);
     }
   }
@@ -363,7 +364,7 @@ public class XMBXNodeDB{
   // lib 메타(datatype)에 없는 열 타입은 열 속성을 만들 수 없습니다.
   private void checkTypes(String[] colList, String[] typeList, String projectname) throws JavaException {
     if(typeList == null || typeList.length != colList.length){
-      throw new JavaException("Every column needs a column type.");
+      throw new JavaException(ServerText.get("db.columnTypeRequired"));
     }
     CXMMetaDataReader types = new CXMMetaDataReader();
     types.setFileStatus(projectname, "datatype");
@@ -372,7 +373,7 @@ public class XMBXNodeDB{
       String[] property = type == null ? null : types.getProfiles(type + "_TYPE");
       if(property == null || property.length < 3){
         // 요청 값은 문구에 넣지 않습니다(SPEC-20261225-rest-db-node REQ-6).
-        throw new JavaException("Unsupported column type.");
+        throw new JavaException(ServerText.get("db.columnTypeUnsupported"));
       }
     }
     types.close();

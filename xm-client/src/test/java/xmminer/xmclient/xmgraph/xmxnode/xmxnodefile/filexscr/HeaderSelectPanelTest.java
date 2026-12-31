@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Point;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import xmminer.xmclient.XMAppHome;
+import xmminer.xmclient.XMText;
 import xmminer.xmclient.rest.RemoteXNodeFile;
 import xmminer.xmclient.rest.XmRemote;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.CorbaAgent;
@@ -303,6 +306,36 @@ class HeaderSelectPanelTest {
 
         assertEquals(1, p.info.ignoreLinePointer);
         assertEquals("1 - 2", p.jTextField_comline.getText());
+    }
+
+    // SPEC-20261231-ui-language-server AC-3 (REQ-6, REQ-7): 한글 모드의 호출 실패는 창에는 한글, 콘솔에는 영문입니다.
+    @Test
+    void aCallFailureIsKoreanOnScreenAndEnglishOnTheConsole() throws Exception {
+        HeaderSelectPanel p = panel();
+        List<String> errors = new ArrayList<>();
+        p.errors = errors::add;
+        ByteArrayOutputStream console = new ByteArrayOutputStream();
+        PrintStream out = System.out;
+        PrintStream err = System.err;
+        XMText.setLanguage(1);
+        try (PrintStream capture = new PrintStream(console, true, StandardCharsets.UTF_8)) {
+            XmRemote.shutdown();
+            System.setOut(capture);
+            System.setErr(capture);
+            p.tableRepaint();
+            // CorbaAgent는 예외의 getMessage()를 콘솔에 찍습니다.
+            assertFalse(p.agent.parcing(",", 0, 0));
+        } finally {
+            System.setOut(out);
+            System.setErr(err);
+            XMText.setLanguage(0);
+        }
+
+        assertEquals(List.of("서버를 사용할 수 없습니다."), errors);
+        String log = console.toString(StandardCharsets.UTF_8);
+        assertTrue(log.contains("XmApiException: Server unavailable"), log);
+        assertTrue(log.lines().anyMatch("Server unavailable"::equals), log);
+        assertFalse(log.contains("서버를 사용할 수 없습니다."), log);
     }
 
     @Test

@@ -2,6 +2,8 @@ package xmminer.xmserver.xmgraph.xmxnode.xmxnodedb;
 
 import java.sql.*;
 
+import xmminer.xmserver.ServerText;
+
 public class CXMDBConn {
 
   CXMSQLManager _SQLM ;
@@ -36,7 +38,7 @@ public class CXMDBConn {
   // 드라이버 오류 문구도 URL이나 자격 증명을 담을 수 있어 예외 메시지에 넣지 않습니다(REQ-3, REQ-5).
   public boolean dbConnect(String driver, String url, String loginID, String password) throws JavaException{
     if(url == null || !url.startsWith(ORACLE_THIN_PREFIX)){
-      throw new JavaException("Only Oracle thin URLs (" + ORACLE_THIN_PREFIX + "...) are supported.");
+      throw new JavaException(ServerText.format("db.onlyThin", ORACLE_THIN_PREFIX));
     }
     try{
       _Driver = ORACLE_DRIVER;
@@ -46,7 +48,7 @@ public class CXMDBConn {
 	  _con = connector.connect(url, props);
       _DBName = "";
     }catch(SQLException e){
-      throw new JavaException("Could not connect to the Oracle database (error code " + e.getErrorCode() + ").");
+      throw new JavaException(ServerText.format("db.connectFailedCode", e.getErrorCode()));
     }
     _SQLM = new CXMORASQL();
     bb = true;

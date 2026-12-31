@@ -16,6 +16,7 @@ import xmminer.xmapi.ErrorCodes;
 import xmminer.xmapi.ErrorResponse;
 import xmminer.xmapi.HealthResponse;
 import xmminer.xmapi.SessionResponse;
+import xmminer.xmclient.XMText;
 
 // 내장 REST 서버의 java.net.http 클라이언트(SPEC-20261223-rest-foundation REQ-11, REQ-12, D-12).
 // HttpClient 하나를 다시 씁니다. 2xx가 아니면 상태와 ErrorResponse의 code를 담은 XmApiException을,
@@ -91,6 +92,7 @@ public final class XmApiClient implements AutoCloseable {
         return HttpRequest.newBuilder(base.resolve(path))
                 .timeout(timeout)
                 .header(ApiHeaders.TOKEN, token)
+                .header(ApiHeaders.LANGUAGE, XMText.languageTag())
                 .header("Accept", "application/json");
     }
 
@@ -115,27 +117,34 @@ public final class XmApiClient implements AutoCloseable {
         try {
             return JSON.readValue(response.body(), type);
         } catch (JacksonException e) {
-            throw new XmApiException(status, ErrorCodes.UNEXPECTED_RESPONSE, "Unexpected response body");
+            throw new XmApiException(status, ErrorCodes.UNEXPECTED_RESPONSE, "Unexpected response body",
+                    XMText.get("api.unexpectedBody"));
         }
     }
 
     // DB_FAILED만 서버의 message를 예외에 싣습니다(SPEC-20261225-rest-db-node D-5).
+    // 서버 message는 요청 언어 하나뿐이라, 한글 모드의 콘솔에는 고정 영문을 남깁니다.
     private static XmApiException failure(int status, byte[] body) {
-        String fixed = "Request failed with HTTP " + status;
+        String console = "Request failed with HTTP " + status;
+        String screen = XMText.format("api.requestFailed", status);
         try {
             ErrorResponse error = JSON.readValue(body, ErrorResponse.class);
             if (error != null && error.code() != null) {
-                boolean shown = ErrorCodes.DB_FAILED.equals(error.code()) && error.message() != null;
-                return new XmApiException(status, error.code(), shown ? error.message() : fixed);
+                if (ErrorCodes.DB_FAILED.equals(error.code()) && error.message() != null) {
+                    boolean korean = "ko".equals(XMText.languageTag());
+                    return new XmApiException(status, error.code(), korean ? console : error.message(),
+                            error.message());
+                }
+                return new XmApiException(status, error.code(), console, screen);
             }
         } catch (JacksonException e) {
             // 아래의 고정 code로 대신합니다.
         }
-        return new XmApiException(status, ErrorCodes.UNEXPECTED_RESPONSE, fixed);
+        return new XmApiException(status, ErrorCodes.UNEXPECTED_RESPONSE, console, screen);
     }
 
     private static XmApiException unavailable() {
-        return new XmApiException(0, ErrorCodes.UNAVAILABLE, "Server unavailable");
+        return new XmApiException(0, ErrorCodes.UNAVAILABLE, "Server unavailable", XMText.get("api.unavailable"));
     }
 
     @Override

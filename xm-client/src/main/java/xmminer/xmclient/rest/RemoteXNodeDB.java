@@ -44,7 +44,7 @@ public final class RemoteXNodeDB {
     // DB_FAILED의 문구는 서버가 만든 것입니다. 그 밖은 code만 보입니다.
     private static String reason(XmApiException e) {
         if (ErrorCodes.DB_FAILED.equals(e.code())) {
-            return e.getMessage();
+            return e.getLocalizedMessage();
         }
         return ErrorCodes.UNAVAILABLE.equals(e.code()) ? XMText.get("db.server.unreachable")
                 : XMText.format("db.server.requestFailed", e.code());

@@ -7,6 +7,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import xmminer.xmserver.ServerText;
+
 // DB X노드의 SELECT를 만드는 하나뿐인 생성기입니다(SPEC-20261225-db-server-sql REQ-3, REQ-5, REQ-6).
 // 화면 표시·미리보기·행 수·추출이 모두 이 결과를 씁니다. 이름은 호출하는 쪽(CXMDataDBModule.extractQuery)이
 // 접속의 목록과 대조한 뒤에 넘깁니다.
@@ -84,7 +86,7 @@ final class CXMExtractQuery {
     for (ForeignKey key : keys) {
       String pair = key.child.compareTo(key.parent) < 0 ? key.child + "." + key.parent : key.parent + "." + key.child;
       if (!pairs.add(pair)) {
-        throw new JavaException("There is more than one foreign key between two of the selected tables.");
+        throw new JavaException(ServerText.get("db.multipleForeignKeys"));
       }
     }
   }
@@ -104,7 +106,7 @@ final class CXMExtractQuery {
       }
     }
     if (reached.size() != tables.length) {
-      throw new JavaException("The selected tables are not all connected by foreign keys.");
+      throw new JavaException(ServerText.get("db.tablesNotConnected"));
     }
   }
 }

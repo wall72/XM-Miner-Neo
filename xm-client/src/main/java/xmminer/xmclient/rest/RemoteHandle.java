@@ -5,6 +5,7 @@ import java.time.Duration;
 import xmminer.xmapi.ApiPaths;
 import xmminer.xmapi.ErrorCodes;
 import xmminer.xmapi.HandleResponse;
+import xmminer.xmclient.XMText;
 
 // 프록시 하나가 쥔 서버 핸들(SPEC-20261223-rest-table-vnode REQ-5, D-7). Initialize에서 열고 Finalize에서 닫습니다.
 // 레거시 V노드처럼 Finalize 뒤 Initialize를 다시 부르면 새 핸들을 엽니다.
@@ -49,7 +50,7 @@ final class RemoteHandle {
     <T> T call(String method, Object body, Class<T> type, Duration timeout) {
         String h = id;
         if (h == null) {
-            throw new XmApiException(0, ErrorCodes.NOT_FOUND, "No open handle");
+            throw new XmApiException(0, ErrorCodes.NOT_FOUND, "No open handle", XMText.get("api.noHandle"));
         }
         XmRemote.Connection c = XmRemote.connection();
         return c.client().post(ApiPaths.call(c.sessionId(), kind, h, method), body, type, timeout);

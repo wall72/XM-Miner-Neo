@@ -23,6 +23,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import tools.jackson.databind.json.JsonMapper;
 import xmminer.xmapi.ApiHeaders;
+import xmminer.xmserver.ServerText;
 
 // Spring MVC보다 먼저 도는 접근 검사(SPEC-20261223-rest-foundation REQ-5, REQ-6, D-5, D-9).
 // 순서: Host(403) → 토큰(401) → TRACE(405) → Content-Length 한도(413) → Content-Type(415) → chunked 본문 한도(413).
@@ -48,6 +49,18 @@ public class LocalAccessFilter extends OncePerRequestFilter implements Ordered {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+        // 요청 스레드는 재사용되므로 요청마다 언어를 정하고, 예외로 끝나도 지웁니다
+        // (SPEC-20261231-ui-language-server REQ-5). 헤더 값은 되돌려 쓰지도 기록하지도 않습니다(D-1).
+        ServerText.setLanguage(request.getHeader(ApiHeaders.LANGUAGE));
+        try {
+            checkAndForward(request, response, chain);
+        } finally {
+            ServerText.clear();
+        }
+    }
+
+    private void checkAndForward(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         ApiError denied = accessError(token, request.getHeader("Host"), request.getLocalPort(),
                 request.getHeader(ApiHeaders.TOKEN));

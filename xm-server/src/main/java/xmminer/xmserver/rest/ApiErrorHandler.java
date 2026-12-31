@@ -9,7 +9,8 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-// 처리 중 예외를 고정 영문 ErrorResponse로 바꿉니다(SPEC-20261223-rest-foundation REQ-8, REQ-10).
+// 처리 중 예외를 고정 영문 ErrorResponse로 바꿉니다(SPEC-20261223-rest-foundation REQ-8, REQ-10). DB_FAILED의
+// message만은 DbFailedException의 문구(요청의 언어)입니다(SPEC-20261231-ui-language-server REQ-2).
 // 예외 메시지·스택 트레이스·요청 값은 응답에도 로그에도 쓰지 않습니다. 모든 예외를 여기서 처리하므로
 // Spring 기본 해석기와 Tomcat 오류 페이지·로그까지 가지 않습니다.
 @RestControllerAdvice
