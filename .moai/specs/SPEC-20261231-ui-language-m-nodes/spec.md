@@ -89,7 +89,7 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 - AC-4: met — 처음 명령은 콘솔 로그(`System.out.println`) 3줄에 걸렸습니다. 2026-12-31 사용자가 '로그 제외 추가'를 골라 명령을 고쳤고(`cad7a87`), 고친 명령은 0줄.
 - AC-5: met — 구현 에이전트가 `dfd9112`에서 `SavedProjectCompatTest`를 실행해 exit 0.
 - AC-6: met — 부모 세션이 `cad7a87`에서 `build --rerun-tasks` exit 0, `git diff --exit-code 4feaaa4 -- xm-server xm-api xm-core` exit 0. 테스트 XML 결과에서 직접 센 개수는 `xm-client` 652개, 전체 1,172개(`xm-core` 11, `xm-server` 509 포함)이며 실패·오류·건너뜀은 0입니다.
-- AC-7: 미확인 — 사용자의 두 언어 화면 확인이 남았습니다.
+- AC-7: met — 2026-12-31 사용자가 두 언어 화면을 확인해 모두 pass.
 
 구현 중 정한 것:
 
