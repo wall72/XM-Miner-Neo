@@ -142,7 +142,7 @@ class MNodeLanguageTest {
     }
 
     private static final String M_PACKAGE = "xmminer/xmclient/xmgraph/xmmnode/";
-    private static final Pattern LITERAL = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");
+    private static final Pattern LITERAL = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"|//");
 
     // 창 소스에서 주석·System.out 줄을 뺀 문자열 리터럴 가운데 한글이거나 banned에 있는 것입니다.
     private static List<String> leftovers(String relative, String... banned) throws IOException {
@@ -156,6 +156,9 @@ class MNodeLanguageTest {
             }
             Matcher m = LITERAL.matcher(code);
             while (m.find()) {
+                if (m.group(1) == null) {
+                    break; // 줄 끝 주석의 따옴표는 화면 문구가 아닙니다.
+                }
                 if (hasHangul(m.group(1)) || List.of(banned).contains(m.group(1))) {
                     found.add(relative + ": " + m.group(1));
                 }
