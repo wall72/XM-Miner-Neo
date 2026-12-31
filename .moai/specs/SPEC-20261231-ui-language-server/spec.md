@@ -84,3 +84,24 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 
 - 서버 코드를 바꾸는 첫 언어 작업입니다. 기본값이 영문이라 기존 테스트는 그대로여야 하지만, 지금 한글인 날짜와 NULL 문구는 헤더 없이 부르면 영문으로 바뀝니다.
 - DB 문구는 Oracle이 없으면 화면에서 확인할 수 없습니다(AC-8).
+
+## Result
+
+검증 대상은 `ff1eb2b`입니다.
+
+- AC-1: met — 구현 에이전트가 `ff1eb2b`에서 `ServerTextTest` 실행, exit 0.
+- AC-2: met — 구현 에이전트가 `ff1eb2b`에서 `ServerLanguageEndpointTest` 실행, exit 0.
+- AC-3: met — 구현 에이전트가 `ff1eb2b`에서 클라이언트 테스트 명령 실행, exit 0.
+- AC-4: met — 구현 에이전트가 `ff1eb2b`에서 검색, 0줄.
+- AC-5: met — 구현 에이전트가 `ff1eb2b`에서 검색, 0줄.
+- AC-6: met — 구현 에이전트가 `ff1eb2b`에서 검색, 0줄.
+- AC-7: met — 부모 세션이 `ff1eb2b`에서 `build --rerun-tasks` exit 0, `git diff --exit-code f97cd56 -- xm-core xm-server/src/test/resources` exit 0. 테스트 결과 XML 합계는 1188개(`xm-client` 654, `xm-core` 11, `xm-server` 523), 실패·오류·건너뜀 0입니다.
+- AC-8: 미확인 — 사용자의 두 언어 화면 확인이 남았습니다.
+
+구현 중 고친 것과 남는 한계입니다.
+
+- 처음 구현에서는 `ko` 요청의 콘솔 로그가 한글이 되어 REQ-7에 어긋났습니다. `ff1eb2b`에서 `ServerText.english`로 고쳤고, 테스트는 `consoleLogsStayEnglishForKoreanRequests`입니다.
+- `xm-core`의 회귀 계산 진행 설명(`xm-core/src/main/java/xmminer/xmlib/xmstat/XMRegression.java`의 42, 52, 62, 72, 82, 92행, `Calculating ... X'X` 등)은 한글 모드에서도 영문입니다.
+- 진행 설명 테스트가 화면 값을 직접 단언하는 것은 완료 문구(`완료!`·`Finished!`)뿐입니다. 서버의 Preparing·Calculating·Estimating 문구는 단언하지 않았습니다.
+- `RemoteXNodeFileEquivalenceTest.sample()`은 레거시 결과의 한글 한 문장(`작동 순서를 제대로 따라 주세요.`)을 선택 언어 문구로 바꾼 뒤 비교합니다.
+- `moai check affected`: not_run.
