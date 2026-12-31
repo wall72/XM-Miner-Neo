@@ -279,6 +279,34 @@ class MNodeLanguageTest {
     }
 
     @Test
+    void associationAndSequenceTableHeadersFollowTheLanguage() throws Exception {
+        XMText.setLanguage(0);
+        assertEquals(List.of("No.", "Select", "Column Name", "Type"),
+                headers(model("xmmnodeassociationrule.assoTableModel", new Class<?>[0])));
+        assertEquals(List.of("No.", "Column Name", "Type"),
+                headers(model("xmmnodesequencerule.seqTableModel", new Class<?>[0])));
+
+        XMText.setLanguage(1);
+        for (String name : List.of("xmmnodeassociationrule.assoTableModel", "xmmnodesequencerule.seqTableModel")) {
+            assertEquals(List.of(), headers(model(name, new Class<?>[0])).stream().filter(t -> !isKorean(t)).toList());
+        }
+    }
+
+    @Test
+    void associationAndSequenceWindowsKeepNoHardcodedText() throws IOException {
+        List<String> found = new ArrayList<>();
+        found.addAll(leftovers("xmmnodeassociationrule/assoInputDialog.java",
+                "Minimum Support                          ", "Minimum Confidence                    ", "All", "None",
+                "Invert", "Items", "Data was not prepared."));
+        found.addAll(leftovers("xmmnodesequencerule/seqInputDialog.java",
+                "Minimum Support                           ", "Minimum Confidence                     ",
+                "Data was not prepared."));
+        found.addAll(leftovers("xmmnodeassociationrule/MessageBox.java"));
+        found.addAll(leftovers("xmmnodesequencerule/MessageBox.java"));
+        assertEquals(List.of(), found);
+    }
+
+    @Test
     void regressionRunNoticeFollowsTheLanguage() {
         XMText.setLanguage(0);
         assertEquals(List.of("Variables Y and X are not specified."), regressionRunNotices());
