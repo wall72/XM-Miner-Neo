@@ -3,6 +3,7 @@ package xmminer.xmclient.xmgraph.xmmnode.xmmnodec45;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.JCheckBox;
 import java.util.Vector;
+import xmminer.xmclient.XMText;
 
 
 class C45TableModel extends AbstractTableModel
@@ -11,7 +12,8 @@ class C45TableModel extends AbstractTableModel
   Object[][] i_data = new Object[630][6];  //(frolle)
 
 
-  String[] cn = {"번호","칼럼 이름","칼럼 데이타 타입","입력변수","출력변수","사용않음"};
+  String[] cn = {XMText.get("mnode.col.number"), XMText.get("mnode.col.name"), XMText.get("mnode.col.dataType"),
+      XMText.get("mnode.c45.col.input"), XMText.get("mnode.c45.col.output"), XMText.get("mnode.c45.col.notUsed")};
   int num_attributes = 0;   //DB의 Attributes 수(=talbe의 row 수)
   boolean m_bEnable=true;
 

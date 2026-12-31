@@ -17,6 +17,7 @@ import java.awt.event.*;
 import javax.swing.table.TableColumn;
 import javax.swing.plaf.metal.*;
 import java.util.*;
+import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.*;
 //import com.borland.jbcl.layout.*;
 //import java.swing.
@@ -469,20 +470,20 @@ public class XMMNodeC45DLG extends JDialog
   // protected: headless 테스트가 창 없이 기록하게 덮어씁니다(SPEC-20261224-rest-mnode-c45 AC-5).
   protected void showServerFailure()
   {
-    JOptionPane.showMessageDialog(this, "Cannot save the node settings to the server.", "Decision Tree",
+    JOptionPane.showMessageDialog(this, XMText.get("mnode.settingsSaveFailed"), XMText.get("mnode.c45.decisionTree"),
         JOptionPane.WARNING_MESSAGE);
   }
 
   protected void showColumnReadFailure()
   {
-    JOptionPane.showMessageDialog(this, "Cannot read the input columns from the server.", "Decision Tree",
+    JOptionPane.showMessageDialog(this, XMText.get("mnode.c45.columnReadFailed"), XMText.get("mnode.c45.decisionTree"),
         JOptionPane.WARNING_MESSAGE);
   }
 
   protected void showColumnSelectionError()
   {
-    MessageBox  err_box = new MessageBox(this,"에러메시지",true,
-          "칼럼 선택 에러"," 하나의 output 칼럼과 하나 이상의 input 칼럼을 선택해야 합니다. ");
+    MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,
+          XMText.get("mnode.c45.columnSelectError")," "+XMText.get("mnode.c45.selectColumns")+" ");
     java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     java.awt.Dimension frameSize = err_box.getSize();
     if (frameSize.height > screenSize.height/5)
@@ -506,13 +507,13 @@ public class XMMNodeC45DLG extends JDialog
   {
 
     titledBorder1 = new TitledBorder("");
-    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"트리 생성 파라미터");
-    titledBorder3 = new TitledBorder("수행 작업 선택");
-    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"룰 생성 파라미터");
-    titledBorder5 = new TitledBorder("데이타 정보");
-    titledBorder6 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"의사 결정 트리 또는 의사 결정 룰");
-    titledBorder7 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"학습, 테스트");
-    titledBorder8 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"입력 및 출력 파일 선택");
+    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.c45.treeParams"));
+    titledBorder3 = new TitledBorder(XMText.get("mnode.c45.taskSelect"));
+    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.c45.ruleParams"));
+    titledBorder5 = new TitledBorder(XMText.get("mnode.c45.dataInfo"));
+    titledBorder6 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.c45.treeOrRule"));
+    titledBorder7 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.learnTest"));
+    titledBorder8 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.ioFiles"));
 
     //MINOBS
     mi_minobs = new Integer(old_m_minobs);
@@ -558,7 +559,7 @@ public class XMMNodeC45DLG extends JDialog
     jButton_caccel.setMaximumSize(new Dimension(83, 29));
     jButton_caccel.setMinimumSize(new Dimension(83, 29));
     jButton_caccel.setPreferredSize(new Dimension(83, 29));
-    jButton_caccel.setText("취소");
+    jButton_caccel.setText(XMText.get("mnode.cancel"));
     jButton_caccel.addMouseListener(new java.awt.event.MouseAdapter() {
 
       public void mouseClicked(MouseEvent e) {
@@ -572,7 +573,7 @@ public class XMMNodeC45DLG extends JDialog
     jButton_ok.setPreferredSize(new Dimension(83, 29));
     jButton_ok.setMargin(new Insets(2, 0, 2, 0));
     jButton_ok.setSelected(true);
-    jButton_ok.setText("확인");
+    jButton_ok.setText(XMText.get("mnode.ok"));
     jButton_ok.addMouseListener(new java.awt.event.MouseAdapter() {
 
       public void mouseClicked(MouseEvent e) {
@@ -633,7 +634,7 @@ public class XMMNodeC45DLG extends JDialog
     jTextField_modelname2.setText(old_ms_modelname);
     jTextField_modelname2.setPreferredSize(new Dimension(120, 30));
     jTextField_modelname2.setBorder(BorderFactory.createLoweredBevelBorder());
-    jLabel_modelname.setText("모델 이름");
+    jLabel_modelname.setText(XMText.get("mnode.modelName"));
     jLabel_modelname.setHorizontalAlignment(SwingConstants.CENTER);
     jLabel_modelname.setPreferredSize(new Dimension(100, 30));
     jLabel_modelname.setMinimumSize(new Dimension(100, 30));
@@ -650,13 +651,13 @@ public class XMMNodeC45DLG extends JDialog
     switch(m_iMethodStatus)
     {
       case XMC45_TREE_BEFORE:
-           text=new String("트리나 룰이 생성되지 않았습니다.");
+           text=XMText.get("mnode.c45.modelNone");
            break;
       case XMC45_TREE_LEARN:
-           text=new String("트리가 생성되었습니다.");
+           text=XMText.get("mnode.c45.treeDone");
            break;
       case XMC45_RULE_LEARN:
-           text=new String("룰이 생성 되엇습니다.");
+           text=XMText.get("mnode.c45.ruleDone");
            break;
 
     }
@@ -665,7 +666,7 @@ public class XMMNodeC45DLG extends JDialog
     jLabel_modelstatus.setText(text);
     jLabel_modelexplain.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel_modelexplain.setForeground(new java.awt.Color(102, 102, 153));
-    jLabel_modelexplain.setText("현재 모델 상태 :");
+    jLabel_modelexplain.setText(XMText.get("mnode.c45.modelState"));
     jPanel_ModelExplain.setLayout(flowLayoutModelExplain);
     jPanel_ModelExplain.setBorder(BorderFactory.createEtchedBorder());
     flowLayoutModelExplain.setAlignment(FlowLayout.LEFT);
@@ -674,7 +675,7 @@ public class XMMNodeC45DLG extends JDialog
     gridLayout_MethodCenter.setColumns(2);
     jPanel_RorT.setLayout(gridLayout_RorT);
 
-    jRadioButton_Rule.setText("의사 결정 룰");
+    jRadioButton_Rule.setText(XMText.get("mnode.c45.decisionRule"));
     jRadioButton_Rule.setForeground(new java.awt.Color(102, 102, 153));
     jRadioButton_Rule.setActionCommand("jRadioButton_Rule");
     jRadioButton_Rule.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -686,7 +687,7 @@ public class XMMNodeC45DLG extends JDialog
       }
     });
 
-    jRadioButton_Tree.setText("의사 결정 트리");
+    jRadioButton_Tree.setText(XMText.get("mnode.c45.decisionTree"));
     jRadioButton_Tree.setForeground(new java.awt.Color(102, 102, 153));
     jRadioButton_Tree.setActionCommand("jRadioButton_Tree");
     jRadioButton_Tree.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -718,7 +719,7 @@ public class XMMNodeC45DLG extends JDialog
     jPanel_LandT.setLayout(gridLayout1);
 
     //LEARN AND TEST
-    jCheckBox_Learn.setText("학습(생성)");
+    jCheckBox_Learn.setText(XMText.get("mnode.c45.learnBuild"));
     jCheckBox_Learn.setForeground(new java.awt.Color(102, 102, 153));
     jCheckBox_Learn.setHorizontalAlignment(SwingConstants.CENTER);
     jCheckBox_Learn.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -732,7 +733,7 @@ public class XMMNodeC45DLG extends JDialog
     else jCheckBox_Learn.setSelected(false);
 
     jCheckBox_Test.setPreferredSize(new Dimension(51, 26));
-    jCheckBox_Test.setText("테스트");
+    jCheckBox_Test.setText(XMText.get("mnode.test"));
     jCheckBox_Test.setForeground(new java.awt.Color(102, 102, 153));
     jCheckBox_Test.setHorizontalAlignment(SwingConstants.CENTER);
     jCheckBox_Test.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -751,13 +752,13 @@ public class XMMNodeC45DLG extends JDialog
     gridLayout_LearnInOut.setRows(4);
     gridLayout_TestInOut.setRows(4);
     jLabel_LearnInput.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel_LearnInput.setText("학습 데이타");
+    jLabel_LearnInput.setText(XMText.get("mnode.learnData"));
     jLabel_LearnOutput.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel_LearnOutput.setText("학습 결과 출력");
+    jLabel_LearnOutput.setText(XMText.get("mnode.learnOutput"));
     jLabel_TestOutput.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel_TestOutput.setText("테스트 결과 출력");
+    jLabel_TestOutput.setText(XMText.get("mnode.testOutput"));
     jLabel_TestInput.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel_TestInput.setText("테스트 데이타");
+    jLabel_TestInput.setText(XMText.get("mnode.testData"));
     jPanel_MethodSouth.setBorder(titledBorder8);
 
     jComboBox_LearnInput.addItemListener(new java.awt.event.ItemListener() {
@@ -977,7 +978,7 @@ public class XMMNodeC45DLG extends JDialog
     jLabel_Redundancy.setMinimumSize(new Dimension(100, 30));
     jLabel_Redundancy.setPreferredSize(new Dimension(100, 30));
     jLabel_Redundancy.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel_Redundancy.setText("REDUNNDANCY");
+    jLabel_Redundancy.setText("REDUNDANCY");
     jTextField_Redundancy.setBorder(BorderFactory.createLoweredBevelBorder());
     jTextField_Redundancy.setPreferredSize(new Dimension(120, 30));
     jTextField_Redundancy.setText(ms_Redundancy);
@@ -996,7 +997,7 @@ public class XMMNodeC45DLG extends JDialog
     jPanel_north.add(jLabelC45, BorderLayout.CENTER);
 
     panel_background.add(jTabbedPane_Center, BorderLayout.CENTER);
-    jTabbedPane_Center.add(jPanel_Status, "방법론 셋팅");
+    jTabbedPane_Center.add(jPanel_Status, XMText.get("mnode.tab.method"));
     jPanel_Status.add(jPanel_MethodSetting, BorderLayout.CENTER);
     jPanel_MethodSetting.add(jPanel_MethodCenter, BorderLayout.CENTER);
     jPanel_MethodCenter.add(jPanel_RorT, null);
@@ -1022,7 +1023,7 @@ public class XMMNodeC45DLG extends JDialog
     jPanel_Status.add(jPanel_ModelExplain, BorderLayout.SOUTH);
     jPanel_ModelExplain.add(jLabel_modelexplain, null);
     jPanel_ModelExplain.add(jLabel_modelstatus, null);
-    jTabbedPane_Center.add(jPanel_parm, "입력파라미터 셋팅");
+    jTabbedPane_Center.add(jPanel_parm, XMText.get("mnode.tab.parameters"));
     jPanel_parm.add(jPanel_Par_Rule, BorderLayout.SOUTH);
     jPanel_Par_Rule.add(jPanel_Sigtest_thresh, null);
     jPanel_Sigtest_thresh.add(jPanel_Sigthresh, BorderLayout.EAST);
@@ -1049,7 +1050,7 @@ public class XMMNodeC45DLG extends JDialog
     jPanel_Subset_Gain.add(jPanel_Gain, BorderLayout.EAST);
     jPanel_Gain.add(jRadioButton_gain, null);
     jPanel_Gain.add(jRadioButton_gainratio, null);
-    jTabbedPane_Center.add(jPanel_Column, "칼럼 선택");
+    jTabbedPane_Center.add(jPanel_Column, XMText.get("mnode.tab.columns"));
     jPanel_Column.add(jScrollPane_Column, BorderLayout.CENTER);
     jScrollPane_Column.getViewport().add(jTable_Column, null);
     panel_background.add(jPanel_south, BorderLayout.SOUTH);
@@ -1084,8 +1085,8 @@ void jButton_ok_mouseClicked(MouseEvent e)
     ms_modelname=jTextField_modelname2.getText();
     if ( (ms_modelname.length() == 0))
     {
-        MessageBox  err_box = new MessageBox(this,"에러메시지",true,
-              "입력 에러"," 모델 이름을 입력하여 주십시오 ");
+        MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,
+              XMText.get("mnode.inputError")," "+XMText.get("mnode.c45.enterModelName")+" ");
         java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         java.awt.Dimension frameSize = err_box.getSize();
         if (frameSize.height > screenSize.height)
@@ -1530,7 +1531,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
       {
           m_sLearnData= new String[1];
           m_sLearnDataArc=new String[1];
-          m_sLearnData[0]= new String(NOINPUTDATA);
+          m_sLearnData[0]= XMText.get("mnode.c45.noInputData");
 		  m_sLearnDataArc[0]=new String(NOINPUTDATA);
           m_iLearnData=1;
       }
@@ -1593,7 +1594,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
       {
           m_sLearnOutput= new String[1];
           m_sLearnOutputArc= new String[1];
-          m_sLearnOutput[0]= new String(NOOUTPUTDATA);
+          m_sLearnOutput[0]= XMText.get("mnode.c45.noOutputData");
           m_sLearnOutputArc[0]= new String(NOOUTPUTDATA);
           old_m_sSelectedLearnOutput=new String(m_sLearnOutputArc[0]);
           m_iLearnOutput=0;
@@ -1652,7 +1653,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
       {
           m_sTestData= new String[1];
           m_sTestDataArc= new String[1];
-          m_sTestData[0]= new String(NOINPUTDATA);
+          m_sTestData[0]= XMText.get("mnode.c45.noInputData");
           m_sTestDataArc[0]= new String(NOINPUTDATA);
           m_iTestData=1;
       }
@@ -1709,7 +1710,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
       {
           m_sTestOutput= new String[1];
           m_sTestOutputArc= new String[1];
-          m_sTestOutput[0]= new String(NOOUTPUTDATA);
+          m_sTestOutput[0]= XMText.get("mnode.c45.noOutputData");
           m_sTestOutputArc[0]= new String(NOOUTPUTDATA);
           m_iTestOutput=1;
       }

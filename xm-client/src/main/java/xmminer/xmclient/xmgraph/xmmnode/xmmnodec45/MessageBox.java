@@ -73,7 +73,7 @@ public class MessageBox extends JDialog {
     jButton1.setMaximumSize(new Dimension(59, 25));
         jButton1.setMinimumSize(new Dimension(59, 25));
         jButton1.setPreferredSize(new Dimension(60, 25));
-        jButton1.setText("확인");
+        jButton1.setText(xmminer.xmclient.XMText.get("mnode.ok"));
         jButton1.addActionListener(new java.awt.event.ActionListener()
         {
 
