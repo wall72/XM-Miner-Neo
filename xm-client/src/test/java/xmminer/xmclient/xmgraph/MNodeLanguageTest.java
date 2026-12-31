@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.Font;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -17,11 +18,18 @@ import java.util.function.BiConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JRadioButton;
 import javax.swing.JTable;
+import javax.swing.UIManager;
+import javax.swing.plaf.metal.MetalLookAndFeel;
+import javax.swing.table.JTableHeader;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableModel;
 
@@ -373,6 +381,128 @@ class MNodeLanguageTest {
         found.addAll(leftovers("xmmnodec45/TreeDLG.java", "File", "Print...", "Close"));
         found.addAll(leftovers("xmmnodec45/MessageBox.java"));
         assertEquals(List.of(), found);
+    }
+
+    private static String source(String relative) throws IOException {
+        return Files.readString(Path.of(System.getProperty("xm.client.src.dir"), M_PACKAGE + relative));
+    }
+
+    private static int number(String relative, String regex) throws IOException {
+        Matcher m = Pattern.compile(regex).matcher(source(relative));
+        assertTrue(m.find(), relative + " " + regex);
+        return Integer.parseInt(m.group(1));
+    }
+
+    // 창 소스의 고정 폭과 그 자리에 넣는 문구입니다. {파일, 변수, 컴포넌트, XMText 키, 글꼴}
+    // 컴포넌트는 L(라벨) B(버튼) R(라디오) C(체크박스), 글꼴은 P(Dialog 보통 12) D(Metal 기본)입니다.
+    private static final String ASSO = "xmmnodeassociationrule/assoInputDialog.java";
+    private static final String SEQ = "xmmnodesequencerule/seqInputDialog.java";
+    private static final String NEURAL = "xmmnodeneuralnetwork/XMMNodeNeuralDialog.java";
+    private static final String REG = "xmmnoderegression/XMDialogEditMNodeRegression.java";
+    private static final String C45 = "xmmnodec45/XMMNodeC45DLG.java";
+    private static final String[][] FIXED_WIDTHS = {
+        {ASSO, "jLabel2", "L", "mnode.modelName", "P"},
+        {ASSO, "jLabel4", "L", "mnode.minSupport", "D"},
+        {ASSO, "jLabel5", "L", "mnode.minConfidence", "D"},
+        {ASSO, "jLabel6", "L", "mnode.instanceCount", "P"},
+        {ASSO, "jLabel10", "L", "mnode.items", "P"},
+        {ASSO, "jLabel11", "L", "mnode.transactionCount", "P"},
+        {ASSO, "jButton1", "B", "mnode.ok", "P"},
+        {ASSO, "jButton2", "B", "mnode.cancel", "P"},
+        {ASSO, "jButton3", "B", "mnode.all", "D"},
+        {ASSO, "jButton4", "B", "mnode.none", "D"},
+        {ASSO, "jButton5", "B", "mnode.invert", "D"},
+        {ASSO, "jRadioButton1", "R", "mnode.rowTransactions", "P"},
+        {ASSO, "jRadioButton2", "R", "mnode.columnTransactions", "P"},
+        {SEQ, "jLabel3", "L", "mnode.customerId", "P"},
+        {SEQ, "jLabel4", "L", "mnode.minSupport", "P"},
+        {SEQ, "jLabel5", "L", "mnode.minConfidence", "P"},
+        {SEQ, "jLabel6", "L", "mnode.instanceCount", "P"},
+        {SEQ, "jLabel8", "L", "mnode.columnCount", "P"},
+        {SEQ, "jLabel10", "L", "mnode.productField", "P"},
+        {SEQ, "jLabel11", "L", "mnode.timeField", "P"},
+        {SEQ, "jLabel12", "L", "mnode.transactionCount", "P"},
+        {SEQ, "jButton1", "B", "mnode.ok", "P"},
+        {SEQ, "jButton2", "B", "mnode.cancel", "P"},
+        {NEURAL, "jButton1", "B", "mnode.ok", "P"},
+        {NEURAL, "jButton2", "B", "mnode.cancel", "P"},
+        {NEURAL, "jLabel2", "L", "mnode.nn.networkName", "P"},
+        {NEURAL, "jLabel12", "L", "mnode.nn.hiddenNodeCount", "P"},
+        {"xmmnodeneuralnetwork/NeuralProBar.java", "jLabel_TSS", "L", "mnode.nn.tss", "D"},
+        {REG, "buttonEditMNodeRegressionBasicOK", "B", "mnode.ok", "D"},
+        {REG, "buttonEditMNodeRegressionBasicCancel", "B", "mnode.cancel", "D"},
+        {REG, "labelEditMNodeRegressionBasicCenterTable", "L", "mnode.reg.selectSeries", "D"},
+        {REG, "checkBoxEditMNodeRegressionBasicCenterIntercept", "C", "mnode.reg.intercept", "D"},
+        {C45, "jButton_ok", "B", "mnode.ok", "P"},
+        {C45, "jButton_caccel", "B", "mnode.cancel", "P"},
+        {C45, "jLabel_modelname", "L", "mnode.modelName", "P"},
+        {C45, "jCheckBox_Test", "C", "mnode.test", "P"},
+    };
+
+    private static JComponent component(String kind, String text) {
+        return switch (kind) {
+            case "B" -> new JButton(text);
+            case "R" -> new JRadioButton(text);
+            case "C" -> new JCheckBox(text);
+            default -> new JLabel(text);
+        };
+    }
+
+    @Test
+    void fixedWidthTextsFitInBothLanguages() throws Exception {
+        UIManager.setLookAndFeel(new MetalLookAndFeel());
+        List<String> clipped = new ArrayList<>();
+        for (int language = 0; language <= 1; language++) {
+            XMText.setLanguage(language);
+            for (String[] row : FIXED_WIDTHS) {
+                int width = number(row[0], "\\b" + row[1] + "\\.setPreferredSize\\(new Dimension\\((\\d+),");
+                JComponent c = component(row[2], XMText.get(row[3]));
+                if (row[4].equals("P")) {
+                    c.setFont(new Font("Dialog", Font.PLAIN, 12));
+                }
+                int need = c.getPreferredSize().width;
+                if (need > width) {
+                    clipped.add(language + " " + row[0] + " " + row[1] + " " + need + ">" + width);
+                }
+            }
+        }
+        assertEquals(List.of(), clipped);
+    }
+
+    private static void fitHeader(List<String> clipped, String where, String text, int width) {
+        int need = new JTableHeader().getDefaultRenderer()
+                .getTableCellRendererComponent(new JTable(), text, false, false, -1, 0).getPreferredSize().width;
+        if (need > width) {
+            clipped.add(where + " " + text + " " + need + ">" + width);
+        }
+    }
+
+    @Test
+    void tableHeadersFitTheirColumnWidthsInBothLanguages() throws Exception {
+        UIManager.setLookAndFeel(new MetalLookAndFeel());
+        List<String> clipped = new ArrayList<>();
+        for (int language = 0; language <= 1; language++) {
+            XMText.setLanguage(language);
+            int first = number(C45, "column\\.setPreferredWidth\\((\\d+)\\)");
+            int rest = number(C45, "else\\s+column\\.setPreferredWidth\\((\\d+)\\)");
+            List<String> c45 = headers(model("xmmnodec45.C45TableModel", new Class<?>[0]));
+            for (int i = 0; i < c45.size(); i++) {
+                fitHeader(clipped, language + " c45", c45.get(i), i == 0 ? first : rest);
+            }
+            TableModel neural = neuralColumns();
+            Object[] formats = (Object[]) field(neural.getClass(), "m_columns").get(null);
+            for (int i = 0; i < formats.length; i++) {
+                fitHeader(clipped, language + " neural", neural.getColumnName(i),
+                        (int) field(formats[i].getClass(), "m_width").get(formats[i]));
+            }
+            List<String> asso = headers(model("xmmnodeassociationrule.assoTableModel", new Class<?>[0]));
+            int[] assoWidths = {number(ASSO, "(\\d+)\\); //No\\. column"), number(ASSO, "(\\d+)\\); //checkbox"),
+                    120, 80};
+            for (int i = 0; i < asso.size(); i++) {
+                fitHeader(clipped, language + " asso", asso.get(i), assoWidths[i]);
+            }
+        }
+        assertEquals(List.of(), clipped);
     }
 
     @Test
