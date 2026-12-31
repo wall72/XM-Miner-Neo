@@ -6,15 +6,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Vector;
 import java.util.function.BiConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JTable;
+import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableModel;
 
 import org.junit.jupiter.api.AfterEach;
@@ -205,6 +212,69 @@ class MNodeLanguageTest {
                 "Regression", "Residual", "Total", "B (est\\'d)", "Analysis of Variance", "Variables",
                 "B(estimated)"));
         found.addAll(leftovers("xmmnoderegression/XMDialogMNodeRegression.java", "Description"));
+        assertEquals(List.of(), found);
+    }
+
+    private static TableModel neuralColumns() throws Exception {
+        TableModel table = model("xmmnodeneuralnetwork.NeuralTableModel", new Class<?>[0]);
+        Method setData = table.getClass().getDeclaredMethod("setData", Vector.class, Vector.class);
+        setData.setAccessible(true);
+        setData.invoke(table, new Vector<>(List.of("a", "b")), new Vector<>(List.of("STRING", "INTEGER")));
+        return table;
+    }
+
+    @Test
+    void neuralTableHeadersFollowTheLanguage() throws Exception {
+        XMText.setLanguage(0);
+        assertEquals(List.of("No.", "Column Name", "Data Type", "Transform", "Input", "Output", "Unused(X)"),
+                headers(neuralColumns()));
+
+        XMText.setLanguage(1);
+        assertEquals(List.of(), headers(neuralColumns()).stream().filter(t -> !isKorean(t, "X")).toList());
+        // 변환함수 값은 언어와 관계없이 그대로입니다(REQ-3).
+        assertEquals("One of N Codes", neuralColumns().getValueAt(0, 3));
+        assertEquals("Normalize", neuralColumns().getValueAt(1, 3));
+    }
+
+    private static Object neuralStatic(String name) throws Exception {
+        Method m = Class.forName("xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.NeuralTableModel")
+                .getDeclaredMethod(name);
+        m.setAccessible(true);
+        return m.invoke(null);
+    }
+
+    // 표와 콤보에 보이는 글자만 번역하고, 콤보에서 고른 값은 영문입니다.
+    @Test
+    @SuppressWarnings("unchecked")
+    void neuralTransformNamesAreTranslatedOnlyOnScreen() throws Exception {
+        for (int language = 0; language <= 1; language++) {
+            XMText.setLanguage(language);
+            TableCellRenderer cell = (TableCellRenderer) neuralStatic("categoryRenderer");
+            JComboBox<String> box = (JComboBox<String>) neuralStatic("categoryBox");
+            for (String value : List.of("One of N Codes", "Boolean", "Normalize")) {
+                String inTable = ((JLabel) cell.getTableCellRendererComponent(new JTable(), value, false, false,
+                        0, 0)).getText();
+                String inList = ((JLabel) box.getRenderer().getListCellRendererComponent(new JList<>(), value, 0,
+                        false, false)).getText();
+                assertEquals(inTable, inList);
+                if (language == 0) {
+                    assertEquals(value, inTable);
+                } else {
+                    assertTrue(isKorean(inTable, "N"), inTable);
+                }
+                box.setSelectedItem(value);
+                assertEquals(value, box.getSelectedItem());
+            }
+        }
+    }
+
+    @Test
+    void neuralWindowsKeepNoHardcodedText() throws IOException {
+        List<String> found = new ArrayList<>();
+        found.addAll(leftovers("xmmnodeneuralnetwork/XMMNodeNeuralDialog.java",
+                "Cannot save the node settings to the server.", "HiddenLayer #"));
+        found.addAll(leftovers("xmmnodeneuralnetwork/NeuralProBar.java"));
+        found.addAll(leftovers("xmmnodeneuralnetwork/MessageBox.java"));
         assertEquals(List.of(), found);
     }
 
