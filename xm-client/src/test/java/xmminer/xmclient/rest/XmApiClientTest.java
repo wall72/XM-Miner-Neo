@@ -20,6 +20,7 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import xmminer.xmapi.ApiHeaders;
 import xmminer.xmapi.ApiPaths;
@@ -102,7 +103,15 @@ class XmApiClientTest {
         assertEquals(List.of("en", "ko", "ko", "en"), seen);
     }
 
-    // AC-3 (REQ-6): 클라이언트가 만드는 호출 실패 문구는 선택 언어입니다.
+    // getMessage와 toString은 콘솔용 영문, getLocalizedMessage는 화면 문구입니다.
+    private static void assertFailureTexts(String console, String screen, Executable call) {
+        XmApiException e = assertThrows(XmApiException.class, call);
+        assertEquals(console, e.getMessage());
+        assertEquals(screen, e.getLocalizedMessage());
+        assertEquals(XmApiException.class.getName() + ": " + console, e.toString());
+    }
+
+    // AC-3 (REQ-6, REQ-7): 클라이언트가 만드는 호출 실패 문구는 화면에서는 선택 언어이고 콘솔에서는 영문입니다.
     @Test
     void callFailureMessagesFollowTheSelectedLanguage() throws Exception {
         HttpServer garbage = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
@@ -120,15 +129,20 @@ class XmApiClientTest {
         try (XmApiClient wrong = new XmApiClient(baseUrl, WRONG_TOKEN);
                 XmApiClient closed = new XmApiClient("http://127.0.0.1:" + closedPort, TOKEN);
                 XmApiClient bad = new XmApiClient("http://127.0.0.1:" + garbage.getAddress().getPort(), TOKEN)) {
-            String[][] expected = {
-                    {"Request failed with HTTP 401", "Server unavailable", "Unexpected response body"},
-                    {"서버 요청이 실패했습니다(상태 코드 401).", "서버를 사용할 수 없습니다.", "서버 응답을 해석하지 못했습니다."}};
+            // 콘솔 문구는 base(f97cd56)의 영문 그대로입니다.
+            String[] console = {"Request failed with HTTP 401", "Server unavailable", "Unexpected response body",
+                    "Server unavailable", "No open handle"};
+            String[][] screen = {console,
+                    {"서버 요청이 실패했습니다(상태 코드 401).", "서버를 사용할 수 없습니다.", "서버 응답을 해석하지 못했습니다.",
+                            "서버를 사용할 수 없습니다.", "열린 핸들이 없습니다."}};
+            XmRemote.shutdown();
+            List<Executable> calls = List.of(wrong::health, closed::health, bad::health, XmRemote::connection,
+                    () -> new RemoteHandle(ApiPaths.DBNODES).call("x", null, null, Duration.ofSeconds(1)));
             for (int language : new int[] {0, 1}) {
                 XMText.setLanguage(language);
-                assertEquals(List.of(expected[language]), List.of(
-                        assertThrows(XmApiException.class, wrong::health).getMessage(),
-                        assertThrows(XmApiException.class, closed::health).getMessage(),
-                        assertThrows(XmApiException.class, bad::health).getMessage()));
+                for (int i = 0; i < calls.size(); i++) {
+                    assertFailureTexts(console[i], screen[language][i], calls.get(i));
+                }
             }
         } finally {
             XMText.setLanguage(0);
