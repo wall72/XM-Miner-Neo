@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import sun.reflect.ReflectionFactory;
 
 import xmminer.xmapi.ApiPaths;
+import xmminer.xmclient.XMText;
 import xmminer.xmclient.rest.DbNodeException;
 import xmminer.xmclient.rest.FakeDbServer;
 import xmminer.xmclient.rest.RemoteXNodeDB;
@@ -66,6 +67,19 @@ class XNodeDBPreviewTest {
         DbNodeException e = assertThrows(DbNodeException.class, () -> dialog.tableDynamicPreview2());
         assertEquals("DB error (code 942, SQLState 42000)", e.getMessage());
         assertEquals(0, shown());
+    }
+
+    // SPEC-20261231-ui-language-server AC-3 (REQ-6): DbNodeException의 문구는 화면에 보이므로 서버 문구 그대로입니다.
+    @Test
+    void aKoreanDatabaseFailureShowsTheServerText() {
+        server.dbFailed(ApiPaths.PREVIEW, "DB error (code 942)");
+        XMText.setLanguage(1);
+        try {
+            DbNodeException e = assertThrows(DbNodeException.class, () -> dialog.tableDynamicPreview2());
+            assertEquals("DB error (code 942)", e.getMessage());
+        } finally {
+            XMText.setLanguage(0);
+        }
     }
 
     @Test

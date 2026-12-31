@@ -150,6 +150,30 @@ class XmApiClientTest {
         }
     }
 
+    // DB_FAILED의 서버 문구는 요청 언어 하나뿐입니다. 한글 모드의 콘솔에는 고정 영문을 남깁니다(REQ-7).
+    @Test
+    void aKoreanDatabaseFailureKeepsTheConsoleEnglish() throws Exception {
+        HttpServer db = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        db.createContext("/", exchange -> {
+            String text = "ko".equals(exchange.getRequestHeaders().getFirst(ApiHeaders.LANGUAGE))
+                    ? "DB 오류(코드 942)" : "DB error (code 942)";
+            byte[] body = ("{\"code\":\"DB_FAILED\",\"message\":\"" + text + "\"}").getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(409, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        db.start();
+        try (XmApiClient client = new XmApiClient("http://127.0.0.1:" + db.getAddress().getPort(), TOKEN)) {
+            XMText.setLanguage(0);
+            assertFailureTexts("DB error (code 942)", "DB error (code 942)", client::health);
+            XMText.setLanguage(1);
+            assertFailureTexts("Request failed with HTTP 409", "DB 오류(코드 942)", client::health);
+        } finally {
+            XMText.setLanguage(0);
+            db.stop(0);
+        }
+    }
+
     @Test
     void createAndCloseSession() {
         try (XmApiClient client = new XmApiClient(baseUrl, TOKEN)) {
