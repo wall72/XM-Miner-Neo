@@ -13,6 +13,7 @@ import java.util.Date;
 import java.lang.StringBuffer;
 import java.util.GregorianCalendar;
 import java.util.Calendar;
+import xmminer.xmserver.ServerText;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.DirectoryType;
 
 public class CXMDirectoryManager implements Serializable 
@@ -41,8 +42,7 @@ public class CXMDirectoryManager implements Serializable
 				if (d < 10) whenMake.append('0');
 				whenMake.append(d);
 				m = calendar.get(Calendar.AM_PM);
-				if (m == 0) 	whenMake.append(" 오전 ");
-				else 	whenMake.append(" 오후 ");
+				whenMake.append(' ').append(ServerText.get(m == 0 ? "date.am" : "date.pm")).append(' ');
 				m = calendar.get(Calendar.HOUR);
 				whenMake.append(new Integer(m).toString());
 				m = calendar.get(Calendar.MINUTE);

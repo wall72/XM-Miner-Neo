@@ -7,6 +7,7 @@ import xmminer.xmlib.xmmath.*;
 import xmminer.xmlib.xmstat.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmserver.xmlib.*;
+import xmminer.xmserver.ServerText;
 
 public class XMBMNodeRegression implements XMProgress{
   String m_projectName, m_metaFilename;
@@ -106,7 +107,7 @@ public class XMBMNodeRegression implements XMProgress{
 
   public int PerformRunning(String nextMetaFilename, String y, String[] x, boolean intercept)
   {
-    setProgress(1, "Preparing ...");
+    setProgress(1, ServerText.get("progress.preparing"));
     int i;
     String listColumn[] = new String[x.length + 1];
     listColumn[0] = y;
@@ -123,7 +124,7 @@ public class XMBMNodeRegression implements XMProgress{
     boolean bSuccess = regression.run(false, this);
 
     // Save to next VNode
-    if (!setProgress(90, "Estimating ..."))
+    if (!setProgress(90, ServerText.get("progress.estimating")))
     {
       return(XMGEStatus.RUN_NORUN);
     }
@@ -171,7 +172,7 @@ public class XMBMNodeRegression implements XMProgress{
     }
     tableSaver.close();
 
-    setProgress(100, "Finished!");
+    setProgress(100, ServerText.get("progress.finished"));
     return(XMGEStatus.RUN_SUCCESS);
   }
 

@@ -3,6 +3,7 @@ package xmminer.xmserver.xmlib;
 import xmminer.xmlib.*;
 import xmminer.xmlib.xmcompute.*;
 import xmminer.xmlib.xmtable.*;
+import xmminer.xmserver.ServerText;
 
 public class XMBCORBAFTable implements XMProgress
 {
@@ -44,15 +45,15 @@ public class XMBCORBAFTable implements XMProgress
 
   public int PerformRunning(String columnName)
   {
-    setProgress(1, "Preparing ...");
+    setProgress(1, ServerText.get("progress.preparing"));
 
-    setProgress(10, "Calculating ...");
+    setProgress(10, ServerText.get("progress.calculating"));
     CXMSetUniqueValueCount suv = new CXMSetUniqueValueCount();
     suv.setFileStatus(m_projectName, m_metaFilename, columnName);
     suv.createUniqueValueTable();
     suv.close();
 
-    setProgress(100, "Finished!");
+    setProgress(100, ServerText.get("progress.finished"));
     return(XMGEStatus.RUN_SUCCESS);
   }
 
