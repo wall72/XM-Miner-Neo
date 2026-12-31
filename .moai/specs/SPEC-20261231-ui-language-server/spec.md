@@ -96,7 +96,7 @@ approval: {by: user, at: 2026-12-31, basis: "승인 (Recommended)", digest: "sha
 - AC-5: met — 구현 에이전트가 `dc6a572`에서 검색, 0줄.
 - AC-6: met — 구현 에이전트가 `dc6a572`에서 검색, 0줄.
 - AC-7: met — 구현 에이전트가 `dc6a572`에서 `build --rerun-tasks` exit 0, `git diff --exit-code f97cd56 -- xm-core xm-server/src/test/resources` exit 0. 테스트 결과 XML 합계는 1191개(`xm-client` 657, `xm-core` 11, `xm-server` 523), 실패·오류·건너뜀 0입니다.
-- AC-8: 미확인 — 사용자의 두 언어 화면 확인이 남았습니다.
+- AC-8: met — 2026-12-31 사용자가 두 언어 화면을 확인해 pass. DB 노드(오류 문구, 빈 값)는 Oracle이 없어 확인하지 못했습니다(AC에서 접속이 있을 때만).
 
 구현 중 고친 것과 남는 한계입니다.
 
