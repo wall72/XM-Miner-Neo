@@ -2,18 +2,29 @@ package xmminer.xmserver.rest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import jakarta.servlet.FilterChain;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
@@ -22,12 +33,19 @@ import xmminer.xmapi.ApiHeaders;
 import xmminer.xmapi.ApiPaths;
 import xmminer.xmapi.DbQueryRequest;
 import xmminer.xmapi.DbRunRequest;
+import xmminer.xmapi.DirectoryEntryDto;
+import xmminer.xmapi.DirectoryListValue;
 import xmminer.xmapi.ErrorCodes;
+import xmminer.xmapi.HandleResponse;
+import xmminer.xmapi.NameRequest;
+import xmminer.xmapi.NodeOpenRequest;
 import xmminer.xmapi.RunStates;
+import xmminer.xmapi.SessionResponse;
 import xmminer.xmapi.StringTableValue;
 import xmminer.xmapi.StringValue;
 import xmminer.xmserver.ServerText;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.FakeDb;
+import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XmTestProject;
 
 // SPEC-20261231-ui-language-server AC-2 (REQ-2, REQ-3, REQ-4, REQ-5)
 class ServerLanguageEndpointTest {
@@ -119,6 +137,114 @@ class ServerLanguageEndpointTest {
                 assertEquals(RunStates.DONE, awaitEnd(h).state());
             }
             assertEquals(List.of("xm-legacy-run ko", "xm-legacy-run en"), seen);
+        }
+    }
+
+    // 실제 레거시의 진행 설명(REQ-2, REQ-3, REQ-4). 설명은 실행 스레드가 만들고, 언어 헤더 없는 조회로 읽습니다.
+    @Nested
+    class Progress extends RegressionNodeTestBase {
+
+        private String description(String path) throws IOException {
+            RawHttp.Response r = post(path, null);
+            assertEquals(200, r.status(), r.body());
+            return JSON.readValue(r.body(), StringValue.class).value();
+        }
+
+        @Test
+        void regressionProgressFollowsTheLanguageOfTheRunRequest() throws Exception {
+            try (XmTestProject p = new XmTestProject(home, PROJECT)) {
+                Files.writeString(p.sourceDir().resolve("reg.csv"), "x,y\n1,2\n2,3\n3,4\n4,5\n");
+                assertTrue(p.extractCsv("reg.csv", 1, XmTestProject.types("x", "REAL", "y", "REAL"), true,
+                        "yyyy-MM-dd") > 0);
+                String h = openRegression();
+                for (String[] expected : new String[][] {{"ko", "완료!"}, {null, "Finished!"}}) {
+                    assertEquals(202, send(port, regression(h, ApiPaths.RUN), good(), expected[0]).status());
+                    assertEquals(RunStates.DONE, awaitEnd(h).state());
+                    assertEquals(expected[1], description(regression(h, ApiPaths.PB_DESCRIPTION)));
+                }
+            }
+        }
+
+        @Test
+        void uniqueValueProgressFollowsTheLanguageOfTheRunRequest() throws Exception {
+            try (XmTestProject p = new XmTestProject(home, PROJECT)) {
+                assertTrue(p.extractCsv("cosmetic.csv", 1, XmTestProject.types("ID", "INTEGER", "age", "INTEGER"),
+                        true, "yyyy-MM-dd") > 0);
+                RawHttp.Response opened = post(ApiPaths.handles(sessionId, ApiPaths.FTABLES),
+                        new NodeOpenRequest(PROJECT, "arc1"));
+                assertEquals(201, opened.status(), opened.body());
+                String h = JSON.readValue(opened.body(), HandleResponse.class).handle();
+                for (String[] expected : new String[][] {{"ko", "완료!"}, {null, "Finished!"}}) {
+                    assertEquals(200, post(path(ApiPaths.FTABLES, h, ApiPaths.INITIALIZE_RUNNING), null).status());
+                    assertEquals(202, send(port, path(ApiPaths.FTABLES, h, ApiPaths.RUN), new NameRequest("job"),
+                            expected[0]).status());
+                    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
+                    while (RunStates.RUNNING.equals(runStatus(ApiPaths.FTABLES, h).state())
+                            && System.nanoTime() < deadline) {
+                        Thread.sleep(20);
+                    }
+                    assertEquals(RunStates.DONE, runStatus(ApiPaths.FTABLES, h).state());
+                    assertEquals(expected[1], description(path(ApiPaths.FTABLES, h, ApiPaths.PB_DESCRIPTION)));
+                }
+            }
+        }
+    }
+
+    // 서버 파일 목록의 날짜(REQ-2, REQ-3).
+    @Nested
+    class Dates {
+
+        @TempDir
+        Path tmp;
+
+        private int port;
+
+        @BeforeEach
+        void startServer() {
+            port = RawHttp.port(XmServer.start(RawHttp.TOKEN));
+        }
+
+        @AfterEach
+        void stopServer() {
+            XmServer.stop();
+        }
+
+        private Map<String, String> dates(String handlePath, String language) throws IOException {
+            RawHttp.Response r = send(port, handlePath, null, language);
+            assertEquals(200, r.status(), r.body());
+            Map<String, String> dates = new HashMap<>();
+            for (DirectoryEntryDto d : JSON.readValue(r.body(), DirectoryListValue.class).value()) {
+                dates.put(d.nodeName(), d.nodeDate());
+            }
+            return dates;
+        }
+
+        private static FileTime at(int hour) {
+            return FileTime.from(LocalDateTime.of(2026, 1, 2, hour, 4).atZone(ZoneId.systemDefault()).toInstant());
+        }
+
+        @Test
+        void fileDatesFollowTheLanguage() throws Exception {
+            try (FileNodeHome home = new FileNodeHome(tmp)) {
+                Files.writeString(home.files.resolve("am.csv"), "a\n1\n");
+                Files.writeString(home.files.resolve("pm.csv"), "a\n1\n");
+                Files.setLastModifiedTime(home.files.resolve("am.csv"), at(9));
+                Files.setLastModifiedTime(home.files.resolve("pm.csv"), at(15));
+                RawHttp.Response r = send(port, ApiPaths.SESSIONS, null, null);
+                assertEquals(201, r.status(), r.body());
+                String sid = JSON.readValue(r.body(), SessionResponse.class).id();
+                r = send(port, ApiPaths.handles(sid, ApiPaths.XNODEFILES), new NameRequest("prj"), null);
+                assertEquals(201, r.status(), r.body());
+                String path = ApiPaths.call(sid, ApiPaths.XNODEFILES,
+                        JSON.readValue(r.body(), HandleResponse.class).handle(), ApiPaths.DIRECTORY_INFO);
+
+                Map<String, String> korean = dates(path, "ko");
+                assertEquals("2026-01-02 오전 9:4", korean.get("am.csv"));
+                assertEquals("2026-01-02 오후 3:4", korean.get("pm.csv"));
+                Map<String, String> english = dates(path, null);
+                assertEquals("2026-01-02 AM 9:4", english.get("am.csv"));
+                assertEquals("2026-01-02 PM 3:4", english.get("pm.csv"));
+            }
         }
     }
 
