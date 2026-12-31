@@ -1,0 +1,141 @@
+package xmminer.xmclient.xmgraph;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+import javax.swing.JFrame;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import xmminer.xmclient.XMText;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.XMMNodeAssociationRule;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.XMMNodeC45;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.XMMNodeNeuralNetwork;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.XMMNodeRegression;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.XMMNodeSequenceRule;
+
+// SPEC-20261231-ui-language-m-nodes AC-2 (REQ-1, REQ-2, REQ-3, REQ-4)
+// M 노드의 안내, 표 머리글, 콤보 표시가 선택한 언어인지 봅니다. 설정·진행 창(JDialog)은 headless에서 만들 수 없어
+// 창 없이 부를 수 있는 부분을 봅니다.
+class MNodeLanguageTest {
+
+    @TempDir
+    Path tmp;
+
+    private String previousMinerdir;
+    private final List<BiConsumer<JFrame, String>> previous = new ArrayList<>();
+
+    @BeforeEach
+    void setUp() {
+        previousMinerdir = System.getProperty("minerdir");
+        System.setProperty("minerdir", tmp.toString());
+        previous.add(XMMNodeRegression.connectionNotice);
+        previous.add(XMMNodeNeuralNetwork.connectionNotice);
+        previous.add(XMMNodeAssociationRule.connectionNotice);
+        previous.add(XMMNodeSequenceRule.connectionNotice);
+        previous.add(XMMNodeC45.connectionNotice);
+    }
+
+    @AfterEach
+    void restore() {
+        XMText.setLanguage(0);
+        XMMNodeRegression.connectionNotice = previous.get(0);
+        XMMNodeNeuralNetwork.connectionNotice = previous.get(1);
+        XMMNodeAssociationRule.connectionNotice = previous.get(2);
+        XMMNodeSequenceRule.connectionNotice = previous.get(3);
+        XMMNodeC45.connectionNotice = previous.get(4);
+        if (previousMinerdir == null) {
+            System.clearProperty("minerdir");
+        } else {
+            System.setProperty("minerdir", previousMinerdir);
+        }
+    }
+
+    private static boolean hasHangul(String text) {
+        return text.codePoints().anyMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HANGUL);
+    }
+
+    // 한글이 있고, 주어진 약어를 빼면 영문자가 없는지입니다.
+    private static boolean isKorean(String text, String... allowed) {
+        String rest = text;
+        for (String term : allowed) {
+            rest = rest.replace(term, "");
+        }
+        return hasHangul(text) && !rest.matches("(?s).*[A-Za-z].*");
+    }
+
+    private XMGraph graph() {
+        XMGraph g = new XMGraph();
+        g.m_file = tmp.resolve("p.xmf").toFile();
+        return g;
+    }
+
+    private static List<XMNode> mNodes() {
+        return List.of(new XMMNodeRegression(XMGraphElement.XMGESTAT_MNODE_REGRESSION),
+                new XMMNodeNeuralNetwork(XMGraphElement.XMGESTAT_MNODE_NEURALNETWORK),
+                new XMMNodeAssociationRule(XMGraphElement.XMGESTAT_MNODE_ASSOCIATIONRULE),
+                new XMMNodeSequenceRule(XMGraphElement.XMGESTAT_MNODE_SEQUENCERULE),
+                new XMMNodeC45(XMGraphElement.XMGESTAT_MNODE_C45));
+    }
+
+    private List<String> noInputNotices() {
+        List<String> shown = new ArrayList<>();
+        BiConsumer<JFrame, String> recorder = (owner, message) -> shown.add(message);
+        XMMNodeRegression.connectionNotice = recorder;
+        XMMNodeNeuralNetwork.connectionNotice = recorder;
+        XMMNodeAssociationRule.connectionNotice = recorder;
+        XMMNodeSequenceRule.connectionNotice = recorder;
+        XMMNodeC45.connectionNotice = recorder;
+        for (XMNode node : mNodes()) {
+            XMGraph alone = graph();
+            alone.AddNode(node);
+            assertDoesNotThrow(() -> node.Edit(null, alone));
+        }
+        return shown;
+    }
+
+    @Test
+    void connectionNoticesFollowTheLanguage() {
+        XMText.setLanguage(0);
+        assertEquals(java.util.Collections.nCopies(5, "No input node is connected."), noInputNotices());
+
+        XMText.setLanguage(1);
+        List<String> korean = noInputNotices();
+        assertEquals(5, korean.size());
+        assertEquals(List.of(), korean.stream().filter(t -> !isKorean(t)).toList());
+    }
+
+    private List<String> regressionRunNotices() {
+        List<String> shown = new ArrayList<>();
+        XMMNodeRegression node = new XMMNodeRegression(XMGraphElement.XMGESTAT_MNODE_REGRESSION) {
+            @Override
+            protected void showNotice(JFrame frame, String message) {
+                shown.add(message);
+            }
+        };
+        XMGraph g = graph();
+        g.AddNode(node);
+        node.Run(null, g);
+        return shown;
+    }
+
+    @Test
+    void regressionRunNoticeFollowsTheLanguage() {
+        XMText.setLanguage(0);
+        assertEquals(List.of("Variables Y and X are not specified."), regressionRunNotices());
+
+        XMText.setLanguage(1);
+        List<String> korean = regressionRunNotices();
+        assertEquals(1, korean.size());
+        assertTrue(isKorean(korean.get(0), "X", "Y"), korean.get(0));
+    }
+}
