@@ -113,7 +113,7 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
 
   // 속성 창을 띄웁니다. protected: headless 테스트가 창 없는 대역으로 덮어씁니다(SPEC-20261225-rest-mnode-rules AC-4).
   protected void showSettings(JFrame frame, String projectName, String projectPath, String metaFile) throws Exception {
-    seqInputDialog inputdlg = new seqInputDialog(frame,"Sequence Rule V1.0",true,this,
+    seqInputDialog inputdlg = new seqInputDialog(frame,XMText.get("mnode.seq.title"),true,this,
         projectName, projectPath, metaFile);
     inputdlg.setSize(atLeastLegacyDialogSize(inputdlg.getSize()));
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
@@ -148,7 +148,7 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
 
   // 규칙 표 창을 띄웁니다. protected: headless 테스트가 표 모델을 받습니다.
   protected void showRuleDialog(JFrame frame, XMTableModel tableModel){
-    XMDialogTable dialog = new XMDialogTable(frame,"Data", tableModel,true,ProjectPath,ProjectName,GetUniqueId());
+    XMDialogTable dialog = new XMDialogTable(frame,XMText.get("node.data"), tableModel,true,ProjectPath,ProjectName,GetUniqueId());
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension dialogSize = dialog.getSize();
 
@@ -161,7 +161,8 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
   // 연결 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구와 반환값을 확인합니다(SPEC-20261223-client-ui-english-dialogs REQ-3).
   // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
   public static java.util.function.BiConsumer<JFrame, String> connectionNotice =
-      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Initialization Error", JOptionPane.WARNING_MESSAGE);
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, XMText.get("notice.initError"),
+          JOptionPane.WARNING_MESSAGE);
 
   // 지운 고정 setSize 값입니다. 대화상자 생성자가 pack() 전에 실패해도 이보다 작게 뜨지 않게 합니다(SPEC-20261223-client-ui-english-dialogs REQ-5).
   static final int LEGACY_DIALOG_WIDTH = 500;
@@ -175,12 +176,12 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
   public int Edit(JFrame frame, XMGraph graph){
     // 연결되지 않은 노드는 스키마를 읽기 전에 안내하고 끝냅니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
     if (GetInElement(0, graph) == null){
-      connectionNotice.accept(frame, "No input node is connected.");
+      connectionNotice.accept(frame, XMText.get("notice.noInput"));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     XMNode errNode;
     if ((errNode = GetSchema(graph)) != null){
-      JOptionPane.showMessageDialog(frame, "Cannot get the schema of " + errNode.GetName() + ".");
+      JOptionPane.showMessageDialog(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
 
@@ -193,7 +194,7 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
       showSettings(frame, graph.GetProjectName(), graph.GetDirectory(), metaFile);
     }catch(Exception e){
       e.printStackTrace();
-      showNotice(frame, "Data was not prepared.");
+      showNotice(frame, XMText.get("notice.dataNotPrepared"));
     }
 
     if (!m_bEditOK) return XMGESTAT_EDIT_NOCHANGE;
@@ -213,7 +214,7 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
   int m_pbMax;
 
   public JDialog CreateDialog(JFrame frame){
-    return(new XMDialogGraphElement(frame, this, "Sequence Rule Learning", true));
+    return(new XMDialogGraphElement(frame, this, XMText.get("mnode.seq.learning"), true));
   }
 
   // 진행 창은 실행 스레드가 살아 있는 동안 남습니다. 진행 값 조회가 실패해도 쉬면서 계속 기다립니다
@@ -305,7 +306,7 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
     }
     if (server.stopRequested() || result[0] == XMGESTAT_RUN_NORUN) return(XMGESTAT_RUN_NORUN);
     if (result[0] != XMGESTAT_RUN_SUCCESS){
-      showNotice(frame, "Error: while performing Sequence Rule Learning. Try a higher minimum support (최소 지지도를 높여 보라)");
+      showNotice(frame, XMText.get("mnode.seq.runFailed"));
       return(XMGESTAT_RUN_ERROR);
     }
     try{
@@ -357,7 +358,7 @@ public class XMMNodeSequenceRule extends XMMNode implements Serializable{
         corbaTable.Finalize();
       }catch(Exception exception){
         exception.printStackTrace();
-        showNotice(m_frame, "Data was not prepared.");
+        showNotice(m_frame, XMText.get("notice.dataNotPrepared"));
       }
       if (m_frame instanceof XMMinerFrame) ((XMMinerFrame)m_frame).Invalidate();
     }

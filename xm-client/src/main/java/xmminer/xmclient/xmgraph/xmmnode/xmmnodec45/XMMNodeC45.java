@@ -275,21 +275,22 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   // 연결 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구와 반환값을 확인합니다(SPEC-20261223-client-ui-english-dialogs REQ-3).
   // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
   public static java.util.function.BiConsumer<JFrame, String> connectionNotice =
-      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Initialization Error", JOptionPane.WARNING_MESSAGE);
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, XMText.get("notice.initError"),
+          JOptionPane.WARNING_MESSAGE);
 
   public int Edit(JFrame frame, XMGraph graph)
   {
     // 연결되지 않은 노드는 스키마를 읽기 전에 안내하고 끝냅니다(SPEC-20261223-client-ui-english-dialogs REQ-2, REQ-3).
     if (GetInElement(0, graph) == null)
     {
-      connectionNotice.accept(frame, "No input node is connected.");
+      connectionNotice.accept(frame, XMText.get("notice.noInput"));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
 
     XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
     {
-      JOptionPane.showMessageDialog(frame, "Cannot get the schema of " + errNode.GetName() + ".");
+      JOptionPane.showMessageDialog(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     // 저장하지 않으면 노드 값을 되돌립니다(SPEC-20261224-rest-mnode-c45 REQ-10).
@@ -327,11 +328,11 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   // protected: headless 테스트가 창 없이 덮어씁니다(SPEC-20261224-rest-mnode-c45 AC-5).
   protected boolean showSettings(JFrame frame)
   {
-    XMMNodeC45DLG m_pardlg =new XMMNodeC45DLG(frame,"Decision Tree - C45 V1.0",false,this);
+    XMMNodeC45DLG m_pardlg =new XMMNodeC45DLG(frame,XMText.get("mnode.c45.title"),false,this);
     if (m_pardlg.isOpenRejected())
     {
       m_pardlg.dispose();
-      connectionNotice.accept(frame, "Cannot read the node settings from the server.");
+      connectionNotice.accept(frame, XMText.get("mnode.settingsReadFailed"));
       return false;
     }
     m_pardlg.setSize(atLeastLegacyDialogSize(m_pardlg.getSize()));
@@ -362,7 +363,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   public JDialog CreateDialog(JFrame frame)
   {
     System.out.println("Prograss Dialog생성");
-    return(new XMDialogGraphElement(frame, this, "C45 Learning...", true));//new XMDialogGraphElement(frame, this, "Graph Element", true)//);
+    return(new XMDialogGraphElement(frame, this, XMText.get("mnode.c45.learning"), true));//new XMDialogGraphElement(frame, this, "Graph Element", true)//);
   }
 
   // Need Implement
@@ -549,16 +550,14 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   // 결정 트리를 읽지 못했을 때 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구를 확인합니다(SPEC-20261224-legacy-progress-tree-ui REQ-6, D-4).
   // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
   public static java.util.function.BiConsumer<JFrame, String> treeReadNotice =
-      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Decision Tree", JOptionPane.WARNING_MESSAGE);
-
-  static final String TREE_READ_FAILED = "The decision tree could not be read.";
-
-  static final String RESULT_READ_FAILED = "Cannot read the model result from the server.";
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, XMText.get("mnode.c45.decisionTree"),
+          JOptionPane.WARNING_MESSAGE);
 
   // 팝업의 서버 조회가 실패하거나 거절됐을 때 안내를 띄우는 곳입니다(SPEC-20261224-rest-mnode-c45 REQ-10).
   // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
   public static java.util.function.BiConsumer<JFrame, String> serverNotice =
-      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Decision Tree", JOptionPane.WARNING_MESSAGE);
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, XMText.get("mnode.c45.decisionTree"),
+          JOptionPane.WARNING_MESSAGE);
 
   // 서버 객체에서 트리 줄을 읽어 JTree 노드로 조립합니다. 조립 방식은 옛 Tree_JTree 그대로입니다(SPEC-20261224-legacy-progress-tree-ui REQ-5).
   static DefaultMutableTreeNode buildDecisionTree(xmminer.xmclient.rest.RemoteMNodeC45 server,
@@ -638,11 +637,11 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 	  } catch (RuntimeException ex) {
 	    // 트리를 읽지 못하면 EDT 예외 대신 안내를 띄우고 끝냅니다(SPEC-20261224-legacy-progress-tree-ui REQ-6).
 	    ex.printStackTrace();
-	    treeReadNotice.accept(m_frame, TREE_READ_FAILED);
+	    treeReadNotice.accept(m_frame, XMText.get("mnode.c45.treeReadFailed"));
 	    return;
 	  }
 
-      TreeDLG  tree_box = new TreeDLG(m_frame,"Decision Tree : "+m_sProjectName,true, tree);
+      TreeDLG  tree_box = new TreeDLG(m_frame,XMText.format("mnode.c45.treeWindow", m_sProjectName),true, tree);
 
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       tree_box.setSize(500,500);
@@ -697,12 +696,12 @@ public class XMMNodeC45 extends XMMNode implements Serializable
          catch (Exception exception)
          {
            exception.printStackTrace();
-           serverNotice.accept(m_frame, RESULT_READ_FAILED);
+           serverNotice.accept(m_frame, XMText.get("mnode.c45.resultReadFailed"));
            return;
          }
     corbaTable.Initialize(Attributes,50);
 
-    XMDialogTable dialog = new XMDialogTable(m_frame,"Data", new XMTableModel(corbaTable),true,m_sProjectPass,m_sProjectName,GetUniqueId());
+    XMDialogTable dialog = new XMDialogTable(m_frame,XMText.get("node.data"), new XMTableModel(corbaTable),true,m_sProjectPass,m_sProjectName,GetUniqueId());
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension dialogSize = dialog.getSize();
 
@@ -763,7 +762,7 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
 	  catch (xmminer.xmclient.rest.XmApiException exception)
 	  {
 	    exception.printStackTrace();
-	    serverNotice.accept(m_frame, RESULT_READ_FAILED);
+	    serverNotice.accept(m_frame, XMText.get("mnode.c45.resultReadFailed"));
 	    return;
 	  }
 	  System.out.println("list="+list);
@@ -812,12 +811,12 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
          catch (Exception exception)
          {
            exception.printStackTrace();
-           serverNotice.accept(m_frame, RESULT_READ_FAILED);
+           serverNotice.accept(m_frame, XMText.get("mnode.c45.resultReadFailed"));
            return;
          }
     corbaTable.Initialize(Attributes,50);
 
-    XMDialogTable dialog = new XMDialogTable(m_frame,"Data", new XMTableModel(corbaTable),true,m_sProjectPass,m_sProjectName,GetUniqueId());
+    XMDialogTable dialog = new XMDialogTable(m_frame,XMText.get("node.data"), new XMTableModel(corbaTable),true,m_sProjectPass,m_sProjectName,GetUniqueId());
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension dialogSize = dialog.getSize();
 
@@ -870,7 +869,7 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
     }
     catch (xmminer.xmclient.rest.XmApiException e)
     {
-      serverNotice.accept(frame, "Cannot read the node status from the server.");
+      serverNotice.accept(frame, XMText.get("mnode.c45.statusReadFailed"));
     }
 
 	switch(status)

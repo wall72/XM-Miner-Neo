@@ -3,11 +3,12 @@ package xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.JCheckBox;
 import java.util.Vector;
+import xmminer.xmclient.XMText;
 
 class seqTableModel extends AbstractTableModel{
   Object[][] i_data;  //(frolle)
 
-  String[] cn = {"번호", "컬럼 명", "타입"};
+  String[] cn = {XMText.get("mnode.col.number"), XMText.get("mnode.col.name"), XMText.get("mnode.col.type")};
   int num_attributes = 0;   //DB의 Attributes 수(=talbe의 row 수)
 
   public int getColumnCount() { //3

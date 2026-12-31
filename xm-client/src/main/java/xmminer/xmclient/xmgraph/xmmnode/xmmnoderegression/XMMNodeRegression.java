@@ -86,7 +86,8 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     }
     else
     {
-      JOptionPane.showMessageDialog(frame, "1개의 입력노드만 가능합니다.", "오류", JOptionPane.WARNING_MESSAGE);
+      JOptionPane.showMessageDialog(frame, XMText.get("mnode.oneInputOnly"), XMText.get("mnode.error"),
+          JOptionPane.WARNING_MESSAGE);
       return(-1);
     }
   }
@@ -100,7 +101,8 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     }
     else
     {
-      JOptionPane.showMessageDialog(frame, "1개의 출력노드만 가능합니다.", "오류", JOptionPane.WARNING_MESSAGE);
+      JOptionPane.showMessageDialog(frame, XMText.get("mnode.oneOutputOnly"), XMText.get("mnode.error"),
+          JOptionPane.WARNING_MESSAGE);
       return(-1);
     }
   }
@@ -135,7 +137,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     {
       if (m_graph != null && m_node != null && m_node.m_retRun == XMGraphElement.XMGESTAT_RUN_SUCCESS)
       {
-	JDialog dialog = new XMDialogShowMNodeRegression(m_frame, "Regression Result", m_graph, m_node, true);
+	JDialog dialog = new XMDialogShowMNodeRegression(m_frame, XMText.get("mnode.reg.resultTitle"), m_graph, m_node, true);
 	//dialog.setSize(700, 500);
 	Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
 	Dimension dialogSize = dialog.getSize();
@@ -276,7 +278,8 @@ public class XMMNodeRegression extends XMMNode implements Serializable
   // 연결 안내를 띄우는 곳입니다. headless 테스트가 기록기로 바꿔 끼워 문구와 반환값을 확인합니다(SPEC-20261223-client-ui-english-dialogs REQ-3).
   // @cc:careful 제품 코드에서는 바꾸지 않습니다. 바꾼 테스트는 끝나면 원래 값으로 되돌립니다.
   public static java.util.function.BiConsumer<JFrame, String> connectionNotice =
-      (owner, message) -> JOptionPane.showMessageDialog(owner, message, "Initialization Error", JOptionPane.WARNING_MESSAGE);
+      (owner, message) -> JOptionPane.showMessageDialog(owner, message, XMText.get("notice.initError"),
+          JOptionPane.WARNING_MESSAGE);
 
   public int Edit(JFrame frame, XMGraph graph)
   {
@@ -284,13 +287,13 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     // 연결됐지만 앞 노드를 실행하지 않은 경우는 아래 catch의 "Data was not prepared."가 그대로 맡습니다.
     if (GetInElement(0, graph) == null)
     {
-      connectionNotice.accept(frame, "No input node is connected.");
+      connectionNotice.accept(frame, XMText.get("notice.noInput"));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
     {
-      JOptionPane.showMessageDialog(frame, "Cannot get the schema of " + errNode.GetName() + ".");
+      JOptionPane.showMessageDialog(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     // MNodeRegression Server
@@ -306,7 +309,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     catch (Exception e)
     {
       e.printStackTrace();
-      showNotice(frame, "Data was not prepared.");
+      showNotice(frame, XMText.get("notice.dataNotPrepared"));
     }
     if (!m_bEditOK)
     {
@@ -326,7 +329,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
   // 속성 창을 띄웁니다. protected: headless 테스트가 창 없는 대역으로 덮어씁니다(SPEC-20261224-rest-mnode-regression AC-4).
   protected void showSettings(JFrame frame, XMGraph graph) throws Exception
   {
-    JDialog dialog = new XMDialogEditMNodeRegression(frame, "Regression V1.0", graph, this, true);
+    JDialog dialog = new XMDialogEditMNodeRegression(frame, XMText.get("mnode.reg.title"), graph, this, true);
     dialog.setSize(atLeastLegacyDialogSize(dialog.getSize()));
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension dialogSize = dialog.getSize();
@@ -360,7 +363,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
   public JDialog CreateDialog(JFrame frame)
   {
     //System.out.println("XMMNodeRegression.CreateDialog");
-    return(new XMDialogMNodeRegression(frame, this, "Regression", true));
+    return(new XMDialogMNodeRegression(frame, this, XMText.get("mnode.reg.progressTitle"), true));
   }
 
   public class ThreadProgress implements Runnable
@@ -388,7 +391,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
         System.out.println("Progress range failed: " + e.code());
       }
       dialog.initProgress(pbMin, pbMax);
-      dialog.setProgress(pbMin, "Starting ...");
+      dialog.setProgress(pbMin, XMText.get("lib.starting"));
       // 서버 상태가 아니라 실행 스레드가 끝날 때까지 창을 둡니다(REQ-7). 진행 값을 못 읽어도 아래에서 쉽니다.
       for (x = prevx = pbMin, gap = 100; worker.isAlive(); prevx = x)
       {
@@ -471,7 +474,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
   {
     if (m_y == null || m_x == null)
     {
-      showNotice(frame, "Variables Y and X are not specified.");
+      showNotice(frame, XMText.get("mnode.reg.variablesYX"));
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
 
@@ -493,7 +496,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     }
     catch (Exception exception)
     {
-      JOptionPane.showMessageDialog(frame, "Data was not prepared.");
+      JOptionPane.showMessageDialog(frame, XMText.get("notice.dataNotPrepared"));
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
 
@@ -508,7 +511,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     XMVNode outNode;
     if ((outNode = (XMVNode)GetOutElement(0, graph)) == null)
     {
-      showNotice(frame, "Output node is not defined.");
+      showNotice(frame, XMText.get("mnode.reg.outputNotDefined"));
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     m_nextMetaFilename = outNode.GetMetaFilename();
@@ -562,7 +565,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     if (result != XMGraphElement.XMGESTAT_RUN_SUCCESS && result != XMGraphElement.XMGESTAT_RUN_NORUN)
     {
       result = XMGraphElement.XMGESTAT_RUN_ERROR;
-      showNotice(frame, "Error: while performing Regression");
+      showNotice(frame, XMText.get("mnode.reg.runFailed"));
     }
     m_retRun = result;
 

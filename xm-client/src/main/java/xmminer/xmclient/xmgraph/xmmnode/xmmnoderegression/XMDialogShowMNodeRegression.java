@@ -97,7 +97,7 @@ public class XMDialogShowMNodeRegression extends JDialog
     panelMain.setLayout(borderLayoutMain);
 
     panelShowMNodeRegressionBasic.setLayout(borderLayoutShowMNodeRegressionBasic);
-    buttonShowMNodeRegressionBasicOK.setText("OK");
+    buttonShowMNodeRegressionBasicOK.setText(XMText.get("mnode.ok"));
     buttonShowMNodeRegressionBasicOK.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -107,11 +107,11 @@ public class XMDialogShowMNodeRegression extends JDialog
       }
     });
 
-    labelShowMNodeRegressionBasicCenterTable.setText("Estimated B");
+    labelShowMNodeRegressionBasicCenterTable.setText(XMText.get("mnode.reg.estimatedB"));
     scrollPaneShowMNodeRegressionBasicCenterTable.setPreferredSize(new Dimension(300, 300));
     panelShowMNodeRegressionBasicCenter.setLayout(gridBagLayoutShowMNodeRegressionBasicCenter);
     panelShowMNodeRegressionSS.setLayout(borderLayoutShowMNodeRegressionSS);
-    buttonShowMNodeRegressionSSOK.setText("OK");
+    buttonShowMNodeRegressionSSOK.setText(XMText.get("mnode.ok"));
     buttonShowMNodeRegressionSSOK.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -121,12 +121,12 @@ public class XMDialogShowMNodeRegression extends JDialog
       }
     });
     panelShowMNodeRegressionSSCenter.setLayout(gridBagLayoutShowMNodeRegressionSSCenter);
-    labelShowMNodeRegressionSSCenterSource.setText("Source");
+    labelShowMNodeRegressionSSCenterSource.setText(XMText.get("mnode.reg.source"));
     labelShowMNodeRegressionSSCenterDF.setText("df");
     labelShowMNodeRegressionSSCenterSS.setText("SS");
-    labelShowMNodeRegressionSSCenterRegression.setText("Regression");
-    labelShowMNodeRegressionSSCenterResidual.setText("Residual");
-    labelShowMNodeRegressionSSCenterTotal.setText("Total");
+    labelShowMNodeRegressionSSCenterRegression.setText(XMText.get("mnode.reg.regression"));
+    labelShowMNodeRegressionSSCenterResidual.setText(XMText.get("mnode.reg.residual"));
+    labelShowMNodeRegressionSSCenterTotal.setText(XMText.get("mnode.reg.total"));
     textFieldShowMNodeRegressionSSCenter2.setToolTipText("2");
     textFieldShowMNodeRegressionSSCenter2.setEditable(false);
     textFieldShowMNodeRegressionSSCenter2.setText("2");
@@ -160,7 +160,7 @@ public class XMDialogShowMNodeRegression extends JDialog
     getContentPane().add(panelMain);
 
     panelMain.add(tabbedPaneShowMNodeRegression, BorderLayout.SOUTH);
-    tabbedPaneShowMNodeRegression.add(panelShowMNodeRegressionBasic, "B (est\'d)");
+    tabbedPaneShowMNodeRegression.add(panelShowMNodeRegressionBasic, XMText.get("mnode.reg.tab.b"));
     panelShowMNodeRegressionBasic.add(panelShowMNodeRegressionBasicSouth, BorderLayout.SOUTH);
     panelShowMNodeRegressionBasicSouth.add(buttonShowMNodeRegressionBasicOK, null);
     panelShowMNodeRegressionBasic.add(panelShowMNodeRegressionBasicCenter, BorderLayout.CENTER);
@@ -168,7 +168,7 @@ public class XMDialogShowMNodeRegression extends JDialog
             ,GridBagConstraints.WEST, GridBagConstraints.NONE, new Insets(10, 10, 5, 10), 0, 0));
     panelShowMNodeRegressionBasicCenter.add(scrollPaneShowMNodeRegressionBasicCenterTable, new GridBagConstraints(0, 1, 1, 1, 0.0, 0.0
             ,GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(5, 10, 5, 10), 0, 0));
-    tabbedPaneShowMNodeRegression.add(panelShowMNodeRegressionSS, "Analysis of Variance");
+    tabbedPaneShowMNodeRegression.add(panelShowMNodeRegressionSS, XMText.get("mnode.reg.tab.anova"));
     panelShowMNodeRegressionSS.add(panelShowMNodeRegressionSSSouth, BorderLayout.SOUTH);
     panelShowMNodeRegressionSSSouth.add(buttonShowMNodeRegressionSSOK, null);
     panelShowMNodeRegressionSS.add(panelShowMNodeRegressionSSCenter, BorderLayout.CENTER);
@@ -217,7 +217,7 @@ class XMShowRegressionTableModel extends AbstractTableModel
 {
   XMMNodeRegression m_node;
 
-  String[] m_columnNames = { "Variables", "B(estimated)" };
+  String[] m_columnNames = { XMText.get("mnode.reg.variables"), XMText.get("mnode.reg.bEstimated") };
   Object[][] m_data = null;
 
   public XMShowRegressionTableModel(XMMNodeRegression node)
@@ -234,7 +234,7 @@ class XMShowRegressionTableModel extends AbstractTableModel
       {
         if (i == 0 && m_node.m_bIntercept)
         {
-          m_data[i][0] = "Intercept";
+          m_data[i][0] = XMText.get("mnode.reg.intercept");
         }
         else
         {

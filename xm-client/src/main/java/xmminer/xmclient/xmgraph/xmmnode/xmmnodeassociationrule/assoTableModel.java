@@ -3,11 +3,13 @@ package xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.JCheckBox;
 import java.util.Vector;
+import xmminer.xmclient.XMText;
 
 class assoTableModel extends AbstractTableModel{
   private Object[][] i_data; // = new Object[100][4];  //(frolle)
 
-  String[] cn = {"번호", "선택", "컬럼 명", "타입"};
+  String[] cn = {XMText.get("mnode.col.number"), XMText.get("mnode.col.select"), XMText.get("mnode.col.name"),
+      XMText.get("mnode.col.type")};
   int num_attributes = 0;   //DB의 Attributes 수(=talbe의 row 수)
 
   public int getColumnCount(){ //4

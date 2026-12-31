@@ -52,8 +52,8 @@ public class TreeDLG extends JDialog{
 	TreeRenderer.setClosedIcon(iconClosedBranch);
     TreeRenderer.setOpenIcon(iconOpenBranch);
     TreeRenderer.setLeafIcon(iconLeaf);
-    jMenu1.setText("File");
-    jMenuItem1.setText("Print...");
+    jMenu1.setText(xmminer.xmclient.XMText.get("lib.menu.file"));
+    jMenuItem1.setText(xmminer.xmclient.XMText.get("lib.menu.printDots"));
     jMenuItem1.addActionListener(new java.awt.event.ActionListener()
     {
       public void actionPerformed(ActionEvent e)
@@ -61,7 +61,7 @@ public class TreeDLG extends JDialog{
         jMenuItem1_actionPerformed(e);
       }
     });
-    jMenuItem2.setText("Close");
+    jMenuItem2.setText(xmminer.xmclient.XMText.get("lib.menu.close"));
     jMenuItem2.addActionListener(new java.awt.event.ActionListener()
     {
       public void actionPerformed(ActionEvent e)

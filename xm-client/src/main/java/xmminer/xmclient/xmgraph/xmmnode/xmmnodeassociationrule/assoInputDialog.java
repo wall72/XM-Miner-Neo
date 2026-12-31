@@ -10,6 +10,7 @@ import java.awt.event.*;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.lang.Integer;
+import xmminer.xmclient.XMText;
 
 public class assoInputDialog extends JDialog {
   JPanel panel1 = new JPanel();
@@ -82,7 +83,7 @@ public class assoInputDialog extends JDialog {
 
   float min_sup = 0f;
   float min_conf = 0f;
-  int min_sup_type;   //min_conf_type(0:"개", 1:"%")
+  int min_sup_type;   //min_conf_type(0:개, 1:%)
   int dbType = 1;
 
   assoTableModel assoModel;  // = new assoTableModel();  //table model
@@ -131,11 +132,11 @@ public class assoInputDialog extends JDialog {
   }
 
   void jbInit() throws Exception {
-    titledBorder1 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"데이타베이스 타입 선택");
-    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"데이타베이스 정보");
-    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"필드 선택");
-    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"변수");
-    titledBorder5 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"트랜잭션 정보");
+    titledBorder1 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.db.type"));
+    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.db.info"));
+    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.db.fields"));
+    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.db.variables"));
+    titledBorder5 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.db.transactionInfo"));
     border1 = BorderFactory.createBevelBorder(BevelBorder.RAISED,Color.white,Color.white,new Color(142, 142, 142),new Color(99, 99, 99));
     panel1.setLayout(borderLayout1);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 18));
@@ -145,8 +146,8 @@ public class assoInputDialog extends JDialog {
     jPanel3.setLayout(borderLayout2);
     jPanel6.setLayout(borderLayout3);
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel2.setPreferredSize(new Dimension(70, 30));
-    jLabel2.setText("모델명");
+    jLabel2.setPreferredSize(new Dimension(90, 30));
+    jLabel2.setText(XMText.get("mnode.modelName"));
     jTextField1.setPreferredSize(new Dimension(120, 22));
     jTextField1.setText("model01");
     jTextField1.addActionListener(new java.awt.event.ActionListener(){
@@ -160,7 +161,7 @@ public class assoInputDialog extends JDialog {
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton1.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton1.setPreferredSize(new Dimension(90, 29));
-    jButton1.setText("확인");
+    jButton1.setText(XMText.get("mnode.ok"));
     jButton1.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e) {
         jButton1_actionPerformed(e);
@@ -169,13 +170,14 @@ public class assoInputDialog extends JDialog {
     jButton2.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton2.setBorder(border1);
     jButton2.setPreferredSize(new Dimension(90, 29));
-    jButton2.setText("취소");
+    jButton2.setText(XMText.get("mnode.cancel"));
     jButton2.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton2_actionPerformed(e);
       }
     });
-    jLabel4.setText("Minimum Support                          ");
+    jLabel4.setText(XMText.get("mnode.minSupport"));
+    jLabel4.setPreferredSize(new Dimension(210, 18));
     jTextField2.setPreferredSize(new Dimension(100, 22));
     jTextField2.setText("20");
     jTextField2.addActionListener(new java.awt.event.ActionListener() {
@@ -184,12 +186,13 @@ public class assoInputDialog extends JDialog {
       }
     });
     jComboBox1.setPreferredSize(new Dimension(70, 27));
-    String items[] ={"개","%"};
+    String items[] ={XMText.get("mnode.unit.count"),"%"};
     for (int i = 0; i < 2; i++) jComboBox1.addItem(items[i]);
-    jComboBox1.setSelectedItem("개");
+    jComboBox1.setSelectedItem(XMText.get("mnode.unit.count"));
     jComboBox1.setEditable(false);
 
-    jLabel5.setText("Minimum Confidence                    ");
+    jLabel5.setText(XMText.get("mnode.minConfidence"));
+    jLabel5.setPreferredSize(new Dimension(210, 18));
     jTextField3.setPreferredSize(new Dimension(100, 22));
     jTextField3.setText("60");
     jTextField3.addActionListener(new java.awt.event.ActionListener() {
@@ -213,11 +216,11 @@ public class assoInputDialog extends JDialog {
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel6.setPreferredSize(new Dimension(81, 18));
     jLabel6.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel6.setText("인스턴스 수 :");
+    jLabel6.setText(XMText.get("mnode.instanceCount"));
     jLabel7.setPreferredSize(new Dimension(70, 18));
     jLabel8.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel8.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel8.setText("어트리뷰트 수 :");
+    jLabel8.setText(XMText.get("mnode.attributeCount"));
     jLabel9.setPreferredSize(new Dimension(70, 18));
     jRadioButton1.setPreferredSize(new Dimension(200, 26));
     jRadioButton1.setSelected(true);
@@ -226,7 +229,7 @@ public class assoInputDialog extends JDialog {
     jTextField4.setEnabled(false);  //transIDFld
     jTextField5.setEnabled(false);  //targetFld
 
-    jRadioButton1.setText("행을 기준으로 이루어진 트랜잭션");
+    jRadioButton1.setText(XMText.get("mnode.rowTransactions"));
     jRadioButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton1.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
@@ -234,7 +237,7 @@ public class assoInputDialog extends JDialog {
       }
     });
     jRadioButton2.setPreferredSize(new Dimension(200, 26));
-    jRadioButton2.setText("열을 기준으로 이루어진 트랜잭션");
+    jRadioButton2.setText(XMText.get("mnode.columnTransactions"));
     jRadioButton2.setFont(new java.awt.Font("Dialog", 0, 12));
     jRadioButton2.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
@@ -247,7 +250,7 @@ public class assoInputDialog extends JDialog {
 
     jButton3.setPreferredSize(new Dimension(64, 29));
     jButton3.setMargin(new Insets(2, 2, 2, 2));
-    jButton3.setText("All");
+    jButton3.setText(XMText.get("mnode.all"));
     jButton3.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton3_actionPerformed(e);
@@ -255,7 +258,7 @@ public class assoInputDialog extends JDialog {
     });
     jButton4.setPreferredSize(new Dimension(64, 29));
     jButton4.setMargin(new Insets(2, 2, 2, 2));
-    jButton4.setText("None");
+    jButton4.setText(XMText.get("mnode.none"));
     jButton4.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton4_actionPerformed(e);
@@ -263,7 +266,7 @@ public class assoInputDialog extends JDialog {
     });
     jButton5.setPreferredSize(new Dimension(64, 29));
     jButton5.setMargin(new Insets(2, 2, 2, 2));
-    jButton5.setText("Invert");
+    jButton5.setText(XMText.get("mnode.invert"));
     jButton5.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(ActionEvent e) {
         jButton5_actionPerformed(e);
@@ -293,19 +296,19 @@ public class assoInputDialog extends JDialog {
     jLabel10.setFont(new java.awt.Font("Dialog", 0, 12));
 	jLabel10.setPreferredSize(new Dimension(35, 18));
     jLabel10.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel10.setText("Items");
+    jLabel10.setText(XMText.get("mnode.items"));
     jTextField5.setPreferredSize(new Dimension(100, 22));
     jScrollPane1.setPreferredSize(new Dimension(210, 100));
 
     jLabel11.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel11.setPreferredSize(new Dimension(81, 18));
+	jLabel11.setPreferredSize(new Dimension(95, 18));
     jLabel11.setHorizontalAlignment(SwingConstants.RIGHT);
-    jLabel11.setText("트랜잭션 수 :");
+    jLabel11.setText(XMText.get("mnode.transactionCount"));
     jLabel12.setPreferredSize(new Dimension(70, 18));
     jPanel17.setBorder(titledBorder5);
     jPanel17.setPreferredSize(new Dimension(480, 90));
     jLabel13.setFont(new java.awt.Font("Dialog", 0, 12));
-	jLabel13.setText("트랙잭션 수 :");
+	jLabel13.setText(XMText.get("mnode.transactionCount"));
     jLabel14.setPreferredSize(new Dimension(70, 18));
     jTabbedPane1.setFont(new java.awt.Font("Dialog", 0, 12));
 	jPanel1.setLayout(flowLayout4);
@@ -322,7 +325,7 @@ public class assoInputDialog extends JDialog {
 	getContentPane().add(panel1);
 	panel1.add(jPanel3, BorderLayout.CENTER);
     jPanel3.add(jTabbedPane1, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel6, "입력변수 세팅");
+    jTabbedPane1.add(jPanel6, XMText.get("mnode.tab.parameters"));
     jPanel6.add(jPanel8, BorderLayout.NORTH);
     jPanel8.add(jLabel2, null);
     jPanel8.add(jTextField1, null);
@@ -337,7 +340,7 @@ public class assoInputDialog extends JDialog {
     jPanel10.add(jLabel5, null);
     jPanel10.add(jTextField3, null);
     jPanel10.add(jComboBox2, null);
-    jTabbedPane1.add(jPanel7, "컬럼 선택");
+    jTabbedPane1.add(jPanel7, XMText.get("mnode.tab.columns"));
     jPanel7.add(jPanel11, null);
     jPanel11.add(jRadioButton1, null);
     jPanel11.add(jRadioButton2, null);
@@ -412,7 +415,7 @@ public class assoInputDialog extends JDialog {
       if(i == 0){
         column.setPreferredWidth(40); //No. column
       }else if(i == 1) {
-        column.setPreferredWidth(30); //checkbox column
+        column.setPreferredWidth(50); //checkbox column
       }else if(i == 2) {
         column.setPreferredWidth(120);
       }else{
@@ -457,7 +460,7 @@ public class assoInputDialog extends JDialog {
 
   // 검사와 서버 거절 안내입니다. protected: headless 테스트가 기록기로 덮어씁니다.
   protected void showInputError(String message){
-    MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 에러","  " + message);
+    MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,XMText.get("mnode.inputError"),"  " + message);
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension frameSize = err_box.getSize();
     if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -467,7 +470,7 @@ public class assoInputDialog extends JDialog {
   }
 
   protected void showServerFailure(){
-    JOptionPane.showMessageDialog(this, "Data was not prepared.");
+    JOptionPane.showMessageDialog(this, XMText.get("notice.dataNotPrepared"));
   }
 
   // 입력 메타입니다. 레거시 getProfile처럼 없거나 빈 값은 "null"입니다.
@@ -535,7 +538,7 @@ public class assoInputDialog extends JDialog {
     jTextField1.setText(modelName);
     jComboBox1.setSelectedIndex(min_sup_type);  //0: 개, 1: %
 
-    if( min_sup_type == 0){  //"개"
+    if( min_sup_type == 0){  //개
       jTextField2.setText(int2Str((int)min_sup));  //min_sup
     }else{  //"%"
       Float ff = new Float(min_sup);
@@ -606,7 +609,8 @@ public class assoInputDialog extends JDialog {
     if( SelectedIndex == 0){  //개
       //범위가 맞지 않다면 MessageBox를 출력한다.
       if( min_sup <= 0f){
-        MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 범위 에러","0이상의 정수를 입력하세요");
+        MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,XMText.get("mnode.inputRangeError"),
+            XMText.get("mnode.needPositive"));
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         Dimension frameSize = err_box.getSize();
         if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -618,7 +622,8 @@ public class assoInputDialog extends JDialog {
     }else{ //%
       //범위가 맞지 않다면 MessageBox를 출력한다.
       if( min_sup <= 0f || min_sup > 100f ){
-        MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 범위 에러","0에서 100사이의 수를 입력하세요");
+        MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,XMText.get("mnode.inputRangeError"),
+            XMText.get("mnode.range100"));
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         Dimension frameSize = err_box.getSize();
         if(frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -636,7 +641,8 @@ public class assoInputDialog extends JDialog {
 
     //범위가 맞지 않다면 MessageBox를 출력한다.
     if( min_conf <= 0f || min_conf > 100f ){
-      MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 범위 에러","0에서 100사이의 수를 입력하세요");
+      MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,XMText.get("mnode.inputRangeError"),
+            XMText.get("mnode.range100"));
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension frameSize = err_box.getSize();
       if(frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -758,7 +764,7 @@ public class assoInputDialog extends JDialog {
         min_conf = min_conf/100f; //%
       }
     }catch(NumberFormatException ex){
-      showInputError("숫자를 입력하세요");
+      showInputError(XMText.get("mnode.enterNumber"));
       return;
     }
 
@@ -778,7 +784,7 @@ public class assoInputDialog extends JDialog {
 
       //비어있는 필드가 있으면 에러메시지 출력
       if((modelName.length() == 0) || (sup_temp.length() == 0) || (conf_temp.length() == 0) || (selAttributes.length() == 0)){
-        showInputError("비어있는 필드가 있습니다. 값을 입력하세요");
+        showInputError(XMText.get("mnode.emptyField"));
         return;
       }
     }else{   //dbType == 2
@@ -787,7 +793,7 @@ public class assoInputDialog extends JDialog {
 
       //비어있는 필드가 있으면 에러메시지 출력
       if((modelName.length() == 0) || (sup_temp.length() == 0) || (conf_temp.length() == 0) || (transIDFld.length() == 0) || (targetFld.length() == 0)){
-        showInputError("비어있는 필드가 있습니다. 값을 입력하세요");
+        showInputError(XMText.get("mnode.emptyField"));
         return;
       }
     }

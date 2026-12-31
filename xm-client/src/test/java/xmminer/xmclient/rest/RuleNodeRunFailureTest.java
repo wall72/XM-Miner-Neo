@@ -23,7 +23,7 @@ import xmminer.xmclient.xmgraph.XMNode;
 // 실패·거절·중지는 성공이 아니고, 안내에는 서버 메시지가 없습니다.
 class RuleNodeRunFailureTest {
 
-    private static final String SEQUENCE_ADVICE = "최소 지지도를 높여 보라";
+    private static final String SEQUENCE_ADVICE = "Try a higher minimum support";
     private static final int SUCCESS = 0;
     private static final int NORUN = 1;
     private static final int ERROR = -1;
@@ -82,6 +82,9 @@ class RuleNodeRunFailureTest {
         assertEquals(1, notices.size(), notices.toString());
         assertFalse(notices.get(0).contains(FakeRuleServer.SENTINEL), notices.get(0));
         assertTrue(notices.get(0).contains(advice), notices.get(0));
+        // 영문 모드의 안내에는 한글이 섞이지 않습니다(SPEC-20261231-ui-language-m-nodes AC-2).
+        assertFalse(notices.get(0).codePoints()
+                .anyMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HANGUL), notices.get(0));
     }
 
     @Test

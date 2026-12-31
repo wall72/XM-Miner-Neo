@@ -10,6 +10,7 @@ import java.awt.event.*;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.lang.Integer;
+import xmminer.xmclient.XMText;
 
 public class seqInputDialog extends JDialog{
   JPanel panel1 = new JPanel();
@@ -124,11 +125,11 @@ public class seqInputDialog extends JDialog{
   }
 
   void jbInit() throws Exception{
-    titledBorder1 = new TitledBorder("데이터베이스 선택");
-    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"데이타베이스 정보");
-    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"필드 선택");
-    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"변수");
-    titledBorder5 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"트랜잭션 정보");
+    titledBorder1 = new TitledBorder(XMText.get("mnode.db.select"));
+    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.db.info"));
+    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.db.fields"));
+    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.db.variables"));
+    titledBorder5 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.db.transactionInfo"));
     panel1.setLayout(borderLayout1);
     jLabel1.setFont(new java.awt.Font("Dialog", 0, 18));
     jLabel1.setBorder(BorderFactory.createEtchedBorder());
@@ -136,7 +137,7 @@ public class seqInputDialog extends JDialog{
     jPanel3.setLayout(borderLayout2);
     jPanel6.setLayout(borderLayout3);
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel2.setText("모델 명");
+    jLabel2.setText(XMText.get("mnode.modelName"));
     jTextField1.setPreferredSize(new Dimension(120, 22));
     jTextField1.setText("model01");
     jTextField1.addActionListener(new java.awt.event.ActionListener() {
@@ -150,7 +151,7 @@ public class seqInputDialog extends JDialog{
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton1.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton1.setPreferredSize(new Dimension(90, 29));
-    jButton1.setText("확인");
+    jButton1.setText(XMText.get("mnode.ok"));
     jButton1.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton1_actionPerformed(e);
@@ -159,14 +160,15 @@ public class seqInputDialog extends JDialog{
     jButton2.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton2.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton2.setPreferredSize(new Dimension(90, 29));
-    jButton2.setText("취소");
+    jButton2.setText(XMText.get("mnode.cancel"));
     jButton2.addActionListener(new java.awt.event.ActionListener(){
       public void actionPerformed(ActionEvent e){
         jButton2_actionPerformed(e);
       }
     });
     jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel4.setText("Minimum Support                           ");
+    jLabel4.setText(XMText.get("mnode.minSupport"));
+    jLabel4.setPreferredSize(new Dimension(210, 18));
     jTextField2.setPreferredSize(new Dimension(100, 22));
     jTextField2.setText("20");
     jTextField2.addActionListener(new java.awt.event.ActionListener(){
@@ -176,13 +178,14 @@ public class seqInputDialog extends JDialog{
     });
     jComboBox1.setFont(new java.awt.Font("Dialog", 0, 12));
     jComboBox1.setPreferredSize(new Dimension(70, 27));
-    String items[] ={"개", "%"};
+    String items[] ={XMText.get("mnode.unit.count"), "%"};
     for (int i = 0; i < 2; i++) jComboBox1.addItem(items[i]);
-    jComboBox1.setSelectedItem("개");
+    jComboBox1.setSelectedItem(XMText.get("mnode.unit.count"));
     jComboBox1.setEditable(false);
 
     jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel5.setText("Minimum Confidence                     ");
+    jLabel5.setText(XMText.get("mnode.minConfidence"));
+    jLabel5.setPreferredSize(new Dimension(210, 18));
     jTextField3.setPreferredSize(new Dimension(100, 22));
     jTextField3.setText("0.6");
     jTextField3.addActionListener(new java.awt.event.ActionListener(){
@@ -203,12 +206,12 @@ public class seqInputDialog extends JDialog{
     jPanel13.setLayout(flowLayout2);
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel6.setPreferredSize(new Dimension(80, 18));
-    jLabel6.setText("인스턴스 수 :");
+    jLabel6.setText(XMText.get("mnode.instanceCount"));
     jLabel7.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel7.setPreferredSize(new Dimension(70, 18));
     jLabel8.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel8.setPreferredSize(new Dimension(60, 18));
-    jLabel8.setText("컬럼 수 :");
+    jLabel8.setPreferredSize(new Dimension(70, 18));
+    jLabel8.setText(XMText.get("mnode.columnCount"));
     jLabel9.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel9.setPreferredSize(new Dimension(70, 18));
 
@@ -237,7 +240,7 @@ public class seqInputDialog extends JDialog{
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setPreferredSize(new Dimension(110, 18));
     jLabel3.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel3.setText("고객 ID");
+    jLabel3.setText(XMText.get("mnode.customerId"));
     jButton8.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton8.setPreferredSize(new Dimension(33, 22));
     jButton8.setMargin(new Insets(2, 2, 2, 2));
@@ -251,25 +254,25 @@ public class seqInputDialog extends JDialog{
     jLabel10.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel10.setPreferredSize(new Dimension(110, 18));
     jLabel10.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel10.setText("제품 필드");
+    jLabel10.setText(XMText.get("mnode.productField"));
     jTextField5.setPreferredSize(new Dimension(110, 22));
     jLabel11.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel11.setPreferredSize(new Dimension(110, 18));
     jLabel11.setToolTipText("");
     jLabel11.setHorizontalAlignment(SwingConstants.LEFT);
-    jLabel11.setText("시간 필드");
+    jLabel11.setText(XMText.get("mnode.timeField"));
     jTextField6.setPreferredSize(new Dimension(110, 22));
     jScrollPane1.setPreferredSize(new Dimension(240, 150));
 
     jLabel12.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel12.setPreferredSize(new Dimension(80, 18));
-    jLabel12.setText("트랜잭션 수 :");
+    jLabel12.setPreferredSize(new Dimension(95, 18));
+    jLabel12.setText(XMText.get("mnode.transactionCount"));
     jLabel13.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel13.setPreferredSize(new Dimension(70, 18));
     jPanel11.setBorder(titledBorder5);
     jPanel11.setPreferredSize(new Dimension(520, 60));
     jLabel14.setFont(new java.awt.Font("Dialog", 0, 12));
-    jLabel14.setText("트랜잭션 수 : ");
+    jLabel14.setText(XMText.get("mnode.transactionCount") + " ");
     jLabel15.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel15.setPreferredSize(new Dimension(70, 18));
     jTabbedPane1.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -284,7 +287,7 @@ public class seqInputDialog extends JDialog{
     getContentPane().add(panel1);
     panel1.add(jPanel3, BorderLayout.CENTER);
     jPanel3.add(jTabbedPane1, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel6, "입력변수 세팅");
+    jTabbedPane1.add(jPanel6, XMText.get("mnode.tab.parameters"));
     jPanel6.add(jPanel8, BorderLayout.NORTH);
     jPanel8.add(jLabel2, null);
     jPanel8.add(jTextField1, null);
@@ -299,7 +302,7 @@ public class seqInputDialog extends JDialog{
     jPanel10.add(jLabel5, null);
     jPanel10.add(jTextField3, null);
     jPanel10.add(jComboBox2, null);
-    jTabbedPane1.add(jPanel7, "컬럼 선택");
+    jTabbedPane1.add(jPanel7, XMText.get("mnode.tab.columns"));
     jPanel7.add(jPanel12, BorderLayout.NORTH);
     jPanel12.add(jLabel6, null);
     jPanel12.add(jLabel7, null);
@@ -406,7 +409,7 @@ public class seqInputDialog extends JDialog{
 
   // 검사와 서버 거절 안내입니다. protected: headless 테스트가 기록기로 덮어씁니다.
   protected void showInputError(String message){
-    MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 에러","  " + message);
+    MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,XMText.get("mnode.inputError"),"  " + message);
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     Dimension frameSize = err_box.getSize();
     if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -416,7 +419,7 @@ public class seqInputDialog extends JDialog{
   }
 
   protected void showServerFailure(){
-    JOptionPane.showMessageDialog(this, "Data was not prepared.");
+    JOptionPane.showMessageDialog(this, XMText.get("notice.dataNotPrepared"));
   }
 
   // 입력 메타입니다. 레거시 getProfile처럼 없거나 빈 값은 "null"입니다.
@@ -481,7 +484,7 @@ public class seqInputDialog extends JDialog{
     jTextField1.setText(modelName);
     jComboBox1.setSelectedIndex(min_sup_type);  //0: 개, 1: %
 
-    if( min_sup_type == 0){  //"개"
+    if( min_sup_type == 0){  //개
       jTextField2.setText(int2Str((int)min_sup));  //min_sup
     }else{  //"%"
       Float ff = new Float(min_sup);
@@ -526,7 +529,8 @@ public class seqInputDialog extends JDialog{
     if(SelectedIndex == 0){  //개
       //범위가 맞지 않다면 MessageBox를 출력한다.
       if( min_sup <= 0f){
-        MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 범위 에러","0이상의 정수를 입력하세요");
+        MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,XMText.get("mnode.inputRangeError"),
+            XMText.get("mnode.needPositive"));
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         Dimension frameSize = err_box.getSize();
         if(frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -538,7 +542,8 @@ public class seqInputDialog extends JDialog{
     }else{
       //범위가 맞지 않다면 MessageBox를 출력한다.
       if( min_sup <= 0f || min_sup > 100f ){
-        MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 범위 에러","0에서 100사이의 수를 입력하세요");
+        MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,XMText.get("mnode.inputRangeError"),
+            XMText.get("mnode.range100"));
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         Dimension frameSize = err_box.getSize();
         if(frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -556,7 +561,8 @@ public class seqInputDialog extends JDialog{
 
     //범위가 맞지 않다면 MessageBox를 출력한다.
     if(min_conf <= 0f || min_conf > 100f){
-      MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 범위 에러","0에서 100사이의 수를 입력하세요");
+      MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,XMText.get("mnode.inputRangeError"),
+            XMText.get("mnode.range100"));
       Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
       Dimension frameSize = err_box.getSize();
       if (frameSize.height > screenSize.height) frameSize.height = screenSize.height;
@@ -617,7 +623,7 @@ public class seqInputDialog extends JDialog{
         min_conf = min_conf/100f; //%
       }
     }catch(NumberFormatException ex){
-      showInputError("숫자를 입력하세요");
+      showInputError(XMText.get("mnode.enterNumber"));
       return;
     }
 
@@ -627,7 +633,7 @@ public class seqInputDialog extends JDialog{
 
     //비어있는 필드가 있으면 에러메시지 출력
     if((modelName.length() == 0) || (sup_temp.length() == 0) || (conf_temp.length() == 0) || (transIDFld.length() == 0) || (targetFld.length() == 0) || (timeFld.length() == 0)){
-      showInputError("비어있는 필드가 있습니다. 값을 입력하세요");
+      showInputError(XMText.get("mnode.emptyField"));
       return;
     }
 

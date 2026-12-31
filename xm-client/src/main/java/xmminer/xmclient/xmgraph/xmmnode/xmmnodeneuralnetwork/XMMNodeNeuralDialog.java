@@ -19,6 +19,7 @@ import javax.swing.event.*;
 import javax.swing.table.*;
 import javax.swing.DefaultCellEditor;
 
+import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.*;
 
@@ -231,12 +232,12 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
   // protected: headless 테스트가 창 없이 기록하게 덮어씁니다(SPEC-20261224-rest-mnode-neural AC-5).
   protected void showServerFailure()
   {
-    JOptionPane.showMessageDialog(this, "Cannot save the node settings to the server.");
+    JOptionPane.showMessageDialog(this, XMText.get("mnode.settingsSaveFailed"));
   }
 
   protected void showInputError(String message)
   {
-    MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 에러",message);
+    MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,XMText.get("mnode.inputError"),message);
     java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     java.awt.Dimension frameSize = err_box.getSize();
     if (frameSize.height > screenSize.height)
@@ -294,17 +295,17 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
       }
     });
 
-    titledBorder1 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"학습,테스트");
-    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"입력 및 출력 파일 선택");
-    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"전략");
-    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),"토폴로지");
+    titledBorder1 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.learnTest"));
+    titledBorder2 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.ioFiles"));
+    titledBorder3 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.nn.strategy"));
+    titledBorder4 = new TitledBorder(new EtchedBorder(EtchedBorder.RAISED,Color.white,new Color(142, 142, 142)),XMText.get("mnode.nn.topology"));
     panel1.setLayout(borderLayout1);
     jTabbedPane1.setFont(new java.awt.Font("Dialog", 0, 12));
     jTabbedPane1.setPreferredSize(new Dimension(450, 340));
     jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton1.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton1.setPreferredSize(new Dimension(83, 29));
-    jButton1.setText("확인");
+    jButton1.setText(XMText.get("mnode.ok"));
     jButton1.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -314,7 +315,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jButton2.setFont(new java.awt.Font("Dialog", 0, 12));
     jButton2.setBorder(BorderFactory.createRaisedBevelBorder());
     jButton2.setPreferredSize(new Dimension(83, 29));
-    jButton2.setText("취소");
+    jButton2.setText(XMText.get("mnode.cancel"));
     jButton2.addActionListener(new java.awt.event.ActionListener() {
 
       public void actionPerformed(ActionEvent e) {
@@ -329,7 +330,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel2.setPreferredSize(new Dimension(220, 27));
     jLabel2.setHorizontalAlignment(SwingConstants.CENTER);
-    jLabel2.setText("네트워크이름");
+    jLabel2.setText(XMText.get("mnode.nn.networkName"));
     jTextField_Networkname.setPreferredSize(new Dimension(200, 25));
     jTextField_Networkname.setText("Untitiled_network");
     jPanel2.setBackground(new java.awt.Color(204, 204, 204));
@@ -337,7 +338,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jPanel2.setPreferredSize(new Dimension(480, 50));
     jCheckBox_Learn.setPreferredSize(new Dimension(200, 25));
     jCheckBox_Learn.setSelected(true);
-    jCheckBox_Learn.setText("학습");
+    jCheckBox_Learn.setText(XMText.get("mnode.learn"));
     jCheckBox_Learn.setHorizontalAlignment(SwingConstants.CENTER);
     jCheckBox_Learn.setFont(new java.awt.Font("Dialog", 0, 12));
     jCheckBox_Learn.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -347,7 +348,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
       }
     });
     jCheckBox_Test.setPreferredSize(new Dimension(200, 25));
-    jCheckBox_Test.setText("테스트");
+    jCheckBox_Test.setText(XMText.get("mnode.test"));
     jCheckBox_Test.setHorizontalAlignment(SwingConstants.CENTER);
     jCheckBox_Test.setFont(new java.awt.Font("Dialog", 0, 12));
     jCheckBox_Test.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -358,16 +359,16 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     });
     jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel3.setPreferredSize(new Dimension(200, 25));
-    jLabel3.setText("학습 데이타");
+    jLabel3.setText(XMText.get("mnode.learnData"));
     jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel4.setPreferredSize(new Dimension(200, 25));
-    jLabel4.setText("테스트 데이타");
+    jLabel4.setText(XMText.get("mnode.testData"));
     jLabel5.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel5.setPreferredSize(new Dimension(200, 25));
-    jLabel5.setText("학습 결과 출력");
+    jLabel5.setText(XMText.get("mnode.learnOutput"));
     jLabel6.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel6.setPreferredSize(new Dimension(200, 25));
-    jLabel6.setText("테스트 결과 출력");
+    jLabel6.setText(XMText.get("mnode.testOutput"));
     jComboBox_LearnInput.setFont(new java.awt.Font("Dialog", 0, 12));
     jComboBox_LearnInput.setPreferredSize(new Dimension(200, 25));
     jComboBox_TestInput.setFont(new java.awt.Font("Dialog", 0, 12));
@@ -382,18 +383,18 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jPanel_Topology.setPreferredSize(new Dimension(480, 140));
     jLabel7.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel7.setPreferredSize(new Dimension(200, 25));
-    jLabel7.setText("종료 주기");
+    jLabel7.setText(XMText.get("mnode.nn.endingEpoch"));
     jTextField_EndingEpoch.setPreferredSize(new Dimension(200, 25));
     jTextField_EndingEpoch.setText("100");
     jLabel8.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel8.setPreferredSize(new Dimension(200, 25));
-    jLabel8.setText("에러 범위");
+    jLabel8.setText(XMText.get("mnode.nn.errorCriteria"));
     jLabel9.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel9.setPreferredSize(new Dimension(200, 25));
-    jLabel9.setText("학습률 가중치");
+    jLabel9.setText(XMText.get("mnode.nn.learningRate"));
     jLabel10.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel10.setPreferredSize(new Dimension(200, 25));
-    jLabel10.setText("모멘텀 가중치");
+    jLabel10.setText(XMText.get("mnode.nn.momentumRate"));
     jTextField_ErrorCriteria.setPreferredSize(new Dimension(200, 25));
     jTextField_ErrorCriteria.setText("0.1");
     jTextField_LearningRate.setPreferredSize(new Dimension(200, 25));
@@ -402,7 +403,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jTextField_MomentumRate.setText("0.9");
     jLabel11.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel11.setPreferredSize(new Dimension(200, 25));
-    jLabel11.setText("은닉층의 수");
+    jLabel11.setText(XMText.get("mnode.nn.hiddenLayerCount"));
     jComboBox_HiddenLayerNum.setFont(new java.awt.Font("Dialog", 0, 12));
     jComboBox_HiddenLayerNum.setPreferredSize(new Dimension(200, 25));
     jPanel6.setPreferredSize(new Dimension(200, 105));
@@ -424,7 +425,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     });
     jLabel12.setFont(new java.awt.Font("Dialog", 0, 12));
     jLabel12.setPreferredSize(new Dimension(90, 20));
-    jLabel12.setText("노드의 수");
+    jLabel12.setText(XMText.get("mnode.nn.hiddenNodeCount"));
     jTextField_HiddenNodeNum.setPreferredSize(new Dimension(90, 22));
     jTextField_HiddenNodeNum.setText("2");
     jTextField_HiddenNodeNum.addFocusListener(new java.awt.event.FocusAdapter() {
@@ -481,7 +482,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jPanel_bottom.add(jButton2, null);
     panel1.add(jPanel_center, BorderLayout.CENTER);
     jPanel_center.add(jTabbedPane1, BorderLayout.CENTER);
-    jTabbedPane1.add(jPanel_Method, "방법론 세팅");
+    jTabbedPane1.add(jPanel_Method, XMText.get("mnode.tab.method"));
     jPanel_Method.add(jPanel2, null);
     jPanel2.add(jPanel_model, null);
     jPanel_model.add(jLabel2, null);
@@ -498,7 +499,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jPanel4.add(jLabel6, null);
     jPanel4.add(jComboBox_LearnOutput, null);
     jPanel4.add(jComboBox_TestOutput, null);
-    jTabbedPane1.add(jPanel_parameter, "입력파라미터 세팅");
+    jTabbedPane1.add(jPanel_parameter, XMText.get("mnode.tab.parameters"));
     jPanel_parameter.add(jPanel_strategy, null);
     jPanel_strategy.add(jLabel8, null);
     jPanel_strategy.add(jLabel7, null);
@@ -519,7 +520,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     jPanel6.add(jTextField_HiddenNodeNum, null);
     jPanel6.add(jScrollPane1, null);
     jScrollPane1.getViewport().add(jList_HiddenNode, null);
-    jTabbedPane1.add(jPanel_column_sel, "컬럼 선택");
+    jTabbedPane1.add(jPanel_column_sel, XMText.get("mnode.tab.columns"));
     jPanel_column_sel.add(jPanel5, BorderLayout.CENTER);
     jPanel5.add(jScrollPane2, BorderLayout.CENTER);
     jScrollPane2.getViewport().add(jTable1, null);
@@ -677,7 +678,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
    listModel = new DefaultListModel();
 
   for(int i=1;i<=m_HiddenLayerNum;i++)
-      listModel.addElement("HiddenLayer #"+i);
+      listModel.addElement(XMText.format("mnode.nn.hiddenLayer", i));
 
    jList_HiddenNode.setModel(listModel);   //     = new JList(listModel);
 
@@ -744,8 +745,8 @@ String[] categories = {
       if (k==NeuralTableModel.COL_INPUT_NODE || k== NeuralTableModel.COL_OUTPUT_NODE || k== NeuralTableModel.COL_NOT_USE )
         renderer = new CheckCellRenderer();
       else {
-        DefaultTableCellRenderer textRenderer =
-          new DefaultTableCellRenderer();
+        DefaultTableCellRenderer textRenderer = k==NeuralTableModel.COL_TRANS_FUNC
+          ? NeuralTableModel.categoryRenderer() : new DefaultTableCellRenderer();
         textRenderer.setHorizontalAlignment(
           NeuralTableModel.m_columns[k].m_alignment);
         renderer = textRenderer;
@@ -754,7 +755,7 @@ String[] categories = {
       TableCellEditor editor;
 
       if (k==NeuralTableModel.COL_TRANS_FUNC)
-        editor = new DefaultCellEditor(new JComboBox(NeuralTableModel.CATEGORIES));
+        editor = new DefaultCellEditor(NeuralTableModel.categoryBox());
       else if (k==NeuralTableModel.COL_INPUT_NODE || k== NeuralTableModel.COL_OUTPUT_NODE ||k== NeuralTableModel.COL_NOT_USE)
         editor = new DefaultCellEditor(new JCheckBox());
       else
@@ -847,8 +848,8 @@ return;
     //NETWORK NAME SETTING
     ms_networkname=jTextField_Networkname.getText();
     if ( (ms_networkname.length() == 0)) {
-        MessageBox  err_box = new MessageBox(this,"에러메시지",true,
-              "입력 에러"," 네트워크 이름을 입력하여 주십시오 ");
+        MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,
+              XMText.get("mnode.inputError")," "+XMText.get("mnode.enterNetworkName")+" ");
         java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         java.awt.Dimension frameSize = err_box.getSize();
         if (frameSize.height > screenSize.height)
@@ -955,7 +956,7 @@ return;
 	// 입력이나 출력이 하나라도 없으면 아무것도 저장하기 전에 안내하고 창을 둡니다. 빈 배열은 저장 도중에
 	// 거절되어 앞선 키만 덮어쓰게 됩니다.
     if (inputNum == 0 || outputNum == 0)
-    {    showInputError("  반드시 입력노드와 출력노드는 선택하여야 합니다.");
+    {    showInputError("  "+XMText.get("mnode.needInOut"));
         return;
     }
 
@@ -1101,7 +1102,8 @@ return;
 
     if (Integer.parseInt(jTextField_HiddenNodeNum.getText())<0)
       {
-        MessageBox  err_box = new MessageBox(this,"에러메시지",true,"입력 값 에러","  정수를 입력 하세요");
+        MessageBox  err_box = new MessageBox(this,XMText.get("mnode.errorTitle"),true,XMText.get("mnode.inputValueError"),
+            "  "+XMText.get("mnode.enterInteger"));
          java.awt.Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
          java.awt.Dimension frameSize = err_box.getSize();
         if (frameSize.height > screenSize.height)
@@ -1129,7 +1131,7 @@ return;
     else m_HiddenLayerNum=3;
 
 	  for(int i=1;i<=m_HiddenLayerNum;i++)
-		  listModel.addElement("HiddenLayer #"+i);
+		  listModel.addElement(XMText.format("mnode.nn.hiddenLayer", i));
      jList_HiddenNode.setModel(listModel);   //     = new JList(listModel);
      jList_HiddenNode.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 	 jList_HiddenNode.setSelectedIndex(0);

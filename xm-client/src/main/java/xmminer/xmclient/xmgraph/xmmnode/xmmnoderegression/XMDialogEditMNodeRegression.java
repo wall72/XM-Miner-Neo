@@ -126,7 +126,7 @@ public class XMDialogEditMNodeRegression extends JDialog
     panelEditMNodeRegressionBasic.setLayout(borderLayoutEditMNodeRegressionBasic);
     buttonEditMNodeRegressionBasicOK.setBorder(BorderFactory.createRaisedBevelBorder());
     buttonEditMNodeRegressionBasicOK.setPreferredSize(new Dimension(90, 29));
-    buttonEditMNodeRegressionBasicOK.setText("확인");
+    buttonEditMNodeRegressionBasicOK.setText(XMText.get("mnode.ok"));
     buttonEditMNodeRegressionBasicOK.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -137,7 +137,7 @@ public class XMDialogEditMNodeRegression extends JDialog
     });
     buttonEditMNodeRegressionBasicCancel.setBorder(BorderFactory.createRaisedBevelBorder());
     buttonEditMNodeRegressionBasicCancel.setPreferredSize(new Dimension(90, 29));
-    buttonEditMNodeRegressionBasicCancel.setText("취소");
+    buttonEditMNodeRegressionBasicCancel.setText(XMText.get("mnode.cancel"));
     buttonEditMNodeRegressionBasicCancel.addActionListener(new java.awt.event.ActionListener()
     {
 
@@ -149,7 +149,7 @@ public class XMDialogEditMNodeRegression extends JDialog
 
     labelEditMNodeRegressionBasicCenterTable.setBorder(border2);
 	labelEditMNodeRegressionBasicCenterTable.setPreferredSize(new Dimension(76, 30));
-	labelEditMNodeRegressionBasicCenterTable.setText("Select Series");
+	labelEditMNodeRegressionBasicCenterTable.setText(XMText.get("mnode.reg.selectSeries"));
     scrollPaneEditMNodeRegressionBasicCenterTable.setPreferredSize(new Dimension(300, 300));
     panelEditMNodeRegressionBasicCenter.setLayout(borderLayout2);
     jPanel1.setPreferredSize(new Dimension(500, 50));
@@ -163,7 +163,7 @@ public class XMDialogEditMNodeRegression extends JDialog
     checkBoxEditMNodeRegressionBasicCenterIntercept.setPreferredSize(new Dimension(76, 30));
 	checkBoxEditMNodeRegressionBasicCenterIntercept.setBorder(null);
 	checkBoxEditMNodeRegressionBasicCenterIntercept.setSelected(m_node.m_bIntercept);
-	checkBoxEditMNodeRegressionBasicCenterIntercept.setText("Intercept");
+	checkBoxEditMNodeRegressionBasicCenterIntercept.setText(XMText.get("mnode.reg.intercept"));
 	checkBoxEditMNodeRegressionBasicCenterIntercept.setHorizontalAlignment(SwingConstants.CENTER);
 	checkBoxEditMNodeRegressionBasicCenterIntercept.setActionCommand("checkBoxEditMNodeRegressionBasicCenterIntercept");
 	jPanel2.setBorder(BorderFactory.createEtchedBorder());
@@ -174,7 +174,7 @@ public class XMDialogEditMNodeRegression extends JDialog
     panelMain.add(tabbedPaneEditMNodeRegression, BorderLayout.CENTER);
     panelMain.add(jPanel1, BorderLayout.NORTH);
     jPanel1.add(jLabel1, BorderLayout.CENTER);
-    tabbedPaneEditMNodeRegression.add(panelEditMNodeRegressionBasic, "Basic");
+    tabbedPaneEditMNodeRegression.add(panelEditMNodeRegressionBasic, XMText.get("mnode.reg.basic"));
     panelEditMNodeRegressionBasic.add(panelEditMNodeRegressionBasicSouth, BorderLayout.SOUTH);
     panelEditMNodeRegressionBasicSouth.add(buttonEditMNodeRegressionBasicOK, null);
     panelEditMNodeRegressionBasicSouth.add(buttonEditMNodeRegressionBasicCancel, null);
@@ -222,11 +222,11 @@ public class XMDialogEditMNodeRegression extends JDialog
 
     if (y == null)
     {
-      showInputError("Variable Y is not specified.");
+      showInputError(XMText.get("mnode.reg.variableY"));
     }
     else if (nSeries <= 0)
     {
-      showInputError("Variables Xs are not specified.");
+      showInputError(XMText.get("mnode.reg.variableXs"));
     }
     else
     {
@@ -252,7 +252,7 @@ public class XMDialogEditMNodeRegression extends JDialog
 
   protected void showServerFailure()
   {
-    JOptionPane.showMessageDialog(m_frame, "Data was not prepared.");
+    JOptionPane.showMessageDialog(m_frame, XMText.get("notice.dataNotPrepared"));
   }
 }
 
@@ -261,7 +261,8 @@ class XMEditRegressionTableModel extends AbstractTableModel
   XMMNodeRegression m_node;
   String[] m_variableSelection;
 
-  String[] m_columnNames = { "Series", "Type", "Axis" };
+  String[] m_columnNames = { XMText.get("mnode.reg.col.series"), XMText.get("mnode.col.type"),
+      XMText.get("mnode.reg.col.axis") };
   Object[][] m_data;
   int[] m_columnTypes;
 
