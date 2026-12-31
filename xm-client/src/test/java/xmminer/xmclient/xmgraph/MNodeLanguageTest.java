@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -306,6 +307,71 @@ class MNodeLanguageTest {
                 "Data was not prepared."));
         found.addAll(leftovers("xmmnodeassociationrule/MessageBox.java"));
         found.addAll(leftovers("xmmnodesequencerule/MessageBox.java"));
+        assertEquals(List.of(), found);
+    }
+
+    @Test
+    void c45TableHeadersFollowTheLanguage() throws Exception {
+        XMText.setLanguage(0);
+        assertEquals(List.of("No.", "Column Name", "Data Type", "Input", "Output", "Not Used"),
+                headers(model("xmmnodec45.C45TableModel", new Class<?>[0])));
+
+        XMText.setLanguage(1);
+        assertEquals(List.of(), headers(model("xmmnodec45.C45TableModel", new Class<?>[0])).stream()
+                .filter(t -> !isKorean(t)).toList());
+    }
+
+    private static Field field(Class<?> type, String name) throws Exception {
+        for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+            for (Field f : c.getDeclaredFields()) {
+                if (f.getName().equals(name)) {
+                    f.setAccessible(true);
+                    return f;
+                }
+            }
+        }
+        throw new NoSuchFieldException(name);
+    }
+
+    // JDialog는 headless에서 만들 수 없어, 생성자 없이 만든 객체에서 콤보 항목 배열을 채웁니다.
+    // 화면 배열만 번역하고, 저장 때 비교하는 arc 배열과 상수는 영문입니다(REQ-3).
+    @Test
+    void c45ComboPlaceholdersAreTranslatedOnlyOnScreen() throws Exception {
+        Field theUnsafe = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
+        theUnsafe.setAccessible(true);
+        Object unsafe = theUnsafe.get(null);
+        Class<?> dialog = Class.forName("xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.XMMNodeC45DLG");
+        XMMNodeC45 node = new XMMNodeC45(XMGraphElement.XMGESTAT_MNODE_C45);
+        field(XMMNodeC45.class, "m_cGraph").set(node, graph());
+        for (int language = 0; language <= 1; language++) {
+            XMText.setLanguage(language);
+            Object window = unsafe.getClass().getMethod("allocateInstance", Class.class).invoke(unsafe, dialog);
+            field(dialog, "NodeC45").set(window, node);
+            // {배열 이름, 채우는 메서드, 영문 문구}
+            for (String[] combo : new String[][] {{"LearnData", "LearnData", "NO INPUT DATA"},
+                    {"LearnOutput", "LearnResult", "NO OUTPUT DATA"}, {"TestData", "TestData", "NO INPUT DATA"},
+                    {"TestOutput", "TestResult", "NO OUTPUT DATA"}}) {
+                Method fill = dialog.getDeclaredMethod("Setm_s" + combo[1], boolean.class);
+                fill.setAccessible(true);
+                fill.invoke(window, false);
+                String shown = ((String[]) field(dialog, "m_s" + combo[0]).get(window))[0];
+                if (language == 0) {
+                    assertEquals(combo[2], shown);
+                } else {
+                    assertTrue(isKorean(shown), shown);
+                }
+                assertEquals(combo[2], ((String[]) field(dialog, "m_s" + combo[0] + "Arc").get(window))[0]);
+            }
+        }
+    }
+
+    @Test
+    void c45WindowsKeepNoHardcodedText() throws IOException {
+        List<String> found = new ArrayList<>();
+        found.addAll(leftovers("xmmnodec45/XMMNodeC45DLG.java", "Cannot save the node settings to the server.",
+                "Cannot read the input columns from the server.", "Decision Tree", "REDUNNDANCY"));
+        found.addAll(leftovers("xmmnodec45/TreeDLG.java", "File", "Print...", "Close"));
+        found.addAll(leftovers("xmmnodec45/MessageBox.java"));
         assertEquals(List.of(), found);
     }
 
