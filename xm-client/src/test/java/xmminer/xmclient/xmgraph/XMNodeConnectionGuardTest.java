@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumncompute.XMDNodeColumnCompute;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.XMDNodeColumnSelect;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.XMDNodeDataQuery;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.XMDNodePartitioning;
@@ -50,6 +51,7 @@ class XMNodeConnectionGuardTest {
     private BiConsumer<JFrame, String> sequenceNotice;
     private BiConsumer<JFrame, String> neuralNotice;
     private BiConsumer<JFrame, String> samplingNotice;
+    private BiConsumer<JFrame, String> columnComputeNotice;
     private BiConsumer<JFrame, String> columnSelectNotice;
     private BiConsumer<JFrame, String> dataQueryNotice;
     private BiConsumer<JFrame, String> partitioningNotice;
@@ -68,6 +70,7 @@ class XMNodeConnectionGuardTest {
         sequenceNotice = XMMNodeSequenceRule.connectionNotice;
         neuralNotice = XMMNodeNeuralNetwork.connectionNotice;
         samplingNotice = XMDNodeSampling.connectionNotice;
+        columnComputeNotice = XMDNodeColumnCompute.connectionNotice;
         columnSelectNotice = XMDNodeColumnSelect.connectionNotice;
         dataQueryNotice = XMDNodeDataQuery.connectionNotice;
         partitioningNotice = XMDNodePartitioning.connectionNotice;
@@ -82,6 +85,7 @@ class XMNodeConnectionGuardTest {
         XMMNodeSequenceRule.connectionNotice = sequenceNotice;
         XMMNodeNeuralNetwork.connectionNotice = neuralNotice;
         XMDNodeSampling.connectionNotice = samplingNotice;
+        XMDNodeColumnCompute.connectionNotice = columnComputeNotice;
         XMDNodeColumnSelect.connectionNotice = columnSelectNotice;
         XMDNodeDataQuery.connectionNotice = dataQueryNotice;
         XMDNodePartitioning.connectionNotice = partitioningNotice;
@@ -268,6 +272,41 @@ class XMNodeConnectionGuardTest {
     void samplingWithoutOutputRecorded() {
         XMDNodeSampling.connectionNotice = recorder;
         assertRecordedWithoutOutput(new XMDNodeSampling(XMGraphElement.XMGESTAT_DNODE_SAMPLING));
+    }
+
+    // SPEC-20270102-column-compute AC-8
+    @Test
+    void columnComputeWithoutInputRecorded() {
+        XMDNodeColumnCompute.connectionNotice = recorder;
+        assertRecordedWithoutInput(new XMDNodeColumnCompute(XMGraphElement.XMGESTAT_DNODE_COLUMNCOMPUTE));
+    }
+
+    @Test
+    void columnComputeWithoutOutputRecorded() {
+        XMDNodeColumnCompute.connectionNotice = recorder;
+        assertRecordedWithoutOutput(new XMDNodeColumnCompute(XMGraphElement.XMGESTAT_DNODE_COLUMNCOMPUTE));
+    }
+
+    @Test
+    void columnComputeRunWithoutInputRecorded() {
+        XMDNodeColumnCompute.connectionNotice = recorder;
+        assertRunRecordedWithoutInput(new XMDNodeColumnCompute(XMGraphElement.XMGESTAT_DNODE_COLUMNCOMPUTE));
+    }
+
+    @Test
+    void columnComputeRunWithoutOutputRecorded() {
+        XMDNodeColumnCompute.connectionNotice = recorder;
+        assertRunRecordedWithoutOutput(new XMDNodeColumnCompute(XMGraphElement.XMGESTAT_DNODE_COLUMNCOMPUTE));
+    }
+
+    @Test
+    void columnComputeWithoutInput() {
+        assertNoticeWithoutInput(new XMDNodeColumnCompute(XMGraphElement.XMGESTAT_DNODE_COLUMNCOMPUTE));
+    }
+
+    @Test
+    void columnComputeWithoutOutput() {
+        assertNoticeWithoutOutput(new XMDNodeColumnCompute(XMGraphElement.XMGESTAT_DNODE_COLUMNCOMPUTE));
     }
 
     @Test

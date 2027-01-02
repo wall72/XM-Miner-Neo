@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import xmminer.xmclient.XMText;
+import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumncompute.XMDNodeColumnCompute;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.XMDNodeColumnSelect;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.XMDNodeDataQuery;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.XMDNodePartitioning;
@@ -42,6 +43,7 @@ class DNodeLanguageTest {
     private String previousMinerdir;
     private BiConsumer<JFrame, String> sampling;
     private BiConsumer<JFrame, String> partitioning;
+    private BiConsumer<JFrame, String> columnCompute;
     private BiConsumer<JFrame, String> columnSelect;
     private BiConsumer<JFrame, String> dataQuery;
 
@@ -51,6 +53,7 @@ class DNodeLanguageTest {
         System.setProperty("minerdir", tmp.toString());
         sampling = XMDNodeSampling.connectionNotice;
         partitioning = XMDNodePartitioning.connectionNotice;
+        columnCompute = XMDNodeColumnCompute.connectionNotice;
         columnSelect = XMDNodeColumnSelect.connectionNotice;
         dataQuery = XMDNodeDataQuery.connectionNotice;
     }
@@ -60,6 +63,7 @@ class DNodeLanguageTest {
         XMText.setLanguage(0);
         XMDNodeSampling.connectionNotice = sampling;
         XMDNodePartitioning.connectionNotice = partitioning;
+        XMDNodeColumnCompute.connectionNotice = columnCompute;
         XMDNodeColumnSelect.connectionNotice = columnSelect;
         XMDNodeDataQuery.connectionNotice = dataQuery;
         if (previousMinerdir == null) {
@@ -73,16 +77,18 @@ class DNodeLanguageTest {
         return text.codePoints().anyMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HANGUL);
     }
 
-    // 입력이 없는 그래프와 출력이 없는 그래프에서 D 노드 4종이 띄우는 안내입니다. C&C(Calculate)는 안내가 없습니다.
+    // 입력이 없는 그래프와 출력이 없는 그래프에서 D 노드 5종이 띄우는 안내입니다. C&C(Calculate)는 안내가 없습니다.
     private List<String> notices() {
         List<String> shown = new ArrayList<>();
         BiConsumer<JFrame, String> recorder = (owner, message) -> shown.add(message);
+        XMDNodeColumnCompute.connectionNotice = recorder;
         XMDNodeSampling.connectionNotice = recorder;
         XMDNodePartitioning.connectionNotice = recorder;
         XMDNodeColumnSelect.connectionNotice = recorder;
         XMDNodeDataQuery.connectionNotice = recorder;
         for (XMNode node : List.of(new XMDNodeSampling(XMGraphElement.XMGESTAT_DNODE_SAMPLING),
                 new XMDNodePartitioning(XMGraphElement.XMGESTAT_DNODE_PARTITIONING),
+                new XMDNodeColumnCompute(XMGraphElement.XMGESTAT_DNODE_COLUMNCOMPUTE),
                 new XMDNodeColumnSelect(XMGraphElement.XMGESTAT_DNODE_COLUMNSELECT),
                 new XMDNodeDataQuery(XMGraphElement.XMGESTAT_DNODE_DATAQUERY))) {
             XMGraph alone = graph();
@@ -91,9 +97,10 @@ class DNodeLanguageTest {
         }
         for (XMNode node : List.of(new XMDNodeSampling(XMGraphElement.XMGESTAT_DNODE_SAMPLING),
                 new XMDNodePartitioning(XMGraphElement.XMGESTAT_DNODE_PARTITIONING),
+                new XMDNodeColumnCompute(XMGraphElement.XMGESTAT_DNODE_COLUMNCOMPUTE),
                 new XMDNodeColumnSelect(XMGraphElement.XMGESTAT_DNODE_COLUMNSELECT),
                 new XMDNodeDataQuery(XMGraphElement.XMGESTAT_DNODE_DATAQUERY))) {
-            XMGraph g = graph();
+            XMGraph g= graph();
             XMVNode input = new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL);
             g.AddNode(input);
             g.AddNode(node);
@@ -113,13 +120,13 @@ class DNodeLanguageTest {
     void connectionNoticesFollowTheLanguage() {
         XMText.setLanguage(0);
         List<String> english = notices();
-        assertEquals(8, english.size());
+        assertEquals(10, english.size());
         assertEquals("No input node is connected.", english.get(0));
-        assertEquals("No output node is connected.", english.get(4));
+        assertEquals("No output node is connected.", english.get(5));
 
         XMText.setLanguage(1);
         List<String> korean = notices();
-        assertEquals(8, korean.size());
+        assertEquals(10, korean.size());
         assertEquals(List.of(), korean.stream()
                 .filter(t -> !hasHangul(t) || t.matches("(?s).*[A-Za-z].*")).toList());
     }
