@@ -577,7 +577,8 @@ class ColumnComputeNodeTest {
         for (JComponent c : texts) {
             String text = c instanceof JLabel l ? l.getText() : ((JButton) c).getText();
             Dimension need = c.getPreferredSize();
-            if (text != null && (c.getWidth() < need.width || c.getHeight() < need.height)) {
+            // 글자가 없는 단추는 스크롤 막대의 화살표입니다.
+            if (text != null && !text.isEmpty() && (c.getWidth() < need.width || c.getHeight() < need.height)) {
                 out.add(text + " " + c.getSize() + " < " + need);
             }
         }
