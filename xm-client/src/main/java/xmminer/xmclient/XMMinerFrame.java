@@ -652,6 +652,7 @@ public class XMMinerFrame extends JFrame{
     menuDrawAdd.addSeparator();
     menuDrawAdd.add(menuDrawAddPartitioning);
     menuDrawAdd.add(menuDrawAddSampling);
+    menuDrawAdd.add(menuDrawAddColumnCompute);
     menuDrawAdd.add(menuDrawAddColumnSelect);
     menuDrawAdd.add(menuDrawAddDataQuery);
     menuDrawAdd.addSeparator();
@@ -968,6 +969,7 @@ public class XMMinerFrame extends JFrame{
 	nodeBar.addSeparator();
 	nodeBar.add(nodeBarAddPartitioning);
 	nodeBar.add(nodeBarAddSampling);
+	nodeBar.add(nodeBarAddColumnCompute);
 	nodeBar.add(nodeBarAddColumnSelect);
 	nodeBar.add(nodeBarAddDataQuery);
 	nodeBar.addSeparator();
@@ -1200,6 +1202,7 @@ public class XMMinerFrame extends JFrame{
     popupOWAdd.addSeparator();
     popupOWAdd.add(popupOWAddPartitioning);
     popupOWAdd.add(popupOWAddSampling);
+    popupOWAdd.add(popupOWAddColumnCompute);
     popupOWAdd.add(popupOWAddColumnSelect);
     popupOWAdd.add(popupOWAddDataQuery);
     popupOWAdd.addSeparator();

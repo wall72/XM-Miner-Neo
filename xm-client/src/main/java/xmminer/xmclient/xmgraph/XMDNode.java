@@ -16,6 +16,7 @@ import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodesampling.*;
+import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumncompute.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.*;
@@ -41,6 +42,8 @@ public class XMDNode extends XMNode implements Serializable
       return(XMDNodePartitioning.Create(stat));
     case XMGESTAT_DNODE_CALCULATE:
       return(XMDNodeCalculate.Create(stat));
+    case XMGESTAT_DNODE_COLUMNCOMPUTE:
+      return(XMDNodeColumnCompute.Create(stat));
     case XMGESTAT_DNODE_COLUMNSELECT:
       return(XMDNodeColumnSelect.Create(stat));
     case XMGESTAT_DNODE_DATAQUERY:

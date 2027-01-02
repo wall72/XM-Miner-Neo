@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Primary;
 
 import xmminer.xmserver.xmgraph.XMBDialogVNode;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculate;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumncompute.XMBDNodeColumnCompute;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
@@ -78,6 +79,16 @@ public class TestLegacyFactory extends LegacyFactory {
         return s == null ? super.newDataQuery() : s.get();
     }
 
+    // Column Compute 데이터 노드(SPEC-20270102-column-compute AC-5).
+    static volatile Supplier<XMBDNodeColumnCompute> columnComputes;
+
+    @Override
+    public XMBDNodeColumnCompute newColumnCompute() {
+        CREATED.incrementAndGet();
+        Supplier<XMBDNodeColumnCompute> s = columnComputes;
+        return s == null ? super.newColumnCompute() : s.get();
+    }
+
     // 신경망 모델 노드(SPEC-20261224-rest-mnode-neural AC-1~AC-3).
     static volatile Supplier<XMBMNodeNeuralNetwork> neuralNetworks;
 
@@ -134,6 +145,7 @@ public class TestLegacyFactory extends LegacyFactory {
         c45s = null;
         neuralNetworks = null;
         columnSelects = null;
+        columnComputes = null;
         calculates = null;
         dataQueries = null;
         partitionings = null;

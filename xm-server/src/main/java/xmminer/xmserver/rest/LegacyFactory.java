@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 
 import xmminer.xmserver.xmgraph.XMBDialogVNode;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculate;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumncompute.XMBDNodeColumnCompute;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
@@ -60,6 +61,11 @@ public class LegacyFactory {
 
     public XMBDNodeDataQuery newDataQuery() {
         return new XMBDNodeDataQuery();
+    }
+
+    // Column Compute 데이터 노드(SPEC-20270102-column-compute REQ-2).
+    public XMBDNodeColumnCompute newColumnCompute() {
+        return new XMBDNodeColumnCompute();
     }
 
     // 신경망 모델 노드(SPEC-20261224-rest-mnode-neural REQ-1).

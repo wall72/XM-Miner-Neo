@@ -25,7 +25,7 @@ XM-Miner의 개요, 개발 배경, 당시 아키텍처와 메뉴 구성, 알고�
 | 구분 | 노드 |
 |---|---|
 | 데이터 읽기 | Extract from File(CSV 등 구분자 파일), Extract from DB(Oracle) |
-| 데이터 준비 | Partitioning, Sampling, Column Select, Data Query |
+| 데이터 준비 | Partitioning, Sampling, Column Compute, Column Select, Data Query |
 | 분석 | Regression, Association Rule, Sequence Rule, C4.5 의사결정나무, Neural Network |
 | 결과 | Data(표, 통계, 차트) |
 
@@ -45,6 +45,15 @@ Extract from File 노드는 구분 문자로 나눈 필드 전체를 감싼 `"`�
 
 - 저장한 Enumeration 값 목록에 `"`가 있으면 벗겨 읽은 값과 맞지 않아 그 행이 오류 행(`.err`)으로 빠집니다. 컬럼 정보 창에서 값 목록을 고치거나 모두 지웁니다. 모두 지우면 추출하면서 데이터에서 다시 모읍니다.
 - 아래쪽 노드가 `"age"`처럼 따옴표가 든 컬럼명을 기억하면, 다시 추출한 뒤 그 노드의 설정을 다시 합니다.
+
+### Column Compute의 수식
+
+Column Compute 노드는 수식으로 계산한 실수(REAL) 컬럼 하나를 입력 표의 끝에 더합니다. 예: `(age*3)`
+
+- 사칙연산, 괄호와 설정 창에 있는 함수를 씁니다. 글자·숫자·`_`로만 되고 숫자로 시작하지 않는 컬럼명은 그대로, 그 밖의 컬럼명은 `[컬럼명]`으로 씁니다.
+- 문자(STRING) 컬럼의 값도 숫자로 읽어 계산합니다. 빈 셀, 숫자가 아닌 값, 0으로 나누기처럼 계산할 수 없는 행은 새 컬럼만 빈 셀로 둡니다.
+- 새 컬럼에 빈 셀이 있으면 데이터 노드의 통계와 Regression이 실패합니다.
+- 이름이나 수식을 바꿔 저장하면 이 노드의 이전 결과가 지워집니다. 노드를 다시 실행해야 합니다.
 
 ## 3. 요구사항
 
@@ -119,7 +128,7 @@ Extract from DB 노드에 저장하는 비밀번호는 AES-256-GCM 암호문으�
 - DATE 컬럼이 2개 이상인 파일을 이전 판에서 추출했다면 뒤따르는 값이 깨져 읽힐 수 있습니다. 저장된 데이터는 자동으로 고쳐지지 않으니 파일 노드를 다시 실행해야 합니다.
 - DB 기능은 실제 Oracle 19c에 접속해 확인한 적이 없습니다.
 - 반복 구매가 많은 데이터에서는 Sequence Rule이 길이 한도로 실패하기까지 오래 걸릴 수 있습니다. Sequence Rule과 C4.5의 Stop은 계산을 멈추지 못합니다.
-- 데이터 준비 노드(Partitioning, Sampling, Column Select, Data Query)의 실행 실패는 안내 없이 지나갈 수 있습니다.
+- 데이터 준비 노드(Partitioning, Sampling, Column Select, Data Query)의 실행 실패는 안내 없이 지나갈 수 있습니다. Column Compute는 실패를 안내합니다.
 - 파일 추출을 중지하거나 진행 창을 닫은 직후 바로 다시 실행하면 콘솔 예외가 날 수 있습니다. 잠시 뒤에 실행합니다.
 - 프로젝트를 열지 않은 상태의 File > Save As는 콘솔 예외만 남깁니다.
 - 프로젝트 저장은 기존 파일에 바로 덮어씁니다. 저장이 도중에 실패하면 파일이 손상될 수 있으니 중요한 프로젝트는 사본을 둡니다.

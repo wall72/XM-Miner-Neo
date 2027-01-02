@@ -17,7 +17,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 // SPEC-20261224-legacy-progress-tree-ui AC-1 (REQ-1)
 // 진행 창은 모두 jbInit()에서 setResizable(false)를 부르고, 생성자는 jbInit() 뒤에 pack()합니다.
-// 소스에 있는 진행 창(JProgressBar를 가진 JDialog)은 11개입니다: 크기가 고정된 8개와 이 SPEC이 고정하는 3개.
+// 소스에 있는 진행 창(JProgressBar를 가진 JDialog)은 12개입니다: 크기가 고정된 8개, 이 SPEC이 고정하는 3개,
+// Column Compute의 진행 창(SPEC-20270102-column-compute).
 // JDialog는 headless JVM에서 만들 수 없으므로 소스(xm.client.src.dir)를 훑습니다. 주석 줄은 셈하지 않습니다.
 class ProgressDialogSizeTest {
 
@@ -68,7 +69,8 @@ class ProgressDialogSizeTest {
         "xmminer/xmclient/xmgraph/xmdnode/xmdnodesampling/DNodeDialogPrgBar.java",
         "xmminer/xmclient/xmgraph/xmdnode/xmdnodecalculate/DNodeDialogPrgBar.java",
         "xmminer/xmclient/xmgraph/xmdnode/xmdnodepartitioning/DNodeDialogPrgBar.java",
-        "xmminer/xmclient/xmgraph/xmdnode/xmdnodedataquery/DNodeDialogPrgBar.java"
+        "xmminer/xmclient/xmgraph/xmdnode/xmdnodedataquery/DNodeDialogPrgBar.java",
+        "xmminer/xmclient/xmgraph/xmdnode/xmdnodecolumncompute/DNodeDialogPrgBar.java"
     };
 
     static Stream<String> progressDialogs() {
@@ -76,8 +78,8 @@ class ProgressDialogSizeTest {
     }
 
     @Test
-    void listsElevenProgressDialogs() {
-        assertEquals(11, PROGRESS_DIALOGS.length);
+    void listsTwelveProgressDialogs() {
+        assertEquals(12, PROGRESS_DIALOGS.length);
     }
 
     @ParameterizedTest
@@ -94,7 +96,7 @@ class ProgressDialogSizeTest {
     }
 
     // SPEC-20261224-legacy-progress-tree-ui AC-7 (REQ-7, D-6)
-    // 진행 창 11개는 모두 jbInit()에서 열린 뒤 크기 보정 도우미를 설치합니다.
+    // 진행 창 12개는 모두 jbInit()에서 열린 뒤 크기 보정 도우미를 설치합니다.
     @ParameterizedTest
     @MethodSource("progressDialogs")
     void progressDialogInstallsFitHelper(String relative) throws IOException {

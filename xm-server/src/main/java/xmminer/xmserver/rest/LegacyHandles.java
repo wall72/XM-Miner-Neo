@@ -2,6 +2,7 @@ package xmminer.xmserver.rest;
 
 import xmminer.xmserver.xmgraph.XMBDialogVNode;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculate;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumncompute.XMBDNodeColumnCompute;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery.XMBDNodeDataQuery;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning;
@@ -104,6 +105,18 @@ final class LegacyHandles {
         volatile int columns = -1;
 
         DataQuery(XMBDNodeDataQuery legacy) {
+            this.legacy = legacy;
+        }
+    }
+
+    // Column Compute 데이터 노드(SPEC-20270102-column-compute REQ-2, REQ-4). runReady는 지난 setFileStatus가 job=run이고
+    // 성공했을 때만 true입니다.
+    static final class ColumnCompute {
+        final XMBDNodeColumnCompute legacy;
+        final RunSlot run = new RunSlot();
+        volatile boolean runReady;
+
+        ColumnCompute(XMBDNodeColumnCompute legacy) {
             this.legacy = legacy;
         }
     }

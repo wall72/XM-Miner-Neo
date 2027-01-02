@@ -96,6 +96,11 @@ final class DNodePolicy {
         }
     }
 
+    // Column Compute의 새 컬럼 이름과 수식입니다. 내용은 노드가 검사합니다(SPEC-20270102-column-compute REQ-3).
+    static void checkSetting(String name, String formula) {
+        require(name != null && formula != null);
+    }
+
     private static boolean fits(String s) {
         return s == null || s.length() <= MAX_CONDITION_CHARS;
     }
