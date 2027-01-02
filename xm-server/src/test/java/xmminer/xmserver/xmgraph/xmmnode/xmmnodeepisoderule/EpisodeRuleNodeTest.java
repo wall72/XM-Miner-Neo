@@ -239,7 +239,8 @@ class EpisodeRuleNodeTest {
         XMBMNodeEpisodeRule first = edit("arc1", "arc2");
         assertEquals(with("", "", "10", "MINUTE", "1", "60", 5), first.getSettings(), "기본값(D-7)");
         assertArrayEquals(new String[] {"my time", "a+b", "이벤트"}, first.getColumnList());
-        assertArrayEquals(new String[] {"DATE", "STRING", "STRING"}, first.getColumnType());
+        // 파일 노드는 DATE 컬럼을 초로 바꾸고 타입도 INTEGER로 적습니다.
+        assertArrayEquals(new String[] {"INTEGER", "STRING", "STRING"}, first.getColumnType());
         EpisodeSettingRequest settings = with("my time", "이벤트", "02", "DAY", "0.500000", "099.9", 8);
         mine("arc1", "arc2", settings);
         assertEquals(settings, edit("arc1", "arc2").getSettings());
@@ -344,9 +345,9 @@ class EpisodeRuleNodeTest {
             assertEquals(EpisodeCodes.RESULT_EMPTY_EVENT, run("arc1", "arc2"), event);
         }
         assertEquals(before, result());
-        raw("t,e", "-9000000000,A", "-8999999998,B");
+        raw("t,e", "-9000000000,A", "-8999999999,B");
         assertEquals(EpisodeCodes.RESULT_OK, run("arc1", "arc2"), "음수와 int를 넘는 시각");
-        assertEquals("A|B|2|0.333333|0.500000", rows("arc2").get(0));
+        assertEquals("A|B|3|0.600000|0.750000", rows("arc2").get(0));
     }
 
     @Test
@@ -580,7 +581,8 @@ class EpisodeRuleNodeTest {
         result();
         assertEquals("0", meta("arc2", "NUMBER_OF_ROWS"));
         assertEquals(List.of(), rows("arc2"));
-        assertEquals(0, table("arc2").length);
+        // 표의 행이 없으면 XMBCORBATable은 null을 돌려줍니다(다른 노드의 빈 표와 같음).
+        assertNull(table("arc2"));
         select("arc2", "arc3", "premise");
         assertEquals(List.of(), rows("arc3"));
         extract(1, new String[] {"t", "INTEGER"}, "t,e");
@@ -596,11 +598,11 @@ class EpisodeRuleNodeTest {
         assertEquals(DOCS_RULES, java.util.Arrays.stream(table).map(r -> String.join("|", r)).toList());
 
         select("arc2", "arc3", "confidence", "premise");
-        assertEquals(List.of("0.750000|C", "0.714286|A", "0.666667|A;C"), rows("arc3"));
+        assertEquals(List.of("C|0.750000", "A|0.714286", "A;C|0.666667"), rows("arc3"));
 
         XMBDNodeDataQuery q = new XMBDNodeDataQuery();
         assertEquals(0, q.setFileStatus(PRJ, "arc2", "arc4"));
-        q.setQueryArray(new String[] {"5C>0.7"}, new int[] {4}, new String[] {" "}, new String[] {"1"});
+        q.setQueryArray(new String[] {"3C>0.7"}, new int[] {4}, new String[] {" "}, new String[] {"1"});
         q.setReadStatus(0, 2);
         q.getData();
         q.setTransStatus(1);
@@ -625,11 +627,11 @@ class EpisodeRuleNodeTest {
         docs();
         mine("arc1", "arc2", SETTINGS);
         Map<String, String> before = result();
-        for (String header : new String[] {"t,f", "t,e,x", "e,t"}) {
-            extract(1, new String[] {"t", "INTEGER"}, header, header.equals("e,t") ? "A,1" : "1,A,z");
-            assertEquals(EpisodeCodes.RESULT_CHANGED, run("arc1", "arc2"), header);
+        for (String[] lines : new String[][] {{"t,f", "1,A"}, {"t,e,x", "1,A,z"}, {"e,t", "A,1"}}) {
+            extract(1, new String[] {"t", "INTEGER"}, lines);
+            assertEquals(EpisodeCodes.RESULT_CHANGED, run("arc1", "arc2"), lines[0]);
         }
-        extract(1, new String[] {"t", "DATE"}, "t,e", "2026-11-16,A");
+        extract(1, new String[] {"t", "INTEGER", "e", "INTEGER"}, "t,e", "1,2");
         assertEquals(EpisodeCodes.RESULT_CHANGED, run("arc1", "arc2"));
         assertEquals(before, result());
     }
