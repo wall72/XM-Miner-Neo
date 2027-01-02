@@ -99,7 +99,7 @@ public class XMBDNodeColumnCompute
   {
     try
     {
-      Table table = readTable(readMeta(p_arc));
+      Table table = readInput();
       // 설정 키와 이름이 같은 컬럼은 출력 메타에서 설정과 구분할 수 없습니다.
       if (List.of(table.columns).contains(NAME_KEY) || List.of(table.columns).contains(FORMULA_KEY))
       {
@@ -113,6 +113,21 @@ public class XMBDNodeColumnCompute
     {
       return FAILED;
     }
+  }
+
+  // 입력 메타에서 경로가 되는 값은 DATA_FILE과 ROW_INDEX뿐입니다. 파일 이름 하나가 아니면 설정 창도 열지 않습니다.
+  // 파일이 제자리에 있는지는 열 때 ComputeTableReader.source가 봅니다(실행 전에는 아직 없을 수 있습니다).
+  private Table readInput () throws IOException
+  {
+    Map<String, String> meta = readMeta(p_arc);
+    for (String key : new String[] {"DATA_FILE", "ROW_INDEX"})
+    {
+      if (meta.containsKey(key))
+      {
+        ComputeTableReader.checkName(meta.get(key));
+      }
+    }
+    return readTable(meta);
   }
 
   private int prepare ()
@@ -250,7 +265,7 @@ public class XMBDNodeColumnCompute
       {
         return FAILED;
       }
-      Table now = readTable(readMeta(p_arc));
+      Table now = readInput();
       if (!now.sameColumns(input))
       {
         return FAILED;
@@ -495,7 +510,8 @@ public class XMBDNodeColumnCompute
       throw new IOException("input");
     }
     // 데이터 파일의 컬럼 수는 그 파일과 이름이 같은 메타에 있습니다(CXMTableReader와 같음).
-    int data_columns = Integer.parseInt(readMeta(data_file).get("NUMBER_OF_COLUMNS"));
+    Path data_meta = ComputeTableReader.source(folder.resolve("meta"), data_file, ".meta");
+    int data_columns = Integer.parseInt(readMeta(data_meta).get("NUMBER_OF_COLUMNS"));
     return new ComputeTableReader(folder, data_file, input.meta.getOrDefault("ROW_INDEX",p_arc), rows, data_columns,
         Arrays.stream(column_index).mapToInt(Integer::parseInt).toArray());
   }
@@ -600,8 +616,13 @@ public class XMBDNodeColumnCompute
 
   private Map<String, String> readMeta (String arc) throws IOException
   {
+    return readMeta(files(arc).get(4));
+  }
+
+  private static Map<String, String> readMeta (Path file) throws IOException
+  {
     Map<String, String> meta = new LinkedHashMap<>();
-    String text = new String(Files.readAllBytes(files(arc).get(4)), Charset.defaultCharset());
+    String text = new String(Files.readAllBytes(file), Charset.defaultCharset());
     text.lines().forEach(line -> {
       int open = line.indexOf("[");
       int close = line.indexOf("]");

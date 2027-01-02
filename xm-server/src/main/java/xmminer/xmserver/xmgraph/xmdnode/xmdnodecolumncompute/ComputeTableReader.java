@@ -8,8 +8,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import xmminer.xmserver.xmgraph.xmdnode.xmdatamanage.CXMColumnSelectMetaDataManager;
-
 // Column Compute의 입력 표를 행마다 컬럼별 바이트로 읽습니다(SPEC-20270102-column-compute REQ-4, REQ-6).
 // CXMDataQuerier와 CXMTableReader는 읽기 오류를 출력만 하고 빈 값이나 앞 행의 값을 돌려주어 틀린 결과를 쓰게 되므로,
 // 같은 파일 형식을 여기서 엄격히 읽습니다. 파일이 없거나 짧거나 행 수와 맞지 않으면 IOException입니다.
@@ -32,10 +30,7 @@ final class ComputeTableReader implements Closeable {
     ComputeTableReader(Path project, String dataFile, String rowIndex, int rows, int dataColumns, int[] columns)
             throws IOException {
         Path index = project.resolve("index");
-        Path numberFile = CXMColumnSelectMetaDataManager.rowIndexSource(index, rowIndex);
-        if (numberFile == null || dataColumns < 1) {
-            throw new IOException("input");
-        }
+        check(dataColumns >= 1);
         for (int column : columns) {
             check(column >= 1 && column <= dataColumns);
         }
@@ -43,10 +38,10 @@ final class ComputeTableReader implements Closeable {
         this.ends = new byte[LENGTH_BYTES * dataColumns];
         boolean ready = false;
         try {
-            numbers = open(numberFile);
-            offsets = open(index.resolve(dataFile + ".ridx"));
-            lengths = open(index.resolve(dataFile + ".cidx"));
-            data = open(project.resolve("data").resolve(dataFile + ".data"));
+            numbers = open(index, rowIndex, ".nidx");
+            offsets = open(index, dataFile, ".ridx");
+            lengths = open(index, dataFile, ".cidx");
+            data = open(project.resolve("data"), dataFile, ".data");
             check(lengths.length() % ends.length == 0);
             dataRows = Math.toIntExact(lengths.length() / ends.length);
             // 파일 노드의 .ridx는 뒤에 쓰지 않는 칸이 더 있을 수 있습니다.
@@ -63,11 +58,27 @@ final class ComputeTableReader implements Closeable {
         }
     }
 
-    private RandomAccessFile open(Path file) throws IOException {
-        check(Files.isRegularFile(file));
-        RandomAccessFile f = new RandomAccessFile(file.toFile(), "r");
+    private RandomAccessFile open(Path folder, String name, String extension) throws IOException {
+        RandomAccessFile f = new RandomAccessFile(source(folder, name, extension).toFile(), "r");
         open.add(f);
         return f;
+    }
+
+    // 메타의 값(DATA_FILE, ROW_INDEX)으로 여는 파일은 모두 여기서 찾습니다. 메타는 믿을 수 없는 입력이므로, 이름이 파일
+    // 이름 하나이고 링크를 따라간 실제 파일이 그 폴더 바로 안에 있을 때만 실제 경로를 돌려줍니다. 규칙은
+    // CXMColumnSelectMetaDataManager.rowIndexSource와 같고, 예외에는 값을 싣지 않습니다.
+    static Path source(Path folder, String name, String extension) throws IOException {
+        checkName(name);
+        Path file = folder.resolve(name + extension);
+        check(Files.isRegularFile(file));
+        Path real = file.toRealPath();
+        check(real.getParent().equals(folder.toRealPath()));
+        return real;
+    }
+
+    static void checkName(String name) throws IOException {
+        check(!name.isEmpty() && !name.equals(".") && !name.equals("..")
+                && name.chars().noneMatch(c -> c == '/' || c == '\\' || c == ':' || Character.isISOControl(c)));
     }
 
     private static void check(boolean ok) throws IOException {
