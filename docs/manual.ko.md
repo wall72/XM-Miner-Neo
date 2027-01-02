@@ -175,6 +175,10 @@ Association rule, Sequence rule, C4.5, Neural network를 같은 종류로 여러
 3. `Search`(검색)로 맞는 행을 확인합니다.
 4. `Save`(저장)는 조건에 맞는 행만 남기고, `Delete`(삭제)는 조건에 맞는 행을 뺍니다. 확인 창에서 `Yes`(예)를 누르면 바로 실행됩니다. 입력 데이터는 바뀌지 않고 출력 Data에만 반영됩니다.
 
+- 실행까지 마친 `Save`나 `Delete`의 조건은 노드에 기록되고, 프로젝트를 저장할 때 함께 저장됩니다. 노드를 실행할 때마다 마지막으로 기록한 조건을 현재 입력 데이터에 다시 적용합니다. `Search`만 하고 `OK`를 누르면 기록되지 않습니다.
+- 기록한 조건이 없거나 조건을 저장한 뒤 입력 컬럼의 이름, 순서, 타입이 바뀌었으면 실행할 때 안내하고 멈춥니다. Properties를 열어 조건을 다시 입력하고 `Save`나 `Delete`를 누릅니다.
+- 출력 Data에서 계산해 둔 평균, 최대, 최소 같은 통계는 노드를 다시 실행해도 이전 값으로 남습니다. 행이 바뀌었으면 다시 계산합니다.
+
 ### Regression
 
 `Axis`에서 Y 하나와 X를 하나 이상 고릅니다. 숫자 컬럼(정수와 실수)만 고를 수 있습니다. `Intercept`(절편)는 기본으로 켜져 있습니다.
@@ -298,7 +302,9 @@ Extract from DB 노드에 저장하는 비밀번호는 AES-256-GCM 암호문으�
 | `No input node is connected.`, `No output node is connected.`(연결된 입력/출력 노드가 없습니다.) | 설정을 열기 전에 입력과 출력 Data를 연결합니다. |
 | `Data was not prepared.`(데이터가 준비되지 않았습니다.) | 앞에 연결된 노드를 먼저 실행합니다. |
 | `Crtical change found at …` | [3장의 안내](#crtical-change-found-at--안내가-뜰-때)를 따릅니다. |
-| `Running error at …`(에러가 발생하였습니다! : …) | 적힌 노드의 설정과 입력 데이터를 확인하고 다시 실행합니다. |
+| `Running error at …`(에러가 발생하였습니다! : …) | 적힌 노드의 설정과 입력 데이터를 확인하고 다시 실행합니다. 파일 노드라면 원본 파일이 그대로 있는지, 디스크 공간이 남아 있는지도 확인합니다. |
+| `This node has no saved search condition.`(저장된 검색 조건이 없습니다.) 또는 `The input columns have changed …`(… 입력 컬럼이 바뀌었습니다.) | Data Query의 Properties를 열어 조건을 다시 입력하고 `Save`나 `Delete`를 누릅니다. |
+| `Cannot get the schema of …`(스키마를 가져올 수 없습니다: …) | 적힌 노드의 입력과 출력이 연결되어 있는지, 디스크 공간이 남아 있는지 확인하고 그 노드의 Properties를 다시 저장합니다. |
 | `DIR0`에 파일이 없음 | CSV를 `~/.xmminer/xmfiles`에 복사합니다. |
 | Regression에서 컬럼의 축을 고를 수 없음 | 파일 노드의 컬럼 정보에서 타입을 INTEGER나 FLOAT로 바꾸고 다시 실행합니다. |
 | 규칙이 하나도 나오지 않음 | 최소 지지도나 최소 신뢰도를 낮춥니다. Association rule은 트랜잭션 방식도 확인합니다. |
