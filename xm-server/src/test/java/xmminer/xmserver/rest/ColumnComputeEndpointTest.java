@@ -229,6 +229,19 @@ class ColumnComputeEndpointTest extends SplitNodeTestBase {
         assertEquals(before, tree());
     }
 
+    @Test
+    void aNameIsLimitedTo255Characters() throws IOException {
+        String handle = edited();
+        String longest = "가".repeat(255);
+        List<Path> before = tree();
+        assertEquals(new ComputeCheckValue(ComputeCodes.NAME_INVALID, -1), check(handle, longest + "나", "a"));
+        assertBadRequest(call(handle, ApiPaths.SAVE_SETTINGS, new ComputeSettingRequest(longest + "나", "a")), "256자");
+        assertEquals(before, tree());
+        assertEquals(new ComputeCheckValue(ComputeCodes.OK, -1), check(handle, longest, "a"));
+        assertEquals(0, value(call(handle, ApiPaths.SAVE_SETTINGS, new ComputeSettingRequest(longest, "a"))));
+        assertEquals(longest, settings(edited()).name());
+    }
+
     // 실행용 file-status가 성공하지 않은 핸들은 실행을 시작하지 않습니다.
     @Test
     void runNeedsARunFileStatusThatSucceeded() throws IOException {

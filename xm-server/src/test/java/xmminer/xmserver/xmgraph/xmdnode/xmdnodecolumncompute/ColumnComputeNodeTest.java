@@ -284,6 +284,65 @@ class ColumnComputeNodeTest {
                 "edit"));
     }
 
+    // 저장하면서 쓰거나 지우는 키와 이름이 같은 입력 컬럼은 저장 뒤 늘 "컬럼이 바뀜"이 되므로 열 때 거절합니다.
+    @Test
+    void anInputColumnNamedLikeARewrittenKeyIsRefused() {
+        List<String> opened = new ArrayList<>();
+        for (String key : new String[] {"PREVIOUS_NODE", "NEXT_NODE", "DATA_FILE", "ROW_INDEX", "COLUMN_LIST",
+            "COLUMN_INDEX", "NUMBER_OF_COLUMNS", "NEW_COLUMN_LIST", "NEW_COLUMN_INDEX", "NEW_DATA_FILE",
+            "NEW_ROW_INDEX", "NUMBER_OF_NEW_COLUMNS", "compute_column_name", "compute_formula"}) {
+            extractLines(1, new String[0], "a," + key, "1,2");
+            Map<String, String> before = files("");
+            if (new XMBDNodeColumnCompute().setFileStatus(PRJ, "arc1", "arc2", "edit")
+                    != XMBDNodeColumnCompute.FAILED) {
+                opened.add(key);
+            }
+            assertEquals(before, files(""), key);
+        }
+        assertEquals(List.of(), opened);
+    }
+
+    // 옛 결과를 다 치우지 못하면 이미 치운 파일을 되돌리고, 앞뒤 메타도 그대로 둡니다.
+    @Test
+    void aFailedSaveKeepsTheResultAndTheSettings() throws IOException {
+        cosmetic();
+        Path blocked = p.projectDir().resolve("index/arc2.cidx");
+        Path inside = blocked.resolve("keep");
+        Files.createDirectories(blocked);
+        Files.createFile(inside);
+        Map<String, String> before = files("");
+        assertEquals(XMBDNodeColumnCompute.FAILED, edit("arc1", "arc2").saveSettings("n", "age*2"));
+        assertEquals(before, files(""), "첫 저장");
+        Files.delete(inside);
+        Files.delete(blocked);
+
+        compute("arc1", "arc2", "n", "age*2");
+        byte[] index = Files.readAllBytes(blocked);
+        Files.delete(blocked);
+        Files.createDirectories(blocked);
+        Files.createFile(inside);
+        before = files("");
+        int saved = edit("arc1", "arc2").saveSettings("m", "age*3");
+        assertEquals(before, files(""), "다시 저장");
+        assertEquals(XMBDNodeColumnCompute.FAILED, saved);
+        assertEquals("n", edit("arc1", "arc2").getComputeName());
+        Files.delete(inside);
+        Files.delete(blocked);
+        Files.write(blocked, index);
+
+        // 치우던 중의 실패입니다. 앞의 .data와 .ridx는 이미 옮긴 뒤입니다.
+        before = result();
+        Path backup = Files.createDirectories(blocked.resolveSibling("arc2.cidx.bak"));
+        Files.createFile(backup.resolve("keep"));
+        assertEquals(XMBDNodeColumnCompute.FAILED, edit("arc1", "arc2").saveSettings("m", "age*3"));
+        assertEquals(before, result());
+        Files.delete(backup.resolve("keep"));
+        Files.delete(backup);
+
+        save("arc1", "arc2", "m", "age*3");
+        assertEquals(List.of("meta/arc2.meta"), List.copyOf(files("arc2").keySet()));
+    }
+
     @Test
     void savingAgainWithoutAChangeKeepsTheResult() {
         cosmetic();
@@ -671,6 +730,105 @@ class ColumnComputeNodeTest {
             "NEW_COLUMN_INDEX", "NUMBER_OF_NEW_COLUMNS"}) {
             assertNull(meta("arc2", key), key);
         }
+    }
+
+    // ---- 출력이 입력의 데이터를 가진 arc일 때 ----
+
+    /** 열기, 저장, 실행을 모두 해 보고, 거절되었으며 프로젝트의 모든 파일과 입력의 행이 그대로인지 봅니다. */
+    private void assertRefused(String in, String out) {
+        Map<String, String> before = files("");
+        List<String> input = rows(in);
+        assertFalse(input.isEmpty());
+        XMBDNodeColumnCompute node = new XMBDNodeColumnCompute();
+        int opened = node.setFileStatus(PRJ, in, out, "edit");
+        int saved = node.saveSettings("refused", "1");
+        int ran = run(in, out);
+        String what = in + " -> " + out;
+        assertEquals(before, files(""), what);
+        assertEquals(input, rows(in), what);
+        assertEquals(List.of(XMBDNodeColumnCompute.FAILED, XMBDNodeColumnCompute.FAILED, XMBDNodeColumnCompute.FAILED),
+                List.of(opened, saved, ran), what);
+    }
+
+    @Test
+    void anOutputThatHoldsTheDataOfASelectedInputIsRefused() {
+        cosmetic();
+        select("arc1", "arc2", "ID", "age");
+        assertEquals("arc1", meta("arc2", "DATA_FILE"));
+        assertRefused("arc2", "arc1");
+        compute("arc2", "arc3", "n", "age*2");
+        assertEquals(extended(rows("arc2"), (c, i) -> times(c[1], 2)), rows("arc3"));
+    }
+
+    @Test
+    void anOutputThatHoldsTheDataOfASampledInputIsRefused() {
+        cosmetic();
+        sample("arc1", "arc2", 5);
+        assertEquals("arc1", meta("arc2", "DATA_FILE"));
+        assertRefused("arc2", "arc1");
+        compute("arc2", "arc3", "n", "age*2");
+        assertEquals(extended(rows("arc2"), (c, i) -> times(c[3], 2)), rows("arc3"));
+    }
+
+    @Test
+    void anOutputFurtherUpTheChainIsRefused() {
+        cosmetic();
+        compute("arc1", "arc2", "n", "age*2");
+        select("arc2", "arc3", "ID", "age", "n");
+        sample("arc3", "arc4", 5);
+        select("arc4", "arc5", "ID", "n");
+        assertEquals("arc2", meta("arc5", "DATA_FILE"));
+        assertRefused("arc5", "arc2");
+        // arc1의 데이터는 arc5가 읽지 않으므로 보통의 출력입니다.
+        compute("arc5", "arc1", "m", "n/2");
+        assertEquals(extended(rows("arc5"), (c, i) -> times(c[1], 0.5)), rows("arc1"));
+    }
+
+    @Test
+    void theInputItselfIsRefusedAsTheOutput() {
+        cosmetic();
+        assertRefused("arc1", "arc1");
+    }
+
+    // 이름이 달라도 같은 파일(링크, 대소문자를 가리지 않는 파일 시스템)이거나, 행 색인만 쓰거나, 쓰는 도중의 임시 이름과
+    // 같아도 거절합니다.
+    @Test
+    void anOutputThatIsTheInputUnderAnotherNameIsRefused() throws IOException {
+        cosmetic();
+        copyInput("arc8");
+        for (Map.Entry<String, String> e : FOLDERS.entrySet()) {
+            Files.createSymbolicLink(p.projectDir().resolve(e.getValue()).resolve("linked" + e.getKey()),
+                    Path.of("arc8" + e.getKey()));
+        }
+        setMeta("DATA_FILE", "linked");
+        assertRefused("arc1", "arc8");
+        setMeta("DATA_FILE", "arc1");
+        setMeta("ROW_INDEX", "linked");
+        assertRefused("arc1", "arc8");
+        setMeta("ROW_INDEX", "arc8");
+        assertRefused("arc1", "arc8");
+        setMeta("ROW_INDEX", "arc1");
+        copyInput("arc2.tmp");
+        setMeta("DATA_FILE", "arc2.tmp");
+        assertRefused("arc1", "arc2");
+    }
+
+    // 설정 창을 연 뒤, 또는 실행 준비 뒤에 입력이 출력을 가리키게 되어도 쓰기 전에 다시 봅니다.
+    @Test
+    void theOutputIsCheckedAgainBeforeWriting() throws IOException {
+        cosmetic();
+        compute("arc1", "arc2", "n", "age*2");
+        XMBDNodeColumnCompute opened = edit("arc1", "arc2");
+        XMBDNodeColumnCompute ready = new XMBDNodeColumnCompute();
+        assertEquals(XMBDNodeColumnCompute.OK, ready.setFileStatus(PRJ, "arc1", "arc2", "run"));
+        setMeta("DATA_FILE", "arc2");
+        Map<String, String> before = files("");
+        int saved = opened.saveSettings("m", "age");
+        ready.InitializeRunning();
+        int ran = ready.Run();
+        assertEquals(before, files(""));
+        assertEquals(XMBDNodeColumnCompute.FAILED, saved);
+        assertEquals(XMBDNodeColumnCompute.FAILED, ran);
     }
 
     // DATE 컬럼은 저장된 초로 계산합니다(D-9).
