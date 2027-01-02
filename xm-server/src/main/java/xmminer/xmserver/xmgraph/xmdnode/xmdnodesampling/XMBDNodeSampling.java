@@ -11,13 +11,20 @@
 package xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling;
 
 import java.io.*;
-import xmminer.xmlib.xmtable.*;
+import xmminer.xmserver.xmgraph.arcfile.ArcFiles;
+import xmminer.xmserver.xmgraph.arcfile.ArcRowSelection;
 import xmminer.xmserver.xmgraph.xmdnode.xmdatamanage.*;
+import java.util.BitSet;
 import java.util.Random;
 
 
 public class XMBDNodeSampling
 {
+  // sampling_index의 값(0은 무작위)과 cbox_idx의 값(1은 복원)입니다.
+  private static final int CLUSTER = 1;
+  private static final int SYSTEMATIC = 2;
+  private static final int WITHOUT_REPLACEMENT = 0;
+
   private String current_name = "XMDNodeSampling";
   private String project;
   private String p_arc;
@@ -38,10 +45,13 @@ public class XMBDNodeSampling
   private int clustering_number;
   private int m_pbMin;
   private int m_pbMax;
-  private int m_pbValue;
-  private boolean m_bStop;
-  private boolean m_bAlive;
+  // 실행하는 동안 다른 스레드가 읽고 중지합니다.
+  private volatile int m_pbValue;
+  private volatile boolean m_bStop;
+  private volatile boolean m_bAlive;
   private Random rand;
+  // 이번 실행에서 고른 행입니다.
+  private final BitSet used = new BitSet();
 
   //Modified by Sun Jee Hun ---------------------------------------------------//
   private String[] column_list;
@@ -97,16 +107,20 @@ public class XMBDNodeSampling
                 clustering_number = crr.getClusteringNumber();
             }
             cs.setTotalRows(total_rows);
-            cs.setArc(n_arc,p_arc);
             rand = new Random();
 
         }
         return(0);
   }
 
+  // 설정 창이 고친 설정을 저장합니다. 클라이언트는 실행 뒤에도 늘 부르는데, 프로젝트를 다시 연 뒤에는 실행만 한
+  // 핸들이라 저장할 설정이 없습니다.
   public void close()
   {
-  	cdm.close();
+  	if (cdm != null)
+  	{
+  		cdm.close();
+  	}
   }
 
   public int calNumToPer (int i_int)
@@ -176,14 +190,7 @@ public class XMBDNodeSampling
 
   private void SetPBMax ()
   {
-    if (cbox_idx==0)		// 비복원추출
-    {
-       m_pbMax = sampling_number+total_rows;
-    }
-    else if (cbox_idx==1)	// 복원 추출
-    {
-    	m_pbMax = sampling_number;
-    }
+    m_pbMax = sampling_number;
   }
 
   public int GetPBValue ()
@@ -193,101 +200,118 @@ public class XMBDNodeSampling
 
   // Modified by Sun Jee Hun-----------------------------//
   // 실제 행동하는 부분
+  // 입력을 읽지 못하거나 출력을 쓰지 못하면 예외로 끝나고, 이전 결과가 남습니다. 중지한 실행도 이전 결과를 바꾸지 않습니다.
+  // @cc:careful 여기서 예외를 잡아 0을 돌려주면 실패한 추출이 성공으로 보입니다.
   public int PerformRunning()
   {
-	  cs.setPreSamplingStatus(project, cbox_idx);
-	  switch (sampling_index)
+	  if (!canSample(total_rows, sampling_number, sampling_index, cbox_idx, clustering_number))
 	  {
-		case 0:
-			return randomSampling();
-
-		case 1:
-			return clusterSampling();
-
-		case 2:
-			return systematicSampling();
-
-		default:
-			return (0);
+		throw new IllegalStateException("sampling");
 	  }
+	  used.clear();
+	  try (ArcRowSelection selected = new ArcFiles(project).selectRows(p_arc, total_rows, n_arc))
+	  {
+		switch (sampling_index)
+		{
+		  case 0:
+			randomSampling(selected);
+			break;
+
+		  case CLUSTER:
+			clusterSampling(selected);
+			break;
+
+		  case SYSTEMATIC:
+			systematicSampling(selected);
+			break;
+		}
+		if (KeepRunning())
+		{
+			selected.commit(sampling_number);
+		}
+	  }
+	  catch (IOException e)
+	  {
+		throw new UncheckedIOException(e);
+	  }
+	  return (0);
+  }
+
+  // 이 설정으로 number개를 고를 수 있는지입니다. 고를 수 없는 설정은 0으로 나누거나, 고를 행이 없어 끝나지 않습니다.
+  // 실행 전에는 DNodeRunPolicy가, 실행할 때는 PerformRunning이 봅니다.
+  public static boolean canSample(int total, int number, int method, int replacement, int clusters)
+  {
+	  boolean without = replacement == WITHOUT_REPLACEMENT;
+	  if (total < 1 || number < 1 || method < 0 || method > SYSTEMATIC)
+	  {
+		return false;
+	  }
+	  // 체계적 추출은 K = 전체 / 샘플 수가 1 이상이어야 합니다.
+	  if ((without || method == SYSTEMATIC) && number > total)
+	  {
+		return false;
+	  }
+	  if (method != CLUSTER)
+	  {
+		return true;
+	  }
+	  if (clusters < 1 || clusters > total)
+	  {
+		return false;
+	  }
+	  // 비복원 군집 추출: 몫은 number / clusters(앞의 number % clusters개 군집은 1 더), 군집 크기는
+	  // total / clusters(마지막 군집은 나머지 포함)입니다. 마지막 군집은 몫에 1이 더해지지 않고 크기가 가장 작지 않으므로,
+	  // 가장 큰 몫(첫 군집)이 가장 작은 크기에 들어가면 모두 들어갑니다.
+	  int largestShare = number / clusters + (number % clusters > 0 ? 1 : 0);
+	  return !without || largestShare <= total / clusters;
   }
   // ----------------------------------------------------//
 
   // Modified by Sun Jee Hun-----------------------------//
-  // 체계적 표본추출
-  private int systematicSampling()
+  // 체계적 표본추출: 첫 번호는 1~K이고, K행마다 하나씩 sampling_number개입니다.
+  private void systematicSampling(ArcRowSelection selected) throws IOException
   {
-	int first_number = 0;
-	int next_number = 0;
-	int K = 0;
+	int K = total_rows / sampling_number;
+	int next_number = rand.nextInt(K) + 1;
 
-	K = total_rows / sampling_number;
-	first_number = rand.nextInt(K) + 1;
-	next_number = first_number + K;
-
-	cs.setNumberIndex(first_number);
-	m_pbValue = 1;
-
-	for (int x = 2; KeepRunning() && x <= m_pbMax; )
+	for (int x = 1; KeepRunning() && x <= sampling_number; x++)
 	{
 		m_pbValue = x;
-		cs.setNumberIndex(next_number);
+		selected.add(0, next_number);
 		next_number = next_number + K;
-		x++;
 	}
-	cs.setPostSamplingStatus(cbox_idx);
-	return(0);
   }
   // ----------------------------------------------------//
 
 
   // 랜덤 샘플링
-  private int randomSampling()
+  private void randomSampling(ArcRowSelection selected) throws IOException
   {
-      int rand_number = 0;
-      if (cbox_idx==1)	// 복원 추출
+      for (int x = 1; KeepRunning() && x <= sampling_number;)
       {
-		 for (int x = m_pbMin; KeepRunning() && x <= m_pbMax; )
-         {
-       	m_pbValue = x;
-             rand_number = rand.nextInt(total_rows)+1;
-             cs.setNumberIndex(rand_number);
-             x++;
-         }
+          m_pbValue = x;
+          int rand_number = rand.nextInt(total_rows)+1;
+          if (isSelectable(rand_number))
+          {
+              selected.add(0, rand_number);
+              x++;
+          }
       }
-      else if (cbox_idx==0)	// 비복원 추출
+  }
+
+  // 비복원 추출에서는 이미 고른 행을 다시 고르지 않습니다.
+  private boolean isSelectable(int rand_number)
+  {
+      if (cbox_idx==WITHOUT_REPLACEMENT && used.get(rand_number))
       {
-         for (int x = m_pbMin; KeepRunning() && x <= m_pbMax;)
-         {
-       	      m_pbValue = x;
-       	      if (x<total_rows)
-       	      {
-       	          cs.indexDataCreate(x);
-       	          x++;
-       	      }
-       	      else if (x==total_rows)
-       	      {
-       	          cs.indexDataCreate(x);
-       	          cs.setIndexFile();
-       	          x++;
-       	      }
-       	      else
-       	      {
-                        rand_number = rand.nextInt(total_rows)+1;
-                        if (!cs.dataFind(rand_number))
-                        {
-                              cs.setNumberIndex(rand_number);
-                              x++;
-                        }
-                  }
-         }
-     }
-    cs.setPostSamplingStatus(cbox_idx);
-    return(0);
+          return false;
+      }
+      used.set(rand_number);
+      return true;
   }
 
   // 군집 샘플링
-  private int clusterSampling()
+  private void clusterSampling(ArcRowSelection selected) throws IOException
   {
       int rand_number = 0;
       int cluster_cnt = 1;
@@ -297,7 +321,7 @@ public class XMBDNodeSampling
 
       if (cbox_idx==1)	// 복원 추출
       {
-		 for (int x = m_pbMin; KeepRunning() && x <= m_pbMax; )
+		 for (int x = 1; KeepRunning() && x <= sampling_number; )
          {
 			 m_pbValue = x;
 
@@ -317,53 +341,30 @@ public class XMBDNodeSampling
              {
                     rand_number = getRandNumber(number_in_cluster,cluster_cnt,false);
              }
-             cs.setNumberIndex(rand_number);
+             selected.add(0, rand_number);
              number_cnt = number_cnt + 1;
              x++;
          }
       }
       else if (cbox_idx==0)	// 비복원추출
       {
-            for (int x = m_pbMin; KeepRunning() && x <= m_pbMax;)
+            for (int x = 1; KeepRunning() && x <= sampling_number;)
             {
-       	      m_pbValue = x;
-       	      if (x<total_rows)
-       	      {
-       	          cs.indexDataCreate(x);
-       	          x++;
-       	      }
-       	      else if (x==total_rows)
-       	      {
-       	          cs.indexDataCreate(x);
-       	          cs.setIndexFile();
-       	          x++;
-       	      }
-       	      else
-       	      {
-                      if (number_cnt == cluster_sampling_number[cluster_cnt-1])
-                      {
-                            cluster_cnt = cluster_cnt + 1;
-                            number_cnt = 0;
-                      }
-                      if (cluster_cnt==clustering_number)
-                      {
-                           rand_number = getRandNumber(number_in_cluster,cluster_cnt,true);
-                      }
-                      else
-                      {
-                           rand_number = getRandNumber(number_in_cluster,cluster_cnt,false);
-                      }
-                      if (!cs.dataFind(rand_number))
-                      {
-                            cs.setNumberIndex(rand_number);
-                            number_cnt = number_cnt + 1;
-                            x++;
-                      }
-                   }
+                  m_pbValue = x;
+                  if (number_cnt == cluster_sampling_number[cluster_cnt-1])
+                  {
+                        cluster_cnt = cluster_cnt + 1;
+                        number_cnt = 0;
+                  }
+                  rand_number = getRandNumber(number_in_cluster,cluster_cnt,cluster_cnt==clustering_number);
+                  if (isSelectable(rand_number))
+                  {
+                        selected.add(0, rand_number);
+                        number_cnt = number_cnt + 1;
+                        x++;
+                  }
             }
       }
-    cs.setPostSamplingStatus(cbox_idx);
-    return(0);
   }
 
   private int getNumberInCluster()
@@ -464,10 +465,15 @@ public class XMBDNodeSampling
   {
     m_bStop = false;
     m_bAlive = true;
-    int r = PerformRunning();
-    m_bAlive = false;
-    m_bStop = true;
-    return(r);
+    try
+    {
+      return PerformRunning();
+    }
+    finally
+    {
+      m_bAlive = false;
+      m_bStop = true;
+    }
   }
 
   public boolean KeepRunning ()
