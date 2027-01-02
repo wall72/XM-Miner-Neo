@@ -466,6 +466,80 @@ class ColumnComputeNodeTest {
         assertEquals(XMBDNodeColumnCompute.OK, run("arc1", "arc2"));
     }
 
+    private void setMeta(String key, String value) throws IOException {
+        Files.write(p.meta("arc1"), Files.readAllLines(p.meta("arc1")).stream()
+                .map(l -> l.startsWith("[" + key + "]") ? "[" + key + "]" + value : l).toList());
+    }
+
+    private static final Map<String, String> FOLDERS = Map.of(".data", "data", ".ridx", "index", ".cidx", "index",
+            ".nidx", "index", ".meta", "meta");
+
+    /** arc1의 파일을 메타 값 name이 가리키는 자리에 복사합니다. 검사가 없으면 실행이 그 파일을 읽고 성공합니다. */
+    private void copyInput(String name) throws IOException {
+        for (Map.Entry<String, String> e : FOLDERS.entrySet()) {
+            Path folder = p.projectDir().resolve(e.getValue());
+            Path target = folder.resolve(name + e.getKey()).normalize();
+            Files.createDirectories(target.getParent());
+            Files.copy(folder.resolve("arc1" + e.getKey()), target,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    // 메타는 다른 사람이 준 프로젝트의 것일 수 있습니다. 파일 이름 하나가 아닌 값으로는 아무 파일도 열지 않습니다.
+    @Test
+    void metaValuesThatAreNotAFileNameAreRefused() throws IOException {
+        cosmetic();
+        compute("arc1", "arc2", "n", "age*2");
+        Map<String, String> before = result();
+        for (String name : new String[] {"../../other/all/x", "../meta/x", tmp.resolve("outside/x").toString(), "sub/x",
+            "a\\b", "a:b", "a\tb", "a\u007fb", ".", "..", ""}) {
+            copyInput(name);
+            for (String key : new String[] {"DATA_FILE", "ROW_INDEX"}) {
+                setMeta(key, name);
+                for (String job : new String[] {"edit", "run"}) {
+                    assertEquals(XMBDNodeColumnCompute.FAILED, new XMBDNodeColumnCompute().setFileStatus(PRJ, "arc1",
+                            "arc2", job), key + "=" + name + " " + job);
+                }
+                assertEquals(before, result(), key + "=" + name);
+                setMeta(key, "arc1");
+            }
+        }
+        // 설정 창을 연 뒤, 또는 실행 준비 뒤에 바뀐 값도 다시 봅니다.
+        XMBDNodeColumnCompute opened = edit("arc1", "arc2");
+        XMBDNodeColumnCompute ready = new XMBDNodeColumnCompute();
+        assertEquals(XMBDNodeColumnCompute.OK, ready.setFileStatus(PRJ, "arc1", "arc2", "run"));
+        setMeta("DATA_FILE", "../../other/all/x");
+        assertEquals(XMBDNodeColumnCompute.FAILED, opened.saveSettings("m", "age"));
+        ready.InitializeRunning();
+        assertEquals(XMBDNodeColumnCompute.FAILED, ready.Run());
+        assertEquals(before, result());
+    }
+
+    // 이름은 맞아도 링크가 폴더 밖을 가리키면 읽지 않습니다.
+    @Test
+    void linksOutOfTheProjectFoldersAreNotRead() throws IOException {
+        cosmetic();
+        compute("arc1", "arc2", "n", "age*2");
+        Map<String, String> before = result();
+        copyInput(tmp.resolve("outside/x").toString());
+        copyInput("linked");
+        setMeta("DATA_FILE", "linked");
+        setMeta("ROW_INDEX", "linked");
+        assertEquals(XMBDNodeColumnCompute.OK, run("arc1", "arc2"), "링크가 없으면 읽습니다");
+        assertEquals(before.get("data/arc2.data"), result().get("data/arc2.data"));
+        before = result();
+        for (Map.Entry<String, String> e : FOLDERS.entrySet()) {
+            Path file = p.projectDir().resolve(e.getValue()).resolve("linked" + e.getKey());
+            byte[] bytes = Files.readAllBytes(file);
+            Files.delete(file);
+            Files.createSymbolicLink(file, tmp.resolve("outside/x" + e.getKey()));
+            assertEquals(XMBDNodeColumnCompute.FAILED, run("arc1", "arc2"), e.getKey());
+            assertEquals(before, result(), e.getKey());
+            Files.delete(file);
+            Files.write(file, bytes);
+        }
+    }
+
     @Test
     void stoppingKeepsTheResult() {
         cosmetic();
