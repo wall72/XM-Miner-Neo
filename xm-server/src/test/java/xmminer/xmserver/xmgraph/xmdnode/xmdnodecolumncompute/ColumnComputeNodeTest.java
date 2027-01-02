@@ -302,6 +302,30 @@ class ColumnComputeNodeTest {
         assertEquals(List.of(), opened);
     }
 
+    // 컬럼 목록과 번호의 개수가 다르면 어느 컬럼을 읽을지 알 수 없습니다. 실행 전, 설정을 열 때 이미 거절합니다.
+    @Test
+    void anInputWhoseColumnIndexDoesNotMatchIsRefused() throws IOException {
+        cosmetic();
+        compute("arc1", "arc2", "n", "age*2");
+        XMBDNodeColumnCompute opened = edit("arc1", "arc2");
+        setMeta("COLUMN_INDEX", "1^2");
+        Map<String, String> before = files("");
+        int saved = opened.saveSettings("m", "age");
+        int again = new XMBDNodeColumnCompute().setFileStatus(PRJ, "arc1", "arc2", "edit");
+        assertEquals(before, files(""));
+        assertEquals(XMBDNodeColumnCompute.FAILED, saved);
+        assertEquals(XMBDNodeColumnCompute.FAILED, again);
+    }
+
+    // 저장은 입력의 메타를 <입력>.tmp.meta에 쓴 뒤 바꿉니다. 입력의 데이터가 그 이름의 arc이면 그 메타를 잃습니다.
+    @Test
+    void anInputThatReadsItsOwnTemporaryNameIsRefused() throws IOException {
+        cosmetic();
+        copyInput("arc1.tmp");
+        setMeta("DATA_FILE", "arc1.tmp");
+        assertRefused("arc1", "arc2");
+    }
+
     // 옛 결과를 다 치우지 못하면 이미 치운 파일을 되돌리고, 앞뒤 메타도 그대로 둡니다.
     @Test
     void aFailedSaveKeepsTheResultAndTheSettings() throws IOException {
