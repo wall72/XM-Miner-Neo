@@ -1,7 +1,7 @@
 ---
 id: SPEC-20270102-column-compute
 title: "Column Compute 노드 복원"
-status: approved
+status: completed
 branch: spec/column-compute-20270102
 revision: 1
 created: 2027-01-02
