@@ -266,28 +266,35 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
 
   public class ThreadProgress implements Runnable {
     public void run(){
-        JProgressBar progressBar = ((DNodeDialogPrgBar)m_dialog).jProgressBar1;
-
-        int x = m_pbMin;
-        int prevx = x;
-        progressBar.setMinimum(m_pbMin);
-        progressBar.setMaximum(m_pbMax);
-        progressBar.setValue(x);
-        // 실행 스레드가 끝날 때까지 창을 둡니다. IsRunning()을 보면 원격 실행이 시작되기 전에 창이 닫혀, 끝나지 않은
-        // 실행을 Run()이 실패로 읽을 수 있습니다. 진행 값을 못 읽어도 창은 실행이 끝나면 닫힙니다.
-        while(m_threadRun.isAlive())
+        JDialog shown = m_dialog;
+        try
         {
-            try
+            JProgressBar progressBar = ((DNodeDialogPrgBar)shown).jProgressBar1;
+
+            int x = m_pbMin;
+            progressBar.setMinimum(m_pbMin);
+            progressBar.setMaximum(m_pbMax);
+            progressBar.setValue(x);
+            // 실행 스레드가 끝날 때까지 창을 둡니다. IsRunning()을 보면 원격 실행이 시작되기 전에 창이 닫혀, 끝나지 않은
+            // 실행을 Run()이 실패로 읽을 수 있습니다. 진행 값을 못 읽어도 창은 실행이 끝나면 닫힙니다.
+            while(m_threadRun.isAlive())
             {
-                x = m_sDNodeDataQuery.GetPBValue();
-                progressBar.setValue(x);
-            }
-            catch (xmminer.xmclient.rest.XmApiException e)
-            {
-                Thread.yield();
+                try
+                {
+                    x = m_sDNodeDataQuery.GetPBValue();
+                    progressBar.setValue(x);
+                }
+                catch (RuntimeException e)
+                {
+                    Thread.yield();
+                }
             }
         }
-        m_dialog.dispose();
+        finally
+        {
+            // @cc:careful 창은 이벤트 스레드에서 닫습니다. 바로 닫으면 창이 뜨기 전에 끝난 실행에서 모달 창이 닫히지 않습니다.
+            SwingUtilities.invokeLater(shown::dispose);
+        }
     }
   }
 
