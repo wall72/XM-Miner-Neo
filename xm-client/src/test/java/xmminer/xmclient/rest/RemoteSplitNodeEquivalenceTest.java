@@ -131,7 +131,7 @@ class RemoteSplitNodeEquivalenceTest {
         }
     }
 
-    // nidx를 행마다의 바이트 조각으로 나눕니다. 조각 길이는 arc1.nidx 크기 / 전체 행 수입니다(CXMIndexSaver).
+    // nidx를 행마다의 바이트 조각으로 나눕니다. 조각 길이는 arc1.nidx 크기 / 전체 행 수입니다.
     private static List<String> records(TestHome home, String project, String arc, int width) {
         byte[] all = read(home, project, "index/" + arc + ".nidx");
         assertEquals(0, all.length % width, arc + " length");
@@ -189,12 +189,12 @@ class RemoteSplitNodeEquivalenceTest {
                 List<String> training = records(home, project, "arc2", width);
                 List<String> validation = records(home, project, "arc3", width);
                 assertEquals(7, training.size());
-                // 무작위 분할의 검증은 설정 수가 아니라 나머지 전부입니다(레거시 randomPartition).
-                assertEquals(rows - 7, validation.size());
+                // 학습과 검증의 합이 전체보다 적어도 검증은 설정한 수만큼입니다.
+                assertEquals(5, validation.size());
                 Set<String> union = new HashSet<>(training);
                 union.addAll(validation);
-                assertEquals(rows, union.size(), "training and validation are disjoint");
-                assertEquals(all, union);
+                assertEquals(12, union.size(), "training and validation are disjoint");
+                assertTrue(all.containsAll(union), "both are subsets");
             }
         }
     }
@@ -213,14 +213,16 @@ class RemoteSplitNodeEquivalenceTest {
                 int width = width(home, project, rows);
                 Set<String> all = new HashSet<>(records(home, project, "arc1", width));
                 List<String> sample = records(home, project, "arc2", width);
+                assertEquals(6, sample.size());
                 if (tab == 2) {
-                    // 레거시 체계적 추출은 비복원 설정에서 첫 번호 + K*j ≤ 전체인 행을 모두 씁니다(첫 번호는 1~K).
-                    long k = rows / 6;
-                    long fewest = (rows - k) / k + 1;
-                    long most = (rows - 1) / k + 1;
-                    assertTrue(sample.size() >= fewest && sample.size() <= most, "systematic " + sample.size());
-                } else {
-                    assertEquals(6, sample.size());
+                    // 체계적 추출은 첫 번호(1~K)부터 K행마다 하나씩입니다.
+                    List<String> source = records(home, project, "arc1", width);
+                    int k = (int) rows / 6;
+                    int first = source.indexOf(sample.get(0));
+                    assertTrue(first < k, "first " + first);
+                    for (int i = 0; i < 6; i++) {
+                        assertEquals(source.get(first + i * k), sample.get(i), "systematic " + i);
+                    }
                 }
                 assertTrue(all.containsAll(sample), "sample is a subset");
                 if (replacement == 0) {
