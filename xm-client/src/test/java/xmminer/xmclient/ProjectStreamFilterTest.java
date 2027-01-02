@@ -1,7 +1,9 @@
 package xmminer.xmclient;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.io.File;
@@ -21,7 +23,10 @@ import javax.swing.undo.UndoManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import xmminer.xmclient.rest.RemoteDNodeColumnCompute;
 import xmminer.xmclient.xmgraph.XMGraph;
+import xmminer.xmclient.xmgraph.XMGraphElement;
+import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumncompute.XMDNodeColumnCompute;
 
 // SPEC-20261225-open-project-guard AC-1, AC-3 (REQ-1, REQ-3)
 class ProjectStreamFilterTest {
@@ -57,6 +62,31 @@ class ProjectStreamFilterTest {
         XMGraph after = XMMinerFrame.openProject(current, file, (f, cause) -> failures.add(cause));
         assertEquals(List.of(), failures);
         assertNotSame(current, after);
+    }
+
+    // SPEC-20270102-column-compute AC-7 (REQ-10). 이름과 수식은 프로젝트 폴더의 메타 파일에 있습니다.
+    // 한 번 쓴 노드는 프록시를 쥐고 있습니다. 프록시는 저장하지 않습니다.
+    @Test
+    void columnComputeNodeIsSavedAndOpened() throws Exception {
+        XMDNodeColumnCompute node = new XMDNodeColumnCompute(XMGraphElement.XMGESTAT_DNODE_COLUMNCOMPUTE);
+        node.FillInitialContent(new XMGraph());
+        node.SetName("new age");
+        node.SetStatRun(XMGraphElement.XMGESTAT_RUN_SUCCESS);
+        Field proxy = XMDNodeColumnCompute.class.getDeclaredField("m_sDNodeColumnCompute");
+        proxy.setAccessible(true);
+        proxy.set(node, new RemoteDNodeColumnCompute());
+        File file = projectWith(node);
+
+        XMGraph opened = XMMinerFrame.openProject(new XMGraph(), file, (f, cause) -> failures.add(cause));
+
+        assertEquals(List.of(), failures);
+        assertEquals(1, opened.GetNodeSize());
+        XMDNodeColumnCompute read = assertInstanceOf(XMDNodeColumnCompute.class, opened.GetNodeAt(0));
+        assertEquals("new age", read.GetName());
+        assertEquals(XMGraphElement.XMGESTAT_DNODE_COLUMNCOMPUTE, read.GetStat());
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, read.GetStatRun());
+        assertEquals(node.GetUniqueId(), read.GetUniqueId());
+        assertNull(proxy.get(read));
     }
 
     @Test
@@ -159,8 +189,8 @@ class ProjectStreamFilterTest {
         for (String list : ProjectStreams.PROJECT_LISTS) {
             names.addAll(ProjectStreams.classNames(list));
         }
-        // 조사한 132개와 java.awt.LightweightDispatcher, java.awt.SystemColor입니다.
-        assertEquals(134, names.size(), "duplicated or lost names");
+        // 조사한 132개와 java.awt.LightweightDispatcher, java.awt.SystemColor, XMDNodeColumnCompute입니다.
+        assertEquals(135,names.size(), "duplicated or lost names");
         for (String name : names) {
             Class<?> type = Class.forName(name, false, getClass().getClassLoader());
             assertEquals(ObjectInputFilter.Status.ALLOWED, check(type, -1, 1, 1, 1), name);
