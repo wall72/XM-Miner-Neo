@@ -175,10 +175,14 @@ public class XMBXNodeFile implements Runnable
   	public void run() 
   	{
   			if (keeper == null) keeper = new Keeper();
-  			extract(outputID);
-  			keeper.setState(false);	
+  			try {
+  				extract(outputID);
+  			} finally {
+  				keeper.setState(false);
+  			}
   	}// end of run
 
+  	// 추출하지 못하면 예외입니다. 실행 슬롯은 그 예외로 FAILED가 됩니다(FileNodeController.run).
   	public void extract(int outputID)
   	{
     		System.out.println("extract [ExtractorImpl] is called.");
@@ -192,7 +196,9 @@ public class XMBXNodeFile implements Runnable
     		System.out.println("datePattern : " + _info.datePattern);
     
     		ExtractRunner runner = new ExtractRunner();
-    		long lineCount = runner.extract(makeFilePath(_info.srcdata),   //기존 데이터이름
+    		long lineCount;
+    		try {
+    		lineCount = runner.extract(makeFilePath(_info.srcdata),   //기존 데이터이름
 				_workfilepath,
 				"arc" + outputID,
 //            _workfilepath + makeNewFilename(_info.srcdata.filename),   //새데이터 이름
@@ -201,9 +207,16 @@ public class XMBXNodeFile implements Runnable
             _info.nullvalue.getBytes(),        //널값 표시 기호
             keeper,
              ExtractRunner.dateFormatter(_info.datePattern),
-             _info.ignoreLinePointer,  
+             _info.ignoreLinePointer,
             _projectname);
-    
+    		} catch (IOException e) {
+    			e.printStackTrace();
+    			throw new UncheckedIOException(e);
+    		} catch (RuntimeException e) {
+    			e.printStackTrace();
+    			throw e;
+    		}
+
     		// extracted row count를 .meta에 기록한다.
     		// 단 새로운 CXMMetaData를 이용할 것이므로 추하에 생성)
     		System.out.println(long2Str(lineCount) + " rows is extracted successfully");

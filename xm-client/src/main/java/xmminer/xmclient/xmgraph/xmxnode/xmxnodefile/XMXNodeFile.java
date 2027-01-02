@@ -208,21 +208,23 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   {
     			SetCORBA();
     		String str[] = {System.getProperty("minerdir") + "/xmminer/user/"};//"/XM-Miner/xmminer/user"); 수정 2002.09.22
-    		m_sXNodeFile.setProjectInfo(new FilePath(str, graph.GetProjectName()));
-
-    			agent = new CorbaAgent(m_sXNodeFile, graph.GetProjectName());
-    			//System.out.println("corbaAgent create is OK");
-
-    			agent.setAllInfo(info);
-
-    			System.out.println("Perform Running ....");
-    			dialog = (XMDialogXNodeFile)CreateDialog(frame);
+    			m_bFinished = false;
+    			m_bFailed = false;
     			try {
+    				m_sXNodeFile.setProjectInfo(new FilePath(str, graph.GetProjectName()));
+
+    				agent = new CorbaAgent(m_sXNodeFile, graph.GetProjectName());
+    				//System.out.println("corbaAgent create is OK");
+
+    				agent.setAllInfo(info);
+
+    				System.out.println("Perform Running ....");
     				int outputID = GetOutElement(0, graph).GetUniqueId();
     				agent.extract(outputID);
     				System.out.println("extract ....");
 			//    if (thread == null) thread = new Thread(this);
-					m_bFinished = false;
+    				// 시작하지 못했을 때 창이 남지 않도록 시작한 뒤에 만듭니다.
+    				dialog = (XMDialogXNodeFile)CreateDialog(frame);
     				thread = new Thread(this);
     				thread.start();
 
@@ -236,6 +238,9 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 				} catch (NullPointerException ne) {
 					CXMDialog.errorDialog(new JPanel(), XMText.get("file.noOutputNode"));
 					return 1;
+				} catch (xmminer.xmclient.rest.XmApiException e) {
+					// 서버에 닿지 않거나 서버가 시작을 거절했습니다(중지 직후의 RUN_ACTIVE 등). 안내는 부르는 쪽이 띄웁니다.
+					return XMGESTAT_RUN_ERROR;
 				}
     			m_sXNodeFile.disconnect();
 
@@ -272,13 +277,22 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     progressBar.setMaximum(max);
     progressBar.setValue(min);
 
+    XMDialogXNodeFile shown = dialog;
     try {
       System.out.println("Processed Rate ....");
       watchProgress(agent::getRate, progressBar::setValue);
-      dialog.quit();
+      // 진행률은 실패한 추출도 100으로 끝나므로 끝 상태를 따로 봅니다.
+      m_bFailed = m_bFinished && !agent.isExtracted();
       System.out.println("Running end....");
     } catch (InterruptedException e) {
         System.out.println(e.getMessage());
+    } catch (RuntimeException e) {
+        // 중지는 읽던 호출도 끊습니다. 그때는 실패가 아니라 중지입니다.
+        m_bFinished = false;
+        m_bFailed = !stopRequseted;
+    } finally {
+      // @cc:careful 창은 이벤트 스레드에서 닫습니다. 바로 닫으면 창이 뜨기 전에 끝난 추출에서 모달 창이 닫히지 않습니다.
+      SwingUtilities.invokeLater(shown::quit);
     }
   }
 
@@ -287,6 +301,9 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   // 진행 루프가 Stop 없이 끝까지 갔는지입니다. 진행 창이 Stop이나 X로 먼저 닫히면 false로 남습니다.
   // @cc:careful private transient여야 serialVersionUID가 바뀌지 않습니다(SPEC-20261226-visible-defects REQ-12).
   private transient volatile boolean m_bFinished;
+
+  // 추출이 실패했거나 진행률·끝 상태를 읽지 못했습니다. 위와 같은 이유로 private transient입니다.
+  private transient volatile boolean m_bFailed;
 
   private void watchProgress(java.util.function.IntSupplier rate, java.util.function.IntConsumer progress)
       throws InterruptedException
@@ -302,6 +319,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 
   private int runResult()
   {
+      if (m_bFailed) return XMGESTAT_RUN_ERROR;
       return m_bFinished ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_NORUN;
   }
 
