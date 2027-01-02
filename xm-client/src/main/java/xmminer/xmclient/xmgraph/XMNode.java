@@ -921,8 +921,15 @@ public class XMNode extends XMGraphElement implements Serializable
   // Do not override
   // 이 노드까지 오는 길에서 스키마를 가져오지 못한 노드입니다. 안내할 실패가 없으면 null입니다.
   // @cc:careful SetSchema가 XMGESTAT_RUN_ERROR를 돌려준 노드만 적습니다. 1은 프로젝트를 다시 열었거나 아직 설정하지 않아
-  // 스키마를 새로 만들 수 없는 노드도 돌려줍니다. 그것까지 적으면 뒤 노드의 설정을 열 수 없습니다.
+  // 스키마를 새로 만들 수 없는 노드도 돌려줍니다. 그것까지 적으면 뒤 노드의 설정을 열 수 없습니다. 여러 노드가 연결만
+  // 빠졌을 때도 XMGESTAT_RUN_ERROR를 돌려주므로, 입력(X노드는 없음)과 출력이 모두 이어진 노드만 실패로 봅니다.
   transient XMNode m_errNode;
+
+  // private: 공개 메서드를 더하면 serialVersionUID를 적지 않은 노드의 옛 저장본을 열 수 없습니다.
+  private boolean HasConnections(XMGraph graph)
+  {
+    return((this instanceof XMXNode || GetInElement(0, graph) != null) && GetOutElement(0, graph) != null);
+  }
 
   private int GetSchema1(XMGraph graph)
   {
@@ -961,7 +968,7 @@ public class XMNode extends XMGraphElement implements Serializable
       }
       else
       {
-        m_errNode = result == XMGESTAT_RUN_ERROR ? this : null;
+        m_errNode = result == XMGESTAT_RUN_ERROR && HasConnections(graph) ? this : null;
 	return(XMNODEFLAG_TRAVERSE_ERROR);
       }
     }
