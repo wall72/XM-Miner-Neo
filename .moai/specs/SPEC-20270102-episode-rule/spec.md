@@ -1,7 +1,7 @@
 ---
 id: SPEC-20270102-episode-rule
 title: "Episode Rule 노드 복원"
-status: approved
+status: completed
 branch: spec/episode-rule-20270102
 revision: 1
 created: 2027-01-02
