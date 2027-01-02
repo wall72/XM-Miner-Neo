@@ -155,7 +155,7 @@ public class XMMinerFrame extends JFrame{
 
 	public void Print(){
       java.awt.Toolkit toolkit = this.getToolkit();
-      java.awt.PrintJob job = toolkit.getPrintJob(m_frame, "XM-Miner V1.5", null);
+      java.awt.PrintJob job = toolkit.getPrintJob(m_frame, XMMiner.TITLE, null);
 
       if(job == null) return;
       java.awt.Graphics g = job.getGraphics();
@@ -281,7 +281,7 @@ public class XMMinerFrame extends JFrame{
     // Window
     this.getContentPane().setLayout(layout);
     this.setSize(new Dimension(800, 640));
-    this.setTitle("XM-Miner V1.5");
+    this.setTitle(XMMiner.TITLE);
 
     //icon
     imageMain = Toolkit.getDefaultToolkit().getImage(xmminer.xmclient.XMMinerFrame.class.getResource("images/title_small.gif"));

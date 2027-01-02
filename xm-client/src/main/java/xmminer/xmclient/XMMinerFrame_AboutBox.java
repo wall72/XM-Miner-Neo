@@ -37,7 +37,7 @@ public class XMMinerFrame_AboutBox extends JDialog implements ActionListener
   FlowLayout flowLayout2 = new FlowLayout();
   GridLayout gridLayout1 = new GridLayout();
   String product = "XM-Miner";
-  String version = "V2.0";
+  String version = XMMiner.VERSION;
   String copyright = "Copyright 1999-2005";
   String comments = "Daewoo Information Systems";
   public XMMinerFrame_AboutBox(Frame parent)

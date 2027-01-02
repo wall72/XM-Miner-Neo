@@ -139,7 +139,7 @@ public class XMDialogVNodeStatistics extends JDialog
 
 	public void Print(){
       java.awt.Toolkit toolkit = this.getToolkit();
-      java.awt.PrintJob job = toolkit.getPrintJob(m_frame, "XM-Miner V1.5", null);
+      java.awt.PrintJob job = toolkit.getPrintJob(m_frame, xmminer.xmclient.XMMiner.TITLE, null);
 
       if(job == null) return;
       java.awt.Graphics g = job.getGraphics();

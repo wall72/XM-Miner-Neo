@@ -20,6 +20,11 @@ distributions {
         contents {
             from(rootProject.file("LICENSE"))
             from(rootProject.file("NOTICE"))
+            // 설명서가 ../README.md를 가리키므로 저장소와 같은 배치로 함께 넣습니다.
+            from(rootProject.file("README.md"))
+            from(rootProject.file("docs/manual.ko.md")) {
+                into("docs")
+            }
             from(rootProject.file("licenses")) {
                 into("licenses")
             }

@@ -15,6 +15,10 @@ import org.slf4j.LoggerFactory;
 
 public class XMMiner{
 	private static final Logger logger = LoggerFactory.getLogger(XMMiner.class);
+
+	// 창 제목, 인쇄 제목, 프로그램 정보 창이 함께 쓰는 표시용 버전입니다.
+	public static final String VERSION = "V2.0";
+	public static final String TITLE = "XM-Miner " + VERSION;
 	
 	boolean packFrame = false;
 

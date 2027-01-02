@@ -8,7 +8,7 @@ XM-Miner의 개요, 개발 배경, 당시 아키텍처와 메뉴 구성, 알고�
 
 ## 1. 현재 상태
 
-- 버전은 2.0.0a이고, 정식 2.0.0 전의 사전 배포판입니다(원본 XM-Miner의 마지막 버전은 1.5). 배포본은 [Releases](https://github.com/wall72/XM-Miner-Neo/releases)에서 받습니다.
+- 버전은 2.0.0-alpha.1이고, 정식 2.0.0 전의 사전 배포판입니다(원본 XM-Miner의 마지막 버전은 1.5). 배포본은 [Releases](https://github.com/wall72/XM-Miner-Neo/releases)에서 받습니다. 사용 설명서(`docs/manual.ko.md`)도 들어 있습니다.
 - Swing 데스크톱 앱이 앱 안에서 Spring Boot REST 서버를 함께 띄웁니다. 서버는 `127.0.0.1`의 빈 포트에만 열리고, 따로 설치하거나 실행할 서버는 없습니다.
 - 원본의 Visibroker(CORBA) 구성은 쓰지 않습니다.
 - 차트는 JFreeChart, DB 접속은 Oracle JDBC 드라이버를 씁니다.
