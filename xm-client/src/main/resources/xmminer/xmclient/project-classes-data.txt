@@ -18,6 +18,7 @@ xmminer.xmclient.xmgraph.XMSArc
 xmminer.xmclient.xmgraph.XMVNode
 xmminer.xmclient.xmgraph.XMXNode
 xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.XMDNodeCalculate
+xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumncompute.XMDNodeColumnCompute
 xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.XMDNodeColumnSelect
 xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.XMDNodeDataQuery
 xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.XMDNodePartitioning
