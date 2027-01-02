@@ -142,7 +142,7 @@ public class XMDNodeColumnCompute extends XMDNode
     {
       // @cc:careful JOptionPane은 <html>로 시작하는 줄을 HTML로 그립니다. 노드 이름은 프로젝트 파일에서 오므로
       // 줄을 나누지 못하게 합니다.
-      showWarning(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()).replaceAll("\\p{IsControl}+", " "),
+      showWarning(frame, XMText.singleLine(XMText.format("notice.cannotGetSchema", errNode.GetName())),
           XMText.get("notice.initError"));
       return(XMGESTAT_EDIT_NOCHANGE);
     }

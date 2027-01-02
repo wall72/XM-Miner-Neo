@@ -156,9 +156,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   private void updateSchema(XMGraph graph, java.util.function.Consumer<String> notice)
   {
       if (GetOutElement(0, graph) != null && SetSchema(graph) == XMGESTAT_RUN_ERROR) {
-          // @cc:careful JOptionPane은 <html>로 시작하는 줄을 HTML로 그립니다. 노드 이름은 프로젝트 파일에서 오므로
-          // 줄을 나누지 못하게 합니다.
-          notice.accept(XMText.format("notice.cannotGetSchema", GetName()).replaceAll("\\p{IsControl}+", " "));
+          notice.accept(XMText.singleLine(XMText.format("notice.cannotGetSchema", GetName())));
       }
   }
 

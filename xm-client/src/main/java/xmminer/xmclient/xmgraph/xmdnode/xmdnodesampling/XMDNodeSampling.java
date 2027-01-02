@@ -336,7 +336,7 @@ public class XMDNodeSampling extends XMDNode implements Serializable
 	XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
     {
-      JOptionPane.showMessageDialog(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()));
+      JOptionPane.showMessageDialog(frame, XMText.singleLine(XMText.format("notice.cannotGetSchema", errNode.GetName())));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
 

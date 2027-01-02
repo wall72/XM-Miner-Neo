@@ -290,7 +290,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
     XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
     {
-      JOptionPane.showMessageDialog(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()));
+      JOptionPane.showMessageDialog(frame, XMText.singleLine(XMText.format("notice.cannotGetSchema", errNode.GetName())));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     // 저장하지 않으면 노드 값을 되돌립니다(SPEC-20261224-rest-mnode-c45 REQ-10).

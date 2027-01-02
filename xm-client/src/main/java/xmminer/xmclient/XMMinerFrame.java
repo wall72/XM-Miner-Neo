@@ -1891,6 +1891,7 @@ public class XMMinerFrame extends JFrame{
     {
       msg = res.getString("Running_error_at") + errNode.GetName() + ".";
     }
+    msg = XMText.singleLine(msg);
     if (m_notice != null)
     {
       m_notice.accept(msg);

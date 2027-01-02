@@ -49,4 +49,11 @@ public final class XMText {
     public static String format(String key, Object... args) {
         return String.format(get(key), args);
     }
+
+    /** 노드 이름처럼 프로젝트 파일에서 온 글자가 든 안내를 한 줄로 만듭니다. 제어 문자와 줄 구분 문자는 공백이 됩니다. */
+    // @cc:careful JOptionPane은 <html>로 시작하는 줄을 HTML로 그려 원격 이미지까지 읽습니다. 이름이 줄 맨 앞에 오지 못하게
+    // 하는 것이므로, 문구도 이름이 아닌 고정 글자로 시작해야 합니다.
+    public static String singleLine(String message) {
+        return message.replaceAll("[\\p{IsControl}\\u2028\\u2029]+", " ");
+    }
 }
