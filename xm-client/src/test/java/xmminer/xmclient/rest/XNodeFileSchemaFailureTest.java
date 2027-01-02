@@ -7,17 +7,21 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static xmminer.xmclient.rest.QueryNodeFields.set;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import xmminer.xmclient.XMAppHome;
 import xmminer.xmclient.XMText;
@@ -26,7 +30,14 @@ import xmminer.xmclient.xmgraph.XMGraphElement;
 import xmminer.xmclient.xmgraph.XMNode;
 import xmminer.xmclient.xmgraph.XMSArc;
 import xmminer.xmclient.xmgraph.XMVNode;
+import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumncompute.XMDNodeColumnCompute;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.XMDNodeDataQuery;
+import xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.XMDNodePartitioning;
+import xmminer.xmclient.xmgraph.xmdnode.xmdnodesampling.XMDNodeSampling;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.XMMNodeAssociationRule;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodeepisoderule.XMMNodeEpisodeRule;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.XMMNodeNeuralNetwork;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.XMMNodeRegression;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodedb.XMXNodeDB;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.XMXNodeFile;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.ColumnInfoType;
@@ -129,6 +140,62 @@ class XNodeFileSchemaFailureTest {
 
         assertEquals(1, db.SetSchema(graph));
         assertNull(next.GetSchema(graph));
+    }
+
+    static Stream<XMNode> nodesThatNeedBothConnections() {
+        XMMNodeRegression regression = new XMMNodeRegression(XMGraphElement.XMGESTAT_MNODE_REGRESSION);
+        // 변수를 고르지 않은 회귀 노드는 연결을 보기 전에 1을 돌려줍니다.
+        set(regression, XMMNodeRegression.class, "m_y", "id");
+        set(regression, XMMNodeRegression.class, "m_x", new String[] {"id"});
+        return Stream.of(new XMDNodeSampling(XMGraphElement.XMGESTAT_DNODE_SAMPLING),
+                new XMDNodePartitioning(XMGraphElement.XMGESTAT_DNODE_PARTITIONING),
+                new XMDNodeColumnCompute(XMGraphElement.XMGESTAT_DNODE_COLUMNCOMPUTE),
+                new XMMNodeAssociationRule(XMGraphElement.XMGESTAT_MNODE_ASSOCIATIONRULE),
+                new XMMNodeEpisodeRule(XMGraphElement.XMGESTAT_MNODE_EPISODERULE),
+                new XMMNodeNeuralNetwork(XMGraphElement.XMGESTAT_MNODE_NEURALNETWORK), regression);
+    }
+
+    // 연결이 빠진 노드는 실패한 노드가 아닙니다. 그 노드의 설정과 실행이 스스로 안내합니다.
+    @ParameterizedTest
+    @MethodSource("nodesThatNeedBothConnections")
+    void aNodeWithoutAnInputDoesNotBlockTheNextNode(XMNode node) {
+        add(node, 4);
+        connect(node, out);
+        connect(out, next);
+        node.SetStatEdit(XMGraphElement.XMGESTAT_EDIT_CRITICALCHANGE);
+
+        assertNull(assertDoesNotThrow(() -> next.GetSchema(graph)));
+    }
+
+    // 출력이 없는 노드는 뒤 노드의 길에 있을 수 없으므로, 길을 따라가는 단계를 그 노드에서 바로 부릅니다.
+    @ParameterizedTest
+    @MethodSource("nodesThatNeedBothConnections")
+    void aNodeWithoutAnOutputIsNotAFailedNode(XMNode node) throws Exception {
+        add(node, 4);
+        connect(out, node);
+        node.SetStatEdit(XMGraphElement.XMGESTAT_EDIT_CRITICALCHANGE);
+        Method m = XMNode.class.getDeclaredMethod("GetSchema1", XMGraph.class);
+        m.setAccessible(true);
+
+        assertDoesNotThrow(() -> m.invoke(node, graph));
+
+        Field failed = XMNode.class.getDeclaredField("m_errNode");
+        failed.setAccessible(true);
+        assertNull(failed.get(node));
+    }
+
+    @Test
+    void aConnectedNodeThatCannotReachTheServerIsReported() {
+        XMMNodeRegression regression = (XMMNodeRegression) nodesThatNeedBothConnections().toList().get(6);
+        XMVNode in = add(new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL), 5);
+        add(regression, 4);
+        connect(in, regression);
+        connect(regression, out);
+        connect(out, next);
+        regression.SetStatEdit(XMGraphElement.XMGESTAT_EDIT_CRITICALCHANGE);
+        XmRemote.shutdown();
+
+        assertSame(regression, assertDoesNotThrow(() -> next.GetSchema(graph)));
     }
 
     // 설정 창에서 확인을 누른 뒤의 일입니다. updateSchema는 private입니다(serialVersionUID를 바꾸지 않으려고).
