@@ -37,6 +37,8 @@ public class XMBDNodeColumnCompute
 
   // .cidx는 행 안의 위치를 128진수 두 자리로 적습니다.
   static final int MAX_ROW_BYTES = 128*128-1;
+  // 새 컬럼 이름의 최대 글자 수입니다.
+  private static final int MAX_NAME_LENGTH = 255;
 
   private static final String CURRENT_NAME = "XMDNodeColumnCompute";
   private static final String NAME_KEY = "compute_column_name";
@@ -45,6 +47,10 @@ public class XMBDNodeColumnCompute
       "REAL^INFINITE^CONTINUOUS^CARDINAL^not_sorted^not_filtered^not_transformed^computed";
   private static final List<String> NEW_KEYS = List.of("NEW_COLUMN_LIST", "NEW_COLUMN_INDEX", "NEW_DATA_FILE",
       "NEW_ROW_INDEX", "NUMBER_OF_NEW_COLUMNS");
+  // 저장하면서 쓰거나 지우는 키입니다. 이름이 같은 입력 컬럼이 있으면 그 컬럼의 속성을 잃으므로 열지 않습니다.
+  private static final Set<String> REWRITTEN = Set.of("PREVIOUS_NODE", "NEXT_NODE", "DATA_FILE", "ROW_INDEX",
+      "COLUMN_LIST", "COLUMN_INDEX", "NUMBER_OF_COLUMNS", "NEW_COLUMN_LIST", "NEW_COLUMN_INDEX", "NEW_DATA_FILE",
+      "NEW_ROW_INDEX", "NUMBER_OF_NEW_COLUMNS", NAME_KEY, FORMULA_KEY);
   // arc 메타에 쓰이는 키입니다. 새 컬럼 이름도 같은 파일의 키가 되므로 이 이름은 받지 않습니다(D-11).
   private static final Set<String> RESERVED = Set.of("PREVIOUS_NODE", "NEXT_NODE", "DATA_FILE", "ROW_INDEX",
       "COLUMN_LIST", "OLD_COLUMN_LIST", "COLUMN_INDEX", "NUMBER_OF_COLUMNS", "NUMBER_OF_ROWS", "FILTERING_FILE",
@@ -88,10 +94,6 @@ public class XMBDNodeColumnCompute
     folder = Paths.get(System.getProperty("minerdir") + "/xmminer/user/", project_name);
     input = null;
     saved = null;
-    if (p_arc.equals(n_arc))
-    {
-      return FAILED;
-    }
     return read(job_status.equals("run"));
   }
 
@@ -99,13 +101,7 @@ public class XMBDNodeColumnCompute
   {
     try
     {
-      Table table = readInput();
-      // 설정 키와 이름이 같은 컬럼은 출력 메타에서 설정과 구분할 수 없습니다.
-      if (List.of(table.columns).contains(NAME_KEY) || List.of(table.columns).contains(FORMULA_KEY))
-      {
-        return FAILED;
-      }
-      input = table;
+      input = readInput();
       saved = readSettings();
       return run ? prepare() : OK;
     }
@@ -115,19 +111,54 @@ public class XMBDNodeColumnCompute
     }
   }
 
+  // 열기, 저장, 실행이 모두 여기서 입력을 새로 읽고 검사합니다. 맞지 않으면 아무것도 쓰기 전에 IOException입니다.
   // 입력 메타에서 경로가 되는 값은 DATA_FILE과 ROW_INDEX뿐입니다. 파일 이름 하나가 아니면 설정 창도 열지 않습니다.
   // 파일이 제자리에 있는지는 열 때 ComputeTableReader.source가 봅니다(실행 전에는 아직 없을 수 있습니다).
   private Table readInput () throws IOException
   {
     Map<String, String> meta = readMeta(p_arc);
-    for (String key : new String[] {"DATA_FILE", "ROW_INDEX"})
+    for (String arc : new String[] {p_arc, meta.getOrDefault("DATA_FILE",p_arc), meta.getOrDefault("ROW_INDEX",p_arc)})
     {
-      if (meta.containsKey(key))
+      ComputeTableReader.checkName(arc);
+      if (overwrites(arc))
       {
-        ComputeTableReader.checkName(meta.get(key));
+        throw new IOException("output");
       }
     }
-    return readTable(meta);
+    Table table = readTable(meta);
+    // 이름이 같은 컬럼의 속성과 키의 값은 메타의 한 줄을 다툽니다. 키가 컬럼을 덮었으면 컬럼 목록에서, 컬럼이
+    // COLUMN_LIST나 COLUMN_INDEX를 덮었으면 둘의 길이에서 드러납니다.
+    if (List.of(table.columns).stream().anyMatch(REWRITTEN::contains)
+        || split(meta.get("COLUMN_INDEX")).length != table.columns.length)
+    {
+      throw new IOException("input");
+    }
+    return table;
+  }
+
+  // 컬럼 선택과 샘플링의 출력은 앞쪽 arc의 데이터 파일을 그대로 가리킵니다. 저장과 실행은 n_arc의 파일을 지우거나
+  // 바꾸므로, 입력이 읽는 arc가 n_arc이면 원본 데이터를 잃습니다. 링크와 대소문자를 가리지 않는 파일 시스템 때문에
+  // 이름뿐 아니라 같은 파일인지도 봅니다. 쓰는 도중의 임시 이름도 함께 봅니다.
+  private boolean overwrites (String arc) throws IOException
+  {
+    for (String written : new String[] {n_arc, tempName(n_arc), tempName(p_arc)})
+    {
+      if (arc.equals(written))
+      {
+        return true;
+      }
+      List<Path> target = files(written);
+      List<Path> source = files(arc);
+      for (int i=0; i<target.size(); i++)
+      {
+        if (Files.exists(target.get(i)) && Files.exists(source.get(i))
+            && Files.isSameFile(target.get(i), source.get(i)))
+        {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   private int prepare ()
@@ -240,7 +271,7 @@ public class XMBDNodeColumnCompute
     {
       return ComputeCodes.NAME_EMPTY;
     }
-    if (!name.equals(name.strip()) || !Charset.defaultCharset().newEncoder().canEncode(name)
+    if (name.length() > MAX_NAME_LENGTH || !name.equals(name.strip()) || !Charset.defaultCharset().newEncoder().canEncode(name)
         || name.chars().anyMatch(c -> c == '[' || c == ']' || c == '^' || Character.isISOControl(c)))
     {
       return ComputeCodes.NAME_INVALID;
@@ -256,7 +287,8 @@ public class XMBDNodeColumnCompute
   }
 
   // 설정을 출력 메타에 저장합니다. 바뀐 것이 없으면 결과를 그대로 둡니다. 바뀌었으면 새 메타와 맞지 않는 옛 데이터
-  // 파일을 지워, 뒤의 노드가 새 메타로 옛 데이터를 읽지 못하게 합니다(아직 실행하지 않은 상태).
+  // 파일을 지워, 뒤의 노드가 새 메타로 옛 데이터를 읽지 못하게 합니다(아직 실행하지 않은 상태). 실패하면 이전 결과와
+  // 설정이 그대로입니다.
   public int saveSettings (String name, String formula_text)
   {
     try
@@ -271,45 +303,39 @@ public class XMBDNodeColumnCompute
         return FAILED;
       }
       input = now;
-      if (!CURRENT_NAME.equals(now.meta.get("NEXT_NODE")))
+      saved = readSettings();
+      boolean unchanged = saved != null && saved.name.equals(name) && saved.formula.equals(formula_text)
+          && saved.input.sameColumns(now) && files(n_arc).stream().allMatch(Files::exists);
+      boolean linked = CURRENT_NAME.equals(now.meta.get("NEXT_NODE"));
+      Path output = files(tempName(n_arc)).get(4);
+      Path previous = files(tempName(p_arc)).get(4);
+      try
       {
-        Map<String, String> previous = new LinkedHashMap<>(now.meta);
-        previous.put("NEXT_NODE", CURRENT_NAME);
-        replaceMeta(p_arc, previous, List.of());
+        if (!unchanged)
+        {
+          writeMeta(output, outputMeta(name,formula_text));
+        }
+        if (!linked)
+        {
+          Map<String, String> meta = new LinkedHashMap<>(now.meta);
+          meta.put("NEXT_NODE", CURRENT_NAME);
+          writeMeta(previous, meta);
+        }
+        // 데이터·색인 파일의 자리에는 놓을 것이 없어 치우기만 합니다.
+        replace(unchanged ? List.of() : Arrays.asList(null,null,null,null,output), files(n_arc),
+            linked ? null : previous, files(p_arc).get(4));
+      }
+      finally
+      {
+        output.toFile().delete();
+        previous.toFile().delete();
       }
       saved = readSettings();
-      List<Path> result = files(n_arc).subList(0,4);
-      boolean unchanged = saved != null && saved.name.equals(name) && saved.formula.equals(formula_text)
-          && saved.input.sameColumns(now);
-      if (!unchanged || !result.stream().allMatch(Files::exists))
-      {
-        replaceMeta(n_arc, outputMeta(name,formula_text), result);
-        saved = readSettings();
-      }
       return OK;
     }
     catch (IOException | RuntimeException e)
     {
       return FAILED;
-    }
-  }
-
-  private void replaceMeta (String arc, Map<String, String> meta, List<Path> obsolete) throws IOException
-  {
-    Path target = files(arc).get(4);
-    Path temp = files(tempName(arc)).get(4);
-    try
-    {
-      writeMeta(temp, meta);
-      for (Path file : obsolete)
-      {
-        Files.deleteIfExists(file);
-      }
-      Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE);
-    }
-    finally
-    {
-      temp.toFile().delete();
     }
   }
 
@@ -385,7 +411,7 @@ public class XMBDNodeColumnCompute
     m_bAlive = true;
     try
     {
-      if (folder == null || p_arc.equals(n_arc))
+      if (folder == null)
       {
         return FAILED;
       }
@@ -440,7 +466,7 @@ public class XMBDNodeColumnCompute
       {
         return STOPPED;
       }
-      replace(temp, files(n_arc));
+      replace(temp, files(n_arc), null, null);
       return OK;
     }
     finally
@@ -553,22 +579,35 @@ public class XMBDNodeColumnCompute
 
   // 이전 결과를 .bak으로 옮겨 두고 새 파일을 제자리에 놓습니다. 중간에 실패하면 이전 결과를 되돌립니다.
   // @cc:careful 여러 파일을 한 번에 바꿀 수는 없습니다. 바꾸는 도중 앱이 죽으면 섞일 수 있고, 다시 실행하면 복구됩니다.
-  private static void replace (List<Path> temp, List<Path> target) throws IOException
+  // temp의 null은 놓을 파일이 없다는 뜻입니다. last가 있으면 마지막에 last_target으로 옮깁니다. 이 파일은 한 번에
+  // 바뀌므로 .bak으로 옮기지 않습니다(입력의 메타가 잠시라도 없어지지 않게 합니다).
+  private static void replace (List<Path> temp, List<Path> target, Path last, Path last_target) throws IOException
   {
     List<Path> kept = new ArrayList<>();
     List<Path> placed = new ArrayList<>();
     try
     {
-      for (int i=0; i<target.size(); i++)
+      for (int i=0; i<temp.size(); i++)
       {
         Path file = target.get(i);
+        if (Files.isDirectory(file, LinkOption.NOFOLLOW_LINKS))
+        {
+          throw new IOException("output");
+        }
         if (Files.exists(file, LinkOption.NOFOLLOW_LINKS))
         {
           Files.move(file, backup(file), StandardCopyOption.ATOMIC_MOVE);
           kept.add(file);
         }
-        Files.move(temp.get(i), file, StandardCopyOption.ATOMIC_MOVE);
-        placed.add(file);
+        if (temp.get(i) != null)
+        {
+          Files.move(temp.get(i), file, StandardCopyOption.ATOMIC_MOVE);
+          placed.add(file);
+        }
+      }
+      if (last != null)
+      {
+        Files.move(last, last_target, StandardCopyOption.ATOMIC_MOVE);
       }
     }
     catch (IOException e)
