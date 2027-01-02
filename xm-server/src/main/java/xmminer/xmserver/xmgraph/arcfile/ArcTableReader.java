@@ -6,6 +6,7 @@ import java.io.RandomAccessFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 
 // 입력 표를 행마다 컬럼별 바이트로 읽습니다(SPEC-20270102-column-compute REQ-4, REQ-6).
@@ -28,8 +29,9 @@ public final class ArcTableReader implements Closeable {
     private byte[] rowNumber;
 
     // dataColumns는 데이터 파일의 컬럼 수, columns는 그 가운데 읽을 컬럼(1부터), rows는 행 색인의 행 수입니다.
-    // 데이터를 다시 추출한 뒤 그 앞의 색인을 그대로 쓰면 행 번호의 자릿수가 지금 데이터의 행 수와 다를 수 있습니다.
-    // anyWidth는 이런 색인도 CXMDataQuerier처럼 파일 크기로 자릿수를 정해 읽습니다.
+    // anyWidth가 false이면 행 색인은 지금 데이터의 자릿수로 적은 번호 rows개여야 합니다. true이면 CXMDataQuerier로 읽던
+    // 색인도 읽습니다. 체계적 표본추출과 분할이 rows개 뒤에 더 남긴 번호는 무시하고, 데이터를 다시 추출하기 전에 만든
+    // 색인은 그때의 자릿수로 읽습니다(findWidth). 번호가 모자라면 어느 쪽이든 실패입니다.
     ArcTableReader(Path project, String dataFile, String rowIndex, int rows, int dataColumns, int[] columns,
             boolean anyWidth) throws IOException {
         Path index = project.resolve("index");
@@ -49,9 +51,12 @@ public final class ArcTableReader implements Closeable {
             dataRows = Math.toIntExact(lengths.length() / ends.length);
             // 파일 노드의 .ridx는 뒤에 쓰지 않는 칸이 더 있을 수 있습니다.
             check(offsets.length() >= (long) dataRows * OFFSET_BYTES);
-            numberBytes = anyWidth && rows > 0 ? Math.toIntExact(numbers.length() / rows) : digits(dataRows);
-            check(numberBytes >= 1 && numberBytes <= OFFSET_BYTES);
-            check(numbers.length() == (long) rows * numberBytes);
+            if (anyWidth) {
+                numberBytes = rows == 0 ? digits(dataRows) : findWidth(numbers, rows, dataRows);
+            } else {
+                numberBytes = digits(dataRows);
+                check(numbers.length() == (long) rows * numberBytes);
+            }
             ready = true;
         } catch (ArithmeticException e) {
             throw new IOException("input");
@@ -60,6 +65,66 @@ public final class ArcTableReader implements Closeable {
                 close();
             }
         }
+    }
+
+    // 행 번호 하나의 바이트 수입니다. 색인에는 폭이 적혀 있지 않아 파일 크기와 내용으로 정합니다.
+    // 1. CXMDataQuerier처럼 파일 크기를 행 수로 나눈 폭으로, 쓸 번호가 모두 지금 데이터의 행이면 그 폭입니다.
+    // 2. 남은 번호가 행마다 번호 하나를 넘으면 1의 폭이 너무 큽니다. 지금 데이터의 자릿수를 먼저 보고, 맞지 않으면
+    //    다시 추출하기 전의 폭을 찾습니다. 이때는 남은 번호까지 모두 맞고 겹치지 않아야 하며, 둘 이상이면 실패입니다.
+    // @cc:careful 1을 2보다 먼저 봐야 예전에 맞게 읽던 색인의 결과가 바뀌지 않습니다.
+    private static int findWidth(RandomAccessFile numbers, int rows, int dataRows) throws IOException {
+        long bySize = numbers.length() / rows;
+        if (bySize <= OFFSET_BYTES && fits(numbers, (int) bySize, rows, dataRows, false)) {
+            return (int) bySize;
+        }
+        int now = digits(dataRows);
+        if (fits(numbers, now, rows, dataRows, true)) {
+            return now;
+        }
+        int found = 0;
+        for (int width = 1; width <= OFFSET_BYTES; width++) {
+            if (width != now && fits(numbers, width, rows, dataRows, true)) {
+                check(found == 0);
+                found = width;
+            }
+        }
+        check(found != 0);
+        return found;
+    }
+
+    // 파일이 폭 width의 번호 rows개 이상으로 나누어떨어지고, 앞의 rows개(all이면 겹치지 않는 번호 모두)가 데이터의
+    // 행인지입니다.
+    private static boolean fits(RandomAccessFile numbers, int width, int rows, int dataRows, boolean all)
+            throws IOException {
+        long length = numbers.length();
+        if (width < 1 || length % width != 0 || length / width < rows) {
+            return false;
+        }
+        BitSet seen = new BitSet();
+        byte[] block = new byte[width * 8192];
+        long left = all ? length : (long) rows * width;
+        numbers.seek(0);
+        while (left > 0) {
+            int size = (int) Math.min(block.length, left);
+            numbers.readFully(block, 0, size);
+            left -= size;
+            for (int start = 0; start < size; start += width) {
+                long number = 0;
+                for (int i = start + width - 1; i >= start; i--) {
+                    if (block[i] < 0) {
+                        return false;
+                    }
+                    number = number * 128 + block[i];
+                }
+                if (number < 1 || number > dataRows || all && seen.get((int) number)) {
+                    return false;
+                }
+                if (all) {
+                    seen.set((int) number);
+                }
+            }
+        }
+        return true;
     }
 
     private RandomAccessFile open(Path folder, String name, String extension) throws IOException {
