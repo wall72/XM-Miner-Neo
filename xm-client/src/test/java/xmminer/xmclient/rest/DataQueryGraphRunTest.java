@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static xmminer.xmclient.rest.QueryNodeFields.set;
 
 import java.awt.event.ActionEvent;
@@ -19,7 +20,10 @@ import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.PosixFilePermission;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -37,6 +41,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import xmminer.xmapi.ApiPaths;
 import xmminer.xmclient.ProjectStreams;
@@ -53,6 +58,9 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.XMDialogDNodeDataQuery;
 import xmminer.xmlib.xmtable.CXMMetaDataReader;
 import xmminer.xmlib.xmtable.CXMTableQuerier;
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodecalculate.XMBDNodeCalculate;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumncompute.XMBDNodeColumnCompute;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumnselect.XMBDNodeColumnSelect;
+import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 
 // 그래프에서 돌린 Data Query는 설정 창에서 마지막으로 저장·삭제한 조건을 지금 입력에 다시 적용합니다. 프로젝트를 다시
 // 열었거나 입력을 다시 추출했어도 같습니다. 설정이 없거나 입력 컬럼이 바뀌었으면 아무것도 쓰지 않고 실행 오류입니다.
@@ -159,13 +167,17 @@ class DataQueryGraphRunTest {
         graph.AddArc(arc);
     }
 
+    // 설정하고 실행할 입력과 출력 arc의 번호입니다. 다른 노드의 출력을 입력으로 쓰는 테스트만 바꿉니다.
+    private int from = 1;
+    private int to = 2;
+
     // arc1(입력 V노드) -> Data Query -> arc2(출력 V노드)
     private int run(Node node) {
         XMGraph graph = new XMGraph();
         graph.m_file = home.projectDir("prj").resolve("prj.xmf").toFile();
-        XMVNode in = add(graph, new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL), 1);
-        add(graph, node, 3);
-        XMVNode out = add(graph, new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL), 2);
+        XMVNode in = add(graph, new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL), from);
+        add(graph, node, 9);
+        XMVNode out = add(graph, new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL), to);
         connect(graph, in, node);
         connect(graph, node, out);
         return assertDoesNotThrow(() -> node.Run(null, graph));
@@ -174,8 +186,8 @@ class DataQueryGraphRunTest {
     // Edit처럼 노드와 프록시를 나눠 갖는 설정 창을 엽니다.
     private Dialog open(Node node) throws Exception {
         node.project_name = "prj";
-        node.previous_index = 1;
-        node.next_index = 2;
+        node.previous_index = from;
+        node.next_index = to;
         assertDoesNotThrow(() -> QueryNodeFields.invoke(node, XMDNodeDataQuery.class, "SetCORBA"));
         Dialog d = QueryNodeFields.withoutConstructor(Dialog.class);
         Class<?> owner = XMDialogDNodeDataQuery.class;
@@ -184,8 +196,8 @@ class DataQueryGraphRunTest {
         set(d, owner, "sdq", server.get(node));
         set(d, owner, "cdq", node);
         set(d, owner, "project_name", "prj");
-        set(d, owner, "previous_arc", "arc1");
-        set(d, owner, "next_arc", "arc2");
+        set(d, owner, "previous_arc", "arc" + from);
+        set(d, owner, "next_arc", "arc" + to);
         set(d, owner, "jTable1", new JTable());
         set(d, owner, "jComboBox1", new JComboBox<>());
         set(d, owner, "jTextArea1", new JTextArea());
@@ -279,14 +291,14 @@ class DataQueryGraphRunTest {
         }
     }
 
-    private static List<String> output() {
+    private List<String> output() {
         CXMMetaDataReader reader = new CXMMetaDataReader();
-        reader.setFileStatus("prj", "arc2");
+        reader.setFileStatus("prj", "arc" + to);
         String[] columns = reader.getProfiles("COLUMN_LIST");
         int n = Integer.parseInt(reader.getProfile("NUMBER_OF_ROWS"));
         reader.close();
         CXMTableQuerier q = new CXMTableQuerier();
-        q.setFileStatus("prj", "arc2", null, columns);
+        q.setFileStatus("prj", "arc" + to, null, columns);
         List<String> rows = new ArrayList<>();
         for (int i = 1; i <= n; i++) {
             rows.add(String.join(",", q.getStringArrayInColArray(i)));
@@ -516,6 +528,273 @@ class DataQueryGraphRunTest {
         assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
 
         assertEquals("changed", meta("arc2", "LAYOUT"));
+    }
+
+    private Path file(String name) {
+        return home.projectDir("prj").resolve(name);
+    }
+
+    // 파일의 뒤쪽 절반을 잘라 읽는 도중에 실패하게 합니다.
+    private static void cut(Path file) throws IOException {
+        byte[] bytes = Files.readAllBytes(file);
+        Files.write(file, Arrays.copyOf(bytes, bytes.length / 2));
+    }
+
+    private void blockWithAFolder(String name) throws IOException {
+        Files.deleteIfExists(file(name));
+        Files.createFile(Files.createDirectory(file(name)).resolve("keep"));
+    }
+
+    private static void readOnly(Path path) {
+        assertTrue(path.toFile().setWritable(false));
+        // root는 쓰기 금지를 무시합니다. 같은 실패를 폴더로 막는 경우가 대신 확인합니다.
+        assumeFalse(Files.isWritable(path));
+    }
+
+    private enum Broken {
+        OUTPUT_INDEX_IS_A_FOLDER, OUTPUT_INDEX_CANNOT_BE_WRITTEN, INDEX_FOLDER_IS_READ_ONLY,
+        DATA_MISSING, DATA_CUT, ROW_OFFSETS_MISSING, ROW_OFFSETS_CUT, COLUMN_LENGTHS_MISSING, COLUMN_LENGTHS_CUT,
+        ROW_INDEX_MISSING, ROW_INDEX_CUT
+    }
+
+    private void breakFile(Broken broken) throws IOException {
+        switch (broken) {
+            case OUTPUT_INDEX_IS_A_FOLDER -> blockWithAFolder("index/arc2.nidx");
+            case OUTPUT_INDEX_CANNOT_BE_WRITTEN -> blockWithAFolder("index/arc2.nidx.tmp");
+            case INDEX_FOLDER_IS_READ_ONLY -> readOnly(file("index"));
+            case DATA_MISSING -> Files.delete(file("data/arc1.data"));
+            case DATA_CUT -> cut(file("data/arc1.data"));
+            case ROW_OFFSETS_MISSING -> Files.delete(file("index/arc1.ridx"));
+            case ROW_OFFSETS_CUT -> cut(file("index/arc1.ridx"));
+            case COLUMN_LENGTHS_MISSING -> Files.delete(file("index/arc1.cidx"));
+            case COLUMN_LENGTHS_CUT -> cut(file("index/arc1.cidx"));
+            case ROW_INDEX_MISSING -> Files.delete(file("index/arc1.nidx"));
+            case ROW_INDEX_CUT -> cut(file("index/arc1.nidx"));
+        }
+    }
+
+    @AfterEach
+    void allowWriting() {
+        for (String folder : new String[] {"index", "meta"}) {
+            file(folder).toFile().setWritable(true);
+        }
+    }
+
+    // 입력을 읽지 못했거나 출력 색인을 쓰지 못했습니다. 이전 출력은 그대로 읽힙니다.
+    @ParameterizedTest
+    @EnumSource(Broken.class)
+    void aRunThatCannotReadOrWriteIsAnErrorAndKeepsTheOutput(Broken broken) throws Exception {
+        extract("1,10", "2,50", "3,60");
+        Node node = configured(SAVE);
+        extract("1,70", "2,20", "3,30", "4,80");
+        breakFile(broken);
+        Map<String, String> before = project();
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_ERROR, run(reopened(node)));
+
+        assertEquals(List.of(), node.warnings);
+        assertEquals(before, project());
+    }
+
+    @Test
+    void theDialogTellsThatTheInputCannotBeRead() throws Exception {
+        extract("1,10", "2,50", "3,60");
+        Node node = configured(SAVE);
+        Dialog d = open(node);
+        condition(d, AGE, "15");
+        Files.delete(file("data/arc1.data"));
+        Map<String, String> before = project();
+
+        press(d, SAVE);
+
+        assertEquals(1, d.failures);
+        assertEquals(before, project());
+    }
+
+    // 빈 칸만 있는 행은 읽기 실패가 아닙니다. 조건에 맞지 않는 행으로 봅니다.
+    @ParameterizedTest
+    @ValueSource(strings = {SAVE, DELETE})
+    void rowsWithoutValuesAreNotAReadFailure(String button) throws Exception {
+        extract("1,10", "2,50", "3,60");
+        Node node = configured(button);
+
+        extract("1,10", ",", "3,60");
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
+        assertEquals(button.equals(SAVE) ? List.of("1,10") : List.of(",", "3,60"), output());
+    }
+
+    // 첫 Data Query의 출력이 0행이면 다음 Data Query의 입력이 0행입니다.
+    @Test
+    void anInputWithoutRowsGivesAnOutputWithoutRows() throws Exception {
+        extract("1,10", "2,50", "3,60");
+        Node first = configured(SAVE);
+        from = 2;
+        to = 3;
+        Node second = configured(SAVE);
+        assertEquals(List.of("1,10", "2,50"), output());
+        extract("1,70", "2,80");
+        from = 1;
+        to = 2;
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(first)));
+        assertEquals("0", meta("arc2", "NUMBER_OF_ROWS"));
+        from = 2;
+        to = 3;
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(second)));
+
+        assertEquals("0", meta("arc3", "NUMBER_OF_ROWS"));
+        assertEquals("arc3", meta("arc3", "ROW_INDEX"));
+        assertEquals(0, Files.size(file("index/arc3.nidx")));
+        assertEquals(List.of(), output());
+    }
+
+    private static void columnSelect(String... columns) {
+        XMBDNodeColumnSelect select = new XMBDNodeColumnSelect();
+        assertEquals(0, select.setFileStatus("prj", "arc1", "arc2"));
+        select.setNewColumnList(columns);
+        select.close();
+    }
+
+    @Test
+    void theInputCanBeTheOutputOfSampling() throws Exception {
+        extract("1,10", "2,20", "3,30", "4,40");
+        for (String job : new String[] {"edit", "run"}) {
+            XMBDNodeSampling sampling = new XMBDNodeSampling();
+            assertEquals(0, sampling.setFileStatus("prj", "arc1", "arc2", job));
+            if (job.equals("edit")) {
+                sampling.setSamplingNumber(3);
+                sampling.setSelectedIndex(0);
+                sampling.setCheckBoxValue(0);
+                sampling.close();
+            } else {
+                sampling.GetPBMin();
+                sampling.GetPBMax();
+                assertEquals(0, sampling.Run());
+            }
+        }
+        List<String> sample = output();
+        assertEquals(3, sample.size());
+        from = 2;
+        to = 3;
+        Node node = configured(SAVE);
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
+        assertEquals(sample, output());
+    }
+
+    // 컬럼 선택의 출력은 원본 데이터 파일을 함께 쓰므로 COLUMN_INDEX가 1부터가 아닙니다.
+    @Test
+    void theInputCanBeTheOutputOfColumnSelect() throws Exception {
+        extract("x,id,age", TYPES, "a,1,10", "b,2,50", "c,3,60");
+        columnSelect("id", "age");
+        from = 2;
+        to = 3;
+        Node node = configured(SAVE);
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
+        assertEquals(List.of("1,10", "2,50"), output());
+    }
+
+    @Test
+    void theInputCanBeTheOutputOfColumnCompute() throws Exception {
+        extract("1,10", "2,50", "3,60");
+        XMBDNodeColumnCompute edit = new XMBDNodeColumnCompute();
+        assertEquals(0, edit.setFileStatus("prj", "arc1", "arc2", "edit"));
+        assertEquals(0, edit.saveSettings("twice", "age*2"));
+        XMBDNodeColumnCompute compute = new XMBDNodeColumnCompute();
+        assertEquals(0, compute.setFileStatus("prj", "arc1", "arc2", "run"));
+        compute.InitializeRunning();
+        assertEquals(0, compute.Run());
+        from = 2;
+        to = 3;
+        Node node = configured(DELETE);
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
+        assertEquals(List.of("3,60,120.0"), output());
+    }
+
+    // 예전 판의 Column Compute가 계산한 컬럼은 NEW_* 키가 가리키는 다른 파일에 있습니다.
+    @Test
+    void theInputCanHaveTheComputedColumnsOfAnOldVersion() throws Exception {
+        extract("1,10", "2,50", "3,60");
+        for (String name : new String[] {"data/%s.data", "index/%s.ridx", "index/%s.cidx", "index/%s.nidx",
+            "meta/%s.meta"}) {
+            Files.copy(file(name.formatted("arc1")), file(name.formatted("new_arc1")));
+        }
+        Files.writeString(file("meta/arc1.meta"), "[NEW_COLUMN_LIST]a^b\n[NEW_COLUMN_INDEX]2^1\n"
+                + "[NEW_DATA_FILE]new_arc1\n[NEW_ROW_INDEX]new_arc1\n[NUMBER_OF_NEW_COLUMNS]2\n"
+                + "[a]INTEGER\n[b]INTEGER\n", StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+        Node node = configured(DELETE);
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
+        assertEquals("new_arc2", meta("arc2", "NEW_ROW_INDEX"));
+        assertEquals(List.of("3,60,60,3"), output());
+
+        Files.delete(file("data/new_arc1.data"));
+        assertEquals(XMGraphElement.XMGESTAT_RUN_ERROR, run(reopened(node)));
+    }
+
+    // 입력 메타의 쓰기 금지가 출력 메타로 옮겨 가지 않고, 그래프 실행은 입력 메타를 쓰지 않습니다.
+    @Test
+    void aReadOnlyInputMetaDoesNotSpoilTheOutputMeta() throws Exception {
+        extract("1,10", "2,50", "3,60");
+        Node node = configured(SAVE);
+        extract("1,70", "2,20", "3,30", "4,80");
+        String input = project().get("meta/arc1.meta");
+        assertTrue(file("meta/arc1.meta").toFile().setWritable(false));
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
+
+        assertEquals(input, project().get("meta/arc1.meta"));
+        assertEquals("2", meta("arc2", "NUMBER_OF_ROWS"));
+        assertEquals("arc2", meta("arc2", "ROW_INDEX"));
+        assertEquals(List.of("2,20", "3,30"), output());
+        assertTrue(Files.getPosixFilePermissions(file("meta/arc2.meta")).contains(PosixFilePermission.OWNER_WRITE));
+    }
+
+    // 출력 메타는 입력 메타의 키를 순서까지 그대로 두고, 이 노드가 맡는 키만 바꿉니다.
+    @Test
+    void theOutputMetaKeepsEveryOtherFieldOfTheInput() throws Exception {
+        extract("1,10", "2,50", "3,60");
+        Node node = configured(SAVE);
+        List<String> expected = new ArrayList<>(Files.readAllLines(file("meta/arc1.meta")));
+        expected.removeIf(line -> line.startsWith("[NEXT_NODE]"));
+        expected.replaceAll(line -> line.startsWith("[NUMBER_OF_ROWS]") ? "[NUMBER_OF_ROWS]2"
+                : line.startsWith("[ROW_INDEX]") ? "[ROW_INDEX]arc2" : line);
+        expected.removeIf(line -> line.startsWith("[PREVIOUS_NODE]"));
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
+
+        List<String> actual = new ArrayList<>(Files.readAllLines(file("meta/arc2.meta")));
+        assertTrue(actual.remove("[PREVIOUS_NODE]XMDNodeDataQuery"));
+        assertEquals(expected, actual);
+    }
+
+    private enum BrokenMeta {
+        TEMPORARY_FILE_CANNOT_BE_WRITTEN, FOLDER_IS_READ_ONLY
+    }
+
+    @ParameterizedTest
+    @EnumSource(BrokenMeta.class)
+    void aMetaThatCannotBeWrittenIsAnErrorAndKeepsTheFormerMeta(BrokenMeta broken) throws Exception {
+        extract("1,10", "2,50", "3,60");
+        Node node = configured(SAVE);
+        extract("1,70", "2,20", "3,30", "4,80", "5,40");
+        if (broken == BrokenMeta.FOLDER_IS_READ_ONLY) {
+            readOnly(file("meta"));
+        } else {
+            blockWithAFolder("meta/arc2.tmp.meta");
+        }
+        Map<String, String> before = project();
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_ERROR, run(reopened(node)));
+
+        Map<String, String> after = project();
+        for (String name : new String[] {"meta/arc1.meta", "meta/arc2.meta"}) {
+            assertEquals(before.get(name), after.get(name));
+        }
+        assertEquals(before.keySet(), after.keySet());
     }
 
     @Test
