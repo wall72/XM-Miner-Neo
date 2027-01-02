@@ -29,7 +29,6 @@ public class CXMDataQueryMetaDataManager
   private String meta_path = "/meta/";
   private String path;
   private String filtering_file;
-  private String row_index;
   private String new_row_index;
   private String[] column_list;
   private String[] column_index;
@@ -119,7 +118,6 @@ public class CXMDataQueryMetaDataManager
            System.out.println("sis7");
            filtering_file = cdr.getProfile("FILTERING_FILE");
            System.out.println("sis8");
-           row_index = cdr.getProfile("ROW_INDEX");
            System.out.println("sis9");
            new_row_index = cdr.getProfile("NEW_ROW_INDEX");
            if (cnc.nullCheck(filtering_file))
@@ -530,16 +528,6 @@ public class CXMDataQueryMetaDataManager
     {
     	return mix_miss_percent;
     }
-  }
-
-  public String getRowIndex()
-  {
-     return row_index;
-  }
-  
-  public String getNewRowIndex()
-  {
-     return new_row_index;
   }
 
   public void setNewRowNumber(int new_row_number)

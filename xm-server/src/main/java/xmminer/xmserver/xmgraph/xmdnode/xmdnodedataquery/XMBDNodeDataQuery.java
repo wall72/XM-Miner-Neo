@@ -8,7 +8,10 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdatamanage.*;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Vector;
 
 public class XMBDNodeDataQuery{
@@ -18,8 +21,6 @@ public class XMBDNodeDataQuery{
   private String p_arc;
   private String n_arc;
   private String column_name;
-  private String row_index;
-  private String new_row_index;
   private String[] column_list;
   private String[] column_type;
   private String[] average_value;
@@ -81,8 +82,6 @@ public class XMBDNodeDataQuery{
         max_frequency_value = cdm.getMaxFreqValue();       
         miss_percent = cdm.getMissPercent();       
         column_size = column_list.length;
-        row_index = cdm.getRowIndex();
-        new_row_index = cdm.getNewRowIndex();
         row_size = 100;
         row_set = false;
         //resetRowSize();
@@ -419,32 +418,43 @@ public class XMBDNodeDataQuery{
   private int createIndex(boolean keep)
   {
       int count = 0;
-      XMDNodeNewIndexCreate nic = new XMDNodeNewIndexCreate();
-      List<ArcTableReader> readers = List.of();
+      Map<String, ArcTableReader> readers = Map.of();
+      Map<ArcTableReader, XMDNodeNewIndexCreate> indexes = new LinkedHashMap<>();
       try
       {
           try
           {
               readers = new ArcFiles(project).openQueryReaders(p_arc, row_numbers);
-              nic.setFileStatus(project, n_arc, row_index, new_row_index, row_numbers);
+              for (Map.Entry<String, ArcTableReader> reader : readers.entrySet())
+              {
+                  XMDNodeNewIndexCreate nic = new XMDNodeNewIndexCreate();
+                  indexes.put(reader.getValue(), nic);
+                  nic.setFileStatus(project, reader.getKey()+n_arc);
+              }
               for (int x = m_pbMin; KeepRunning()&&x <= m_pbMax; x++)
               {
                   m_pbValue = x;
-                  if (udq.queryColumnCheck(readRow(readers, x)) == keep)
+                  if (udq.queryColumnCheck(readRow(readers.values(), x)) == keep)
                   {
-                      nic.setNewRowIndex(x);
+                      for (Map.Entry<ArcTableReader, XMDNodeNewIndexCreate> index : indexes.entrySet())
+                      {
+                          index.getValue().setNewRowIndex(index.getKey().rowNumber());
+                      }
                       count = count + 1;
                   }
               }
           }
           finally
           {
-              for (ArcTableReader reader : readers)
+              for (ArcTableReader reader : readers.values())
               {
                   reader.close();
               }
           }
-          nic.close();
+          for (XMDNodeNewIndexCreate nic : indexes.values())
+          {
+              nic.close();
+          }
       }
       catch (IOException e)
       {
@@ -452,13 +462,13 @@ public class XMBDNodeDataQuery{
       }
       finally
       {
-          nic.discard();
+          indexes.values().forEach(XMDNodeNewIndexCreate::discard);
       }
       new_row_number = count;
       return 0;
   }
 
-  private static String[] readRow(List<ArcTableReader> readers, int row) throws IOException
+  private static String[] readRow(Collection<ArcTableReader> readers, int row) throws IOException
   {
       List<String> values = new ArrayList<>();
       for (ArcTableReader reader : readers)

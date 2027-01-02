@@ -25,6 +25,7 @@ public final class ArcTableReader implements Closeable {
     private final int dataRows;
     private final int numberBytes;
     private final byte[] ends;
+    private byte[] rowNumber;
 
     // dataColumns는 데이터 파일의 컬럼 수, columns는 그 가운데 읽을 컬럼(1부터), rows는 행 색인의 행 수입니다.
     // 데이터를 다시 추출한 뒤 그 앞의 색인을 그대로 쓰면 행 번호의 자릿수가 지금 데이터의 행 수와 다를 수 있습니다.
@@ -116,7 +117,8 @@ public final class ArcTableReader implements Closeable {
 
     // row는 1부터입니다.
     public byte[][] row(int row) throws IOException {
-        long number = number(read(numbers, (long) (row - 1) * numberBytes, new byte[numberBytes]), 0, numberBytes);
+        rowNumber = read(numbers, (long) (row - 1) * numberBytes, new byte[numberBytes]);
+        long number = number(rowNumber, 0, numberBytes);
         check(number >= 1 && number <= dataRows);
         long offset = number(read(offsets, (number - 1) * OFFSET_BYTES, new byte[OFFSET_BYTES]), 0, OFFSET_BYTES);
         read(lengths, (number - 1) * ends.length, ends);
@@ -131,6 +133,11 @@ public final class ArcTableReader implements Closeable {
             cells[i] = java.util.Arrays.copyOfRange(bytes, end(columns[i] - 1), end(columns[i]));
         }
         return cells;
+    }
+
+    // row가 마지막으로 읽은 행의 번호를 행 색인에 적힌 그대로 돌려줍니다. 고른 행으로 새 색인을 만들 때 씁니다.
+    public byte[] rowNumber() {
+        return rowNumber;
     }
 
     // 행 안에서 이 컬럼이 끝나는 위치입니다.

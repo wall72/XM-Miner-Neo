@@ -107,10 +107,12 @@ public final class ArcFiles {
     }
 
     // CXMTableQuerier가 읽는 컬럼을 그 순서대로 읽습니다. COLUMN_LIST의 컬럼 다음에, 예전 판의 Column Compute가 다른
-    // 파일에 둔 NEW_COLUMN_LIST의 컬럼이 옵니다. 둘 가운데 있는 것만 돌려주고, 닫는 일은 호출자가 합니다.
-    public List<ArcTableReader> openQueryReaders(String arc, int rows) throws IOException {
+    // 파일에 둔 NEW_COLUMN_LIST의 컬럼이 옵니다. 둘 가운데 있는 것만 돌려주고, 닫는 일은 호출자가 합니다. 키는 출력에서
+    // 그 컬럼의 행 색인 이름 앞에 붙는 말입니다.
+    // @cc:careful 메타가 가리키는 파일은 open이 이름과 실제 경로를 검사해 엽니다. 색인을 호출자가 따로 열지 마세요.
+    public Map<String, ArcTableReader> openQueryReaders(String arc, int rows) throws IOException {
         Map<String, String> meta = readMeta(arc);
-        List<ArcTableReader> readers = new ArrayList<>();
+        Map<String, ArcTableReader> readers = new LinkedHashMap<>();
         boolean ready = false;
         try {
             for (String prefix : new String[] {"", "NEW_"}) {
@@ -125,14 +127,14 @@ public final class ArcFiles {
                     throw new IOException("input");
                 }
                 // 이름이 같은 컬럼은 CXMDataQuerier처럼 첫 컬럼을 읽습니다.
-                readers.add(open(dataFile, rowIndex, rows,
+                readers.put(prefix.isEmpty() ? "" : "new_", open(dataFile, rowIndex, rows,
                         columns.stream().mapToInt(c -> Integer.parseInt(index[columns.indexOf(c)])).toArray(), true));
             }
             ready = true;
             return readers;
         } finally {
             if (!ready) {
-                for (ArcTableReader reader : readers) {
+                for (ArcTableReader reader : readers.values()) {
                     reader.close();
                 }
             }
