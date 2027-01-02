@@ -249,7 +249,7 @@ public class XMText_En extends ListResourceBundle
 	{ "dnode.compute.inputChanged", "The input columns have changed. Open Properties, check the settings and click OK." },
 	{ "dnode.compute.runFailed", "The run failed. Check in Properties that the settings are saved, and that the input data is ready." },
 	{ "dnode.compute.error.NAME_EMPTY", "Enter a name for the new column." },
-	{ "dnode.compute.error.NAME_INVALID", "The new column name cannot contain [ ] ^ or control characters, and cannot start or end with a space." },
+	{ "dnode.compute.error.NAME_INVALID", "The new column name can be up to 255 characters long. It cannot contain [ ] ^ or control characters, and cannot start or end with a space." },
 	{ "dnode.compute.error.NAME_DUPLICATE", "The input data already has a column with this name." },
 	{ "dnode.compute.error.NAME_RESERVED", "This name is used by the program. Enter another name." },
 	{ "dnode.compute.error.FORMULA_EMPTY", "Enter a formula." },

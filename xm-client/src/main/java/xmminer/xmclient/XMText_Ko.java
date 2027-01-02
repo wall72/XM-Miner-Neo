@@ -249,7 +249,7 @@ public class XMText_Ko extends ListResourceBundle
 	{ "dnode.compute.inputChanged", "입력 컬럼이 바뀌었습니다. 설정을 다시 열어 확인을 눌러 주십시오." },
 	{ "dnode.compute.runFailed", "실행에 실패했습니다. 설정을 저장했는지, 입력 데이터가 준비되었는지 확인해 주십시오." },
 	{ "dnode.compute.error.NAME_EMPTY", "새 컬럼 이름을 입력해 주십시오." },
-	{ "dnode.compute.error.NAME_INVALID", "새 컬럼 이름에는 [ ] ^와 제어 문자를 쓸 수 없고, 앞뒤에 공백을 둘 수 없습니다." },
+	{ "dnode.compute.error.NAME_INVALID", "새 컬럼 이름은 255자까지입니다. [ ] ^와 제어 문자를 쓸 수 없고, 앞뒤에 공백을 둘 수 없습니다." },
 	{ "dnode.compute.error.NAME_DUPLICATE", "입력 데이터에 같은 이름의 컬럼이 있습니다." },
 	{ "dnode.compute.error.NAME_RESERVED", "프로그램이 쓰는 이름입니다. 다른 이름을 입력해 주십시오." },
 	{ "dnode.compute.error.FORMULA_EMPTY", "수식을 입력해 주십시오." },
