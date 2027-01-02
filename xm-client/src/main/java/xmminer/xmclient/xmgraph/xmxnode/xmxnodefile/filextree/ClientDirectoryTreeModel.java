@@ -7,9 +7,13 @@ import javax.swing.tree.TreeNode;
 import java.io.*;
 import java.util.Properties;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ClientDirectoryTreeModel extends DefaultTreeModel
 {
+        private static final Logger logger = LoggerFactory.getLogger(ClientDirectoryTreeModel.class);
+
         final String sep = System.getProperty("file.separator");
         DirectoryType[] dirList = null;
 	    DefaultMutableTreeNode node = null;
@@ -19,7 +23,7 @@ public class ClientDirectoryTreeModel extends DefaultTreeModel
         {
            super(root);
            DefaultMutableTreeNode node = null;
-           System.out.println("ClientDirectoryTreeModel created...");
+           logger.debug("ClientDirectoryTreeModel created...");
            File f[] = File.listRoots();
            String path = f[0].getPath();
            node = new DefaultMutableTreeNode(path);

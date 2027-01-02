@@ -5,8 +5,11 @@ import javax.swing.*;
 import javax.swing.Icon;
 import java.awt.event.*;
 import javax.swing.border.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XNodeDBDialogPrgBar extends JDialog {
+  private static final Logger logger = LoggerFactory.getLogger(XNodeDBDialogPrgBar.class);
 
   //start member variables declaraion
   XMXNodeDB _XND;
@@ -29,7 +32,7 @@ public class XNodeDBDialogPrgBar extends JDialog {
       jbInit();
       pack();
     }catch(Exception ex) {
-      ex.printStackTrace();
+      logger.error("XNodeDBDialogPrgBar initialization failed", ex);
     }
   }
 

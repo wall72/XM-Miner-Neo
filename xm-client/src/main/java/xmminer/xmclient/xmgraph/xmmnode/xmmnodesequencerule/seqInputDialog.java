@@ -11,6 +11,7 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 import java.lang.Integer;
 import xmminer.xmclient.XMText;
+import org.slf4j.LoggerFactory;
 
 public class seqInputDialog extends JDialog{
   JPanel panel1 = new JPanel();
@@ -116,7 +117,8 @@ public class seqInputDialog extends JDialog{
       jbInit();
       pack();
     }catch(Exception ex){
-      ex.printStackTrace();
+      // static 로거를 두면 적지 않은 serialVersionUID가 바뀝니다(SavedProjectCompatTest).
+      LoggerFactory.getLogger(seqInputDialog.class).error("seqInputDialog initialization failed", ex);
     }
   }
 

@@ -3,9 +3,12 @@ package xmminer.xmlib.xmtable;
 import java.util.*;
 import java.util.Vector;
 import xmminer.xmlib.xmfileprocess.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMTableQuerier
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMTableQuerier.class);
 
   byte[] out_byte_arr;
   private String f_name;
@@ -571,7 +574,7 @@ public class CXMTableQuerier
               k = k + "," + i_array[i];
           }
       }
-      System.out.println("value="+k);
+      logger.debug("value={}", k);
   }
 
 }

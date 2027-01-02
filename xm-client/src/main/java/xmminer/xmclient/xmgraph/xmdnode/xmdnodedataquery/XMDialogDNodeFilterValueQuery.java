@@ -9,9 +9,13 @@ import javax.swing.table.TableColumn;
 import java.util.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel.*;
 import xmminer.xmclient.XMText;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogDNodeFilterValueQuery extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogDNodeFilterValueQuery.class);
+
   //*** developer declared class&variable
 
   XMDNodeFilterValueQueryTableModel ftm;
@@ -53,7 +57,7 @@ public class XMDialogDNodeFilterValueQuery extends JDialog
 
     }
     catch (Exception e) {
-      e.printStackTrace();
+      logger.error("XMDialogDNodeFilterValueQuery initialization failed", e);
     }
 
     pack();

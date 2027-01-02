@@ -3,9 +3,13 @@ package xmminer.xmserver.xmgraph.xmdnode.xmdatamanage;
 import java.util.*;
 import xmminer.xmlib.xmfileprocess.*;
 import xmminer.xmlib.xmtable.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMColumnComputeMetaDataManager
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMColumnComputeMetaDataManager.class);
+
   private String arc = "arc";
 
   private CXMMetaDataReader cmr;
@@ -97,7 +101,7 @@ public class CXMColumnComputeMetaDataManager
           return(0);
       } catch (Exception ie)
          {
-             System.out.println(node+"의 이전 VNODE 메타 정보가 존재하지 않습니다");
+             logger.warn("{}의 이전 VNODE 메타 정보가 존재하지 않습니다", node);
              return(1);
          }
   }
@@ -114,7 +118,7 @@ public class CXMColumnComputeMetaDataManager
           return(0); 
       } catch (Exception ie)
          {
-             System.out.println(node+"의 다음 VNODE 메타 정보 생성시 문제가 발생했습니다.");
+             logger.error("{}의 다음 VNODE 메타 정보 생성시 문제가 발생했습니다.", node);
              return(1);
          }       
   } 

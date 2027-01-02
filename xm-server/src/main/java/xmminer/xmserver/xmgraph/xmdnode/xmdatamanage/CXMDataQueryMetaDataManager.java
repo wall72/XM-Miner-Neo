@@ -9,9 +9,13 @@ import java.util.Vector;
 import xmminer.xmlib.xmfileprocess.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmserver.xmgraph.arcfile.ArcFiles;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMDataQueryMetaDataManager
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMDataQueryMetaDataManager.class);
+
   // 컬럼 속성에서 통계를 계산했다는 표시의 위치입니다(CXMCalculateMetaDataManager의 column_filter_index).
   private static final int FILTER_INDEX = 5;
 
@@ -103,22 +107,22 @@ public class CXMDataQueryMetaDataManager
       {
          //  not_calculate_col_v = new Vector();
            cdr = new CXMMetaDataReader();
-           System.out.println("sis1");
+           logger.debug("sis1");
            cdr.setFileStatus(project,p_arc);
-           System.out.println("sis2");
+           logger.debug("sis2");
            column_list = cdr.getProfiles("OLD_COLUMN_LIST");
-           System.out.println("sis3");
+           logger.debug("sis3");
            column_index = cdr.getProfiles("COLUMN_INDEX");
-           System.out.println("sis4");
+           logger.debug("sis4");
            new_column_list = cdr.getProfiles("NEW_COLUMN_LIST");
-           System.out.println("sis5");
+           logger.debug("sis5");
            new_column_index = cdr.getProfiles("NEW_COLUMN_INDEX");
-           System.out.println("sis6");
+           logger.debug("sis6");
            row_numbers = Integer.parseInt(cdr.getProfile("NUMBER_OF_ROWS"));
-           System.out.println("sis7");
+           logger.debug("sis7");
            filtering_file = cdr.getProfile("FILTERING_FILE");
-           System.out.println("sis8");
-           System.out.println("sis9");
+           logger.debug("sis8");
+           logger.debug("sis9");
            new_row_index = cdr.getProfile("NEW_ROW_INDEX");
            if (cnc.nullCheck(filtering_file))
            {
@@ -128,13 +132,13 @@ public class CXMDataQueryMetaDataManager
            {
                filtering_check = true;
            }
-           System.out.println("sis10");
+           logger.debug("sis10");
            setArrayValue();
            cdr.close();
            return(0);
       } catch (Exception ie)
          {
-             System.out.println(node+"의 이전 VNODE 메타 정보가 존재하지 않습니다");
+             logger.warn("{}의 이전 VNODE 메타 정보가 존재하지 않습니다", node);
              return(1);
          }
   }
@@ -142,7 +146,7 @@ public class CXMDataQueryMetaDataManager
   public void saveMetaData()
   {
      setPreviousArcMetaData();
-     System.out.println("set_new_row="+set_new_row);
+     logger.debug("set_new_row={}", set_new_row);
      if (!set_new_row)
      {
         CXMFileCopy cfc = new CXMFileCopy();

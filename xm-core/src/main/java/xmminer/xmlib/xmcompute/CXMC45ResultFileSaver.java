@@ -3,9 +3,14 @@ package xmminer.xmlib.xmcompute;
 import java.io.*;
 import java.util.Vector;
 import xmminer.xmlib.xmtable.*;
+import java.util.Arrays;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMC45ResultFileSaver
 {
+    private static final Logger logger = LoggerFactory.getLogger(CXMC45ResultFileSaver.class);
+
     private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
     private String data_path = "/data/";   
     private String index_path = "/index/";
@@ -182,11 +187,11 @@ public class CXMC45ResultFileSaver
         try
         {
            result_index_pos = rcf.getFilePointer();
-           System.out.println("result_index_pos="+result_index_pos);
+           logger.debug("result_index_pos={}", result_index_pos);
            cif.writeLong(result_index_pos);
         } catch (Exception spe)
           {
-              System.out.println("set_init_index_position_error="+spe.getMessage());
+              logger.error("set_init_index_position_error={}", spe.getMessage());
           }
         for (int i=0; i<column_number; i++)
         {
@@ -203,7 +208,7 @@ public class CXMC45ResultFileSaver
     private void setColumnStatus(int i_int)
     {
         c_name = (String) non_numeric_column_v.elementAt(i_int);
-        System.out.println("c_name="+c_name);
+        logger.debug("c_name={}", c_name);
         if (column_v.contains(c_name))
         {
             column_seq = column_index_list[column_v.indexOf(c_name)];
@@ -220,7 +225,7 @@ public class CXMC45ResultFileSaver
     private void setNonNumericValue(int i_int)
     {
         column_index = Integer.parseInt((String) non_numeric_index_v.elementAt(i_int));		
-		System.out.println("column_index="+column_index);
+		logger.debug("column_index={}", column_index);
         templateFileOpen();
         for (int i=0; i<row_numbers; i++)
         {
@@ -235,7 +240,7 @@ public class CXMC45ResultFileSaver
 	private void setNonNumericValue_esti(int i_int)
     {
         column_index = Integer.parseInt((String) non_numeric_index_v.elementAt(i_int));		
-		System.out.println("column_index="+column_index);
+		logger.debug("column_index={}", column_index);
         templateFileOpen();
         for (int i=0; i<row_numbers; i++)
         {
@@ -253,7 +258,8 @@ public class CXMC45ResultFileSaver
         {
             if (t_column.equals((String)non_numeric_column_v.elementAt(i)))
             {
-				System.out.println("(String)non_numeric_column_v.elementAt(i) = " + (String)non_numeric_column_v.elementAt(i));
+				logger.debug("(String)non_numeric_column_v.elementAt(i) = {}",
+						(String)non_numeric_column_v.elementAt(i));
                 setColumnStatus(i);
                 //setNonNumericValue(i);
 				setNonNumericValue_esti(i);
@@ -270,7 +276,7 @@ public class CXMC45ResultFileSaver
             index_last_pos = (sequence_number)*index_size;
         } catch (Exception sie)
           {
-             System.out.println("set_index_pos_error="+sie.getMessage());
+             logger.error("set_index_pos_error={}", sie.getMessage());
           }
     }
 
@@ -297,7 +303,7 @@ public class CXMC45ResultFileSaver
 
         } catch (Exception die)
           {
-             System.out.println("set_data_pos_error="+die.getMessage());
+             logger.error("set_data_pos_error={}", die.getMessage());
           }
     }
 
@@ -314,13 +320,13 @@ public class CXMC45ResultFileSaver
             }
             rcf.write(result_byte);
             String tempx = new String(result_byte);
-            System.out.println("result_value="+tempx);
+            logger.debug("result_value={}", tempx);
             result_index_pos = rcf.getFilePointer();
             //System.out.println("result_index_pos2="+result_index_pos);
             cif.writeLong(result_index_pos);
         } catch (Exception wie)
           {
-             System.out.println("write_result_error="+wie.getMessage());
+             logger.error("write_result_error={}", wie.getMessage());
           }
     }
 
@@ -348,7 +354,7 @@ public class CXMC45ResultFileSaver
             }
         } catch(Exception foe)
           {
-            System.out.println("result_file_open_error");
+            logger.error("result_file_open_error");
           }
     }
 
@@ -360,7 +366,7 @@ public class CXMC45ResultFileSaver
             cif.close();
         } catch(Exception foe)
           {
-             System.out.println("result_file_close_error");
+             logger.error("result_file_close_error");
           }
     }
 
@@ -392,7 +398,7 @@ public class CXMC45ResultFileSaver
             //System.out.println("s116");
         } catch(Exception foe)
           {
-             System.out.println("template_file_open_error");
+             logger.error("template_file_open_error");
           }
     }
 
@@ -405,7 +411,7 @@ public class CXMC45ResultFileSaver
             rtf.close();
         } catch(Exception foe)
           {
-             System.out.println("template_file_close_error");
+             logger.error("template_file_close_error");
           }
     }
 
@@ -443,11 +449,6 @@ public class CXMC45ResultFileSaver
 
     private void pba(String i_title, byte[] i_byte)
     {
-        System.out.print(i_title + " : ");
-        for (int i=0; i<i_byte.length; i++)
-        {
-    	      System.out.print(i_byte[i]+",");
-        }
-        System.out.print("\n");
+        logger.debug("{} : {}", i_title, Arrays.toString(i_byte));
     }
 }

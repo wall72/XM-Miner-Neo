@@ -22,8 +22,12 @@ import javax.swing.DefaultCellEditor;
 import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMMNodeNeuralDialog extends JDialog {
+  private static final Logger logger = LoggerFactory.getLogger(XMMNodeNeuralDialog.class);
+
   JPanel panel1 = new JPanel();
   BorderLayout borderLayout1 = new BorderLayout();
   JPanel jPanel_bottom = new JPanel();
@@ -167,7 +171,7 @@ public class XMMNodeNeuralDialog extends JDialog {
       pack();
     }
     catch(Exception ex) {
-      ex.printStackTrace();
+      logger.error("XMMNodeNeuralDialog initialization failed", ex);
     }
   }
 
@@ -184,7 +188,7 @@ public XMMNodeNeuralDialog(Frame frame, String title, boolean modal, XMMNodeNeur
     }
     catch(Exception ex)
     {
-      System.out.println(ex.toString());
+      logger.error("XMMNodeNeuralDialog initialization failed: {}", ex.toString());
     }
   }
 

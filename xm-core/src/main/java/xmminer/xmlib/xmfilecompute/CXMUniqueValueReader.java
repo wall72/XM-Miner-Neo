@@ -3,10 +3,14 @@ package xmminer.xmlib.xmfilecompute;
 import java.io.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmfileprocess.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 public class CXMUniqueValueReader
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMUniqueValueReader.class);
+
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
   private String data_path = "/data/";
   private String index_path = "/index/";
@@ -83,7 +87,7 @@ public class CXMUniqueValueReader
           rif = new RandomAccessFile(index,"r");
       } catch(Exception foe)
         {
-           System.out.println("template_file_open_error");
+           logger.error("template_file_open_error");
         }
   }
 
@@ -95,7 +99,7 @@ public class CXMUniqueValueReader
           rif.close();
       } catch(Exception foe)
         {
-           System.out.println("template_file_close_error");
+           logger.error("template_file_close_error");
         }
   }
 
@@ -107,7 +111,7 @@ public class CXMUniqueValueReader
       } catch (Exception use)
         {
            unique_value_number = -1;
-           System.out.println("get_unique_value_number_error");
+           logger.error("get_unique_value_number_error");
         }
       return unique_value_number;
   }
@@ -128,7 +132,7 @@ public class CXMUniqueValueReader
           first_pos = getDataPosition();
      } catch (Exception spe)
        {
-           System.out.println("seek_first_position_error");
+           logger.error("seek_first_position_error");
        }
      for (int i=0; i<unique_columns_size; i++)
      {
@@ -150,7 +154,7 @@ public class CXMUniqueValueReader
           }
       } catch (Exception dpe)
         {
-            System.out.println("get_data_position_error");
+            logger.error("get_data_position_error");
         }
       return setLongValue(index_byte);
   }
@@ -167,7 +171,7 @@ public class CXMUniqueValueReader
          }
       } catch (Exception vbe)
         {
-            System.out.println("set_value_byte_error");
+            logger.error("set_value_byte_error");
         }
   }
 

@@ -17,8 +17,12 @@ import xmminer.xmclient.xmgraph.XMDialogGraphElement;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodedb.*;
 import xmminer.xmapi.DbSettings;
 import xmminer.xmclient.rest.DbNodeException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogXNodeDB extends JDialog {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogXNodeDB.class);
+
   // 창을 열기 전에 읽은 저장 설정입니다. 읽지 못하면 창을 열지 않습니다(SPEC-20261225-rest-db-node REQ-9).
   private DbSettings m_settings;
 
@@ -118,7 +122,7 @@ public class XMDialogXNodeDB extends JDialog {
     try{
       jbInit();
     }catch(Exception e){
-      e.printStackTrace();
+      logger.error("XMDialogXNodeDB initialization failed", e);
     }
     pack();
   }
@@ -343,7 +347,7 @@ public class XMDialogXNodeDB extends JDialog {
   }
 
   void button_ok_actionPerformed(ActionEvent e){
-    System.out.println("#[TRACE MSG: XMXNodeDB] Saving Meta files...");
+    logger.debug("#[TRACE MSG: XMXNodeDB] Saving Meta files...");
 
     String error = save(DCM, _XND, _vec, _vec2, _vec3, selectedTreeRow());
     // 실패하면 창을 연 채로 오류를 보입니다(SPEC-20261225-db-server-sql REQ-12).
@@ -469,8 +473,7 @@ public class XMDialogXNodeDB extends JDialog {
       }
       return arr;
     }catch(Exception e){
-      System.out.print("IndexOfString : ");
-      System.out.println(e.getMessage());
+      logger.error("IndexOfString : {}", e.getMessage());
       return arr;
     }
   }
@@ -586,7 +589,7 @@ public class XMDialogXNodeDB extends JDialog {
         i++;
       }
     }catch(Exception e){
-      System.out.println(e.getMessage());
+      logger.error("equalStrRemove failed: {}", e.getMessage());
     }
   }
 
@@ -601,7 +604,7 @@ public class XMDialogXNodeDB extends JDialog {
       }
       return false;
     }catch(Exception e){
-      System.out.println(e.getMessage());
+      logger.error("equalStr failed: {}", e.getMessage());
     }
     return false;
   }

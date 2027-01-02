@@ -1,9 +1,12 @@
 package xmminer.xmlib.xmtable;
 
 import java.io.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMTableReader
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMTableReader.class);
   
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
   private String data_path = "/data/";   
@@ -96,7 +99,7 @@ public class CXMTableReader
       col_index_num = Integer.parseInt(cmr.getProfile("NUMBER_OF_COLUMNS"));
       cmr.close();
     } catch(Exception ce)
-      {System.out.println("CXMTableReader : setInitStatus="+ce.getMessage());}
+      {logger.error("CXMTableReader : setInitStatus={}", ce.getMessage());}
     row_index = new byte[row_index_size];
     col_index = new byte[col_index_size];
   }
@@ -116,7 +119,7 @@ public class CXMTableReader
       ri_pos = rif.length();
       ci_pos = cif.length();
     } catch(Exception de)
-      {System.out.println("CXMTableReader : fileOpen_error="+de.getMessage());}
+      {logger.error("CXMTableReader : fileOpen_error={}", de.getMessage());}
   }
 
   //file close
@@ -128,7 +131,7 @@ public class CXMTableReader
       rif.close();
       rdf.close();
     } catch(Exception de)
-      {System.out.println("CXMTableReader : close_error="+de.getMessage());}
+      {logger.error("CXMTableReader : close_error={}", de.getMessage());}
   }
 
   //data read
@@ -352,7 +355,7 @@ public class CXMTableReader
         out_value_byte[i] = rdf.readByte();
       }
     } catch(Exception re)
-      {System.out.println("CXMTableReader : setRowOutValueByte="+re.getMessage());}
+      {logger.error("CXMTableReader : setRowOutValueByte={}", re.getMessage());}
   }
 
   private void setColOutValueByte()
@@ -367,7 +370,7 @@ public class CXMTableReader
         out_value_byte[i] = rdf.readByte();
       }
     } catch(Exception rse)
-      {System.out.println("CXMTableReader : setColOutValueByte="+rse.getMessage());}
+      {logger.error("CXMTableReader : setColOutValueByte={}", rse.getMessage());}
   }
 
   private void setColArrOutValueByte()
@@ -396,7 +399,7 @@ public class CXMTableReader
         }
       }
     } catch(Exception rse)
-      {System.out.println("CXMTableReader : setColOutValueByte_error="+rse.getMessage());}
+      {logger.error("CXMTableReader : setColOutValueByte_error={}", rse.getMessage());}
   }
 
   private void setDataSize(int i_col_num)
@@ -422,7 +425,7 @@ public class CXMTableReader
         col_data_size = end_value - init_value;
       }
     } catch(Exception re)
-      {System.out.println("CXMTableReader : setDataSize_error="+re.getMessage());}
+      {logger.error("CXMTableReader : setDataSize_error={}", re.getMessage());}
   }
   // set outStringArray
   private void setOutStringArray(byte[] i_byte)
@@ -503,7 +506,7 @@ public class CXMTableReader
         row_index[i] = rif.readByte();       
       }     
     } catch(Exception se)
-      {System.out.println("CXMTableReader : setRowIndexArray_error="+se.getMessage());}
+      {logger.error("CXMTableReader : setRowIndexArray_error={}", se.getMessage());}
   }
 
   private void setColIndexArray(long i_pos)
@@ -516,7 +519,7 @@ public class CXMTableReader
         col_index[i] = cif.readByte();       
       }
     } catch(Exception se)
-      {System.out.println("CXMTableReader : setColIndexArray_error="+se.getMessage());}
+      {logger.error("CXMTableReader : setColIndexArray_error={}", se.getMessage());}
   }
 
  /* public void rowDataAppend(byte[] i_data, int[] i_col_index)

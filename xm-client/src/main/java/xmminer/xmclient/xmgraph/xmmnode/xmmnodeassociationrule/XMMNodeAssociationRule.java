@@ -11,8 +11,12 @@ import xmminer.xmclient.*;
 import xmminer.xmclient.xmlib.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMMNodeAssociationRule extends XMMNode implements Serializable{
+  private static final Logger logger = LoggerFactory.getLogger(XMMNodeAssociationRule.class);
+
   // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-open-project-guard REQ-6).
   private static final long serialVersionUID = -1350209483523709403L;
   boolean IsExistFile;   //이전에 파라미터 세팅을 했는지에 대한 정보
@@ -196,7 +200,7 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
     try{
       showSettings(frame, graph.GetProjectName(), graph.GetDirectory(), metaFile);
     }catch(Exception e){
-      e.printStackTrace();
+      logger.error("Edit failed", e);
       showNotice(frame, XMText.get("notice.dataNotPrepared"));
     }
 
@@ -361,7 +365,7 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
         });
         corbaTable.Finalize();
       }catch(Exception exception){
-        exception.printStackTrace();
+        logger.error("popupNodeShowRule_actionPerformed failed", exception);
         showNotice(m_frame, XMText.get("notice.dataNotPrepared"));
       }
       if (m_frame instanceof XMMinerFrame) ((XMMinerFrame)m_frame).Invalidate();
@@ -400,7 +404,7 @@ public class XMMNodeAssociationRule extends XMMNode implements Serializable{
       try{
         getIsRuleComplete(ProjectName,ParameterFileName);
       }catch(xmminer.xmclient.rest.XmApiException e){
-        e.printStackTrace();
+        logger.error("CreatePopupMenu failed", e);
       }
     }
 

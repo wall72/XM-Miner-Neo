@@ -8,9 +8,13 @@ import java.awt.Dimension;
 
 import xmminer.xmclient.XMText;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.ColumnInfoType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ColumnInfoTableModel extends AbstractTableModel
 {
+    private static final Logger logger = LoggerFactory.getLogger(ColumnInfoTableModel.class);
+
     Object[][] data = null;
     String[] columnNames = { XMText.get("file.column.colName"), XMText.get("file.column.colType"),
             XMText.get("file.column.colUse") };
@@ -39,8 +43,8 @@ public class ColumnInfoTableModel extends AbstractTableModel
     
     private Object[][] makeData(int numOfCols, ColumnInfoType[] cList, String[][] rows)
     {
-    		System.out.println("column # : " + numOfCols);
-    		System.out.println("row row # : " + rows.length + "  row col # : " + rows[0].length);  
+    		logger.debug("column # : {}", numOfCols);
+    		logger.debug("row row # : {}  row col # : {}", rows.length, rows[0].length);  
     		Object[][] contents = new Object[2+rows.length][numOfCols];
     		
     		for (int i=0; i<numOfCols; i++) {

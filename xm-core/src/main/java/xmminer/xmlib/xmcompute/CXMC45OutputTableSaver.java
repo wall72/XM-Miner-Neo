@@ -3,9 +3,14 @@ package xmminer.xmlib.xmcompute;
 import java.io.*;
 import java.util.Vector;
 import xmminer.xmlib.xmtable.*;
+import java.util.Arrays;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMC45OutputTableSaver
 {
+    private static final Logger logger = LoggerFactory.getLogger(CXMC45OutputTableSaver.class);
+
     private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
     private String data_path = "/data/";   
     private String index_path = "/index/";
@@ -159,9 +164,9 @@ public class CXMC45OutputTableSaver
                else if (column_type_index[j]==2)
                {
                    non_numeric_column_cnt = non_numeric_column_cnt + 1;
-                   System.out.println("row_number="+i);
-                   System.out.println("column_number="+j);
-                   System.out.println("cnt="+non_numeric_column_cnt);
+                   logger.debug("row_number={}", i);
+                   logger.debug("column_number={}", j);
+                   logger.debug("cnt={}", non_numeric_column_cnt);
                    temp_str = rfr.getString(i+1,non_numeric_column_cnt);
                    value_byte = temp_str.getBytes();
                    value = value + temp_str;
@@ -210,11 +215,6 @@ public class CXMC45OutputTableSaver
 
     private void pba(String i_title, byte[] i_byte)
     {
-        System.out.print(i_title + " : ");
-        for (int i=0; i<i_byte.length; i++)
-        {
-    	      System.out.print(i_byte[i]+",");
-        }
-        System.out.print("\n");
+        logger.debug("{} : {}", i_title, Arrays.toString(i_byte));
     }
 }

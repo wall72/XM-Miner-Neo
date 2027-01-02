@@ -1,9 +1,13 @@
 package xmminer.xmlib.xmtable;
 
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMSetMetaDataColumnProperty
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMSetMetaDataColumnProperty.class);
+
   private String f_name;
   private String datatype = "datatype";
   private String column_list_key = "COLUMN_LIST";
@@ -105,7 +109,7 @@ public class CXMSetMetaDataColumnProperty
       }
       value_v.removeAllElements();
     } catch(Exception ene)
-      { System.out.println("enumeration_error="+ene.getMessage());}
+      { logger.error("enumeration_error={}", ene.getMessage());}
     return outStringArray;
   }
 

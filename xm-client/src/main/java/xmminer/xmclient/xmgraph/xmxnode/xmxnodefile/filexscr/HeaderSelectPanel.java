@@ -16,8 +16,11 @@ import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextable.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.CsvLine;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class HeaderSelectPanel extends JPanel {
+  private static final Logger logger = LoggerFactory.getLogger(HeaderSelectPanel.class);
 
   //ImageIcon previewIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/brws.gif");
   //ImageIcon searchIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/search.gif");
@@ -92,7 +95,7 @@ public class HeaderSelectPanel extends JPanel {
     fillContents();
     }
     catch(Exception ex) {
-      ex.printStackTrace();
+      logger.error("HeaderSelectPanel initialization failed", ex);
     }
   }
 
@@ -374,7 +377,7 @@ public class HeaderSelectPanel extends JPanel {
       FilePath file = upperPanel.createFileSelectDialog(info.hdrdata, newLoc);
       if (file != null) {
       		info.hdrdata = file;
-          System.out.println("selected file : " + info.hdrdata.filename);
+          logger.debug("selected file : {}", info.hdrdata.filename);
           jTextField_hdr.setText(info.hdrdata.filename);
       }
   }
@@ -396,7 +399,7 @@ public class HeaderSelectPanel extends JPanel {
 
   void jButton_preview_actionPerformed(ActionEvent e)
   {
-      System.out.println("preview button is pressed");
+      logger.debug("preview button is pressed");
 
       if (jRadioButton_header.isSelected()) {
           if ( (info.hdrdata.path != null) && !(jTextField_hdr.getText().equals("")) )  {
@@ -415,7 +418,7 @@ public class HeaderSelectPanel extends JPanel {
 
   public void tableRepaint()
   {
-      System.out.println("tableRepaint is called");
+      logger.debug("tableRepaint is called");
 
       try {
           // 서버에서 데이틀 가져와서 테일블에 보여준다.
@@ -429,7 +432,7 @@ public class HeaderSelectPanel extends JPanel {
           showLinePointers();
           cardLayout1.show(jPanel9, "TABLE");
       } catch (Exception e) {
-          e.printStackTrace();
+          logger.error("tableRepaint failed", e);
           errors.accept(e.getLocalizedMessage());
       }
 	}// end of tableRepaint

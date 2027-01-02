@@ -17,9 +17,13 @@ import javax.swing.table.*;
 import xmminer.xmclient.xmlib.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.CsvLine;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogTable extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogTable.class);
+
   JPanel panelMain = new JPanel();
   BorderLayout borderLayoutMain = new BorderLayout();
   JScrollPane scrollPaneCenter;
@@ -55,7 +59,7 @@ public class XMDialogTable extends JDialog
     }
     catch(Exception ex)
     {
-      ex.printStackTrace();
+      logger.error("XMDialogTable initialization failed", ex);
     }
   }
 
@@ -137,7 +141,7 @@ public class XMDialogTable extends JDialog
       FOS.write(enter);
 	}
     FOS.close();
-	}catch(IOException ie){ ie.printStackTrace(); }
+	}catch(IOException ie){ logger.error("jMenuItem1_actionPerformed failed", ie); }
   }
 
   void jMenuItem2_actionPerformed(ActionEvent e){

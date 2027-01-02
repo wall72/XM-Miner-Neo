@@ -13,9 +13,13 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.*;
 import xmminer.xmclient.rest.RemoteDNodeDataQuery;
 import xmminer.xmclient.XMText;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogDNodeDataQuery extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogDNodeDataQuery.class);
+
   //*** developer declared class&variable
   RemoteDNodeDataQuery sdq;
   XMDNodeDataQuery cdq;
@@ -185,7 +189,7 @@ public class XMDialogDNodeDataQuery extends JDialog
       openServer();
     }
     catch (Exception e) {
-      e.printStackTrace();
+      logger.error("XMDialogDNodeDataQuery initialization failed", e);
     }
     pack();
   }
@@ -1144,7 +1148,7 @@ public class XMDialogDNodeDataQuery extends JDialog
            }
        } catch(Exception e)
           {
-          	System.out.println("table_reset_error");
+          	logger.error("table_reset_error");
           }
 
   }

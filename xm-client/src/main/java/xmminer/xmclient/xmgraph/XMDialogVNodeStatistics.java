@@ -15,9 +15,13 @@ import javax.swing.table.*;
 import java.awt.event.*;
 
 import xmminer.xmclient.xmlib.XMDialogTable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogVNodeStatistics extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogVNodeStatistics.class);
+
   JPanel panelMain = new JPanel();
   BorderLayout borderLayoutMain = new BorderLayout();
   JScrollPane scrollPaneCenter;
@@ -50,7 +54,7 @@ public class XMDialogVNodeStatistics extends JDialog
     }
     catch(Exception ex)
     {
-      ex.printStackTrace();
+      logger.error("XMDialogVNodeStatistics initialization failed", ex);
     }
   }
 
@@ -111,7 +115,7 @@ public class XMDialogVNodeStatistics extends JDialog
       FOS.write(enter);
 	}
     FOS.close();
-	}catch(IOException ie){ ie.printStackTrace(); }
+	}catch(IOException ie){ logger.error("jMenuItem1_actionPerformed failed", ie); }
   }
 
   void jMenuItem2_actionPerformed(ActionEvent e)

@@ -3,9 +3,14 @@ package xmminer.xmlib.xmcompute;
 import java.io.*;
 import java.util.Vector;
 import xmminer.xmlib.xmtable.*;
+import java.util.Arrays;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMC45TableSaver
 {
+    private static final Logger logger = LoggerFactory.getLogger(CXMC45TableSaver.class);
+
     private final static int    IGNORE1=1;       //특정한 칼럼을 사용하지 않을 경우
     private final static int    DISCRETE=2;      //칼럼의 Data Type이 숫자인지 문자인지 구별
     private final static int    CONTINUOUS=3;    //칼럼의 Data Type이 숫자인지 문자인지 구별
@@ -161,7 +166,7 @@ public class CXMC45TableSaver
            cif.writeLong(result_index_pos);
         } catch (Exception spe)
           {
-              System.out.println("set_init_index_position_error="+spe.getMessage());
+              logger.error("set_init_index_position_error={}", spe.getMessage());
           }
         
         for (int i=0; i<column_number; i++)
@@ -216,7 +221,7 @@ public class CXMC45TableSaver
                 cif.writeLong(result_index_pos);
             } catch (Exception we)
               {
-                  System.out.println("c45_temporary_int_write_error="+we.getMessage());
+                  logger.error("c45_temporary_int_write_error={}", we.getMessage());
               }
         }
     }
@@ -233,7 +238,7 @@ public class CXMC45TableSaver
                 cif.writeLong(result_index_pos);
             } catch (Exception we)
               {
-                  System.out.println("c45_temporary_double_write_error="+we.getMessage());
+                  logger.error("c45_temporary_double_write_error={}", we.getMessage());
               }
         }
     }
@@ -273,7 +278,7 @@ public class CXMC45TableSaver
             }
          } catch (Exception re)
            {
-               System.out.println("set_result_template_value_error");
+               logger.error("set_result_template_value_error");
            }
     }
 
@@ -293,7 +298,7 @@ public class CXMC45TableSaver
             rtf.close();
          } catch (Exception re)
            {
-               System.out.println("filtered_file_write_error");
+               logger.error("filtered_file_write_error");
            }
        return m_iMaxColumnVal;     
     }
@@ -345,8 +350,7 @@ public class CXMC45TableSaver
          } catch(Exception fwe)
            {
                 
-				fwe.printStackTrace();
-				System.out.println("not_filtered_file_write_error");
+				logger.error("not_filtered_file_write_error", fwe);
            }
 
          uniqueValueFileSaverClose();
@@ -389,7 +393,7 @@ public class CXMC45TableSaver
             rtf.seek(temp_pos);
         } catch(Exception foe)
           {
-             System.out.println("unique_value_file_saver_open_error");
+             logger.error("unique_value_file_saver_open_error");
           }
     }
 
@@ -402,7 +406,7 @@ public class CXMC45TableSaver
             rtf.close();
         } catch(Exception foe)
           {
-             System.out.println("unique_value_file_saver_close_error");
+             logger.error("unique_value_file_saver_close_error");
           }
     }
 
@@ -430,7 +434,7 @@ public class CXMC45TableSaver
             }
         } catch(Exception foe)
           {
-             System.out.println("c45_temporary_file_open_error");
+             logger.error("c45_temporary_file_open_error");
           }
     }
 
@@ -442,7 +446,7 @@ public class CXMC45TableSaver
             cif.close();
         } catch(Exception foe)
           {
-             System.out.println("c45_temporary_file_close_error");
+             logger.error("c45_temporary_file_close_error");
           }
     }
 
@@ -499,11 +503,6 @@ public class CXMC45TableSaver
     
     private void pba(String i_title, byte[] i_byte)
     {
-        System.out.print(i_title + " : ");
-        for (int i=0; i<i_byte.length; i++)
-        {
-    	      System.out.print(i_byte[i]+",");
-        }
-        System.out.print("\n");
+        logger.debug("{} : {}", i_title, Arrays.toString(i_byte));
     }
 }

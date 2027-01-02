@@ -4,8 +4,11 @@ import java.io.*;
 
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.CsvLine;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMBCORBATable {
+  private static final Logger logger = LoggerFactory.getLogger(XMBCORBATable.class);
 
   String m_projectPath, m_projectName, m_metaFilename;
   int m_id;
@@ -133,7 +136,7 @@ public class XMBCORBATable {
         FOS.write(enter);
     }
       FOS.close();
-	}catch(IOException ie){ ie.printStackTrace(); }
+	}catch(IOException ie){ logger.error("SaveAllRows failed", ie); }
   }
 
   // 구분 문자, ", 개행이 든 값만 "로 감쌉니다(SPEC-20261230-file-extractor-fixes REQ-4).

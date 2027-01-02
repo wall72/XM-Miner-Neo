@@ -12,9 +12,12 @@ import java.lang.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.rulegen.typedef.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMCTreeEvaluation extends XMCPruneTreeGen
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMCTreeEvaluation.class);
   
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -341,20 +344,20 @@ void    PrintConfusionMatrix(int[] ConfusionMat,String m_sProjectName, String m_
 		   String m_sCol=new String(Integer.toString(ConfusionMat[row*(MaxClass+1) + col]));
 		   m_byteCol=m_sCol.getBytes();
 		   temp=temp+" "+m_sCol;
-           System.out.println("row="+row+"   Col="+col+"Value="+m_sCol);
+           logger.debug("row={} Col={} Value={}", row, col, m_sCol);
 		   m_byteRow=addColAtRow(m_byteCol, m_byteRow, colIndex, col);		   
 	   }
 	   //m_byteRow=addColAtRow(ClassName[Row].getBytes(), m_byteRow, colIndex, col);
 	   ConfusionData.createRowData(m_byteRow, colIndex);
-	   System.out.println("row="+row+"   temp="+temp);
-	   System.out.println("row="+row+"   temp="+temp);
+	   logger.debug("row={}   temp={}", row, temp);
+	   logger.debug("row={}   temp={}", row, temp);
 
 	}	
 	ConfusionData.close();
   }
   catch (IOException ce)
   {
-      System.out.println("파일 에러 입니다. ConfusionData을 파일에 쓸수 없습니다.");      
+      logger.error("파일 에러 입니다. ConfusionData을 파일에 쓸수 없습니다.");      
   }
 }
 
@@ -363,7 +366,7 @@ public void MakeConfusionMetaFile(String m_ProjectName, String m_sConfusionFileN
   {
     int col, row;
 	//GetClassValName(1);
-	System.out.println("MaxClass[]="+MaxClass);
+	logger.debug("MaxClass[]={}", MaxClass);
 	CXMMetaDataSaver ConfusionMetaData = new CXMMetaDataSaver();
     ConfusionMetaData.setFileStatus(m_ProjectName,m_sConfusionFileName);
     ConfusionMetaData.setProfile("NUMBER_OF_ROWS", String.valueOf(MaxClass));
@@ -373,10 +376,10 @@ public void MakeConfusionMetaFile(String m_ProjectName, String m_sConfusionFileN
 	for(col=1;col<MaxClass;col++)
 	{
 	  colNames+=(GetClassValName(col)+"^");
-	  System.out.println("ClassName["+col+"]="+GetClassValName(col));
+	  logger.debug("ClassName[{}]={}", col, GetClassValName(col));
 	  colIndex+=(String.valueOf(col+1)+"^");
 	}
-	System.out.println("ClassName["+MaxClass+"]="+GetClassValName(MaxClass));
+	logger.debug("ClassName[{}]={}", MaxClass, GetClassValName(MaxClass));
 	colNames+=(GetClassValName(MaxClass));
     
 	colIndex+=String.valueOf(MaxClass+1);

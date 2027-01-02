@@ -24,8 +24,11 @@ import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextable.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class HeaderSetPanel extends JPanel {
+  private static final Logger logger = LoggerFactory.getLogger(HeaderSetPanel.class);
 
  // ImageIcon brwsIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/brws.gif");
  // ImageIcon undoIcon = new ImageIcon("./xmminer/xmclient/xmgraph/xmxnode/xmxnodefile/filexscr/roll.gif");
@@ -104,7 +107,7 @@ public class HeaderSetPanel extends JPanel {
       jbInit();
     	fillContents();
     } catch(Exception ex) {
-      ex.printStackTrace();
+      logger.error("HeaderSetPanel initialization failed", ex);
     }
   }
 
@@ -426,23 +429,22 @@ public class HeaderSetPanel extends JPanel {
 
   public void fillContents()
   {
-      System.out.println("fill contents..");
+      logger.debug("fill contents..");
       try {
           refreshColumnInfoToTable(info.columnInfo, jTable_cInfo);
           printSampleDataToTable(jTable_data);
           //sampleData = transpose();
           //jList_example.setListData(sampleData[0]);
       } catch (Exception e) {
-      		System.out.println("fillContents error! " + e.getMessage());
-      		e.printStackTrace();
+      		logger.error("fillContents error!", e);
       	}
 	}// end of fillContents
 
   private void printSampleDataToTable(JTable table)
   {
       try {
-          System.out.println("info.columnNameLinePointer : " + info.columnNameLinePointer);
-          System.out.println("info.ignoreLinePointer : " + info.ignoreLinePointer);
+          logger.debug("info.columnNameLinePointer : {}", info.columnNameLinePointer);
+          logger.debug("info.ignoreLinePointer : {}", info.ignoreLinePointer);
 
           // 커멘트·컬럼명 줄은 서버가 건너뜁니다(SPEC-20261230-file-extractor-fixes REQ-9).
           String[][] sampleData = agent.getInterface().getRows(info.srcdata, 10);
@@ -459,7 +461,7 @@ public class HeaderSetPanel extends JPanel {
               column.setPreferredWidth(80);
           }
     	} catch (FaultDataException e) {
-          System.out.println("printSamleData Error ! " + e.getMessage());
+          logger.error("printSamleData Error ! {}", e.getMessage());
     	}
   }
 
@@ -731,7 +733,7 @@ public class HeaderSetPanel extends JPanel {
       try {
           header = agent.getInterface().readHeaderFile(file);
       } catch (RuntimeException ex) {
-          System.out.println(ex.getMessage());
+          logger.error("jButton_ref_actionPerformed failed: {}", ex.getMessage());
           header = null;
       }
       if (header == null) errors.accept(XMText.get("file.headerReadFailed"));

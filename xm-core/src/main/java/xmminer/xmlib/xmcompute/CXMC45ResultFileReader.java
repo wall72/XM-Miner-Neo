@@ -2,9 +2,13 @@ package xmminer.xmlib.xmcompute;
 
 import java.io.*;
 import xmminer.xmlib.xmtable.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMC45ResultFileReader
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMC45ResultFileReader.class);
+
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
   private String data_path = "/data/";   
   private String index_path = "/index/";
@@ -80,7 +84,7 @@ public class CXMC45ResultFileReader
           cif = new RandomAccessFile(result_index,"r");
       } catch(Exception foe)
         {
-            System.out.println("result_file_open_error");
+            logger.error("result_file_open_error");
         }
   }
 
@@ -92,7 +96,7 @@ public class CXMC45ResultFileReader
           cif.close();
       } catch (Exception fce)
         {
-           System.out.println("result_file_close_error="+fce.getMessage());
+           logger.error("result_file_close_error={}", fce.getMessage());
         }
   }
 
@@ -126,7 +130,7 @@ public class CXMC45ResultFileReader
           str_value = new String(byte_value);
       } catch (Exception sve)
         {
-            System.out.println("get_string_error="+sve.getMessage());
+            logger.error("get_string_error={}", sve.getMessage());
         }
       return str_value;
   }
@@ -142,7 +146,7 @@ public class CXMC45ResultFileReader
           int_value = rcf.readInt();
       } catch (Exception ive)
         {
-            System.out.println("get_int_error="+ive.getMessage());
+            logger.error("get_int_error={}", ive.getMessage());
         }
       return int_value;
   }
@@ -158,7 +162,7 @@ public class CXMC45ResultFileReader
           double_value = rcf.readDouble();
       } catch (Exception dve)
         {
-            System.out.println("get_double_error="+dve.getMessage());
+            logger.error("get_double_error={}", dve.getMessage());
         }
       return double_value;
   }

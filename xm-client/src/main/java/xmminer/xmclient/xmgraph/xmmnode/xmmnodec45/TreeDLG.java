@@ -5,8 +5,12 @@ import javax.swing.*;
 import java.awt.event.*;
 import javax.swing.tree.*;
 import javax.swing.border.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class TreeDLG extends JDialog{
+  private static final Logger logger = LoggerFactory.getLogger(TreeDLG.class);
+
   DefaultTreeCellRenderer TreeRenderer;
   ImageIcon iconClosedBranch = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.TreeDLG.class.getResource("/xmminer/xmclient/images/closedbranch.gif"));
   ImageIcon iconOpenBranch = new ImageIcon(xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.TreeDLG.class.getResource("/xmminer/xmclient/images/openbranch.gif"));
@@ -30,7 +34,7 @@ public class TreeDLG extends JDialog{
       jbInit();
       pack();
     }catch(Exception ex){
-      ex.printStackTrace();
+      logger.error("TreeDLG initialization failed", ex);
     }
   }
 
@@ -42,7 +46,7 @@ public class TreeDLG extends JDialog{
       jbInit();
       pack();
     }catch(Exception ex){
-      ex.printStackTrace();
+      logger.error("TreeDLG initialization failed", ex);
     }
   }
 

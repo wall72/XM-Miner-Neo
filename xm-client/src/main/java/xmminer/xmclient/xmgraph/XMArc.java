@@ -15,9 +15,15 @@ import java.io.*;
 import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMArc extends XMGraphElement implements Serializable
 {
+  // @cc:careful 옛 저장본에 든 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(ProjectClassSerialVersionTest).
+  private static final long serialVersionUID = 8480107662156818505L;
+  private static final Logger logger = LoggerFactory.getLogger(XMArc.class);
+
   XMGraphElement m_fromNode;
   XMGraphElement m_toNode;
 
@@ -34,7 +40,7 @@ public class XMArc extends XMGraphElement implements Serializable
     case XMGESTAT_SARC:
       return(XMSArc.Create(stat));
     default:
-      System.out.println("Error: unknown stat for XMArc.Create");
+      logger.warn("Error: unknown stat for XMArc.Create");
       return(null);
     }
   }
@@ -111,7 +117,7 @@ public class XMArc extends XMGraphElement implements Serializable
 
   public XMPoints GetConnectPoints(int scale)
   {
-    System.out.println("XMArc.GetConnectPoints");
+    logger.debug("XMArc.GetConnectPoints");
     return(null);
   }
 
@@ -174,7 +180,7 @@ public class XMArc extends XMGraphElement implements Serializable
   // Edit
   public int Edit(JFrame frame, XMGraph graph)
   {
-    System.out.println("XMArc.Edit");
+    logger.debug("XMArc.Edit");
     return(XMGraphElement.XMGESTAT_EDIT_NOCHANGE);
   }
 

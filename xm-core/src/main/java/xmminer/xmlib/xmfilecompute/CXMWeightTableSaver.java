@@ -3,9 +3,13 @@ package xmminer.xmlib.xmfilecompute;
 import java.io.*;
 import java.util.Vector;
 import xmminer.xmlib.xmtable.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMWeightTableSaver
 {
+    private static final Logger logger = LoggerFactory.getLogger(CXMWeightTableSaver.class);
+
     private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
     private String data_path = "/data/";
     private String index_path = "/index/";
@@ -109,7 +113,7 @@ public class CXMWeightTableSaver
            cif.writeLong(result_index_pos);
         } catch (Exception spe)
           {
-              System.out.println("set_init_index_position_error="+spe.getMessage());
+              logger.error("set_init_index_position_error={}", spe.getMessage());
           }
         for (int i=0; i<column_number; i++)
         {
@@ -154,7 +158,7 @@ public class CXMWeightTableSaver
                 cif.writeLong(result_index_pos);
             } catch (Exception we)
               {
-                  System.out.println("c45_temporary_int_write_error="+we.getMessage());
+                  logger.error("c45_temporary_int_write_error={}", we.getMessage());
               }
         }
     }
@@ -171,7 +175,7 @@ public class CXMWeightTableSaver
                 cif.writeLong(result_index_pos);
             } catch (Exception we)
               {
-                  System.out.println("c45_temporary_double_write_error="+we.getMessage());
+                  logger.error("c45_temporary_double_write_error={}", we.getMessage());
               }
         }
     }
@@ -188,7 +192,7 @@ public class CXMWeightTableSaver
             }
          } catch (Exception re)
            {
-               System.out.println("set_result_template_value_error");
+               logger.error("set_result_template_value_error");
            }
     }
 
@@ -204,7 +208,7 @@ public class CXMWeightTableSaver
            cif = new RandomAccessFile(result_index,"rw");
         } catch(Exception foe)
           {
-             System.out.println("c45_weight_file_open_error");
+             logger.error("c45_weight_file_open_error");
           }
     }
 
@@ -216,7 +220,7 @@ public class CXMWeightTableSaver
             cif.close();
         } catch(Exception foe)
           {
-             System.out.println("c45_weight_file_close_error");
+             logger.error("c45_weight_file_close_error");
           }
     }
 

@@ -3,9 +3,13 @@ package xmminer.xmlib.xmfilecompute;
 import java.io.*;
 import java.util.Vector;
 import xmminer.xmlib.xmtable.*;
+import java.util.Arrays;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMFilteredValueCount
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMFilteredValueCount.class);
 
   public String set_data_path;
   public String set_index_path;
@@ -715,16 +719,11 @@ public class CXMFilteredValueCount
 
   private void pm(String i_title, String i_msg)
   {
-    System.out.println(i_title+"="+i_msg);
+    logger.error("{}={}", i_title, i_msg);
   }
 
   private void pba(String i_title, byte[] i_byte)
   {
-    System.out.print(i_title + " : ");
-    for (int i=0; i<i_byte.length; i++)
-    {
-    	System.out.print(i_byte[i]+",");
-    }
-    System.out.print("\n");
+    logger.debug("{} : {}", i_title, Arrays.toString(i_byte));
   }
 }

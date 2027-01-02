@@ -9,8 +9,12 @@ import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Dialog_HeaderSet extends JDialog {
+  private static final Logger logger = LoggerFactory.getLogger(Dialog_HeaderSet.class);
+
   JPanel panel1 = new JPanel();
   HeaderSetPanel panel2 = null;
   JButton button_ok = new JButton();
@@ -33,7 +37,7 @@ public class Dialog_HeaderSet extends JDialog {
       jbInit();
     }
     catch (Exception e) {
-      e.printStackTrace();
+      logger.error("Dialog_HeaderSet initialization failed", e);
     }
 
     pack();

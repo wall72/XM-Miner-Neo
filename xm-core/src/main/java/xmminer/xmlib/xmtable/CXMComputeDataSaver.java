@@ -1,9 +1,13 @@
 package xmminer.xmlib.xmtable;
 
 import java.io.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMComputeDataSaver
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMComputeDataSaver.class);
+
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
   private String data_path = "/data/";   
   private String index_path = "/index/";
@@ -73,7 +77,7 @@ public class CXMComputeDataSaver
       cis = new FileOutputStream(col_index_file);
       nis = new FileOutputStream(num_index_file);
     } catch(Exception de)
-      {System.out.println("create_file_open_error="+de.getMessage());}
+      {logger.error("create_file_open_error={}", de.getMessage());}
   }
 
   //file close
@@ -87,7 +91,7 @@ public class CXMComputeDataSaver
       cis.close();
       nis.close();
     } catch(Exception de)
-      {System.out.println("file_close_error="+de.getMessage());}
+      {logger.error("file_close_error={}", de.getMessage());}
   }
 
   //data create and insert
@@ -104,7 +108,7 @@ public class CXMComputeDataSaver
       setNumberIndex(row_numbers);
     } catch (Exception e)
       {
-        System.out.println("create_row_data_error="+e.getMessage());
+        logger.error("create_row_data_error={}", e.getMessage());
       }
   }
 
@@ -123,7 +127,7 @@ public class CXMComputeDataSaver
     {
       ris.write(row_index);
     } catch (Exception rie)
-      {System.out.println("long_insert_error="+rie.getMessage());}
+      {logger.error("long_insert_error={}", rie.getMessage());}
   }
 
   private void setByteValue(int[] i_int_arr)
@@ -144,7 +148,7 @@ public class CXMComputeDataSaver
       {
         cis.write(col_index);
       } catch (Exception cie)
-        {System.out.println("int_insert_error="+cie.getMessage());}
+        {logger.error("int_insert_error={}", cie.getMessage());}
     }
   }
 
@@ -163,7 +167,7 @@ public class CXMComputeDataSaver
         nis.write(num_index);
       } catch (Exception nie)
         {
-          System.out.println("num_index_create_error="+nie.getMessage());
+          logger.error("num_index_create_error={}", nie.getMessage());
         }    
   }
 

@@ -20,8 +20,12 @@ import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextable.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextree.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class FileSelectPanel extends JPanel {
+  private static final Logger logger = LoggerFactory.getLogger(FileSelectPanel.class);
+
   JFrame fr = null;
   JTabbedPane jTabbedPane1 = new JTabbedPane();
   JPanel jPanel1 = new JPanel();
@@ -99,7 +103,7 @@ public class FileSelectPanel extends JPanel {
       		jbInit();
       		fillContents(selectedFile);
     	} catch(Exception ex) {
-      		ex.printStackTrace();
+      		logger.error("FileSelectPanel initialization failed", ex);
     	}
   }
 
@@ -367,8 +371,8 @@ public class FileSelectPanel extends JPanel {
   private void fillContents(FilePath file)
   {
     TreePath matchedPath = null;
-    System.out.println("fill contents ... filename is " + file.filename);
-    if (file.path.length > 1)   System.out.println(file.path[0] + " - " + file.path[1]);
+    logger.debug("fill contents ... filename is {}", file.filename);
+    if (file.path.length > 1)   logger.debug("path {} - {}", file.path[0], file.path[1]);
     // initialize
     if (      ( file.path.length > 0 )
            && ( !file.filename.equals("") )
@@ -394,7 +398,7 @@ public class FileSelectPanel extends JPanel {
               prnSelectedServerFile(selectedServerFileIndex);
           }
       } catch (Exception e) {
-          e.printStackTrace();
+          logger.error("fillContents failed", e);
       }
     } else {
           this.selectedServerDirTreeIndex = 0;
@@ -485,7 +489,7 @@ public class FileSelectPanel extends JPanel {
 
    void jTree_cdir_mouseClicked(MouseEvent e) {
       String selectedfilename = getSelectedClientFilename();
-      System.out.println("jTree_cdir_mouseClicked : " + selectedfilename);
+      logger.debug("jTree_cdir_mouseClicked : {}", selectedfilename);
       if (selectedfilename != null) {
         if (!selectedfilename.equals(selectedClientDirTreeNode)) {
           selectedClientDirTreeNode = selectedfilename;
@@ -495,7 +499,7 @@ public class FileSelectPanel extends JPanel {
   }// end of jTree_cdir_mouseClicked
 
   void  refreshClientTable(String selectedfilename) {
-     System.out.println("refreshClientTable " + selectedfilename);
+     logger.debug("refreshClientTable {}", selectedfilename);
      DirectoryTableModel model = new DirectoryTableModel(selectedfilename);
      jTable_cdir.setModel((TableModel)model);
   }
@@ -565,7 +569,7 @@ public class FileSelectPanel extends JPanel {
       String selectedfilename = path[1].toString();
       for (int i=2; i<path.length; i++)
           selectedfilename += dirDel + path[i].toString();
-      System.out.println("selected file name : " + selectedfilename);
+      logger.debug("selected file name : {}", selectedfilename);
       return selectedfilename;
 //      	} catch(InterruptedException e) { return null;}
   }
@@ -629,7 +633,7 @@ public class FileSelectPanel extends JPanel {
   {
   		public void treeWillExpand(TreeExpansionEvent e)
   		{
-  				System.out.println("treeWillExpand is called....");
+  				logger.debug("treeWillExpand is called....");
   				DefaultMutableTreeNode nnode = null;
   				TreePath path = e.getPath();
       			DefaultMutableTreeNode pnode = (DefaultMutableTreeNode) path.getLastPathComponent();
@@ -655,14 +659,14 @@ public class FileSelectPanel extends JPanel {
 
   void jTree_sdir_valueChanged(TreeSelectionEvent e)
   {
-			System.out.println("jTree_sdir_valueChanged");
+			logger.debug("jTree_sdir_valueChanged");
       		this.selectedServerDirTreeIndex = catchSelectedDirectory();
       		refreshServerTable(selectedServerDirTreeIndex);
   }
 
   void jTree_sdir_treeExpanded(TreeExpansionEvent e)
   {
-			System.out.println("jTree_sdir_treeExpanded");
+			logger.debug("jTree_sdir_treeExpanded");
   }
 
 }// end of CLASS

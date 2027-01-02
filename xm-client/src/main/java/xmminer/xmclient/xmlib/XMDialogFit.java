@@ -12,6 +12,8 @@ import java.awt.event.WindowEvent;
 
 import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 진행 창이 열린 뒤 콘텐츠 영역이 선호 크기보다 작으면 창을 키우는 도우미입니다
@@ -32,8 +34,9 @@ import javax.swing.SwingUtilities;
  * </ul>
  */
 public final class XMDialogFit {
+    private static final Logger logger = LoggerFactory.getLogger(XMDialogFit.class);
 
-    /** 켜면 보정할 때마다 크기를 stderr에 한 줄 씁니다. 기본은 꺼짐입니다. */
+    /** 켜면 보정할 때마다 크기를 INFO 로그로 한 줄 남깁니다. 기본은 꺼짐입니다. */
     static final String DEBUG_PROPERTY = "xm.dialogfit.debug";
 
     /** 한 창에서 크기를 바꾸는 시도의 최대 횟수입니다. */
@@ -117,16 +120,14 @@ public final class XMDialogFit {
         return new Dimension(width, height);
     }
 
-    /** {@value #DEBUG_PROPERTY}가 true일 때만 stderr에 한 줄 씁니다. */
+    /** {@value #DEBUG_PROPERTY}가 true일 때만 INFO 로그를 한 줄 남깁니다. */
     static void debug(String title, Dimension contentSize, Dimension contentPreferred, Insets insets,
             Dimension result) {
         if (!Boolean.getBoolean(DEBUG_PROPERTY)) {
             return;
         }
-        System.err.println("XMDialogFit " + title
-                + " content=" + contentSize.width + "x" + contentSize.height
-                + " pref=" + contentPreferred.width + "x" + contentPreferred.height
-                + " insets=" + insets.top + "," + insets.left + "," + insets.bottom + "," + insets.right
-                + " -> " + result.width + "x" + result.height);
+        logger.info("XMDialogFit {} content={}x{} pref={}x{} insets={},{},{},{} -> {}x{}",
+                title, contentSize.width, contentSize.height, contentPreferred.width, contentPreferred.height,
+                insets.top, insets.left, insets.bottom, insets.right, result.width, result.height);
     }
 }

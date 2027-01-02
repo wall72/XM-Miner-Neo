@@ -9,8 +9,12 @@ import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ModifyDialog extends JDialog {
+  private static final Logger logger = LoggerFactory.getLogger(ModifyDialog.class);
+
   JPanel panel1 = new JPanel();
   ModifyPanel main;
   JButton button_ok = new JButton();
@@ -33,7 +37,7 @@ public class ModifyDialog extends JDialog {
       jbInit();
     }
     catch (Exception e) {
-      e.printStackTrace();
+      logger.error("ModifyDialog initialization failed", e);
     }
 
     pack();

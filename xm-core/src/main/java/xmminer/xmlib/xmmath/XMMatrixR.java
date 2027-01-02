@@ -9,9 +9,13 @@
 package xmminer.xmlib.xmmath;
 
 import java.io.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMMatrixR extends XMMatrix
 {
+    private static final Logger logger = LoggerFactory.getLogger(XMMatrixR.class);
+
     XMTableMatrixQuerier m_tableMatrixQuerier;
 
     public XMMatrixR(XMTableMatrixQuerier tableMatrixQuerier)
@@ -22,7 +26,7 @@ public class XMMatrixR extends XMMatrix
 
     public XMMatrix copy()				// virtual
     {
-	System.out.println("Error: Copy of XMMatrixR is not allowed");
+	logger.warn("Error: Copy of XMMatrixR is not allowed");
 	return(null);
     }
 
@@ -38,13 +42,13 @@ public class XMMatrixR extends XMMatrix
 
     public double set(int i, int j, double element)	// virtual
     {
-	System.out.println("Error: Writing to XMMatrixR is not allowed");
+	logger.warn("Error: Writing to XMMatrixR is not allowed");
 	return(0.0);
     }
 
     public double set(int i, int j, boolean transpose, double element)	// virtual
     {
-	System.out.println("Error: Writing to XMMatrixR is not allowed");
+	logger.warn("Error: Writing to XMMatrixR is not allowed");
 	return(0.0);
     }
 }

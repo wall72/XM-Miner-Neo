@@ -7,9 +7,13 @@ import javax.swing.border.*;
 
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogXNodeFile extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogXNodeFile.class);
+
   JPanel panel1 = new JPanel();
   JButton button1 = new JButton();
   JPanel jPanel1 = new JPanel();
@@ -29,7 +33,7 @@ public class XMDialogXNodeFile extends JDialog
     }
     catch (Exception e)
     {
-      e.printStackTrace();
+      logger.error("XMDialogXNodeFile initialization failed", e);
     }
     pack();
   }

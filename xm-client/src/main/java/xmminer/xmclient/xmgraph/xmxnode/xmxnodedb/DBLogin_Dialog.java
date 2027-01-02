@@ -6,8 +6,11 @@ import java.awt.event.*;
 import java.sql.*;
 import xmminer.xmclient.XMText;
 import xmminer.xmclient.rest.DbNodeException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class DBLogin_Dialog extends JDialog {
+  private static final Logger logger = LoggerFactory.getLogger(DBLogin_Dialog.class);
 
   //start member variables declaration
   DBExt_Client_Module _DCM;
@@ -50,7 +53,7 @@ public class DBLogin_Dialog extends JDialog {
       jbInit();
     }
     catch (Exception e) {
-      e.printStackTrace();
+      logger.error("DBLogin_Dialog initialization failed", e);
     }
     pack();
   }

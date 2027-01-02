@@ -4,9 +4,12 @@ import java.util.*;
 import java.util.Vector;
 import xmminer.xmlib.xmfileprocess.*;
 import xmminer.xmlib.xmtable.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMCalculateMetaDataManager
 { 
+  private static final Logger logger = LoggerFactory.getLogger(CXMCalculateMetaDataManager.class);
 
   private CXMMetaDataReader cdr;    
   private CXMMetaDataSaver cds;
@@ -100,7 +103,7 @@ public class CXMCalculateMetaDataManager
         cds.setProfile("FILTERING_FILE",p_arc+"_filtering");
         cds.close();    
     } catch(Exception e)
-       {System.out.println("set_previous_arc_meta_error");} 
+       {logger.error("set_previous_arc_meta_error");} 
     cds.setProfile("FILTERING_FILE",p_arc+"_filtering");
     cds.close();    	
   }    
@@ -120,7 +123,7 @@ public class CXMCalculateMetaDataManager
            cds.setProfiles(column_value+"_cal_result",cal_result_value);                         
         }
     } catch(Exception e)
-       {System.out.println("set_cal_result_error");}  
+       {logger.error("set_cal_result_error");}  
     try
     {  
         Enumeration hEum = cal_result_file.keys();         
@@ -131,7 +134,7 @@ public class CXMCalculateMetaDataManager
            cds.setProfile(column_value+"_unique_value_file",unique_file_name);                      
         }
     } catch(Exception e)
-       {System.out.println("set_unique_file_error");}     
+       {logger.error("set_unique_file_error");}     
     cds.close();    	
   }
 }

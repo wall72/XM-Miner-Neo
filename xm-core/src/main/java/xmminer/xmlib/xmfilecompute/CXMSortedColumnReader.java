@@ -2,9 +2,12 @@ package xmminer.xmlib.xmfilecompute;
 
 import java.io.*;
 import xmminer.xmlib.xmtable.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMSortedColumnReader
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMSortedColumnReader.class);
 
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
   private String index_path = "/index/";
@@ -137,6 +140,6 @@ public class CXMSortedColumnReader
 
   private void pm(String i_title, String i_msg)
   {
-    System.out.println(i_title+"="+i_msg);
+    logger.error("{}={}", i_title, i_msg);
   }
 }

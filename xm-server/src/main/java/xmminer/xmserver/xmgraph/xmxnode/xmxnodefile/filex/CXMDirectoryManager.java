@@ -15,9 +15,13 @@ import java.util.GregorianCalendar;
 import java.util.Calendar;
 import xmminer.xmserver.ServerText;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.DirectoryType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMDirectoryManager implements Serializable 
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMDirectoryManager.class);
+
   final static boolean READ_ONLY = false;
   final static boolean READ_WRITE = true;
   boolean accMode = READ_ONLY;
@@ -78,7 +82,7 @@ public class CXMDirectoryManager implements Serializable
 
   public CXMDirectoryManager(String mode, String root, String del)
   {
-      System.out.println("CXMDirectoryManager is created. mode is " + mode + " root is " + root + " del is " + del);
+      logger.debug("CXMDirectoryManager is created. mode is {} root is {} del is {}", mode, root, del);
       if (mode.equals("READ_WRITE")) accMode = READ_WRITE;
       rootPath = root;
       dirDelimiter = del;
@@ -86,7 +90,7 @@ public class CXMDirectoryManager implements Serializable
 
   public DirectoryType[] getDirectoryInfo()
   {
- 	  System.out.println("getDirectoryInfo [CXMDirectoryManager] is called");
+ 	  logger.debug("getDirectoryInfo [CXMDirectoryManager] is called");
     
  	  int index = -1;
 	  int cindex = -1;
@@ -110,7 +114,7 @@ public class CXMDirectoryManager implements Serializable
 		  } // end of for
 		  dirList.setElementAt(branch,cindex);
 	  } else {
-		  System.out.println(f1.toString() + "root directory is not valid");
+		  logger.warn("{}root directory is not valid", f1.toString());
 	  }
 
 	  int size = dirList.size();
@@ -199,14 +203,14 @@ public class CXMDirectoryManager implements Serializable
 
    public void copyFile(String in, String out) throws Exception 
    {
-     	System.out.println("file " + in + " is copied to " + rootPath + out); 
+     	logger.debug("file {} is copied to {}{}", in, rootPath, out); 
 	FileInputStream fis  = new FileInputStream(new File(in));
      	FileOutputStream fos = new FileOutputStream(new File(rootPath+out));
      	byte[] buf = new byte[1024];
      	int i = 0;
      	while((i=fis.read(buf))!=-1) {
        		fos.write(buf, 0, i);
-       		System.out.println("file copy : " + buf);
+       		logger.debug("file copy : {} bytes", i);
      	}
      	fis.close();
      	fos.close();

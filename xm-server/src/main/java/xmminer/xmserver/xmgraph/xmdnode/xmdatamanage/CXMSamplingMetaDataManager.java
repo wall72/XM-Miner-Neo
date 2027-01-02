@@ -12,10 +12,14 @@ package xmminer.xmserver.xmgraph.xmdnode.xmdatamanage;
 import java.util.*;
 import xmminer.xmlib.xmfileprocess.*;
 import xmminer.xmlib.xmtable.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 public class CXMSamplingMetaDataManager
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMSamplingMetaDataManager.class);
+
   private CXMMetaDataReader cdr;  
   private CXMMetaDataSaver cds1; 
   private CXMMetaDataSaver cds2; 
@@ -74,7 +78,7 @@ public class CXMSamplingMetaDataManager
           return(0); 
       } catch (Exception ie)
          {
-             System.out.println(node+"의 이전 VNODE 메타 정보가 존재하지 않습니다");
+             logger.warn("{}의 이전 VNODE 메타 정보가 존재하지 않습니다", node);
              return(1);
          }
   }

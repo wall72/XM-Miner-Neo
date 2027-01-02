@@ -234,7 +234,9 @@ class XmRemoteStartupTest {
 
         assertEquals(List.of(1), exits, "exit codes");
         assertEquals(0, frames.get(), "frame factory calls");
-        assertEquals(XmRemote.START_FAILED_MESSAGE + System.lineSeparator(), output);
+        // 출력은 로그 한 줄뿐입니다. 앞의 시각만 빼고 전체를 비교합니다.
+        assertEquals("ERROR XmRemote - " + XmRemote.START_FAILED_MESSAGE + System.lineSeparator(),
+                output.replaceFirst("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3} ", ""));
         for (String text : hidden) {
             assertFalse(output.contains(text), "cause in stdout/stderr");
         }

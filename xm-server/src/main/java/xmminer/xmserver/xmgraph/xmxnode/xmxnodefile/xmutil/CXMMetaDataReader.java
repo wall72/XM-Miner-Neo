@@ -2,9 +2,13 @@ package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmutil;
 
 import java.io.*;
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMMetaDataReader
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMMetaDataReader.class);
+
   private String i_name;
   private String input;
   private String key;
@@ -41,7 +45,7 @@ public class CXMMetaDataReader
       file_open=true;
       setInitStatus();
     } catch(Exception foe)
-      {System.out.println("file_open_error="+foe.getMessage());}
+      {logger.error("file_open_error={}", foe.getMessage());}
   }
 
   public void close()
@@ -51,7 +55,7 @@ public class CXMMetaDataReader
       fr.close();
       br.close();
     } catch(Exception fce)
-      {System.out.println("file_close_error="+fce.getMessage());}
+      {logger.error("file_close_error={}", fce.getMessage());}
   }
 
   private void setInitStatus()
@@ -71,7 +75,7 @@ public class CXMMetaDataReader
           //key_v.addElement(key);
         }
       } catch(Exception bre)
-        {System.out.println("buffer_read_error="+bre.getMessage());}
+        {logger.error("buffer_read_error={}", bre.getMessage());}
     }
   }
 
@@ -144,7 +148,7 @@ public class CXMMetaDataReader
       }
       value_v.removeAllElements();
     } catch(Exception ene)
-      { System.out.println("enumeration_error="+ene.getMessage());}
+      { logger.error("enumeration_error={}", ene.getMessage());}
   }
 
 }

@@ -11,9 +11,13 @@ package xmminer.xmlib.xmcompute;
 
 import java.io.*;
 import xmminer.xmlib.xmfileprocess.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMGetUVRowNumber
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMGetUVRowNumber.class);
+
   private RandomAccessFile raf;
   private File linked_list_file;
   private String linked_list_file_name;
@@ -45,7 +49,7 @@ public class CXMGetUVRowNumber
          raf.close();
       } catch (Exception foe)
         {
-            System.out.println("linked_list_file_close_error");
+            logger.error("linked_list_file_close_error");
         }
   }
 
@@ -58,7 +62,7 @@ public class CXMGetUVRowNumber
           raf = new RandomAccessFile(linked_list_file,"r");
       } catch (Exception foe)
         {
-            System.out.println("linked_list_file_open_error");
+            logger.error("linked_list_file_open_error");
         }
   }
 
@@ -73,7 +77,7 @@ public class CXMGetUVRowNumber
           return value_number;
       } catch (Exception grne)
         {
-            System.out.println("get_row_number_error");
+            logger.error("get_row_number_error");
             return -1;
         }
   }
@@ -94,7 +98,7 @@ public class CXMGetUVRowNumber
               return value_number;
           } catch (Exception gnrne)
             {
-                System.out.println("get_next_row_number_error");
+                logger.error("get_next_row_number_error");
                 return -1;
              }
       }

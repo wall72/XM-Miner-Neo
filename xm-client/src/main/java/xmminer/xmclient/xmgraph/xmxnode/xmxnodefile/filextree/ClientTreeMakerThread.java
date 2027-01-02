@@ -3,9 +3,13 @@ package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextree;
 import java.io.File;
 import java.lang.Thread;
 import javax.swing.tree.DefaultMutableTreeNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ClientTreeMakerThread extends Thread
 {
+   	private static final Logger logger = LoggerFactory.getLogger(ClientTreeMakerThread.class);
+
    	final String sep = System.getProperty("file.separator");
 	DefaultMutableTreeNode rootNode;
 	private boolean stopRequested;
@@ -18,7 +22,7 @@ public class ClientTreeMakerThread extends Thread
 
 	public void run()
 	{
-	    	System.out.println("thread start");
+	    	logger.debug("thread start");
           File f[] = File.listRoots();
           String path = f[0].getPath();
           DefaultMutableTreeNode node = new DefaultMutableTreeNode(path);
@@ -31,7 +35,7 @@ public class ClientTreeMakerThread extends Thread
            			addChild(node);
            		}
       		}
-	    	System.out.println("thread end");
+	    	logger.debug("thread end");
 	}// end of run
 	
 	public void requestStop()
@@ -56,7 +60,7 @@ public class ClientTreeMakerThread extends Thread
             		StringBuffer fullpath = new StringBuffer(64);
             		fullpath.append((String)pathlist[1]);
             		for (int i=2; i<pathlist.length; i++) fullpath.append(sep).append((String)pathlist[i]);
-        			System.out.println("cnode is " + fullpath.toString());
+        			logger.debug("cnode is {}", fullpath.toString());
         		}
 	    } catch (InterruptedException e) {
 	    		if (stopRequested) return;
@@ -67,7 +71,7 @@ public class ClientTreeMakerThread extends Thread
             		StringBuffer fullpath = new StringBuffer(64);
             		fullpath.append((String)pathlist[1]);
             		for (int i=2; i<pathlist.length; i++) fullpath.append(sep).append((String)pathlist[i]);
-  	    			System.out.println("add node " + fullpath);
+  	    			logger.debug("add node {}", fullpath);
           		File file = new File(fullpath.toString());
           		File tfile;
             		String[] list = file.list();

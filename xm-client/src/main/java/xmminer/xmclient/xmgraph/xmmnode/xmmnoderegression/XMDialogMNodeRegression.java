@@ -17,9 +17,13 @@ import javax.swing.border.*;
 
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogMNodeRegression extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogMNodeRegression.class);
+
   JPanel panelMain = new JPanel();
   JPanel panelCenter = new JPanel();
   JButton buttonStop = new JButton();
@@ -44,7 +48,7 @@ public class XMDialogMNodeRegression extends JDialog
     }
     catch (Exception e)
     {
-      e.printStackTrace();
+      logger.error("XMDialogMNodeRegression initialization failed", e);
     }
 
     pack();

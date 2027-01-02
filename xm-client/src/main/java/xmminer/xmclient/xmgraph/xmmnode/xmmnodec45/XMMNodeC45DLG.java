@@ -19,12 +19,15 @@ import javax.swing.plaf.metal.*;
 import java.util.*;
 import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 //import com.borland.jbcl.layout.*;
 //import java.swing.
 //import com.borland.jbcl.layout.*;
 
 public class XMMNodeC45DLG extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMMNodeC45DLG.class);
 
   protected static final int XMC45_TREE_BEFORE                   = 0x0000;
   protected static final int XMC45_TREE_LEARN                    = 0x0011;
@@ -363,7 +366,7 @@ public class XMMNodeC45DLG extends JDialog
     catch(Exception ex)
     {
       //ex.printStackTrace();
-      System.out.println(ex.toString());
+      logger.error("XMMNodeC45DLG initialization failed: {}", ex.toString());
     }
   }
 
@@ -382,7 +385,7 @@ public class XMMNodeC45DLG extends JDialog
     catch(Exception ex)
     {
       //ex.printStackTrace();
-      System.out.println(ex.toString());
+      logger.error("XMMNodeC45DLG initialization failed: {}", ex.toString());
     }
   }
 
@@ -424,7 +427,7 @@ public class XMMNodeC45DLG extends JDialog
     }
     catch(Exception ex)
     {
-      ex.printStackTrace();
+      logger.error("openServer failed", ex);
       openRejected=true;
     }
   }
@@ -438,7 +441,7 @@ public class XMMNodeC45DLG extends JDialog
     }
     catch(RuntimeException ex)
     {
-      ex.printStackTrace();
+      logger.error("loadColumns failed", ex);
       v_sColumn_list=new Vector();
       v_sColumn_type=new Vector();
       num_rows=0;
@@ -770,10 +773,9 @@ public class XMMNodeC45DLG extends JDialog
     int i=0,arraylength=0,m_iselcted_num=0;
 
 	//LEARN INPUT
-    System.out.println("jbInit #11_1 ");
+    logger.debug("jbInit #11_1");
     arraylength=m_sLearnData.length;
-    System.out.println("jbInit #11_2 "+"  arraylength  "+arraylength
-                      +"    m_sLearnData[0]"+m_sLearnData[0]);
+    logger.debug("jbInit #11_2   arraylength  {}    m_sLearnData[0]{}", arraylength, m_sLearnData[0]);
     String m_sTempm_sLearnData=null;
     for(i=0;i<arraylength;i++)
     {
@@ -782,17 +784,16 @@ public class XMMNodeC45DLG extends JDialog
         //jComboBox_LearnInput.addItem("NO INPUT DATA");//m_sTempm_sLearnData);//(Object)m_sLearnData[i]);
        jComboBox_LearnInput.addItem(m_sTempm_sLearnData);//(Object)m_sLearnData[i]);
 	   if(old_m_sSelectedLearnData.equals(m_sLearnDataArc[i]))m_iselcted_num=i;
-	   System.out.println("    m_sLearnData["+i+"]=  "+m_sLearnData[i]);
+	   logger.debug("m_sLearnData[{}]=  {}", i, m_sLearnData[i]);
     }
 
-    System.out.println("jbInit #11_2_3 "+"  arraylength  "+arraylength
-                      +"    m_sLearnData[0]"+m_sLearnData[0]);
+    logger.debug("jbInit #11_2_3   arraylength  {}    m_sLearnData[0]{}", arraylength, m_sLearnData[0]);
     // 표시 이름이 같은 노드가 있어도 저장된 arc의 위치를 고릅니다(SPEC-20261224-model-node-defects D-1).
     jComboBox_LearnInput.setSelectedIndex(m_iselcted_num);
 
     //jComboBox_LearnInput.setSelectedIndex(0);//m_iLearnData);
 
-    System.out.println("jbInit #11_3 "+"  arraylength  "+arraylength);
+    logger.debug("jbInit #11_3   arraylength  {}", arraylength);
 
 	//LEARN OUTPUT
 
@@ -802,7 +803,7 @@ public class XMMNodeC45DLG extends JDialog
     //jComboBoxLearnOutput.setSelectedIndex(m_iLearnOutput);
     // 저장된 arc를 콤보 위치로 바꿔 고릅니다(SPEC-20261224-model-node-defects REQ-1, REQ-2).
     jComboBoxLearnOutput.setSelectedIndex(selectionIndex(m_sLearnOutputArc, old_m_sSelectedLearnOutput));
-    System.out.println("jbInit #11_4 "+"  arraylength  "+arraylength);
+    logger.debug("jbInit #11_4   arraylength  {}", arraylength);
     jComboBox_LearnInput.setEnabled(old_MethodLearn);
     jComboBox_LearnInput.setFont(new java.awt.Font("Dialog", 0, 12));
     jComboBoxLearnOutput.setEnabled(old_MethodLearn);
@@ -816,13 +817,13 @@ public class XMMNodeC45DLG extends JDialog
     for(i=0;i<arraylength;i++)  jComboBox_TestInput.addItem(m_sTestData[i]);
     jComboBox_TestInput.setSelectedIndex(selectionIndex(m_sTestDataArc, old_m_sSelectedTestData));
     //jComboBox_TestInput.setSelectedIndex(m_iTestData);
-    System.out.println("jbInit #11_5 "+"  arraylength  "+arraylength);
+    logger.debug("jbInit #11_5   arraylength  {}", arraylength);
     //TEST OUTPUT
     arraylength=m_sTestOutput.length;
     for(i=0;i<arraylength;i++)  jComboBoxTestOutput.addItem(m_sTestOutput[i]);
     //jComboBoxTestOutput.setSelectedIndex(m_iTestOutput);
     jComboBoxTestOutput.setSelectedIndex(selectionIndex(m_sTestOutputArc, this.old_m_sSelectedTestOutput));
-    System.out.println("jbInit #12 "+"  arraylength  "+arraylength);
+    logger.debug("jbInit #12   arraylength  {}", arraylength);
     jComboBox_TestInput.setEnabled(old_MethodTest);
     jComboBox_TestInput.setFont(new java.awt.Font("Dialog", 0, 12));
     jComboBoxTestOutput.setEnabled(old_MethodTest);
@@ -1112,25 +1113,25 @@ void jButton_ok_mouseClicked(MouseEvent e)
 	//LEARN INPUT SETTING
     m_iLearnData=jComboBox_LearnInput.getSelectedIndex();
      m_sSelectedLearnData = arcAt(m_sLearnDataArc,m_iLearnData);
-	 System.out.println("	m_sSelectedLearnData ="+m_sSelectedLearnData);
+	 logger.debug("m_sSelectedLearnData ={}", m_sSelectedLearnData);
     //m_sSelectedLearnData=(String)jComboBox_LearnInput.getItemAt(m_iLearnData);
 
 	//LEARN OUTPUT SETTING
     m_iLearnOutput=jComboBoxLearnOutput.getSelectedIndex();
     m_sSelectedLearnOutput = arcAt(m_sLearnOutputArc,m_iLearnOutput);
-    System.out.println("	m_sSelectedLearnOutput ="+m_sSelectedLearnOutput);
+    logger.debug("m_sSelectedLearnOutput ={}", m_sSelectedLearnOutput);
    //m_sSelectedLearnOutput=(String)jComboBoxLearnOutput.getItemAt(m_iLearnOutput);
 
     //TEST INPUT SETTING
     m_iTestData=jComboBox_TestInput.getSelectedIndex();
     m_sSelectedTestData = arcAt(m_sTestDataArc,m_iTestData);
-    System.out.println("	m_sSelectedTestData ="+m_sSelectedTestData);
+    logger.debug("m_sSelectedTestData ={}", m_sSelectedTestData);
 	//m_sSelectedTestData=(String)jComboBox_TestInput.getItemAt(m_iTestData);
 
 	//TEST OUTPUT SETTING
     m_iTestOutput=jComboBoxTestOutput.getSelectedIndex();
     m_sSelectedTestOutput = arcAt(m_sTestOutputArc,m_iTestOutput);
-    System.out.println("	m_sSelectedTestOutput ="+m_sSelectedTestOutput);
+    logger.debug("m_sSelectedTestOutput ={}", m_sSelectedTestOutput);
     //m_sSelectedTestOutput=(String)jComboBoxTestOutput.getItemAt(m_iTestOutput);
 
     //
@@ -1183,13 +1184,13 @@ void jButton_ok_mouseClicked(MouseEvent e)
 		for(j = 3; j<=5 ; j++)
         {
 
-		   System.out.println("OK #5_1   i="+i+" j=  "+j);
+		   logger.debug("OK #5_1   i={} j=  {}", i, j);
            check = (Boolean)C45Table.getValueAt(i , j);
-		   System.out.println("check="+check.booleanValue());
+		   logger.debug("check={}", check.booleanValue());
            if(check.booleanValue())
                m_iSeletedUsage=j-3;
         }
-		System.out.println("OK #5_1   m_iSeletedUsagei="+m_iSeletedUsage);
+		logger.debug("OK #5_1   m_iSeletedUsagei={}", m_iSeletedUsage);
         new_v_iUse.addElement(Integer.toString(m_iSeletedUsage));
 		if(m_iSeletedUsage==1)m_iCountOutput++;
    }//end for
@@ -1209,7 +1210,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
 	   }
 	   catch(RuntimeException ex)
 	   {
-	     ex.printStackTrace();
+	     logger.error("jButton_ok_mouseClicked failed", ex);
 	     NodeC45.m_sXMMNodeC45.abortWrites();
 	     showServerFailure();
 	     this.dispose();
@@ -1302,7 +1303,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
 	  else
 	    column.setPreferredWidth(90);
     }//end for
-	System.out.println("tableSetting #6 ");
+	logger.debug("tableSetting #6");
 
 //    jTable_Column.setEditingColumn(0);
       //jTable_Column..setSelectRow(0);
@@ -1356,7 +1357,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
 
     for(int i = 0; i < size; i++){
       colName = (String)attriName.elementAt(i);
-      System.out.println("colName= "+colName);
+      logger.debug("colName= {}", colName);
       colProperty = NodeC45.m_sXMMNodeC45.Read_getProfile(colName); //해당 column 속성을 읽는다.
       StringTokenizer tokend_colProperty = new StringTokenizer(colProperty, "^");
       colType = (String)tokend_colProperty.nextElement(); //column 속성에서 column type을 얻는다.
@@ -1377,10 +1378,10 @@ void jButton_ok_mouseClicked(MouseEvent e)
           {
              C45Table.setValueBool( x, y,num_rows);
           }
-          System.out.println("jTable_Column_mouseClicked  old_MethodLearn="+old_MethodLearn);
+          logger.debug("jTable_Column_mouseClicked  old_MethodLearn={}", old_MethodLearn);
      }
      else
-         System.out.println("jTable_Column_mouseClicked  old_MethodLearn="+old_MethodLearn);
+         logger.debug("jTable_Column_mouseClicked  old_MethodLearn={}", old_MethodLearn);
 
   }
 
@@ -1514,8 +1515,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
       return(0);
     }
       catch (Exception e) {
-    	 e.printStackTrace();
-         System.out.println(e.toString());
+         logger.error("ReadParameter failed", e);
     	return(1);
     }
   }
@@ -1526,7 +1526,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
       XMVNode m_cVNode = null;
       XMGraph m_cGraph=NodeC45.GetXMGraph();
       InputArcNum=NodeC45.GetInCount(m_cGraph);
-       System.out.println( "Setm_sLearnData     InputArcNum="+InputArcNum);
+       logger.debug("Setm_sLearnData     InputArcNum={}", InputArcNum);
       if(InputArcNum<=0)
       {
           m_sLearnData= new String[1];
@@ -1824,8 +1824,8 @@ void jButton_ok_mouseClicked(MouseEvent e)
            m_sInputColumnList[m_iInputNum]=(String)v_sColumn_list.elementAt(i);
            m_sInputColumn_type[m_iInputNum]=(String)v_sColumn_type.elementAt(i);
 
-           System.out.println("m_sInputColumnList["+m_iInputNum+"]="+m_sInputColumnList[m_iInputNum]);
-           System.out.println("m_sInputColumn_type["+m_iInputNum+"]="+m_sInputColumn_type[m_iInputNum]);
+           logger.debug("m_sInputColumnList[{}]={}", m_iInputNum, m_sInputColumnList[m_iInputNum]);
+           logger.debug("m_sInputColumn_type[{}]={}", m_iInputNum, m_sInputColumn_type[m_iInputNum]);
            m_iInputNum++;
          }
          if(m_iTempUse==1)
@@ -1956,7 +1956,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
       jTextField_Sigthresh.setEnabled(true);
       jTextField_Redundancy.setEnabled(true);
       jTable_Column.setEnabled(true);
-      System.out.println("C45Table.SetEnable(true);");
+      logger.debug("C45Table.SetEnable(true);");
       old_MethodLearn=true;
       C45Table.SetEnable(true);
 
@@ -1974,7 +1974,7 @@ void jButton_ok_mouseClicked(MouseEvent e)
       jTextField_Sigthresh.setEnabled(false);
       jTextField_Redundancy.setEnabled(false);
       jTable_Column.setEnabled(false);
-      System.out.println("C45Table.SetEnable(false);");
+      logger.debug("C45Table.SetEnable(false);");
       old_MethodLearn=false;
       C45Table.SetEnable(false);
     }
@@ -2022,35 +2022,35 @@ void jButton_ok_mouseClicked(MouseEvent e)
   void jComboBox_LearnInput_itemStateChanged(ItemEvent e)
   {
      String TempData= new String("");
-	 System.out.println("jComboBox_LearnInput_itemStateChanged #1");
+	 logger.debug("jComboBox_LearnInput_itemStateChanged #1");
 	 if(Start_flag)
 	 {
-	        System.out.println("jComboBox_LearnInput_itemStateChanged #2");
+	        logger.debug("jComboBox_LearnInput_itemStateChanged #2");
 			return;
      }
      m_iLearnData=jComboBox_LearnInput.getSelectedIndex();
      TempData = (String)jComboBox_LearnInput.getItemAt(m_iLearnData);
-     System.out.println("TempData="+TempData);
+     logger.debug("TempData={}", TempData);
 	 // 표시 이름이 같은 입력 노드도 위치로 구분합니다(SPEC-20261224-model-node-defects D-1).
 	 temp_m_sSelectedLearnData = arcAt(m_sLearnDataArc,m_iLearnData);
-	 System.out.println("temp_m_sSelectedLearnData="+temp_m_sSelectedLearnData);
+	 logger.debug("temp_m_sSelectedLearnData={}", temp_m_sSelectedLearnData);
 
 	 //temp_m_sSelectedLearnData=(String)jComboBox_LearnInput.getItemAt(m_iLearnData);
 
      if( temp_m_sSelectedLearnData.equals(this.NOINPUTDATA))
      {
-       System.out.println("jComboBox_LearnInput_itemStateChanged #3");
+       logger.debug("jComboBox_LearnInput_itemStateChanged #3");
 	   return;
      }
      if(temp_m_sSelectedLearnData.equals(old_m_sSelectedLearnData))
      {
-         System.out.println("jComboBox_LearnInput_itemStateChanged #4");
+         logger.debug("jComboBox_LearnInput_itemStateChanged #4");
 		 loadColumns(temp_m_sSelectedLearnData);
          //SetTableColumn_parm(temp_m_sSelectedLearnData);
      }
      else
      {
-        System.out.println("jComboBox_LearnInput_itemStateChanged #5");
+        logger.debug("jComboBox_LearnInput_itemStateChanged #5");
 		loadColumns(temp_m_sSelectedLearnData);
      }
   }

@@ -4,9 +4,13 @@ import java.lang.*;
 import java.util.StringTokenizer ;
 import java.util.Vector;
 import java.util.Enumeration;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 public class CXMMetaDataManager{
+        private static final Logger logger = LoggerFactory.getLogger(CXMMetaDataManager.class);
+
 /************************* CLASS START*************************/
 
         String                 _Path;                          //저장하거나 입력할 화일명을 포험한 path를 저장한다.
@@ -21,7 +25,7 @@ public class CXMMetaDataManager{
                try{
                     if (f.exists() == false) f.createNewFile();
                }catch(IOException e){
-                    System.out.println(e.getMessage());
+                    logger.error("CXMMetaDataManager initialization failed: {}", e.getMessage());
                }
        } 
 
@@ -78,7 +82,7 @@ public class CXMMetaDataManager{
                         String text =  isIniFileWrite(key, "", 1);
                         _Values = valueToStringArray(text);
                 } catch(Exception e) {
-                        System.out.println(e.getMessage());
+                        logger.error("getProfiles failed: {}", e.getMessage());
                 }
                 return _Values;
         }
@@ -116,7 +120,7 @@ public class CXMMetaDataManager{
                                try {
                                        pw.println(line);
                                }catch(Exception e) {
-                                          System.out.println(e);
+                                          logger.error("isIniFileWrite failed: {}", String.valueOf(e));
                                }
                        }//end while
 
@@ -124,14 +128,14 @@ public class CXMMetaDataManager{
                                try {
                                           pw.println(dataLine);        
                                }catch(Exception e) {
-                                          System.out.println(e);
+                                          logger.error("isIniFileWrite failed: {}", String.valueOf(e));
                                }
                        }
                        if(chk != 1) line = sw.toString();
                        return line;
                 }//end try
                 catch(IOException ioe) {
-                        System.out.println(ioe.getMessage());
+                        logger.error("isIniFileWrite failed: {}", ioe.getMessage());
                         return "Error";
                 }
         }
@@ -170,7 +174,7 @@ public class CXMMetaDataManager{
                          return key;
                  } catch(Exception e){
 //                         System.out.print("returnIndexOfString : ");
-                         System.out.println(e.getMessage());
+                         logger.error("returnIndexOfString failed: {}", e.getMessage());
                          return "Error";
                  }
        }
@@ -196,7 +200,7 @@ public class CXMMetaDataManager{
                          vectorToStringArray();
                  } catch(Exception e){
 //                         System.out.print("valueToStringArray2 : ");
-                         System.out.println(e.getMessage());
+                         logger.error("valueToStringArray failed: {}", e.getMessage());
                  }                 
          
                  return _Values;
@@ -224,7 +228,7 @@ public class CXMMetaDataManager{
 
                  } catch(Exception e){
 //                         System.out.print("vectorToStringArray : ");
-                         System.out.println(e.getMessage());
+                         logger.error("vectorToStringArray failed: {}", e.getMessage());
                  }
        }
 
@@ -241,7 +245,7 @@ public class CXMMetaDataManager{
                        return "Success";
                 } catch(IOException Em_e) {
 //                         System.out.print("fileWriterCreate : ");
-                         System.out.println(Em_e.getMessage());
+                         logger.error("fileWriterCreate failed: {}", Em_e.getMessage());
                          return "ERROR";
                 }
        }

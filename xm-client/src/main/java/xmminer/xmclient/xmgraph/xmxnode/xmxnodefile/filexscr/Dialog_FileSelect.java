@@ -13,9 +13,13 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.border.*;
 import java.lang.Thread;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Dialog_FileSelect extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(Dialog_FileSelect.class);
+
   JPanel panel1 = new JPanel();
   public FileSelectPanel panel2 = null;
   JButton button_ok = new JButton();
@@ -39,7 +43,7 @@ public class Dialog_FileSelect extends JDialog
     	try {
       		jbInit();
     	} catch (Exception e) {
-      		e.printStackTrace();
+      		logger.error("Dialog_FileSelect initialization failed", e);
     	}
 
     	pack();
@@ -131,6 +135,8 @@ class Dialog_FileSelect_button_cancel_actionAdapter implements ActionListener {
 }
 
 class Dialog_FileSelect_this_windowAdapter extends WindowAdapter {
+  private static final Logger logger = LoggerFactory.getLogger(Dialog_FileSelect_this_windowAdapter.class);
+
   Dialog_FileSelect adaptee;
 
   Dialog_FileSelect_this_windowAdapter(Dialog_FileSelect adaptee) {
@@ -167,7 +173,7 @@ class Dialog_FileSelect_this_windowAdapter extends WindowAdapter {
   }
 
   public void windowActivated(WindowEvent e) {
-     System.out.println("\n windowActivated \n");
+     logger.debug("windowActivated");
   }
 
 }// end of class

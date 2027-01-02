@@ -11,6 +11,8 @@ import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 파일 X노드 원본 CSV의 문자 집합 판별(SPEC-20261223-file-data-encoding REQ-1, REQ-2, REQ-3, REQ-6).
@@ -20,6 +22,7 @@ import java.nio.charset.StandardCharsets;
  * 첫 줄 앞의 UTF-8 BOM은 데이터로 다루지 않습니다(D-2).
  */
 public final class SourceCharset {
+    private static final Logger logger = LoggerFactory.getLogger(SourceCharset.class);
 
     /** 레거시 한국어 Windows의 기본 문자 집합입니다. jdk.charsets 모듈에 있습니다. */
     public static final Charset CP949 = Charset.forName("MS949");
@@ -35,8 +38,8 @@ public final class SourceCharset {
             return StandardCharsets.UTF_8;
         }
         if (!decodesStrictly(filename, CP949)) {
-            System.err.println("WARNING: " + filename
-                    + " is neither valid UTF-8 nor CP949; undecodable bytes are replaced with U+FFFD.");
+            logger.warn("WARNING: {} is neither valid UTF-8 nor CP949; undecodable bytes are replaced with U+FFFD.",
+                    filename);
         }
         return CP949;
     }

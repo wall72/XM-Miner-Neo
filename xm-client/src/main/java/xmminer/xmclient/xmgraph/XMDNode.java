@@ -20,11 +20,16 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumncompute.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 //import xmminer.xmclient.xmgraph.xmdnode.xmdnodedatamerge.*;
 //import xmminer.xmclient.xmgraph.xmdnode.xmdnodedatatransform.*;
 
 public class XMDNode extends XMNode implements Serializable
 {
+  // @cc:careful 옛 저장본에 든 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(ProjectClassSerialVersionTest).
+  private static final long serialVersionUID = -7903700391535791060L;
+  private static final Logger logger = LoggerFactory.getLogger(XMDNode.class);
 
   // Constructors
   public XMDNode(int stat)
@@ -49,7 +54,7 @@ public class XMDNode extends XMNode implements Serializable
     case XMGESTAT_DNODE_DATAQUERY:
       return(XMDNodeDataQuery.Create(stat));
     default:
-      System.out.println("Error: unknown stat for XMDNode.Create");
+      logger.warn("Error: unknown stat for XMDNode.Create");
       return(null);
     }
   }

@@ -4,9 +4,13 @@ import java.io.*;
 import java.util.*;
 import java.util.Vector;
 import xmminer.xmlib.xmtable.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMNeuralNetworkOutputTableSaver
 {
+    private static final Logger logger = LoggerFactory.getLogger(CXMNeuralNetworkOutputTableSaver.class);
+
     private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
     private String data_path = "/data/";
     private String index_path = "/index/";
@@ -408,7 +412,7 @@ public class CXMNeuralNetworkOutputTableSaver
             index_last_pos = (sequence_number)*index_size;
         } catch (Exception sie)
           {
-             System.out.println("set_index_pos_error="+sie.getMessage());
+             logger.error("set_index_pos_error={}", sie.getMessage());
           }
     }
 
@@ -435,7 +439,7 @@ public class CXMNeuralNetworkOutputTableSaver
 
         } catch (Exception die)
           {
-             System.out.println("set_data_pos_error="+die.getMessage());
+             logger.error("set_data_pos_error={}", die.getMessage());
           }
     }
 
@@ -452,7 +456,7 @@ public class CXMNeuralNetworkOutputTableSaver
             }
         } catch (Exception wie)
           {
-             System.out.println("set_result_byte_error="+wie.getMessage());
+             logger.error("set_result_byte_error={}", wie.getMessage());
           }
     }
 
@@ -480,7 +484,7 @@ public class CXMNeuralNetworkOutputTableSaver
             }
         } catch(Exception foe)
           {
-               System.out.println("template_file_open_error");
+               logger.error("template_file_open_error");
           }
     }
 
@@ -517,7 +521,7 @@ public class CXMNeuralNetworkOutputTableSaver
             }
         } catch(Exception foe)
           {
-             System.out.println("template_file_close_error");
+             logger.error("template_file_close_error");
           }
     }
 
@@ -555,11 +559,6 @@ public class CXMNeuralNetworkOutputTableSaver
 
     private void pba(String i_title, byte[] i_byte)
     {
-        System.out.print(i_title + " : ");
-        for (int i=0; i<i_byte.length; i++)
-        {
-    	      System.out.print(i_byte[i]+",");
-        }
-        System.out.print("\n");
+        logger.debug("{} : {}", i_title, Arrays.toString(i_byte));
     }
 }

@@ -18,11 +18,15 @@ import xmminer.xmclient.xmgraph.XMDNode;
 import xmminer.xmclient.xmgraph.XMGraph;
 import xmminer.xmclient.xmgraph.XMGraphElement;
 import xmminer.xmclient.xmgraph.XMNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 // Column Compute 노드입니다(SPEC-20270102-column-compute). 입력 표에 수식으로 계산한 컬럼 하나를 더합니다.
 // 이름과 수식은 서버의 메타 파일에 있고, 프로젝트 파일에는 노드만 저장합니다.
 public class XMDNodeColumnCompute extends XMDNode
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDNodeColumnCompute.class);
+
   // @cc:careful 저장본에 드는 값입니다. 바꾸면 저장한 프로젝트가 열리지 않습니다(SPEC-20270102-column-compute REQ-10).
   private static final long serialVersionUID = 1L;
 
@@ -84,12 +88,12 @@ public class XMDNodeColumnCompute extends XMDNode
   {
     if (GetInElement(0, graph) == null)
     {
-      System.out.println("Input node is not defined.");
+      logger.warn("Input node is not defined.");
       return(XMGESTAT_RUN_ERROR);
     }
     if (GetOutElement(0, graph) == null)
     {
-      System.out.println("Output node is not defined.");
+      logger.warn("Output node is not defined.");
       return(XMGESTAT_RUN_ERROR);
     }
     return(0);
@@ -306,7 +310,7 @@ public class XMDNodeColumnCompute extends XMDNode
     }
     catch (XmApiException e)
     {
-      System.out.println("Cannot stop the run.");
+      logger.error("Cannot stop the run.");
     }
   }
 }

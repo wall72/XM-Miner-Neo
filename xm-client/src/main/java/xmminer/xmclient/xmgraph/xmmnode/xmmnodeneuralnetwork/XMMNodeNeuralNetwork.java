@@ -15,11 +15,15 @@ import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.*;
 ///////////********삽입***************///
 import xmminer.xmlib.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 ///***********수정**********************************///
 public class XMMNodeNeuralNetwork extends XMMNode implements Serializable
 ////*****************수정************************///
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMMNodeNeuralNetwork.class);
+
   // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-open-project-guard REQ-6).
   private static final long serialVersionUID = 6702440813465259158L;
   public  String m_Projectpath;
@@ -159,13 +163,13 @@ public int SetSchema(XMGraph graph)
     XMVNode inNode;
     if ((inNode = (XMVNode)GetInElement(0, graph)) == null)
     {
-      System.out.println("Input node is not defined.");
+      logger.warn("Input node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     XMVNode outNode;
     if ((outNode = (XMVNode)GetOutElement(0, graph)) == null)
     {
-      System.out.println("Output node is not defined.");
+      logger.warn("Output node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
 
@@ -205,7 +209,7 @@ public void setParameterName(String filename,boolean bCheck,String modelName)
    String temp = new String();
 
    if(InputArcNum<=0)
-   {  System.out.println(" 입력 노드가 없습니다.");
+   {  logger.warn("입력 노드가 없습니다.");
 	   return -1;
    }
    else
@@ -231,7 +235,7 @@ public int getOutArcList(XMGraph graph)
    XMNode xmnode;
    String temp = new String();
    if (OutArcNum<=0)
-   {  System.out.println(" 출력 노드가 없습니다.");
+   {  logger.warn("출력 노드가 없습니다.");
      return -1;
    }
     else
@@ -380,7 +384,7 @@ public int getOutArcList(XMGraph graph)
               x = m_sMNodeNeuralNetwork.GetPBValue();
               progressBar.setValue(x);
               TSS = m_sMNodeNeuralNetwork.GetTSSValue();
-              System.out.println("TSS = " + TSS);
+              logger.debug("TSS = {}", TSS);
               if(TSS != preTSS)
               {
                 ((NeuralProBar)m_dialog).setList(TSS);
@@ -468,7 +472,7 @@ public int getOutArcList(XMGraph graph)
   public int Run(JFrame frame, XMGraph graph)
   {
 	    if (!bEdit)
-	    {  System.out.println("파라미터 세팅을 하지 않았습니다.!");
+	    {  logger.warn("파라미터 세팅을 하지 않았습니다.!");
            return 1;  		  
 	    }
 	    
@@ -509,7 +513,7 @@ public int getOutArcList(XMGraph graph)
       }
       catch (xmminer.xmclient.rest.XmApiException e)
       {
-        System.out.println("Cannot stop the training on the server.");
+        logger.error("Cannot stop the training on the server.");
       }
     };
     return closeHandler(this::isRunThreadAlive, stop, close);
@@ -549,7 +553,7 @@ public int getOutArcList(XMGraph graph)
     }
     catch (xmminer.xmclient.rest.XmApiException e)
     {
-      System.out.println("Cannot read the progress range from the server.");
+      logger.error("Cannot read the progress range from the server.");
     }
 
     // Thread

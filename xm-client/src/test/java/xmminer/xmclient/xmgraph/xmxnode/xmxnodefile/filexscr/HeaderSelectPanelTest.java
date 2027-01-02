@@ -323,7 +323,7 @@ class HeaderSelectPanelTest {
             System.setOut(capture);
             System.setErr(capture);
             p.tableRepaint();
-            // CorbaAgent는 예외의 getMessage()를 콘솔에 찍습니다.
+            // CorbaAgent는 예외의 getMessage()를 로그로 남깁니다.
             assertFalse(p.agent.parcing(",", 0, 0));
         } finally {
             System.setOut(out);
@@ -334,7 +334,8 @@ class HeaderSelectPanelTest {
         assertEquals(List.of("서버를 사용할 수 없습니다."), errors);
         String log = console.toString(StandardCharsets.UTF_8);
         assertTrue(log.contains("XmApiException: Server unavailable"), log);
-        assertTrue(log.lines().anyMatch("Server unavailable"::equals), log);
+        assertTrue(log.lines().anyMatch(line -> line.endsWith(
+                " ERROR CorbaAgent - parcing failed: Server unavailable")), log);
         assertFalse(log.contains("서버를 사용할 수 없습니다."), log);
     }
 

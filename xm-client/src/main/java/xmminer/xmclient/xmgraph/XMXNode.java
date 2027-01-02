@@ -16,9 +16,14 @@ import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodedb.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMXNode extends XMNode implements Serializable
 {
+  // @cc:careful 옛 저장본에 든 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(ProjectClassSerialVersionTest).
+  private static final long serialVersionUID = -6277003106878868449L;
+  private static final Logger logger = LoggerFactory.getLogger(XMXNode.class);
 
   // Constructors
   public XMXNode(int stat)
@@ -35,7 +40,7 @@ public class XMXNode extends XMNode implements Serializable
     case XMGESTAT_XNODE_DB:
       return(XMXNodeDB.Create(stat));
     default:
-      System.out.println("Error: unknown stat for XMXNode.Create");
+      logger.warn("Error: unknown stat for XMXNode.Create");
       return(null);
     }
   }

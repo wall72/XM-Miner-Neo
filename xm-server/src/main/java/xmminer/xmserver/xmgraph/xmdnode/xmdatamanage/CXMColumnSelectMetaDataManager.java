@@ -10,9 +10,13 @@ import java.util.Vector;
 import xmminer.xmlib.xmfileprocess.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmserver.xmgraph.xmdnode.xmdatamanage.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMColumnSelectMetaDataManager
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMColumnSelectMetaDataManager.class);
+
   private String arc = "arc";
 
   private CXMMetaDataReader cdr;  
@@ -122,7 +126,7 @@ public class CXMColumnSelectMetaDataManager
            return(0); 
       } catch (Exception ie)
          {
-             System.out.println(node+"의 이전 VNODE 메타 정보가 존재하지 않습니다");
+             logger.warn("{}의 이전 VNODE 메타 정보가 존재하지 않습니다", node);
              return(1);
          }    
   }

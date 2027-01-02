@@ -13,8 +13,12 @@ import javax.swing.*;
 import java.io.*;
 import java.util.*;
 import java.lang.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMBMNodeAssociationRule {
+  private static final Logger logger = LoggerFactory.getLogger(XMBMNodeAssociationRule.class);
+
   String IsRuleComplete = "false";
   String ParameterFileName;
   String projectName;  //projectName
@@ -377,7 +381,7 @@ public class XMBMNodeAssociationRule {
       outStream.close();
 	  fout.close();
     }catch(Exception e){
-   	  e.printStackTrace();
+   	  logger.error("fileUpload failed", e);
     }
   }
 
@@ -505,7 +509,7 @@ public class XMBMNodeAssociationRule {
           }
         }//end if
       }//end for
-    }catch(Exception cte){ System.out.println("create_asso_rule_table_error="+cte.getMessage());}
+    }catch(Exception cte){ logger.error("create_asso_rule_table_error={}", cte.getMessage());}
    
     m_pbValue = 40;
 

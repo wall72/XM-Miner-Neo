@@ -11,8 +11,12 @@ package xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery;
 import java.awt.*;
 import javax.swing.*;
 import java.awt.event.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class DNodeDialogPrgBar extends JDialog {
+  private static final Logger logger = LoggerFactory.getLogger(DNodeDialogPrgBar.class);
+
   // @cc:careful 옛 저장본에 든 값입니다(SPEC-20261225-open-project-guard REQ-6).
   private static final long serialVersionUID = -2362693974937104701L;
   XMDNodeDataQuery cdq;
@@ -33,7 +37,7 @@ public class DNodeDialogPrgBar extends JDialog {
       pack();
     }
     catch(Exception ex) {
-      ex.printStackTrace();
+      logger.error("DNodeDialogPrgBar initialization failed", ex);
     }
   }
 

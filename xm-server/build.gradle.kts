@@ -11,6 +11,7 @@ dependencies {
     implementation(project(":xm-api"))
     implementation(platform(libs.spring.boot.bom))
     implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.slf4j.api)
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
@@ -44,6 +45,8 @@ tasks.test {
     systemProperty("user.language", "ko")
     systemProperty("user.country", "KR")
     systemProperty("java.awt.headless", "true")
+    // 비밀 값이 로그에 없는지 보는 테스트가 DEBUG 줄까지 검사하게 합니다.
+    systemProperty("xm.log.level", "DEBUG")
     systemProperty("xm.samples.dir", samplesDir.absolutePath)
     systemProperty("xm.libmeta.dir", libmetaDir.absolutePath)
     systemProperty("xm.golden.dir", goldenDir.absolutePath)

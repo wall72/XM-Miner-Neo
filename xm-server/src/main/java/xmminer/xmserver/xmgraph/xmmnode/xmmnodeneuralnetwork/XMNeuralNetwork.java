@@ -7,8 +7,11 @@ import java.util.Random;
 import xmminer.xmlib.xmcompute.*;
 import xmminer.xmlib.xmtable.*;
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMNeuralNetwork {
+  private static final Logger logger = LoggerFactory.getLogger(XMNeuralNetwork.class);
 
 private int			SAVE_EPOCHE	 =	100 ;
 private float		MAX_WGT   =    0.9f ;
@@ -159,7 +162,7 @@ protected void init_net_For_Test()
 	    }
        }
 	   catch (IOException ie)
-	   { System.out.println("Network Initializing Error.");
+	   { logger.error("Network Initializing Error.");
 	   }
 }
 
@@ -183,7 +186,7 @@ protected void init_net_For_Test()
               NNImpl.setPBvalue(1);
 		  }
 		 else   // KeepRunning 이 false
-		 { System.out.println("사용자에 의한 Neural network 생성 작업 종료");
+		 { logger.info("사용자에 의한 Neural network 생성 작업 종료");
 		   return;
 		 }
        NNFile.getInputOutput(data,Input,Desired);
@@ -205,7 +208,7 @@ protected void init_net_For_Test()
 		  }
 		 else   // KeepRunning 이 false
 		 {
-            System.out.println("사용자에 의한 Neural network 생성 작업 종료");
+            logger.info("사용자에 의한 Neural network 생성 작업 종료");
 		   return;
 		 }
 

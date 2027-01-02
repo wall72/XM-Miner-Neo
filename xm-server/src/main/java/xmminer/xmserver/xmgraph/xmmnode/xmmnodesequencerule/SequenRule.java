@@ -6,8 +6,12 @@ import java.lang.*;
 import java.text.DecimalFormat;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class SequenRule {
+  private static final Logger logger = LoggerFactory.getLogger(SequenRule.class);
+
   static String projectName;
   static String modelName;
   static String dataFile;
@@ -188,7 +192,7 @@ public class SequenRule {
       column = str_conf.getBytes();    //confidence(%)
       row = addColAtRow(column, row, colIndex, 4);
 
-      System.out.println( "row = " + new String(row));
+      logger.debug("row = {}", new String(row));
       ruleData.createRowData(row, colIndex);  //하나의 rule을 저장한다.
       XMBMNodeSequenceRule.num_rows++;
     }//end while 

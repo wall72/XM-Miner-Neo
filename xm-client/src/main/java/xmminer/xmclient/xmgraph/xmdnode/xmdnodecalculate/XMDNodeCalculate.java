@@ -19,9 +19,13 @@ import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDNodeCalculate extends XMDNode implements Serializable
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDNodeCalculate.class);
+
   // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-open-project-guard REQ-6).
   private static final long serialVersionUID = 2473130703129113106L;
 
@@ -176,7 +180,7 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
   {        
        
   	SetCORBA();
-  	 System.out.println("dialog_status="+dialog_status);
+  	 logger.debug("dialog_status={}", dialog_status);
   	XMDialogDNodeCalculate ddc;
   	//XMDialogDNodeCalculate ddc = new XMDialogDNodeCalculate(frame,"데이터 계산(Calculate)",true,m_sDNodeCalculate,this,column_list,column_type);
   	if (dialog_status==0)
@@ -292,8 +296,8 @@ public class XMDNodeCalculate extends XMDNode implements Serializable
     }
 
     showProgress(frame);
-    System.out.println("m_bStopped="+m_bStopped);
-    System.out.println("m_bSuccess="+m_bSuccess);
+    logger.debug("m_bStopped={}", m_bStopped);
+    logger.debug("m_bSuccess={}", m_bSuccess);
 
     // 중지했거나 실행이 성공으로 끝나지 않았으면 "실행 안 함"입니다(SPEC-20261224-rest-dnode-query REQ-8).
     return(m_bSuccess ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_NORUN);

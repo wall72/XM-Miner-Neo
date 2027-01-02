@@ -8,8 +8,12 @@ import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen.*;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.rulegen.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMBMNodeC45{
+  private static final Logger logger = LoggerFactory.getLogger(XMBMNodeC45.class);
+
   protected static final int XMC45_TREE_BEFORE  = 0x0000;
   protected static final int XMC45_TREE_LEARN   = 0x0011;
   protected static final int XMC45_TREE_TEST    = 0x0012;
@@ -121,7 +125,7 @@ public class XMBMNodeC45{
       m_bStart=false;
 	  return(m_iResult);
     }catch(Exception e){
-      e.printStackTrace();
+      logger.error("PerformRunning failed", e);
       return(1);
     }
   }
@@ -191,10 +195,10 @@ public class XMBMNodeC45{
 	  m_cXMTree.SetPBInterVal(11);
 
 	  if(m_cXMTree.Prune(Raw)){
-        System.out.println(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
+        logger.debug("Tree file: {}{}/data/{}.tree", m_sProjectPass, m_sProjectName, ms_modelname);
         Raw.SaveTree(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
 	  }else{
-        System.out.println(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
+        logger.debug("Tree file: {}{}/data/{}.tree", m_sProjectPass, m_sProjectName, ms_modelname);
 	    Raw.SaveTree(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
 	  }
 
@@ -224,7 +228,7 @@ public class XMBMNodeC45{
       Rcmdr.close();
 	  return(0);
     }catch(Exception e){
-      e.printStackTrace();
+      logger.error("Tree_Learn_Test failed", e);
       return(1);
     }
 }
@@ -250,10 +254,10 @@ public class XMBMNodeC45{
       m_pbValue=35;
       m_cXMTree.SetPBInterVal(10);
       if(m_cXMTree.Prune(Raw)){
-		System.out.println(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
+		logger.debug("Tree file: {}{}/data/{}.tree", m_sProjectPass, m_sProjectName, ms_modelname);
 		Raw.SaveTree(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
       }else{
-        System.out.println(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
+        logger.debug("Tree file: {}{}/data/{}.tree", m_sProjectPass, m_sProjectName, ms_modelname);
 	    Raw.SaveTree(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
 	  }
 	  m_pbValue=45;
@@ -272,7 +276,7 @@ public class XMBMNodeC45{
 
 	  return 0;
     }catch(Exception e){
-      e.printStackTrace();
+      logger.error("Tree_Learn failed", e);
       return(1);
     }
   }
@@ -291,7 +295,7 @@ public class XMBMNodeC45{
 	  m_cXMTree.SettingValue();
 	  XMCTree Raw = new XMCTree((XMCData) m_cXMTree) ;
 
-      System.out.println(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
+      logger.debug("Tree file: {}{}/data/{}.tree", m_sProjectPass, m_sProjectName, ms_modelname);
       Raw.GetTree(m_sProjectPass+m_sProjectName+"/data/"+ms_modelname+".tree");
       m_pbValue=10;
       m_cXMTree.SetPBInterVal(35);
@@ -308,7 +312,7 @@ public class XMBMNodeC45{
       Rcmdr.close();
 	  return 0;
     }catch(Exception e){
-      e.printStackTrace();
+      logger.error("Tree_Test failed", e);
       return(1);
     }
   }
@@ -366,7 +370,7 @@ public class XMBMNodeC45{
       Rcmdr.close();
       return 0;
     }catch(Exception e){
-      e.printStackTrace();
+      logger.error("Rule_Learn_Test failed", e);
       return(1);
     }
   }
@@ -417,7 +421,7 @@ public class XMBMNodeC45{
       m_cXMRule.SetPBInterVal(1);
       return 0;
     }catch(Exception e){
-      e.printStackTrace();
+      logger.error("Rule_Learn failed", e);
       return(1);
     }
   }
@@ -449,7 +453,7 @@ public class XMBMNodeC45{
       m_cXMRule.SetPBInterVal(1);
       return(0);
     }catch(Exception e){
-      e.printStackTrace();
+      logger.error("Rule_Test failed", e);
       return(1);
     }
   }
@@ -533,7 +537,7 @@ public class XMBMNodeC45{
 
       return(0);
     }catch(Exception e){
-      e.printStackTrace();
+      logger.error("ReadParameter failed", e);
       return(1);
     }
   }
@@ -566,8 +570,8 @@ public class XMBMNodeC45{
       m_cXMTree.MakeDataTable();
       m_cXMTree.SettingValue();
       XMCTree Raw = new XMCTree((XMCData) m_cXMTree);
-	  System.out.println("트리를 출력합니다.");
-	  System.out.println(treeFile);
+	  logger.debug("트리를 출력합니다.");
+	  logger.debug("treeFile={}", treeFile);
 
       Raw.GetTree(treeFile);
       m_cTreeView= new  XMCTreeView( m_cXMTree,Raw);
