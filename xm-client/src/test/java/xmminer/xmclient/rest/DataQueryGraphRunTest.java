@@ -1,7 +1,9 @@
 package xmminer.xmclient.rest;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
@@ -20,6 +22,7 @@ import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.ArrayList;
@@ -41,6 +44,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -729,17 +733,128 @@ class DataQueryGraphRunTest {
         assertEquals(List.of("3,60,120.0"), output());
     }
 
+    private static final String[] TABLE_FILES = {"data/%s.data", "index/%s.ridx", "index/%s.cidx", "index/%s.nidx",
+        "meta/%s.meta"};
+
+    private void copyTable(String from, String to) throws IOException {
+        for (String name : TABLE_FILES) {
+            Files.copy(file(name.formatted(from)), file(name.formatted(to)), StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    private void addToTheInputMeta(String lines) throws IOException {
+        Files.writeString(file("meta/arc1.meta"), lines, StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+    }
+
     // 예전 판의 Column Compute가 계산한 컬럼은 NEW_* 키가 가리키는 다른 파일에 있습니다.
+    private void addComputedColumns() throws IOException {
+        copyTable("arc1", "new_arc1");
+        addToTheInputMeta("[NEW_COLUMN_LIST]a^b\n[NEW_COLUMN_INDEX]2^1\n[NEW_DATA_FILE]new_arc1\n"
+                + "[NEW_ROW_INDEX]new_arc1\n[NUMBER_OF_NEW_COLUMNS]2\n[a]INTEGER\n[b]INTEGER\n");
+    }
+
+    // 입력 메타에서 key의 값을 바꿉니다. value가 null이면 키를 지웁니다.
+    private void setInputMeta(String key, String value) throws IOException {
+        List<String> lines = new ArrayList<>(Files.readAllLines(file("meta/arc1.meta")));
+        lines.removeIf(line -> line.startsWith("[" + key + "]"));
+        if (value != null) {
+            lines.add("[" + key + "]" + value);
+        }
+        Files.write(file("meta/arc1.meta"), lines);
+    }
+
+    // 예전 판에서 계산한 컬럼만 고른 Column Select의 출력에는 DATA_FILE과 ROW_INDEX가 없습니다.
+    @Test
+    void theInputCanHaveOnlyTheComputedColumnsOfAnOldVersion() throws Exception {
+        extract("1,10", "2,50", "3,60");
+        addComputedColumns();
+        for (String key : new String[] {"COLUMN_LIST", "DATA_FILE", "ROW_INDEX", "COLUMN_INDEX",
+            "NUMBER_OF_COLUMNS"}) {
+            setInputMeta(key, null);
+        }
+        Node node = new Node();
+        Dialog d = open(node);
+        condition(d, ID, "55");
+        press(d, SAVE);
+        press(d, OK);
+        assertEquals(0, d.failures);
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
+
+        assertEquals("new_arc2", meta("arc2", "NEW_ROW_INDEX"));
+        assertEquals("2", meta("arc2", "NUMBER_OF_ROWS"));
+        assertEquals(2, Files.size(file("index/new_arc2.nidx")));
+    }
+
+    private enum Escape {
+        PARENT, LINK
+    }
+
+    // 메타는 프로젝트 폴더와 함께 받은 것이라 믿을 수 없습니다. 이름으로 프로젝트 폴더 밖의 파일을 열지 않습니다.
+    @ParameterizedTest
+    @CsvSource({"ROW_INDEX,PARENT", "ROW_INDEX,LINK", "DATA_FILE,PARENT", "DATA_FILE,LINK", "NEW_ROW_INDEX,PARENT",
+        "NEW_ROW_INDEX,LINK", "NEW_DATA_FILE,PARENT", "NEW_DATA_FILE,LINK"})
+    void aNameThatLeavesTheFolderIsAnErrorAndKeepsTheOutput(String key, Escape escape) throws Exception {
+        extract("1,10", "2,50", "3,60");
+        addComputedColumns();
+        Node node = configured(SAVE);
+        setInputMeta(key, outside(escape));
+        Map<String, String> before = project();
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_ERROR, run(reopened(node)));
+
+        assertEquals(List.of(), node.warnings);
+        assertEquals(before, project());
+    }
+
+    // 입력의 표를 폴더 밖에도 두고, 그것을 가리키는 이름을 돌려줍니다.
+    private String outside(Escape escape) throws IOException {
+        for (String name : TABLE_FILES) {
+            Path copy = file(name.formatted("../x")).normalize();
+            Files.copy(file(name.formatted("arc1")), copy);
+            if (escape == Escape.LINK) {
+                Files.createSymbolicLink(file(name.formatted("link")), copy);
+            }
+        }
+        return escape == Escape.LINK ? "link" : "../x";
+    }
+
+    // NEW_COLUMN_LIST가 없으면 NEW_ROW_INDEX는 이 입력의 것이 아닙니다.
+    @Test
+    void aNewRowIndexWithoutNewColumnsIsNotOpened() throws Exception {
+        extract("1,10", "2,50", "3,60");
+        Node node = configured(SAVE);
+        addToTheInputMeta("[NEW_ROW_INDEX]" + outside(Escape.PARENT) + "\n");
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
+
+        assertEquals(List.of("1,10", "2,50"), output());
+        assertTrue(Files.notExists(file("index/new_arc2.nidx")));
+    }
+
+    // 출력이나 임시 파일의 자리에 링크가 있으면 링크를 바꾸고, 링크가 가리키는 파일에는 쓰지 않습니다.
+    @ParameterizedTest
+    @ValueSource(strings = {"index/arc2.nidx", "index/arc2.nidx.tmp", "meta/arc2.meta", "meta/arc2.tmp.meta"})
+    void linksInThePlaceOfTheOutputAreNotWrittenThrough(String name) throws Exception {
+        extract("1,10", "2,50", "3,60");
+        Node node = configured(SAVE);
+        Path target = file("keep");
+        Files.copy(file("meta/arc2.meta"), target);
+        byte[] kept = Files.readAllBytes(target);
+        Files.deleteIfExists(file(name));
+        Files.createSymbolicLink(file(name), target);
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
+
+        assertArrayEquals(kept, Files.readAllBytes(target));
+        assertFalse(Files.isSymbolicLink(file(name)));
+        assertEquals(List.of("1,10", "2,50"), output());
+    }
+
     @Test
     void theInputCanHaveTheComputedColumnsOfAnOldVersion() throws Exception {
         extract("1,10", "2,50", "3,60");
-        for (String name : new String[] {"data/%s.data", "index/%s.ridx", "index/%s.cidx", "index/%s.nidx",
-            "meta/%s.meta"}) {
-            Files.copy(file(name.formatted("arc1")), file(name.formatted("new_arc1")));
-        }
-        Files.writeString(file("meta/arc1.meta"), "[NEW_COLUMN_LIST]a^b\n[NEW_COLUMN_INDEX]2^1\n"
-                + "[NEW_DATA_FILE]new_arc1\n[NEW_ROW_INDEX]new_arc1\n[NUMBER_OF_NEW_COLUMNS]2\n"
-                + "[a]INTEGER\n[b]INTEGER\n", StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+        addComputedColumns();
         Node node = configured(DELETE);
 
         assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
