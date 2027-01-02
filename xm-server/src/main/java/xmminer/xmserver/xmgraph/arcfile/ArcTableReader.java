@@ -27,8 +27,10 @@ public final class ArcTableReader implements Closeable {
     private final byte[] ends;
 
     // dataColumns는 데이터 파일의 컬럼 수, columns는 그 가운데 읽을 컬럼(1부터), rows는 행 색인의 행 수입니다.
-    ArcTableReader(Path project, String dataFile, String rowIndex, int rows, int dataColumns, int[] columns)
-            throws IOException {
+    // 데이터를 다시 추출한 뒤 그 앞의 색인을 그대로 쓰면 행 번호의 자릿수가 지금 데이터의 행 수와 다를 수 있습니다.
+    // anyWidth는 이런 색인도 CXMDataQuerier처럼 파일 크기로 자릿수를 정해 읽습니다.
+    ArcTableReader(Path project, String dataFile, String rowIndex, int rows, int dataColumns, int[] columns,
+            boolean anyWidth) throws IOException {
         Path index = project.resolve("index");
         check(dataColumns >= 1);
         for (int column : columns) {
@@ -46,7 +48,8 @@ public final class ArcTableReader implements Closeable {
             dataRows = Math.toIntExact(lengths.length() / ends.length);
             // 파일 노드의 .ridx는 뒤에 쓰지 않는 칸이 더 있을 수 있습니다.
             check(offsets.length() >= (long) dataRows * OFFSET_BYTES);
-            numberBytes = digits(dataRows);
+            numberBytes = anyWidth && rows > 0 ? Math.toIntExact(numbers.length() / rows) : digits(dataRows);
+            check(numberBytes >= 1 && numberBytes <= OFFSET_BYTES);
             check(numbers.length() == (long) rows * numberBytes);
             ready = true;
         } catch (ArithmeticException e) {

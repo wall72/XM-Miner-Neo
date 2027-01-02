@@ -4,11 +4,11 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.Vector;
 import xmminer.xmlib.xmfileprocess.*;
 import xmminer.xmlib.xmtable.*;
+import xmminer.xmserver.xmgraph.arcfile.ArcFiles;
 
 public class CXMDataQueryMetaDataManager
 {
@@ -165,63 +165,52 @@ public class CXMDataQueryMetaDataManager
   // 출력에서 계산한 통계는 남깁니다.
   // @cc:careful saveTransMetaData로 바꾸면 실행할 때마다 출력의 통계가 사라지고, saveMetaData로 바꾸면 출력 메타가 없거나
   // 입력의 배치가 바뀐 때 출력을 읽지 못합니다.
+  // 새 메타를 다 만든 뒤 한 번에 바꾸므로, 실패하면 예외이고 이전 출력 메타는 그대로입니다. 입력 메타는 읽기만 합니다.
+  // NEXT_NODE는 설정을 저장할 때 적는 표시일 뿐 실행에 쓰는 곳이 없어 실행할 때마다 다시 쓰지 않습니다.
+  // @cc:careful CXMMetaDataSaver로 쓰지 마세요. 쓰기 오류를 출력만 하므로 실패한 저장이 실행 성공이 됩니다.
   public void saveRunMetaData()
   {
-     Path output = Path.of(path+n_arc+".meta");
-     Map<String, String[]> statistics = outputStatistics(output);
-     setPreviousArcMetaData();
+     ArcFiles arcs = new ArcFiles(project);
      try
      {
-        Files.copy(Path.of(path+p_arc+".meta"), output, StandardCopyOption.REPLACE_EXISTING);
+        Map<String, String> meta = arcs.readMeta(p_arc);
+        keepStatistics(arcs, meta);
+        meta.put("PREVIOUS_NODE",node);
+        meta.put("NUMBER_OF_ROWS",String.valueOf(row_numbers));
+        meta.put("ROW_INDEX",n_arc);
+        if (!cnc.nullCheck(new_row_index))
+        {
+           meta.put("NEW_ROW_INDEX","new_"+n_arc);
+        }
+        meta.remove("NEXT_NODE");
+        arcs.replaceMeta(n_arc, meta);
      } catch (IOException e)
         {throw new UncheckedIOException(e);}
-     setNextArcMetaData();
-     if (statistics != null)
-     {
-        cds = new CXMMetaDataSaver();
-        cds.setFileStatus(project,n_arc);
-        cds.setProfile("FILTERING_FILE",n_arc+"_filtering");
-        statistics.forEach(cds::setProfiles);
-        cds.close();
-     }
   }
 
-  // 출력에서 통계를 계산한 적이 있으면 그 표시("filtered")가 붙은 컬럼 속성을, 없으면 null을 돌려줍니다
+  // 출력에서 통계를 계산한 적이 있으면 그 파일과 컬럼 속성의 표시("filtered")를 새 출력 메타에도 남깁니다
   // (표시는 CXMCalculateMetaDataManager가 붙입니다).
-  private Map<String, String[]> outputStatistics(Path output)
+  private void keepStatistics(ArcFiles arcs, Map<String, String> meta) throws IOException
   {
-     if (!Files.exists(output))
+     if (!Files.exists(Path.of(path+n_arc+".meta")))
      {
-        return null;
+        return;
      }
-     CXMMetaDataReader old = new CXMMetaDataReader();
-     old.setFileStatus(project,n_arc);
-     CXMMetaDataReader input = new CXMMetaDataReader();
-     input.setFileStatus(project,p_arc);
-     try
+     Map<String, String> old = arcs.readMeta(n_arc);
+     if (!(n_arc+"_filtering").equals(old.get("FILTERING_FILE")))
      {
-        if (!(n_arc+"_filtering").equals(old.getProfile("FILTERING_FILE")))
-        {
-           return null;
-        }
-        Map<String, String[]> marked = new HashMap<>();
-        for (String column : getColumnList())
-        {
-           String[] before = old.getProfiles(column);
-           String[] now = input.getProfiles(column);
-           if (before != null && before.length > FILTER_INDEX && before[FILTER_INDEX].equals("filtered")
-               && now != null && now.length > FILTER_INDEX)
-           {
-              now[FILTER_INDEX] = "filtered";
-              marked.put(column,now);
-           }
-        }
-        return marked;
+        return;
      }
-     finally
+     meta.put("FILTERING_FILE",n_arc+"_filtering");
+     for (String column : getColumnList())
      {
-        old.close();
-        input.close();
+        String[] before = ArcFiles.split(old.get(column));
+        String[] now = ArcFiles.split(meta.get(column));
+        if (before.length > FILTER_INDEX && before[FILTER_INDEX].equals("filtered") && now.length > FILTER_INDEX)
+        {
+           now[FILTER_INDEX] = "filtered";
+           meta.put(column,String.join("^",now));
+        }
      }
   }
 

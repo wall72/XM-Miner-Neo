@@ -27,6 +27,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import javax.swing.JComboBox;
@@ -694,6 +695,20 @@ class DataQueryGraphRunTest {
 
         assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
         assertEquals(List.of("1,10", "2,50"), output());
+    }
+
+    // 원본을 다시 추출하고 가운데 노드는 다시 실행하지 않았습니다. 행 번호의 자릿수가 지금 데이터와 달라도 읽습니다.
+    @Test
+    void theInputCanPointToDataThatHasGrownSince() throws Exception {
+        extract("1,10", "2,50", "3,60");
+        columnSelect("id", "age");
+        from = 2;
+        to = 3;
+        Node node = configured(SAVE);
+        extract(IntStream.rangeClosed(1, 200).mapToObj(i -> i + "," + (56 - i)).toArray(String[]::new));
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, run(reopened(node)));
+        assertEquals(List.of("2,54", "3,53"), output());
     }
 
     @Test
