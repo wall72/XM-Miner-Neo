@@ -49,6 +49,7 @@ class ProjectSaveContentTest {
             "xmdnode.xmdnodedataquery.XMDNodeDataQuery#m_dialog",
             "xmmnode.xmmnodeassociationrule.XMMNodeAssociationRule#m_dialog",
             "xmmnode.xmmnodesequencerule.XMMNodeSequenceRule#m_dialog",
+            "xmmnode.xmmnodeepisoderule.XMMNodeEpisodeRule#m_dialog",
             "xmmnode.xmmnodec45.XMMNodeC45#m_dialog",
             "xmmnode.xmmnodeneuralnetwork.XMMNodeNeuralNetwork#m_dialog");
 
@@ -100,7 +101,7 @@ class ProjectSaveContentTest {
             }
             ((Vector<Object>) nodes.get(graph)).add(node);
         }
-        assertEquals(9, nodeTypes.size());
+        assertEquals(10, nodeTypes.size());
         File file = tmp.resolve("saved.xmf").toFile();
 
         XMMinerFrame.writeProject(graph, file);
@@ -114,7 +115,7 @@ class ProjectSaveContentTest {
                 return ObjectInputFilter.Status.UNDECIDED;
             });
             XMGraph read = (XMGraph) in.readObject();
-            assertEquals(9, read.GetNodeSize());
+            assertEquals(10, read.GetNodeSize());
             // 다시 연 노드의 화면 필드는 새로 만든 노드처럼 비어 있습니다. 진행 창은 Run이 만든 뒤에만 씁니다.
             for (int i = 0; i < read.GetNodeSize(); i++) {
                 Object node = read.GetNodeAt(i);
