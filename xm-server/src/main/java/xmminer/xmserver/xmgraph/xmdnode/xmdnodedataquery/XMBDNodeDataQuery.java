@@ -2,7 +2,16 @@ package xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery;
 
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmfileprocess.*;
+import xmminer.xmserver.xmgraph.arcfile.ArcFiles;
+import xmminer.xmserver.xmgraph.arcfile.ArcTableReader;
 import xmminer.xmserver.xmgraph.xmdnode.xmdatamanage.*;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Vector;
 
 public class XMBDNodeDataQuery{
@@ -12,8 +21,6 @@ public class XMBDNodeDataQuery{
   private String p_arc;
   private String n_arc;
   private String column_name;
-  private String row_index;
-  private String new_row_index;
   private String[] column_list;
   private String[] column_type;
   private String[] average_value;
@@ -75,8 +82,6 @@ public class XMBDNodeDataQuery{
         max_frequency_value = cdm.getMaxFreqValue();       
         miss_percent = cdm.getMissPercent();       
         column_size = column_list.length;
-        row_index = cdm.getRowIndex();
-        new_row_index = cdm.getNewRowIndex();
         row_size = 100;
         row_set = false;
         //resetRowSize();
@@ -109,7 +114,13 @@ public class XMBDNodeDataQuery{
     {
        cdm.setNewRowNumber(new_row_number);
     }
-    cdm.saveTransMetaData();     
+    cdm.saveTransMetaData();
+  }
+
+  // 그래프에서 실행한 결과를 출력 메타에 적습니다. newRowSet을 부르지 않아도 방금 만든 행 수를 씁니다.
+  public void saveRunMetaData () {
+    cdm.setNewRowNumber(new_row_number);
+    cdm.saveRunMetaData();
   }
 
  public void setReadStatus (int status, 
@@ -170,9 +181,10 @@ public class XMBDNodeDataQuery{
         temp_data = ctq.getStringArrayInColArray(i+1);
         for (int j=0; j<column_size; j++)
         {
-           data[i-first_position][j] = temp_data[j];          
+           data[i-first_position][j] = temp_data[j];
         }
-    }       
+    }
+    ctq.close();
   }
 
   private void setSelectedData()
@@ -243,8 +255,10 @@ public class XMBDNodeDataQuery{
     resetData();    
   }
 
+  // 고른 행을 다 읽은 뒤의 일입니다.
   private void resetData()
   {
+     ctq.close();
      row_size = data_v.size()/column_size;
      data = new String[row_size][column_size];
      String value;
@@ -377,63 +391,96 @@ public class XMBDNodeDataQuery{
   public int Run () {
       m_bStop = false;
       m_bAlive = true;
-      int r = PerformRunning();
-      m_bAlive = false;
-      m_bStop = true;
-      return(r);
+      try
+      {
+          return(PerformRunning());
+      }
+      finally
+      {
+          m_bAlive = false;
+          m_bStop = true;
+      }
   }
 
   private int delete() {
-
-      new_row_number = 0;
-
-      ctq = new CXMTableQuerier();
-      ctq.setFileStatus(project,p_arc,null,column_list);
-      XMDNodeNewIndexCreate nic = new XMDNodeNewIndexCreate();
-      nic.setFileStatus(project, n_arc, row_index, new_row_index, row_numbers);
-      for (int x = m_pbMin; KeepRunning()&&x <= m_pbMax; x++)
-      {
-          m_pbValue = x;
-          temp_data = ctq.getStringArrayInColArray(x);
-          if (!cnc.nullCheck(temp_data))
-          {
-              query_check = udq.queryColumnCheck(temp_data);              
-              if (!query_check)
-              {
-                 nic.setNewRowIndex(x);
-                 new_row_number = new_row_number + 1;
-              }
-          }
-      }
-      nic.close();
-      return 0;
+      return createIndex(false);
   }
 
   private int save()
   {
-      new_row_number = 0;
-      ctq = new CXMTableQuerier();
-      ctq.setFileStatus(project,p_arc,null,column_list);
-      XMDNodeNewIndexCreate nic = new XMDNodeNewIndexCreate();
-      nic.setFileStatus(project, n_arc, row_index, new_row_index, row_numbers);
-      for (int x = m_pbMin; KeepRunning()&&x <= m_pbMax; x++)
+      return createIndex(true);
+  }
+
+  // 조건의 결과가 keep인 행으로 출력 색인을 만듭니다. 입력을 읽거나 색인을 쓰다 실패하면 예외이고, 이전 출력과 앞 실행이
+  // 센 행 수는 그대로입니다. 중지하면 그때까지 고른 행만 남습니다.
+  // @cc:careful 입력을 CXMTableQuerier로 읽지 마세요. 읽기 오류를 출력만 하고 빈 값이나 앞 행의 값을 돌려주므로, 행이
+  // 빠진 결과가 성공으로 저장됩니다.
+  private int createIndex(boolean keep)
+  {
+      int count = 0;
+      Map<String, ArcTableReader> readers = Map.of();
+      Map<ArcTableReader, XMDNodeNewIndexCreate> indexes = new LinkedHashMap<>();
+      try
       {
-          m_pbValue = x;
-          temp_data = ctq.getStringArrayInColArray(x);
-          if (!cnc.nullCheck(temp_data))
+          try
           {
-              query_check = udq.queryColumnCheck(temp_data);             
-              if (query_check)
+              readers = new ArcFiles(project).openQueryReaders(p_arc, row_numbers);
+              for (Map.Entry<String, ArcTableReader> reader : readers.entrySet())
               {
-                 nic.setNewRowIndex(x);
-                 new_row_number = new_row_number + 1;
+                  XMDNodeNewIndexCreate nic = new XMDNodeNewIndexCreate();
+                  indexes.put(reader.getValue(), nic);
+                  nic.setFileStatus(project, reader.getKey()+n_arc);
+              }
+              for (int x = m_pbMin; KeepRunning()&&x <= m_pbMax; x++)
+              {
+                  m_pbValue = x;
+                  if (udq.queryColumnCheck(readRow(readers.values(), x)) == keep)
+                  {
+                      for (Map.Entry<ArcTableReader, XMDNodeNewIndexCreate> index : indexes.entrySet())
+                      {
+                          index.getValue().setNewRowIndex(index.getKey().rowNumber());
+                      }
+                      count = count + 1;
+                  }
               }
           }
+          finally
+          {
+              for (ArcTableReader reader : readers.values())
+              {
+                  reader.close();
+              }
+          }
+          for (XMDNodeNewIndexCreate nic : indexes.values())
+          {
+              nic.close();
+          }
       }
-      nic.close();
+      catch (IOException e)
+      {
+          throw new UncheckedIOException(e);
+      }
+      finally
+      {
+          indexes.values().forEach(XMDNodeNewIndexCreate::discard);
+      }
+      new_row_number = count;
       return 0;
   }
-  
+
+  private static String[] readRow(Collection<ArcTableReader> readers, int row) throws IOException
+  {
+      List<String> values = new ArrayList<>();
+      for (ArcTableReader reader : readers)
+      {
+          for (byte[] cell : reader.row(row))
+          {
+              values.add(new String(cell));
+          }
+      }
+      return values.toArray(new String[0]);
+  }
+
   public boolean KeepRunning () 
   {
     return(!m_bStop);

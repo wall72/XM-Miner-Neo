@@ -2,6 +2,7 @@ package xmminer.xmserver.xmgraph.arcfile;
 
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -93,11 +94,67 @@ public final class ArcFiles {
         if (dataFile == null || index.length != input.columns().length) {
             throw new IOException("input");
         }
+        return open(dataFile, input.meta().getOrDefault("ROW_INDEX", arc), rows,
+                Arrays.stream(columns).map(c -> Integer.parseInt(index[c])).toArray(), false);
+    }
+
+    private ArcTableReader open(String dataFile, String rowIndex, int rows, int[] columns, boolean anyWidth)
+            throws IOException {
         // 데이터 파일의 컬럼 수는 그 파일과 이름이 같은 메타에 있습니다(CXMTableReader와 같음).
         Path dataMeta = ArcTableReader.source(folder.resolve("meta"), dataFile, ".meta");
         int dataColumns = Integer.parseInt(readMeta(dataMeta).get("NUMBER_OF_COLUMNS"));
-        return new ArcTableReader(folder, dataFile, input.meta().getOrDefault("ROW_INDEX", arc), rows, dataColumns,
-                Arrays.stream(columns).map(c -> Integer.parseInt(index[c])).toArray());
+        return new ArcTableReader(folder, dataFile, rowIndex, rows, dataColumns, columns, anyWidth);
+    }
+
+    // CXMTableQuerier가 읽는 컬럼을 그 순서대로 읽습니다. COLUMN_LIST의 컬럼 다음에, 예전 판의 Column Compute가 다른
+    // 파일에 둔 NEW_COLUMN_LIST의 컬럼이 옵니다. 둘 가운데 있는 것만 돌려주고, 닫는 일은 호출자가 합니다. 키는 출력에서
+    // 그 컬럼의 행 색인 이름 앞에 붙는 말입니다.
+    // @cc:careful 메타가 가리키는 파일은 open이 이름과 실제 경로를 검사해 엽니다. 색인을 호출자가 따로 열지 마세요.
+    public Map<String, ArcTableReader> openQueryReaders(String arc, int rows) throws IOException {
+        Map<String, String> meta = readMeta(arc);
+        Map<String, ArcTableReader> readers = new LinkedHashMap<>();
+        boolean ready = false;
+        try {
+            for (String prefix : new String[] {"", "NEW_"}) {
+                List<String> columns = List.of(split(meta.get(prefix + "COLUMN_LIST")));
+                String[] index = split(meta.get(prefix + "COLUMN_INDEX"));
+                String dataFile = meta.get(prefix + "DATA_FILE");
+                String rowIndex = meta.get(prefix + "ROW_INDEX");
+                if (columns.isEmpty()) {
+                    continue;
+                }
+                if (dataFile == null || rowIndex == null || index.length < columns.size()) {
+                    throw new IOException("input");
+                }
+                // 이름이 같은 컬럼은 CXMDataQuerier처럼 첫 컬럼을 읽습니다.
+                readers.put(prefix.isEmpty() ? "" : "new_", open(dataFile, rowIndex, rows,
+                        columns.stream().mapToInt(c -> Integer.parseInt(index[columns.indexOf(c)])).toArray(), true));
+            }
+            ready = true;
+            return readers;
+        } finally {
+            if (!ready) {
+                for (ArcTableReader reader : readers.values()) {
+                    reader.close();
+                }
+            }
+        }
+    }
+
+    // 메타 하나를 새 내용으로 바꿉니다. 임시 파일에 다 쓴 뒤 옮기므로 실패하면 이전 메타가 그대로입니다.
+    public void replaceMeta(String arc, Map<String, String> meta) throws IOException {
+        Path temp = files(tempName(arc)).get(4);
+        Path target = files(arc).get(4);
+        try {
+            writeMeta(temp, meta);
+            try {
+                Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            temp.toFile().delete();
+        }
     }
 
     // 결과 파일이 모두 있는지입니다.

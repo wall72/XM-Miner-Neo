@@ -66,18 +66,18 @@ public class CXMMetaDataSaver
     try
     {
       fw = new FileWriter(meta_file);
-    } catch(Exception foe)
-      {System.out.println("file_open_error="+foe.getMessage());}
+    } catch(IOException foe)
+      {throw new UncheckedIOException(foe);}
   }
 
+  // @cc:careful 메타를 열거나 쓰지 못하면 예외를 던집니다. 삼키면 메타가 깨진 추출이 성공으로 보입니다.
   public void close()
   {
-    setFile();
-    try
+    try (FileWriter out = fw)
     {
-      fw.close();
-    } catch(Exception foe)
-      {System.out.println("file_close_error="+foe.getMessage());}
+      setFile();
+    } catch(IOException foe)
+      {throw new UncheckedIOException(foe);}
   }
 
   private void setInitStatus()
@@ -164,19 +164,15 @@ public class CXMMetaDataSaver
     return outBuffer.toString();
   }
 
-  private void setFile() //throws IOException, Exception
+  private void setFile() throws IOException
   {
-  		try {
   		Object[] keys = h.keySet().toArray();
-  		String values = null; 
+  		String values = null;
   		for (int i=0; i<keys.length; i++) {
   			values = (String)h.get(keys[i]);
   			fw.write("["+(String)keys[i]+"]"+values+"\n");
   		}
-  	} catch (IOException e) {
-  			System.out.println(e.getMessage());
-  		}
-  		
+
 /*    try
     {
       Enumeration vEum = key_v.elements();

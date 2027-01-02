@@ -1,131 +1,69 @@
 package xmminer.xmserver.xmgraph.xmdnode.xmdnodedataquery;
 
 import java.io.*;
-import xmminer.xmlib.xmfileprocess.*;
+import java.nio.file.*;
+import java.util.ArrayList;
+import java.util.List;
 
+// 고른 행의 번호로 출력 색인 하나를 만듭니다. 임시 파일에 다 쓴 뒤 close가 출력 자리로 옮깁니다. 열기, 쓰기, 닫기
+// 가운데 하나라도 실패하면 IOException이고, 이때 discard를 부르면 이전 출력 색인이 그대로 남습니다.
+// @cc:careful 예외를 삼키면 행이 빠진 출력이 실행 성공으로 저장됩니다.
 public class XMDNodeNewIndexCreate
 {
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
   private String index_path = "/index/";
-  private String set_index_path;
-  private String project;
-  private String n_arc;
-  private int byte_size;
-  private long pos;
-  private boolean second_table_check = false;
-  private RandomAccessFile nif;
-  private RandomAccessFile new_nif;
-  private RandomAccessFile nif_second;
-  private RandomAccessFile new_nif_second;
-  private byte[] index_byte;
-  private byte[] index_byte_second;
-  private File index_file;
-  private File new_index_file;
-  private File index_file_second;
-  private File new_index_file_second;
-  private CXMNullCheck cnc = new CXMNullCheck();
+  private Path target;
+  private Path temp;
+  private OutputStream output;
 
   public XMDNodeNewIndexCreate()
   {
 
   }
 
-  public void setFileStatus(String project_name, String next_arc, String row_index, String new_row_index, int row_numbers)
+  // 임시 파일이나 출력의 자리에 링크가 있으면 링크를 치우고 새 파일을 만듭니다. 링크가 가리키는 파일에는 쓰지 않습니다.
+  public void setFileStatus(String project_name, String index_name) throws IOException
   {
-      project = project_name;
-      n_arc = next_arc;
-      set_index_path = root_path + project + index_path;
-      index_file = new File(set_index_path+row_index+".nidx");    
-      byte_size = (int) index_file.length()/row_numbers;  
-      new_index_file = new File(set_index_path+n_arc+".nidx");
-      new_index_file.delete();    
-      if (!cnc.nullCheck(new_row_index))
-      {
-           index_file_second = new File(set_index_path+new_row_index+".nidx");    
-           new_index_file_second = new File(set_index_path+"new_"+n_arc+".nidx");
-           new_index_file_second.delete();          
-           second_table_check = true;
-      }
-      templateFileOpen();
+      Path index = Path.of(root_path + project_name + index_path);
+      target = index.resolve(index_name+".nidx");
+      temp = index.resolve(index_name+".nidx.tmp");
+      Files.deleteIfExists(temp);
+      output = new BufferedOutputStream(Files.newOutputStream(temp, StandardOpenOption.CREATE_NEW,
+              StandardOpenOption.WRITE));
   }
 
-  public void close()
+  // number는 입력의 행 색인에 적힌 행 번호 그대로입니다.
+  public void setNewRowIndex(byte[] number) throws IOException
   {
+      output.write(number);
+  }
+
+  // 다 쓴 색인을 출력 자리에 놓습니다.
+  public void close() throws IOException
+  {
+      output.close();
       try
       {
-          nif.close();
-          new_nif.close();
-          if (second_table_check)
-          {
-                nif_second.close();
-                new_nif_second.close();    
-          }
-      } catch(Exception fce)
+          Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE);
+      } catch (AtomicMoveNotSupportedException e)
         {
-           System.out.println("file_close_error="+fce.getMessage());
+          Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
         }
   }
 
-  public void setNewRowIndex(int row_number)
+  // 실패한 실행의 임시 파일을 치웁니다. close가 끝난 뒤에는 할 일이 없습니다.
+  public void discard()
   {
-      getNumberIndex(row_number);
-      setNewNumberIndex();
-  }
-
-  private void templateFileOpen()
-  {
-      try
+      if (output != null)
       {
-           nif =  new RandomAccessFile(index_file,"r");
-           new_nif = new RandomAccessFile(new_index_file,"rw");
-           index_byte = new byte[byte_size];
-           if (second_table_check)
-           {
-                   nif_second =  new RandomAccessFile(index_file_second,"r");
-                   new_nif_second = new RandomAccessFile(new_index_file_second,"rw");    
-                   index_byte_second = new byte[byte_size];
-           }
-           
-       } catch(Exception foe)
-         {System.out.println("template_file_open_error="+foe.getMessage());}
-  }
-
-  private void getNumberIndex(int i_int)
-  {
-    pos = (long) (i_int-1)*byte_size;
-    try
-    {
-      nif.seek(pos);
-      for (int i=0; i<byte_size; i++)
-      {
-        index_byte[i] = nif.readByte();
-      }
-      if (second_table_check)
-      {
-          nif_second.seek(pos);
-          for (int i=0; i<byte_size; i++)
+          try
           {
-              index_byte_second[i] = nif_second.readByte();
-          }            
-      }
-    } catch (Exception gie)
-      {
-        System.out.println("get_number_index_error="+gie.getMessage());
-      }
-  }
-
-  private void setNewNumberIndex()
-  {
-    try
-    {
-      new_nif.write(index_byte);
-      if (second_table_check)
-      {
-          new_nif_second.write(index_byte_second);
-      }
-    } catch (Exception sie)
-      {
-        System.out.println("set_new_number_index_error="+sie.getMessage());
+              output.close();
+          } catch (IOException e)
+            {
+              // 이미 실패한 실행입니다. 남은 파일을 마저 치웁니다.
+            }
+          temp.toFile().delete();
       }
   }
 

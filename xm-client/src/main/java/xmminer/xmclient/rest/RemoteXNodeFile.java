@@ -13,6 +13,7 @@ import xmminer.xmapi.IntValue;
 import xmminer.xmapi.NameRequest;
 import xmminer.xmapi.OutputRequest;
 import xmminer.xmapi.ParseRequest;
+import xmminer.xmapi.RunStates;
 import xmminer.xmapi.RunStatus;
 import xmminer.xmapi.StringArrayValue;
 import xmminer.xmapi.StringTableValue;
@@ -114,6 +115,12 @@ public final class RemoteXNodeFile {
 
     public int getProcessedRate() {
         return call(ApiPaths.PROCESSED_RATE, null, IntValue.class, XmRemote.SHORT_CALL).value();
+    }
+
+    // 마지막 실행이 성공으로 끝났는지입니다. 진행률은 실패해도 100이므로 끝난 뒤 이 값으로 가립니다.
+    public boolean isExtracted() {
+        RunStatus s = call(ApiPaths.RUN_STATUS, null, RunStatus.class, XmRemote.SHORT_CALL);
+        return RunStates.DONE.equals(s.state()) && s.result() == 0;
     }
 
     public void stop() {

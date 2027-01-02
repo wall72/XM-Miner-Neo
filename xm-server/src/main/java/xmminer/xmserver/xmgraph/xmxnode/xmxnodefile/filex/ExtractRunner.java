@@ -46,13 +46,11 @@ public class ExtractRunner
   	}// end of initNewEnumerationList
   
  	// 데이터의 전체 row를 계산한다. 
- 	public long calculateNumberOfLines(String filename)
+ 	public long calculateNumberOfLines(String filename) throws IOException
   	{
     		System.out.println("\n calculate number of rows.....");
     		long count = 0;
-    		try {
-      				FileInputStream fi = new FileInputStream(filename);
-
+    		try (FileInputStream fi = new FileInputStream(filename)) {
       				byte[] b = "\n".getBytes();
       				byte crlf = b[0];
       				byte inbuffer[] = new byte[4096];
@@ -66,10 +64,6 @@ public class ExtractRunner
             						}
           				}// end of for
       				} //end of while
-
-      				fi.close();
-    		} catch (Exception e) {
-      				e.printStackTrace();
     		}
     		System.out.println("\n calculation end.......\n");
     		return count;  	
@@ -84,7 +78,7 @@ public class ExtractRunner
 		try {
 			return extract(datafilename, null, null, colsInfo, inColumnDelimiter, nullvalue, new Keeper(),
 					dateFormatter(datePattern), ignoreLinePointer, "count");
-		} catch (RuntimeException e) {
+		} catch (IOException | RuntimeException e) {
 			e.printStackTrace();
 			return 0;
 		}
@@ -103,7 +97,9 @@ public class ExtractRunner
 		return new FileOutputStream(outfilepath + folder + name + extension);
 	}
 
-  	public long extract(String datafilename, 								// source data filename
+	// @cc:careful 원본을 읽지 못하거나 결과 파일을 쓰지 못하면 예외를 그대로 던집니다. 여기서 잡아 0을 돌려주면 실패한 추출이
+	// 행이 없는 성공으로 보입니다.
+  	public long extract(String datafilename,								// source data filename
   									String outfilepath,						// new filename for extracted data
   									String outputnodename,
     								CXMColumnInfoManager colsInfo, 		// meta information
@@ -112,7 +108,7 @@ public class ExtractRunner
     								Keeper keeper,										// 계속 진행할지 여부를 문의하기 위한 상태 플러그 내장
     								SimpleDateFormat formatter, 
     								int ignoreLinePointer, 
-    								String prjname)			
+    								String prjname) throws IOException
   	{
     		System.out.println("extract is called. project name is " + prjname +  
     			" \n source filename is " + datafilename + " new name is " + outputnodename);
@@ -124,19 +120,13 @@ public class ExtractRunner
     		byte[] ERR_DEL = " : ".getBytes();
     		long numberOfLines = -1;
     		
-    		try {
-        			initNewEnumerationList(colsInfo);
-			// 진행률용 줄 수입니다. 세기 전용에는 진행률이 없어 원본을 한 번 덜 읽습니다.
-			if (outfilepath != null) {
-				numberOfLines = calculateNumberOfLines(datafilename) - ignoreLinePointer + 1;
-				System.out.println("\n number of all lines is " + numberOfLines);
-				keeper.initCalculateRate(numberOfLines);
-			}
-    		} catch (Exception e) {
-       			System.out.print("initialize new enumeration list...");
-       			e.printStackTrace();
-       			return 0;
-    		}
+    		initNewEnumerationList(colsInfo);
+		// 진행률용 줄 수입니다. 세기 전용에는 진행률이 없어 원본을 한 번 덜 읽습니다.
+		if (outfilepath != null) {
+			numberOfLines = calculateNumberOfLines(datafilename) - ignoreLinePointer + 1;
+			System.out.println("\n number of all lines is " + numberOfLines);
+			keeper.initCalculateRate(numberOfLines);
+		}
     
     		int lineUnit = 1000;					// 줄 단위 (화면에 진행상태 출력, Keeper에 진행상태 기록, row index file write 단위) 
     		long rowStartPosition = 0;		//
@@ -154,13 +144,12 @@ public class ExtractRunner
     		boolean checkResult = true;		// 현재의 줄이 오류가 있는지 없는 지 (true : 정상, false : 오류 발생)
 
 
-    		try {
-					// 원본은 UTF-8 또는 CP949로 판별해 열고 BOM을 건너뜁니다(SPEC-20261223-file-data-encoding REQ-1, REQ-3).
-					BufferedReader fin = SourceCharset.open(datafilename);
+    		// 원본은 UTF-8 또는 CP949로 판별해 열고 BOM을 건너뜁니다(SPEC-20261223-file-data-encoding REQ-1, REQ-3).
+    		try (BufferedReader fin = SourceCharset.open(datafilename);
 					OutputStream fout = output(outfilepath, "data/", outputnodename, ".data");
 					OutputStream foutCidx = output(outfilepath, "index/", outputnodename, ".cidx");
 					OutputStream foutRidx = output(outfilepath, "index/", outputnodename, ".ridx");
-					OutputStream fouterr = output(outfilepath, "index/", outputnodename, ERROR_FILE_EXTENTION);
+					OutputStream fouterr = output(outfilepath, "index/", outputnodename, ERROR_FILE_EXTENTION)) {
 
         			for (int i=0; i<=ignoreLinePointer; i++) {
         					fin.readLine();
@@ -259,28 +248,19 @@ public class ExtractRunner
 
         			foutRidx.write(rowIndexBuffer,0,rowIndexBufferIndex);
         			System.out.println(lineCount);
-        			fout.close();
-        			foutCidx.close();
-        			foutRidx.close();
-        			fouterr.close();
-			fin.close();
-
-			// 세기 전용은 여기서 끝냅니다. 아래는 index/와 meta/를 씁니다.
-			if (outfilepath == null) return lineCount;
-
-					createNumberIndex(outfilepath+"index/"+outputnodename+".nidx", lineCount);
-        			unifyColumnInfo(colsInfo);
-        			colsInfo.saveColumnInfoToMetaFormat(outfilepath+"meta/"+outputnodename);
-        			prnEtcMeta(outfilepath, outputnodename, lineCount, colsInfo.getNumberOfColumns(), inColumnDelimiter, nullvalue);
-					
-					keeper.setState(false);
-
-        			return lineCount;
-
-    		} catch(Exception e){
-	      			e.printStackTrace();
-        			return 0;
     		}
+
+		// 세기 전용은 여기서 끝냅니다. 아래는 index/와 meta/를 씁니다.
+		if (outfilepath == null) return lineCount;
+
+    		createNumberIndex(outfilepath+"index/"+outputnodename+".nidx", lineCount);
+    		unifyColumnInfo(colsInfo);
+    		colsInfo.saveColumnInfoToMetaFormat(outfilepath+"meta/"+outputnodename);
+    		prnEtcMeta(outfilepath, outputnodename, lineCount, colsInfo.getNumberOfColumns(), inColumnDelimiter, nullvalue);
+
+    		keeper.setState(false);
+
+    		return lineCount;
   	}// end of extract
 
    private void prnEtcMeta(String outfilepath, String outputnodename, long rowNum, int colNum, byte[] del, byte[] nullValue)
@@ -296,13 +276,12 @@ public class ExtractRunner
    			file.setProfile("NULL_VALUE", new String(nullValue));
    			file.close();
    	}
-  	private void createNumberIndex(String filename, long lineCount) throws Exception
+  	private void createNumberIndex(String filename, long lineCount) throws IOException
   	{
   			int unit=1;
   			int n;
   			long tmpCount = lineCount;
   			byte[] number;
-  			FileOutputStream out = new FileOutputStream(filename);
 
   			while ( tmpCount >= 128 ) {
   					tmpCount = tmpCount >> 7;
@@ -311,6 +290,7 @@ public class ExtractRunner
   			
 //			System.out.println("unit size is " + unit);
   			
+  			try (FileOutputStream out = new FileOutputStream(filename)) {
   			for (int i=0; i<lineCount; i++) {
   					number = new byte[unit];
 					n = i+1;
@@ -320,8 +300,7 @@ public class ExtractRunner
   					}
   					out.write(number);
   			}
-  		
-  			out.close();
+  			}
   	}// end of createNumberIndex
   	
   	// 새로 생성된 enumeration list를 기존의 filter info와 통합한다.

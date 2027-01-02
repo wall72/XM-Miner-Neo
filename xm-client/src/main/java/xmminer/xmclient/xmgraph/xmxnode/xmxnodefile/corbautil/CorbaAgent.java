@@ -34,6 +34,10 @@ public class CorbaAgent {
   {
       return bxnodefile.getProcessedRate();
   }
+  public boolean isExtracted()
+  {
+      return bxnodefile.isExtracted();
+  }
 
   public RemoteXNodeFile getInterface() { return bxnodefile; }
 

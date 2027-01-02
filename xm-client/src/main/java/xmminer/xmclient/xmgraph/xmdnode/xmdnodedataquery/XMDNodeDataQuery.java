@@ -13,6 +13,7 @@ import java.io.*;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.util.Arrays;
 
 import xmminer.xmlib.*;
 import xmminer.xmclient.*;
@@ -31,6 +32,17 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
   private String previous_arc;
   private String next_arc;
   private String arc = "arc";
+
+  // 설정 창에서 마지막으로 저장·삭제한 조건과 그때의 입력 컬럼입니다. 프로젝트와 함께 저장하고, 그래프에서 실행할 때마다
+  // 서버에 다시 보냅니다.
+  // @cc:careful 이 필드가 없던 프로젝트를 열면 모두 null입니다. query_parse가 null이면 설정이 없는 노드입니다.
+  private String[] query_parse;
+  private int[] query_index;
+  private String[] query_opt;
+  private String[] query_ser;
+  private int query_mode;
+  private String[] query_column_list;
+  private String[] query_column_type;
 
   // Constructors
   public XMDNodeDataQuery(int stat)
@@ -192,7 +204,7 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
     XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
     {
-      JOptionPane.showMessageDialog(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()));
+      JOptionPane.showMessageDialog(frame, XMText.singleLine(XMText.format("notice.cannotGetSchema", errNode.GetName())));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     previous_index = GetInElement(0, graph).GetUniqueId();
@@ -214,6 +226,19 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
    public void setTransStatus(int status)
   {
       trans_status = status;
+  }
+
+  // 저장(1)이나 삭제(0)를 마친 조건을 기록합니다. 서버에 실제로 보낸 배열을 받습니다.
+  void recordQuery(int mode, String[] parse, int[] index, String[] opt, String[] ser,
+      String[] columnList, String[] columnType)
+  {
+    query_mode = mode;
+    query_parse = parse.clone();
+    query_index = index.clone();
+    query_opt = opt.clone();
+    query_ser = ser.clone();
+    query_column_list = columnList.clone();
+    query_column_type = columnType.clone();
   }
 
   // Run
@@ -241,28 +266,35 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
 
   public class ThreadProgress implements Runnable {
     public void run(){
-        JProgressBar progressBar = ((DNodeDialogPrgBar)m_dialog).jProgressBar1;
-
-        int x = m_pbMin;
-        int prevx = x;
-        progressBar.setMinimum(m_pbMin);
-        progressBar.setMaximum(m_pbMax);
-        progressBar.setValue(x);
-        // 실행 스레드가 끝날 때까지 창을 둡니다. IsRunning()을 보면 원격 실행이 시작되기 전에 창이 닫혀, 끝나지 않은
-        // 실행을 Run()이 실패로 읽을 수 있습니다. 진행 값을 못 읽어도 창은 실행이 끝나면 닫힙니다.
-        while(m_threadRun.isAlive())
+        JDialog shown = m_dialog;
+        try
         {
-            try
+            JProgressBar progressBar = ((DNodeDialogPrgBar)shown).jProgressBar1;
+
+            int x = m_pbMin;
+            progressBar.setMinimum(m_pbMin);
+            progressBar.setMaximum(m_pbMax);
+            progressBar.setValue(x);
+            // 실행 스레드가 끝날 때까지 창을 둡니다. IsRunning()을 보면 원격 실행이 시작되기 전에 창이 닫혀, 끝나지 않은
+            // 실행을 Run()이 실패로 읽을 수 있습니다. 진행 값을 못 읽어도 창은 실행이 끝나면 닫힙니다.
+            while(m_threadRun.isAlive())
             {
-                x = m_sDNodeDataQuery.GetPBValue();
-                progressBar.setValue(x);
-            }
-            catch (xmminer.xmclient.rest.XmApiException e)
-            {
-                Thread.yield();
+                try
+                {
+                    x = m_sDNodeDataQuery.GetPBValue();
+                    progressBar.setValue(x);
+                }
+                catch (RuntimeException e)
+                {
+                    Thread.yield();
+                }
             }
         }
-        m_dialog.dispose();
+        finally
+        {
+            // @cc:careful 창은 이벤트 스레드에서 닫습니다. 바로 닫으면 창이 뜨기 전에 끝난 실행에서 모달 창이 닫히지 않습니다.
+            SwingUtilities.invokeLater(shown::dispose);
+        }
     }
   }
 
@@ -274,8 +306,9 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
             m_bFailed = r != 0;
             m_bSuccess = (r == 0) && !m_bStopped;
         }
-        // 거절(RUN_ACTIVE 등)과 연결 실패는 실패입니다. 원문은 출력하지 않습니다(SPEC-20261224-rest-dnode-query REQ-8).
-        catch (xmminer.xmclient.rest.XmApiException e)
+        // 거절(RUN_ACTIVE 등)과 연결 실패, 예상하지 못한 예외는 실패입니다. 원문은 출력하지 않습니다
+        // (SPEC-20261224-rest-dnode-query REQ-8).
+        catch (RuntimeException e)
         {
             m_bFailed = true;
         }
@@ -289,6 +322,12 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
     return m_bFailed || (!m_bSuccess && !m_bStopped);
   }
 
+  // 마지막 Run이 중지 없이 끝까지 성공했습니다.
+  boolean hasRunSucceeded()
+  {
+    return m_bSuccess && !m_bStopped;
+  }
+
   public boolean IsRunning () {
     return (m_sDNodeDataQuery.IsRunning());
   }
@@ -298,8 +337,14 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
     m_bStopped = true;
   }
 
+  // @cc:careful graph가 null이면 설정 창이 부른 실행입니다. 조건과 모드는 창이 이미 서버에 보냈고, 메타 저장과 실패
+  // 안내도 창이 합니다. 그래프에서 부른 실행과 합치지 마세요.
   public int Run(JFrame frame, XMGraph graph)
   {
+    if (graph != null)
+    {
+      return runInGraph(frame, graph);
+    }
     // GraphElement Server
     SetCORBA();
     m_bStopped = false;
@@ -320,8 +365,87 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
     System.out.println("m_bStopped="+m_bStopped);
     System.out.println("m_bSuccess="+m_bSuccess);
 
-    // 중지했거나 실행이 성공으로 끝나지 않았으면 "실행 안 함"입니다(SPEC-20261224-rest-dnode-query REQ-8).
+    // 설정 창의 실행은 중지했거나 성공으로 끝나지 않았으면 "실행 안 함"입니다(SPEC-20261224-rest-dnode-query REQ-8).
+    // 창은 이 값 대신 hasRunFailed()로 실패를 가립니다.
     return(m_bSuccess ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_NORUN);
+  }
+
+  // 그래프에서 부른 실행입니다. 기록한 조건을 지금 연결된 입력에 다시 적용하고, 성공하면 출력 메타를 새 결과에 맞춥니다.
+  // 실패는 실행 오류이고, 중지하거나 진행 창을 먼저 닫으면 "실행 안 함"입니다. 일반 실패 안내는 부르는 쪽이 띄웁니다.
+  private int runInGraph(JFrame frame, XMGraph graph)
+  {
+    XMGraphElement input = GetInElement(0, graph);
+    if (input == null)
+    {
+      connectionNotice.accept(frame, XMText.get("notice.noInput"));
+      return(XMGESTAT_RUN_NORUN);
+    }
+    XMGraphElement output = GetOutElement(0, graph);
+    if (output == null)
+    {
+      connectionNotice.accept(frame, XMText.get("notice.noOutput"));
+      return(XMGESTAT_RUN_NORUN);
+    }
+    if (query_parse == null)
+    {
+      showWarning(frame, XMText.get("dnode.query.notConfigured"), XMText.get("dnode.run.errorTitle"));
+      return(XMGESTAT_RUN_ERROR);
+    }
+    // 진행 창만 닫은 앞 실행이 아직 돌고 있습니다. showProgress는 이때 새 실행을 시작하지 않습니다.
+    if (m_threadRun != null && m_threadRun.isAlive())
+    {
+      return(XMGESTAT_RUN_ERROR);
+    }
+    SetCORBA();
+    m_bStopped = false;
+    m_bSuccess = false;
+    m_bFailed = false;
+    try
+    {
+      if (m_sDNodeDataQuery.setFileStatus(graph.GetProjectName(), arc + input.GetUniqueId(),
+          arc + output.GetUniqueId()) != 0)
+      {
+        return(XMGESTAT_RUN_ERROR);
+      }
+      // @cc:careful 조건은 컬럼을 번호로 가리킵니다. 컬럼이 바뀐 채 보내면 다른 컬럼으로 행을 고릅니다.
+      if (!Arrays.equals(query_column_list, m_sDNodeDataQuery.getColumnList())
+          || !Arrays.equals(query_column_type, m_sDNodeDataQuery.getColumnType()))
+      {
+        showWarning(frame, XMText.get("dnode.query.inputChanged"), XMText.get("dnode.run.errorTitle"));
+        return(XMGESTAT_RUN_ERROR);
+      }
+      m_sDNodeDataQuery.setQueryArray(query_parse, query_index, query_opt, query_ser);
+      // @cc:careful 모드를 보내지 않으면 새 서버 핸들은 0(삭제)으로 실행합니다.
+      m_sDNodeDataQuery.setTransStatus(query_mode);
+      setTransStatus(query_mode);
+      m_pbMin = m_sDNodeDataQuery.GetPBMin();
+      m_pbMax = m_sDNodeDataQuery.GetPBMax();
+      showProgress(frame);
+      if (m_bStopped)
+      {
+        return(XMGESTAT_RUN_NORUN);
+      }
+      if (m_bFailed)
+      {
+        return(XMGESTAT_RUN_ERROR);
+      }
+      if (!m_bSuccess)
+      {
+        return(XMGESTAT_RUN_NORUN);
+      }
+      m_sDNodeDataQuery.saveRunMetaData();
+      return(XMGESTAT_RUN_SUCCESS);
+    }
+    catch (xmminer.xmclient.rest.XmApiException e)
+    {
+      return(XMGESTAT_RUN_ERROR);
+    }
+  }
+
+  // protected: headless 테스트가 기록기로 덮어씁니다.
+  protected void showWarning(JFrame frame, String message, String title)
+  {
+    JOptionPane.showMessageDialog(frame, message, title, JOptionPane.WARNING_MESSAGE);
   }
 
   // 진행 창을 만들고 실행·진행 스레드를 돌립니다. 창이 닫히면 돌아옵니다.

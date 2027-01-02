@@ -373,6 +373,18 @@ class XMNodeConnectionGuardTest {
     }
 
     @Test
+    void dataQueryRunWithoutInputRecorded() {
+        XMDNodeDataQuery.connectionNotice = recorder;
+        assertRunRecordedWithoutInput(new XMDNodeDataQuery(XMGraphElement.XMGESTAT_DNODE_DATAQUERY));
+    }
+
+    @Test
+    void dataQueryRunWithoutOutputRecorded() {
+        XMDNodeDataQuery.connectionNotice = recorder;
+        assertRunRecordedWithoutOutput(new XMDNodeDataQuery(XMGraphElement.XMGESTAT_DNODE_DATAQUERY));
+    }
+
+    @Test
     void associationRuleWithoutInput() {
         assertNoticeWithoutInput(new XMMNodeAssociationRule(XMGraphElement.XMGESTAT_MNODE_ASSOCIATIONRULE));
     }

@@ -38,7 +38,7 @@ final class FakeQueryNodeServer implements AutoCloseable {
             ApiPaths.MISS_PERCENT, ApiPaths.FILTER_VALUE, ApiPaths.FREQUENCY_VALUE, ApiPaths.PERCENT_VALUE);
     private static final Set<String> VOIDS = Set.of(ApiPaths.CLOSE, ApiPaths.NEW_COLUMN_LIST,
             ApiPaths.CAL_COLUMN_LIST, ApiPaths.CAL_COLUMN_TYPE, ApiPaths.CAL_OPTION_LIST, ApiPaths.SAVE_META_DATA,
-            ApiPaths.READ_STATUS, ApiPaths.FILTER_VALUE_READ_STATUS, ApiPaths.SET_FILTER_VALUE,
+            ApiPaths.SAVE_RUN_META_DATA, ApiPaths.READ_STATUS, ApiPaths.FILTER_VALUE_READ_STATUS, ApiPaths.SET_FILTER_VALUE,
             ApiPaths.FILTER_VALUE_QUERY_CLOSE, ApiPaths.QUERY_ARRAY, ApiPaths.NEW_ROW_SET, ApiPaths.TRANS_STATUS,
             ApiPaths.STOP_RUNNING);
 
@@ -69,7 +69,8 @@ final class FakeQueryNodeServer implements AutoCloseable {
                 reply(ex, 409, "{\"code\":\"" + ErrorCodes.BUSY + "\",\"message\":\"Server is busy.\"}");
             } else if (method.equals(ApiPaths.COLUMN_LIST) && outcome == Outcome.LIST_FAILS) {
                 reply(ex, 500, "{\"code\":\"INTERNAL\",\"message\":\"Internal server error\"}");
-            } else if (method.equals(ApiPaths.CLOSE) && outcome == Outcome.CLOSE_FAILS) {
+            } else if ((method.equals(ApiPaths.CLOSE) || method.equals(ApiPaths.SAVE_RUN_META_DATA))
+                    && outcome == Outcome.CLOSE_FAILS) {
                 reply(ex, 500, "{\"code\":\"INTERNAL\",\"message\":\"Internal server error\"}");
             } else if (calculateStatus || VOIDS.contains(method)) {
                 reply(ex, 204, null);

@@ -296,6 +296,8 @@ public class XMText_En extends ListResourceBundle
 	{ "dnode.query.saveTitle", "Confirm Save" },
 	{ "dnode.query.profileQuestion", "Create new column profiles?" },
 	{ "dnode.query.profileTitle", "Confirm Column Profiles" },
+	{ "dnode.query.notConfigured", "This node has no saved search condition.\nOpen Properties, enter the search condition, and press Save or Delete." },
+	{ "dnode.query.inputChanged", "The input columns have changed since the search condition was saved.\nOpen Properties, enter the search condition again, and press Save or Delete." },
 	{ "dnode.query.badSelection", "The current task cannot be selected." },
 	{ "dnode.query.badSelectionTitle", "Task Selection Error" },
 	{ "dnode.col.select", "Select" },
