@@ -72,8 +72,9 @@ class EpisodeMinerTest {
         assertEquals(3, mine(4, "22.222222", "66.666666", 3, DOCS).size());
         assertEquals(2, mine(4, "22.222223", "66.666666", 3, DOCS).size());
         assertEquals(2, mine(4, "22.222222", "66.666667", 3, DOCS).size());
-        assertEquals(List.of("A | B | 2 | 0.500000 | 1.000000"), mine(3, "50", "100", 2, at(1, "A"), at(2, "B")));
-        assertEquals(List.of(), mine(3, "50.000001", "100", 2, at(1, "A"), at(2, "B")));
+        // 창 4개 가운데 A는 3개, A;B는 2개에 있습니다.
+        assertEquals(List.of("A | B | 2 | 0.500000 | 0.666667"), mine(3, "50", "0", 2, at(1, "A"), at(2, "B")));
+        assertEquals(List.of(), mine(3, "50.000001", "0", 2, at(1, "A"), at(2, "B")));
     }
 
     // 같은 시각끼리는 순서가 없습니다.
@@ -212,8 +213,13 @@ class EpisodeMinerTest {
             BigDecimal confidence = BigDecimal.valueOf(random.nextInt(101));
             int length = 2 + random.nextInt(4);
             List<String> expected = bruteForce(rows, width, frequency, confidence, length);
-            assertEquals(expected, text(miner(rows).mine(width, frequency, confidence, length, p -> { })),
-                    rows + " w=" + width + " f=" + frequency + " c=" + confidence + " l=" + length);
+            // 세는 방법 두 가지(훑기, 표)를 모두 봅니다.
+            for (long scanCost : new long[] {0, 1_000_000}) {
+                EpisodeMiner miner = miner(rows);
+                miner.scanCost = scanCost;
+                assertEquals(expected, text(miner.mine(width, frequency, confidence, length, p -> { })), rows + " w="
+                        + width + " f=" + frequency + " c=" + confidence + " l=" + length + " " + scanCost);
+            }
             rules += expected.size();
         }
         assertTrue(rules > 20_000, "비교한 규칙 " + rules);
