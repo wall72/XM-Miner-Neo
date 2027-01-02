@@ -20,9 +20,14 @@ import xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeepisoderule.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMMNode extends XMNode implements Serializable
 {
+  // @cc:careful 옛 저장본에 든 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(ProjectClassSerialVersionTest).
+  private static final long serialVersionUID = 1670191585220778037L;
+  private static final Logger logger = LoggerFactory.getLogger(XMMNode.class);
 
   // Constructors
   public XMMNode(int stat)
@@ -47,7 +52,7 @@ public class XMMNode extends XMNode implements Serializable
     case XMGESTAT_MNODE_NEURALNETWORK:
       return(XMMNodeNeuralNetwork.Create(stat));
     default:
-      System.out.println("Error: unknown stat for XMMNode.Create");
+      logger.warn("Error: unknown stat for XMMNode.Create");
       return(null);
     }
   }

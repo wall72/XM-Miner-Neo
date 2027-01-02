@@ -1,9 +1,12 @@
 package xmminer.xmlib.xmcompute;
 
 import java.io.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMWeightTableManager
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMWeightTableManager.class);
 
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
   private String data_path = "/data/";   
@@ -61,7 +64,7 @@ public class CXMWeightTableManager
           cif = new RandomAccessFile(result_index,"r");
       } catch (Exception foe)
         {
-           System.out.println("file_open_error="+foe.getMessage());
+           logger.error("file_open_error={}", foe.getMessage());
         }
   }
 
@@ -73,7 +76,7 @@ public class CXMWeightTableManager
           cif.close();
       } catch (Exception fce)
         {
-           System.out.println("file_close_error="+fce.getMessage());
+           logger.error("file_close_error={}", fce.getMessage());
         }
   }
 
@@ -88,7 +91,7 @@ public class CXMWeightTableManager
           int_value = rcf.readInt();
       } catch (Exception ive)
         {
-            System.out.println("get_int_error="+ive.getMessage());
+            logger.error("get_int_error={}", ive.getMessage());
         }
       return int_value;
   }
@@ -104,7 +107,7 @@ public class CXMWeightTableManager
           double_value = rcf.readDouble();
       } catch (Exception dve)
         {
-            System.out.println("get_double_error="+dve.getMessage());
+            logger.error("get_double_error={}", dve.getMessage());
         }
       return double_value;
   }
@@ -120,7 +123,7 @@ public class CXMWeightTableManager
           rcf.writeInt(value);
       } catch (Exception ive)
         {
-            System.out.println("set_int_error="+ive.getMessage());
+            logger.error("set_int_error={}", ive.getMessage());
         }
   }
 
@@ -135,7 +138,7 @@ public class CXMWeightTableManager
           rcf.writeDouble(value);
       } catch (Exception dve)
         {
-            System.out.println("set_double_error="+dve.getMessage());
+            logger.error("set_double_error={}", dve.getMessage());
         }
   }
 

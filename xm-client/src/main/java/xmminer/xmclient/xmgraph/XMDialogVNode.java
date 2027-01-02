@@ -18,9 +18,13 @@ import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmlib.*;
 import xmminer.xmclient.xmgraph.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogVNode extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogVNode.class);
+
   // @cc:careful 문구 필드 res를 없애기 전에 계산되던 값입니다. 바꾸지 마세요.
   private static final long serialVersionUID = -630914627128021289L;
   JFrame m_frame;
@@ -169,9 +173,9 @@ public class XMDialogVNode extends JDialog
   public XMDialogVNode(JFrame frame, String title, XMGraph graph, XMVNode node, boolean modal) throws Exception
   {
 	super(frame, title, modal);
-System.out.println("#1");
+logger.debug("#1");
 
-System.out.println("#2");
+logger.debug("#2");
 
     m_frame = frame;
     m_graph = graph;
@@ -180,7 +184,7 @@ System.out.println("#2");
     m_projectPath = m_graph.GetDirectory();
     m_projectName = m_graph.GetProjectName();
     m_metaFilename = m_node.GetMetaFilename();
-System.out.println("#3");
+logger.debug("#3");
 
     try
     {
@@ -206,7 +210,7 @@ System.out.println("#3");
 
     SetColumnWidth(panelVNodeFChartCenterRightTable, 0, 150);
     SetColumnWidth(panelVNodeFChartCenterRightTable, 2, 40);
-System.out.println("#4");
+logger.debug("#4");
 
     try
     {
@@ -215,7 +219,7 @@ System.out.println("#4");
     }
     catch(Exception ex)
     {
-      ex.printStackTrace();
+      logger.error("XMDialogVNode initialization failed", ex);
     }
   }
 
@@ -655,7 +659,7 @@ System.out.println("#4");
 
   public JDialog CreateDialog(JFrame frame)
   {
-    System.out.println("XMDialogVNode.CreateDialog");
+    logger.debug("XMDialogVNode.CreateDialog");
     return(new XMDialogDialogVNode(frame, this, XMText.get("vnode.statistics"), true));
   }
 

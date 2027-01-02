@@ -1,9 +1,12 @@
 package xmminer.xmlib.xmtable;
 
 import java.io.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMTableSaver
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMTableSaver.class);
   
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
   private String data_path = "/data/";   
@@ -81,7 +84,7 @@ public class CXMTableSaver
       cis = new FileOutputStream(col_index_file);
       nis = new FileOutputStream(num_index_file);
     } catch(Exception de)
-      {System.out.println("CXMTableSaver : createFileOpen_error="+de.getMessage());}
+      {logger.error("CXMTableSaver : createFileOpen_error={}", de.getMessage());}
   }
 
   //file close
@@ -95,7 +98,7 @@ public class CXMTableSaver
       cis.close();
       nis.close();
     } catch(Exception de)
-      {System.out.println("CXMTableSaver : close_error="+de.getMessage());}
+      {logger.error("CXMTableSaver : close_error={}", de.getMessage());}
   }
 
   //data create and insert
@@ -111,7 +114,7 @@ public class CXMTableSaver
       row_numbers = row_numbers + 1;
     } catch (Exception e)
       {
-        System.out.println("CXMTableSaver : createRowData_error="+e.getMessage());
+        logger.error("CXMTableSaver : createRowData_error={}", e.getMessage());
       }
   }
 
@@ -130,7 +133,7 @@ public class CXMTableSaver
     {
       ris.write(row_index);
     } catch (Exception rie)
-      {System.out.println("CXMTableSaver : setByteValue_long_error="+rie.getMessage());}
+      {logger.error("CXMTableSaver : setByteValue_long_error={}", rie.getMessage());}
   }
 
   private void setByteValue(int[] i_int_arr)
@@ -151,7 +154,7 @@ public class CXMTableSaver
       {
         cis.write(col_index);
       } catch (Exception cie)
-        {System.out.println("CXMTableSaver : setByteValue_int_error="+cie.getMessage());}
+        {logger.error("CXMTableSaver : setByteValue_int_error={}", cie.getMessage());}
     }
   }
 
@@ -174,7 +177,7 @@ public class CXMTableSaver
         nis.write(num_index);
       } catch (Exception nie)
         {
-          System.out.println("CXMTableSaver : setNumberIndex_error="+nie.getMessage());
+          logger.error("CXMTableSaver : setNumberIndex_error={}", nie.getMessage());
         }
     }
   }

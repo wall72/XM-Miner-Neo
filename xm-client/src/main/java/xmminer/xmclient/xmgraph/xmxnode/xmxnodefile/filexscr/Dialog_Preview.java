@@ -12,8 +12,12 @@ import xmminer.xmclient.rest.XmApiException;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Dialog_Preview extends JDialog {
+  private static final Logger logger = LoggerFactory.getLogger(Dialog_Preview.class);
+
   JPanel panel1 = new JPanel();
   JPanel panel2 = new JPanel();
   JButton button_ok = new JButton();
@@ -41,14 +45,14 @@ public class Dialog_Preview extends JDialog {
   public Dialog_Preview(JFrame frame, String title, boolean modal, String f) {
     super(frame, title, modal);
     filename = f;
-    System.out.println("preview data : " + f);
+    logger.debug("preview data : {}", f);
     try {
       jbInit();
       previewClientData();
       this.jTextField1.setText(filename);
     }
     catch (Exception e) {
-      e.printStackTrace();
+      logger.error("Dialog_Preview initialization failed", e);
     }
     pack();
   }
@@ -64,7 +68,7 @@ public class Dialog_Preview extends JDialog {
       previewServerData();
     }
     catch (Exception e) {
-      e.printStackTrace();
+      logger.error("Dialog_Preview initialization failed", e);
     }
     pack();
   }
@@ -121,10 +125,10 @@ public class Dialog_Preview extends JDialog {
   {
       PointAccessFileReader freader = null;
       if (findex == null){
-          System.out.println("1");
+          logger.debug("previewClientData 1");
           freader = new PointAccessFileReader(filename,50);
       } else {
-          System.out.println("2");
+          logger.debug("previewClientData 2");
           freader = new PointAccessFileReader(filename,50,findex);
       }
       String lines[] = freader.readNextLines();
@@ -136,7 +140,7 @@ public class Dialog_Preview extends JDialog {
   {
       PointAccessFileReader freader = null;
       if (findex == null){
-          System.out.println("Error "); return;
+          logger.warn("previewPreviousClientData Error"); return;
       } else {
           freader = new PointAccessFileReader(filename,50,findex);
       }

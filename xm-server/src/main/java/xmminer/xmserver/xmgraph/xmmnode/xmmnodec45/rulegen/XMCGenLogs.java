@@ -10,9 +10,13 @@ import  xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen.*;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.rulegen.typedef.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMCGenLogs extends XMCTreeEvaluation
 {
+   private static final Logger logger = LoggerFactory.getLogger(XMCGenLogs.class);
+
    public final static int    C_LOGITEMNO=1;       //특정한 칼럼을 사용하지 않을 경우
    public final static int    C_LOGFACT=2;
    XMCPR	Rule[];		        // production rules
@@ -131,7 +135,7 @@ public int ReadParameter_rule()
       return(0);
     }
       catch (Exception e) {
-    	e.printStackTrace();
+    	logger.error("ReadParameter_rule failed", e);
     	return(1);
     }
   }

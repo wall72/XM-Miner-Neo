@@ -20,9 +20,13 @@ import xmminer.xmclient.*;
 import xmminer.xmclient.xmlib.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogShowMNodeRegression extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogShowMNodeRegression.class);
+
   JFrame m_frame;
   XMGraph m_graph;
   XMMNodeRegression m_node;
@@ -82,7 +86,7 @@ public class XMDialogShowMNodeRegression extends JDialog
     }
     catch(Exception ex)
     {
-      ex.printStackTrace();
+      logger.error("XMDialogShowMNodeRegression initialization failed", ex);
     }
   }
 

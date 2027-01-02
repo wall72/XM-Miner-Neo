@@ -17,9 +17,15 @@ import java.util.*;
 import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMVNode extends XMNode implements Serializable
 {
+  // @cc:careful 옛 저장본에 든 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(ProjectClassSerialVersionTest).
+  private static final long serialVersionUID = 3926430167362553445L;
+  private static final Logger logger = LoggerFactory.getLogger(XMVNode.class);
+
   String m_metaFilename;
 
   // Constructors
@@ -35,7 +41,7 @@ public class XMVNode extends XMNode implements Serializable
     case XMGESTAT_VNODE_NORMAL:
       return(new XMVNode(stat));
     default:
-      System.out.println("Error: unknown stat for XMVNode.Create");
+      logger.warn("Error: unknown stat for XMVNode.Create");
       return(null);
     }
   }
@@ -202,7 +208,7 @@ public class XMVNode extends XMNode implements Serializable
     }
     catch (Exception e)
     {
-      e.printStackTrace();
+      logger.error("Edit failed", e);
       JOptionPane.showMessageDialog(frame, XMText.get("notice.dataNotPrepared"));
     }
     return(XMGESTAT_EDIT_NOCHANGE);

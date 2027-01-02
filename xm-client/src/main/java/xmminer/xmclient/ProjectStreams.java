@@ -10,12 +10,15 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 클라이언트가 파일에서 객체를 읽는 유일한 곳입니다. 스트림마다 {@link ObjectInputFilter}를 걸어, 이름으로 나열한
  * 클래스만 읽습니다(SPEC-20261225-open-project-guard REQ-1, REQ-3, REQ-7). JVM 전역 필터는 쓰지 않습니다.
  */
 public final class ProjectStreams {
+    private static final Logger logger = LoggerFactory.getLogger(ProjectStreams.class);
 
     static final long MAX_DEPTH = 100;
     static final long MAX_REFERENCES = 1_000_000;
@@ -84,8 +87,8 @@ public final class ProjectStreams {
         return info -> {
             if (info.depth() > MAX_DEPTH || info.references() > MAX_REFERENCES
                     || info.arrayLength() > MAX_ARRAY_LENGTH || info.streamBytes() > MAX_BYTES) {
-                System.err.println("Refused stream over a limit: depth=" + info.depth() + " references="
-                        + info.references() + " arrayLength=" + info.arrayLength() + " bytes=" + info.streamBytes());
+                logger.warn("Refused stream over a limit: depth={} references={} arrayLength={} bytes={}",
+                        info.depth(), info.references(), info.arrayLength(), info.streamBytes());
                 return ObjectInputFilter.Status.REJECTED;
             }
             Class<?> type = info.serialClass();
@@ -95,7 +98,7 @@ public final class ProjectStreams {
             if (isPrimitiveArray(type) || allowed.contains(type.getName())) {
                 return ObjectInputFilter.Status.ALLOWED;
             }
-            System.err.println("Refused class: " + type.getName());
+            logger.warn("Refused class: {}", type.getName());
             return ObjectInputFilter.Status.REJECTED;
         };
     }

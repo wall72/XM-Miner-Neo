@@ -17,8 +17,11 @@ import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextable.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filextree.ServerDirectoryTreeModel;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ModifyPanel extends JPanel {
+  private static final Logger logger = LoggerFactory.getLogger(ModifyPanel.class);
 
   JFrame fr = null;
   public CorbaAgent agent = null;
@@ -112,7 +115,7 @@ public class ModifyPanel extends JPanel {
       save(tmpfilename1);
     }
     catch (Exception e) {
-      e.printStackTrace();
+      logger.error("ModifyPanel initialization failed", e);
     }
 //    pack();
   }

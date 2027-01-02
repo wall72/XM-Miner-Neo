@@ -16,9 +16,13 @@ import javax.swing.*;
 import javax.swing.border.*;
 
 import xmminer.xmclient.xmgraph.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogGraphElement extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogGraphElement.class);
+
   // @cc:careful 옛 저장본에 든 값입니다(SPEC-20261225-open-project-guard REQ-6).
   private static final long serialVersionUID = 8461533257263769400L;
   JPanel panelMain = new JPanel();
@@ -45,7 +49,7 @@ public class XMDialogGraphElement extends JDialog
     }
     catch (Exception e)
     {
-      e.printStackTrace();
+      logger.error("XMDialogGraphElement initialization failed", e);
     }
 
     pack();

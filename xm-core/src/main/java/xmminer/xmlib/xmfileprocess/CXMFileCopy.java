@@ -1,9 +1,13 @@
 package xmminer.xmlib.xmfileprocess;
 
 import java.io.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMFileCopy
 {
+    private static final Logger logger = LoggerFactory.getLogger(CXMFileCopy.class);
+
     private String s_file;
     private String n_file;
     public CXMFileCopy()
@@ -28,7 +32,7 @@ public class CXMFileCopy
             fos.close();
         }  catch (Exception fce)
            {
-               System.out.println("file_copy_error="+fce.getMessage());
+               logger.error("file_copy_error={}", fce.getMessage());
            }
     }    
 }

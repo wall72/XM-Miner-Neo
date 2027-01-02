@@ -17,9 +17,13 @@ import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.filex.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmutil.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMBXNodeFile implements Runnable
 {
+  	private static final Logger logger = LoggerFactory.getLogger(XMBXNodeFile.class);
+
 //   final String DIR_BACKUP_FILENAME = "dirbackup.info";
    
   	String _workfilepath = "";
@@ -46,7 +50,7 @@ public class XMBXNodeFile implements Runnable
   	}
 
   	public void setProjectInfo(FilePath prj){
- 			System.out.println("setProjectInfo [XMBXNodeFileImpl] is called... projectname is " + _projectname);	
+ 			logger.debug("setProjectInfo [XMBXNodeFileImpl] is called... projectname is {}", _projectname);	
     		isDisconnect = false;
 
    			//2002.10.03 C/S 추가
@@ -58,9 +62,9 @@ public class XMBXNodeFile implements Runnable
 				dirProperties.load(new FileInputStream(envfile));
 
 				_workfilepath = dirProperties.getProperty("DIR1") + "/"; //prj.path[0]; 2002.09.29 C/S 수정
-				System.out.println("_workfilepath = " + _workfilepath);
+				logger.debug("_workfilepath = {}", _workfilepath);
     		} catch (IOException e) {
-      			System.out.println(e.getMessage());
+      			logger.error("setProjectInfo failed: {}", e.getMessage());
 				return;
     		}
 
@@ -68,7 +72,7 @@ public class XMBXNodeFile implements Runnable
   			keeper = null;
   			thread = null;
 			dir_init(envfile);
- 			System.out.println("setProjectInfo [XMBXNodeFileImpl] is end... projectname is " + _projectname);	
+ 			logger.debug("setProjectInfo [XMBXNodeFileImpl] is end... projectname is {}", _projectname);	
  			_workfilepath += _projectname + "/";
  			File dir = new File(_workfilepath);
  			if (!dir.exists()) {
@@ -77,7 +81,7 @@ public class XMBXNodeFile implements Runnable
  							new File(_workfilepath+"data").mkdir();
  							new File(_workfilepath+"index").mkdir();
  					} else {
- 							System.out.println("project directory creating Failure !!!");
+ 							logger.warn("project directory creating Failure !!!");
  					}
  			}
   	}
@@ -85,12 +89,12 @@ public class XMBXNodeFile implements Runnable
   	private boolean isDisconnect = false;
   	public void disconnect()
   	{
-  			System.out.println("disconnect is called");
+  			logger.debug("disconnect is called");
   			isDisconnect = true;		
   	}
   	public boolean isDisconnect()
   	{
-  			System.out.println("isDisconnect is called");
+  			logger.debug("isDisconnect is called");
   			return isDisconnect;
   	}
   	
@@ -105,10 +109,10 @@ public class XMBXNodeFile implements Runnable
       			dirManager = new CXMDirectoryManager[num];
       			for (int i=0; i<num; i++) {
       					dirManager[i] = new CXMDirectoryManager("DIR"+i,true,dirProperties.getProperty("DIR"+i),dirDelimiter);
-      					System.out.println("DIR"+i+" : " + dirProperties.getProperty("DIR"+i));
+      					logger.debug("DIR{} : {}", i, dirProperties.getProperty("DIR"+i));
       			}// end of for
     	} catch (IOException e) {
-      			System.out.println(e.getMessage());
+      			logger.error("dir_init failed: {}", e.getMessage());
     	}
   	}// end of dir_init
   	
@@ -128,7 +132,7 @@ public class XMBXNodeFile implements Runnable
 
   	public void createMetafile(int outputID)
   	{
-    		System.out.println("createMetafile [ExtractorImpl] is called.");
+    		logger.debug("createMetafile [ExtractorImpl] is called.");
 
         	this.outputID = outputID;
     		_cman.setNumberOfColumns(_info.numberOfColumns);
@@ -185,15 +189,15 @@ public class XMBXNodeFile implements Runnable
   	// 추출하지 못하면 예외입니다. 실행 슬롯은 그 예외로 FAILED가 됩니다(FileNodeController.run).
   	public void extract(int outputID)
   	{
-    		System.out.println("extract [ExtractorImpl] is called.");
+    		logger.debug("extract [ExtractorImpl] is called.");
     		_cman.setNumberOfColumns(_info.numberOfColumns);
     		_cman.setColumnInfoList(_info.columnInfo);
     		_cman.setEnumerationList(_info.enumList);
     
-    		System.out.println("\n extract information....\n");
-    		System.out.println("# of column : " + _info.numberOfColumns + " = " + _info.columnInfo.length);
-    		System.out.println("# of enumerationlist : " + (_info.enumList == null ? 0 : _info.enumList.length));
-    		System.out.println("datePattern : " + _info.datePattern);
+    		logger.debug("extract information....");
+    		logger.debug("# of column : {} = {}", _info.numberOfColumns, _info.columnInfo.length);
+    		logger.debug("# of enumerationlist : {}", _info.enumList == null ? 0 : _info.enumList.length);
+    		logger.debug("datePattern : {}", _info.datePattern);
     
     		ExtractRunner runner = new ExtractRunner();
     		long lineCount;
@@ -210,16 +214,16 @@ public class XMBXNodeFile implements Runnable
              _info.ignoreLinePointer,
             _projectname);
     		} catch (IOException e) {
-    			e.printStackTrace();
+    			logger.error("extract failed", e);
     			throw new UncheckedIOException(e);
     		} catch (RuntimeException e) {
-    			e.printStackTrace();
+    			logger.error("extract failed", e);
     			throw e;
     		}
 
     		// extracted row count를 .meta에 기록한다.
     		// 단 새로운 CXMMetaData를 이용할 것이므로 추하에 생성)
-    		System.out.println(long2Str(lineCount) + " rows is extracted successfully");
+    		logger.info("{} rows is extracted successfully", long2Str(lineCount));
   	}// end of extract
 
   	public long getNumberOfProcessedLines()
@@ -229,14 +233,14 @@ public class XMBXNodeFile implements Runnable
 
   	public int getProcessedRate()
   	{
-  			System.out.println("\n@ GetRate messgae reached in " + _projectname);  	
+  			logger.debug("@ GetRate messgae reached in {}", _projectname);  	
   			if (keeper == null) keeper = new Keeper();
   			return keeper.getRate();
   	}
   	
   	public void stop()
   	{
-  			System.out.println("\n stop messgae reached in " + _projectname);
+  			logger.debug("stop messgae reached in {}", _projectname);
   			keeper.setState(false);
   	}
   	
@@ -286,7 +290,7 @@ public class XMBXNodeFile implements Runnable
   	// 헤더를 읽고 구분자까지 있을 때만 반영합니다. 컬럼명 줄은 지우고 커멘트 줄은 남깁니다(REQ-7, REQ-8, D-6).
   	public void parcingHeaderFile(FilePath hdr)
   	{
- 			System.out.println("parcingHeaderFile [XMBXNodeFileImpl] is called...");
+ 			logger.debug("parcingHeaderFile [XMBXNodeFileImpl] is called...");
   			XMXNodeFileInfo header = readHeaderFile(hdr);
   			if (header == null || header.delimiter == null || header.delimiter.isEmpty()) return;
   			if (_info == null) {
@@ -304,7 +308,7 @@ public class XMBXNodeFile implements Runnable
 
   	public void parcing(String delimiter, int cnamePointer, int ignoreLinePointer) 
   	{
- 			System.out.println("setAllInfo [parcing] is called...");	
+ 			logger.debug("setAllInfo [parcing] is called...");	
   			_cman.removeFilterInfo();
   			if (_info == null) {
   					_info = new XMXNodeFileInfo();
@@ -317,8 +321,8 @@ public class XMBXNodeFile implements Runnable
   			_info.ignoreLinePointer = ignoreLinePointer; 
   			
   			try {
-  					System.out.println("src data is " + _info.srcdata.path[0] + " , " + _info.srcdata.filename
-  							+ "  " + cnamePointer + "  " + ignoreLinePointer);
+  					logger.debug("src data is {} , {}  {}  {}",
+  							_info.srcdata.path[0], _info.srcdata.filename, cnamePointer, ignoreLinePointer);
   					CXMDataFileReader reader = new CXMDataFileReader(makeFilePath(_info.srcdata), delimiter);
   					// 컬럼명 줄이 있으면 원본의 그 줄에서, 없으면 건너뛸 줄 다음 줄에서 열 수를 셉니다
   					// (SPEC-20261230-file-extractor-fixes REQ-9). 컬럼명 줄이 파일 끝 너머면 첫 줄의 열 수와 기본 이름입니다.
@@ -334,7 +338,7 @@ public class XMBXNodeFile implements Runnable
   									: makeDefaultColumnInfo(cname.length);
   					}
   			} catch (Exception e) {
-  				e.printStackTrace();
+  				logger.error("parcing failed", e);
   			}
   	}// end of parcing
   
@@ -358,31 +362,32 @@ public class XMBXNodeFile implements Runnable
  
  	public void setAllInfo(XMXNodeFileInfo info) 
  	{	
- 				System.out.println("setAllInfo [XMBXNodeFileImpl] is called...");	
+ 				logger.debug("setAllInfo [XMBXNodeFileImpl] is called...");	
  				_info = info;	
  	}
  
   	public XMXNodeFileInfo getAllInfo() 
   	{ 	
- 			System.out.println("getAllInfo [XMBXNodeFileImpl] is called...");	
+ 			logger.debug("getAllInfo [XMBXNodeFileImpl] is called...");	
   			return _info; 
   	}
 
   	public void fileUpload (String filename, byte[] buf)
   	{
     		try {
-    				System.out.println("fileUpload [ExtractorImpl] is called. file is " + filename + " saved path is " + _workfilepath);
+    				logger.debug("fileUpload [ExtractorImpl] is called. file is {} saved path is {}",
+    						filename, _workfilepath);
     				OutputStream outStream = new FileOutputStream(_workfilepath+filename);
     				outStream.write(buf);
     				outStream.close();
     		} catch (Exception e) {
-    				e.printStackTrace();
+    				logger.error("fileUpload failed", e);
     		}
   	}
   	
   	public DirectoryType[] getInitDirectoryInfo()
 	{
-      		System.out.println("getInitDirectoryInfo is called... ");
+      		logger.debug("getInitDirectoryInfo is called...");
       		// 모든 Directory 정보를 담기위한 구조체를 생성한다.
       		int num = 1;
       		DirectoryType[] dirList = new DirectoryType[dirManager.length*2+1];
@@ -440,7 +445,7 @@ public class XMBXNodeFile implements Runnable
   	//directory 정보를 Depth First Search 순서의 String 배열로 리턴
   	public DirectoryType[] getDirectoryInfo()
   	{
-      		System.out.println("getDirectoryInfo is called... ");
+      		logger.debug("getDirectoryInfo is called...");
       		// Directory 정보를 읽어들인다.
       		DirectoryType[][] dir = new DirectoryType[dirManager.length][];
       		File dirFile = null;
@@ -455,7 +460,7 @@ public class XMBXNodeFile implements Runnable
 //      				}
       			}// end of for
       		} catch (Exception e) {
-      			e.printStackTrace();
+      			logger.error("getDirectoryInfo failed", e);
       		}
 
       		// 모든 Directory 정보를 담기위한 구조체를 생성한다.
@@ -482,7 +487,7 @@ public class XMBXNodeFile implements Runnable
       				dirList[0].childnodeNames[0] = "1";
        			dirList[0].childnodeNames[1] = new Integer(addCount).toString();
       		} catch (NumberFormatException e) {
-      				System.out.println(e.getMessage());
+      				logger.error("getDirectoryInfo failed: {}", e.getMessage());
       		}
 
       		try {
@@ -528,7 +533,8 @@ public class XMBXNodeFile implements Runnable
  * ***************************************************** */
   public java.lang.String[][] getRows(FilePath file, int numberOfRows) throws FaultDataException
   {
-    	System.out.println("getRows [XMBXNodeFileImpl] is called... filename is " + makeFilePath(file)+ "   delimtier is " + _info.delimiter);
+    	logger.debug("getRows [XMBXNodeFileImpl] is called... filename is {}   delimtier is {}",
+    			makeFilePath(file), _info.delimiter);
     	String rows[][] = null;
 		// 구분자나 헤더 파일을 고르기 전에는 열 수가 -1입니다. 배열을 만들지 않고 영문 메시지로 알립니다
 		// (SPEC-20261223-file-data-encoding REQ-7, D-5, D-8). 두 인자 생성자라 getMessage()로도 읽힙니다.
@@ -544,7 +550,7 @@ public class XMBXNodeFile implements Runnable
     			rows = data.readRows(numberOfRows);
         	data.close();
     	} catch (IOException e) {
-    			System.out.println(e.getMessage());
+    			logger.error("getRows failed: {}", e.getMessage());
       }
     	return rows;
   }
@@ -568,7 +574,7 @@ public class XMBXNodeFile implements Runnable
 
   public java.lang.String[] getDefaultNextLines() throws FaultDataException
   {
-		System.out.println("getDefaultNextLines"); 
+		logger.debug("getDefaultNextLines"); 
     	String lines[] = null;
       PointAccessFileReader freader;
 //    	try {
@@ -580,7 +586,7 @@ public class XMBXNodeFile implements Runnable
 
         lines = freader.readNextLines();
         findex = freader.close();
-		System.out.println("getDefaultNextLines end"); 
+		logger.debug("getDefaultNextLines end"); 
 //    	} catch (IOException e) {
 
     	return lines;
@@ -588,7 +594,7 @@ public class XMBXNodeFile implements Runnable
 
   public java.lang.String[] getDefaultPreviousLines() throws FaultDataException
   {
-		System.out.println("getDefaultPreviousLines"); 
+		logger.debug("getDefaultPreviousLines"); 
      	String lines[] = null;
       PointAccessFileReader freader;
 //    	try {
@@ -639,7 +645,7 @@ public class XMBXNodeFile implements Runnable
         					return filepath;
         			}
 	  		}
-    		System.out.println("Falut file name");
+    		logger.warn("Falut file name");
     		return null;
   	}
 

@@ -11,10 +11,14 @@ import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.rulegen.typedef.*;
 import java.lang.Math.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 public class XMCSiftRules extends XMCRules
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMCSiftRules.class);
+
 //
 //
 //siftrules.c
@@ -266,7 +270,7 @@ public void    CoverClass(int FocusClass)
     System.arraycopy(Subset_rule,0, RuleIn,0, NRules+1);
 //	for(i=0;i<=NRules;i++)
 //			  System.out.println("RuleIn["+i+"]="+RuleIn[i]+"  Subset_rule["+i+"]="+Subset_rule[i]);
-    if(VERBOSITY>=1) System.out.println("\n\tBest value "+ SubsetValue);
+    if(VERBOSITY>=1) logger.debug("Best value {}", SubsetValue);
 }
 
 
@@ -331,7 +335,7 @@ public void    SimAnneal(int RuleCount, int FocusClass)
 //    int RuleCount;
 //    int FocusClass;
 {
-    int r, OutCount;
+    int r;
     int i;
     int ri, Tries;
     double Temp, Delta, ThisValue;//, CalculateValue();
@@ -349,18 +353,14 @@ public void    SimAnneal(int RuleCount, int FocusClass)
        }
        if(VERBOSITY>2)
        {
-	         OutCount = 0;
            for(ri=1;ri<=RuleCount;ri++)//ForEach(ri, 1, RuleCount)
            {
            	  r = ClassRules[ri];
               if ( !RuleIn[r])//if ( ! RuleIn[r] )
               {
-                 if ( (OutCount++ % 3)==0 ) System.out.println("\n\t\t");
-                 System.out.println(r+"<"+Right[r]+"|"+m_iWrong[r]+"="+Value[r]+">");
+                 logger.debug("{}<{}|{}={}>", r, Right[r], m_iWrong[r], Value[r]);
              	}
             }
-
-	         System.out.println("\n\n");
 	      }//if(VERBOSITY>2)
 
 	      m_bChanged = false;
@@ -408,7 +408,7 @@ public double CalculateValue(int FocusClass)
 //    --------------
 //    int FocusClass;
 {
-    int r, Selected=0, InCount=0;
+    int r, Selected=0;
     int i, Times, FPos=0, FNeg=0, SumUsed=0, SumCover=0;
     double SumErrors=0.0, BaseBits, RuleBits=0, NewBits;//, ExceptionBits();
     int ThisClass;
@@ -472,12 +472,6 @@ public double CalculateValue(int FocusClass)
 //    System.out.println("   RuleBits="+RuleBits+"   BaseBits="+BaseBits);
     //  From the Right and m_iWrong of each rule, calculate its Value
 
-    if (VERBOSITY>=1)
-    {
-        System.out.println("\t");
-    	  InCount = -1;
-    }
-
     for(r=1;r<=NRules;r++)//ForEach(r, 1, NRules)
     {
        if ( Rule[r].Rhs == FocusClass )
@@ -504,8 +498,7 @@ public double CalculateValue(int FocusClass)
            {
                   if ( RuleIn[r] )
                   {
-                      if ( ++InCount>0 && (InCount % 3)==0 ) System.out.println("\n\t\t");
-                      System.out.println(r+"["+Right[r]+"|"+m_iWrong[r]+"="+Value[r]+"]  ");
+                      logger.debug("{}[{}|{}={}]", r, Right[r], m_iWrong[r], Value[r]);
                    }
             }
        }//if ( Rule[r].Rhs == FocusClass )
@@ -513,8 +506,8 @@ public double CalculateValue(int FocusClass)
 
     if(VERBOSITY>=1)
     {
-    	System.out.println("\t\t"+Selected+" rules,"+ SumCover +" firings: F+="
-                       +FPos+", F-="+FNeg+", "+BaseBits+" bits (rules="+RuleBits+")\n");
+    	logger.debug("{} rules,{} firings: F+={}, F-={}, {} bits (rules={})",
+    			Selected, SumCover, FPos, FNeg, BaseBits, RuleBits);
     }
 
     return BaseBits;
@@ -545,7 +538,7 @@ void    AddRule(int r)
         }
     }
 
-    if(VERBOSITY>=1) System.out.println(r +" "+  Value[r]);
+    if(VERBOSITY>=1) logger.debug("AddRule {} {}", r, Value[r]);
 }
 
 /////////////////////////////////////////////////////////////////////////
@@ -572,7 +565,7 @@ public void    DeleteRule(int r)
        }
     }
 
-    if(VERBOSITY>=1) System.out.println(r +" "+  Value[r]);
+    if(VERBOSITY>=1) logger.debug("DeleteRule {} {}", r, Value[r]);
 }
 
 /////////////////////////////////////////////////////////////////////////
@@ -595,7 +588,7 @@ public void    MakeIndex()
     Included = new boolean [MaxClass+1];
     RuleIndex = new int[NRules+1]; //calloc(NRules+1, sizeof(int));
     for(i=1;i<=MaxClass;i++) Included[i]=false;
-    if(VERBOSITY>=1) System.out.println("\nFalsePos  Class\n");
+    if(VERBOSITY>=1) logger.debug("FalsePos  Class");
     m_iPbCount_num++;
     //System.out.println("MakeIndex#1");
     for(i=0;i<=MaxItem;i++)//ForEach(i, 0, MaxItem)
@@ -637,7 +630,7 @@ public void    MakeIndex()
        Included[BestC] = true;
        //System.out.println("BestC="+BestC+"    "+" MaxClass    "+MaxClass);//ClassName[BestC]);
        if(VERBOSITY >=1  && BestC>=0 && BestC<=MaxClass)
-           System.out.println("BestC="+BestC+"    "+FalsePos[BestC]+"     "+GetClassValName(BestC));//ClassName[BestC]);
+           logger.debug("BestC={}    {}     {}", BestC, FalsePos[BestC], GetClassValName(BestC));//ClassName[BestC]);
 
 	     //  Now grab the rules for this class
 //       System.out.println("MakeIndex#4");
@@ -707,12 +700,11 @@ public  void    FindDefault()
 
     if(VERBOSITY>=1)
     {
-         System.out.println("\nItems: Uncovered   Class\n");
+         logger.debug("Items: Uncovered   Class");
          for(c=1;c<=MaxClass;c++)
          {
-             System.out.println(ClassFreq_rule[c] + "  "+ NoRule[c]+"     "+GetClassValName(c));//+ClassName[c]);
+             logger.debug("{}  {}     {}", ClassFreq_rule[c], NoRule[c], GetClassValName(c));//+ClassName[c]);
          }
-         System.out.println("\n");
     }
     DefaultClass = 0;
     for(c=1;c<=MaxClass;c++)//ForEach(c, 1, MaxClass)

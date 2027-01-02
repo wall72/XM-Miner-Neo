@@ -12,8 +12,12 @@ import java.awt.*;
 import javax.swing.*;
 import javax.swing.Icon;
 import java.awt.event.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class NeuralProBar extends JDialog {
+  private static final Logger logger = LoggerFactory.getLogger(NeuralProBar.class);
+
   // @cc:careful 옛 저장본에 든 값입니다(SPEC-20261225-open-project-guard REQ-6).
   private static final long serialVersionUID = -2841795847327317055L;
   //start member variables declaraion
@@ -43,7 +47,7 @@ public class NeuralProBar extends JDialog {
       pack();
     }
     catch(Exception ex) {
-      ex.printStackTrace();
+      logger.error("NeuralProBar initialization failed", ex);
     }
   }
 
@@ -55,7 +59,7 @@ public class NeuralProBar extends JDialog {
       pack();
     }
     catch(Exception ex) {
-      ex.printStackTrace();
+      logger.error("NeuralProBar initialization failed", ex);
     }
   }
 

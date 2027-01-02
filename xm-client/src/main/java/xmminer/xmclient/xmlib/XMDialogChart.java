@@ -16,9 +16,13 @@ import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
 
 import xmminer.xmclient.xmlib.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogChart extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogChart.class);
+
   JPanel panelMain = new JPanel();
   BorderLayout borderLayoutMain = new BorderLayout();
   JScrollPane scrollPaneCenter;
@@ -48,7 +52,7 @@ public class XMDialogChart extends JDialog
     }
     catch(Exception ex)
     {
-      ex.printStackTrace();
+      logger.error("XMDialogChart initialization failed", ex);
     }
   }
 

@@ -14,9 +14,12 @@ import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.ColumnInfoType;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmutil.CXMMetaDataSaver;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.CsvLine;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.SourceCharset;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ExtractRunner 
 {
+  	private static final Logger logger = LoggerFactory.getLogger(ExtractRunner.class);
 
   	Hashtable enumList = new Hashtable();		// enumeration 타입에 대한 미생성 목록을 가지고 있다. 진행과정에서 생성
   	byte[] NULL_VALUE = "-".getBytes();
@@ -48,7 +51,7 @@ public class ExtractRunner
  	// 데이터의 전체 row를 계산한다. 
  	public long calculateNumberOfLines(String filename) throws IOException
   	{
-    		System.out.println("\n calculate number of rows.....");
+    		logger.debug("calculate number of rows.....");
     		long count = 0;
     		try (FileInputStream fi = new FileInputStream(filename)) {
       				byte[] b = "\n".getBytes();
@@ -65,7 +68,7 @@ public class ExtractRunner
           				}// end of for
       				} //end of while
     		}
-    		System.out.println("\n calculation end.......\n");
+    		logger.debug("calculation end.......");
     		return count;  	
   	}// end of calculateNumberOfLines
 
@@ -79,7 +82,7 @@ public class ExtractRunner
 			return extract(datafilename, null, null, colsInfo, inColumnDelimiter, nullvalue, new Keeper(),
 					dateFormatter(datePattern), ignoreLinePointer, "count");
 		} catch (IOException | RuntimeException e) {
-			e.printStackTrace();
+			logger.error("countRows failed", e);
 			return 0;
 		}
 	}
@@ -110,8 +113,8 @@ public class ExtractRunner
     								int ignoreLinePointer, 
     								String prjname) throws IOException
   	{
-    		System.out.println("extract is called. project name is " + prjname +  
-    			" \n source filename is " + datafilename + " new name is " + outputnodename);
+    		logger.debug("extract is called. project name is {} source filename is {} new name is {}",
+    				prjname, datafilename, outputnodename);
     		NULL_VALUE = nullvalue;
     		dFormatter = formatter;
     		String ERROR_FILE_EXTENTION = ".err";
@@ -124,7 +127,7 @@ public class ExtractRunner
 		// 진행률용 줄 수입니다. 세기 전용에는 진행률이 없어 원본을 한 번 덜 읽습니다.
 		if (outfilepath != null) {
 			numberOfLines = calculateNumberOfLines(datafilename) - ignoreLinePointer + 1;
-			System.out.println("\n number of all lines is " + numberOfLines);
+			logger.debug("number of all lines is {}", numberOfLines);
 			keeper.initCalculateRate(numberOfLines);
 		}
     
@@ -243,12 +246,12 @@ public class ExtractRunner
             						// @cc:careful 모은 만큼만 씁니다. 형식이 틀린 줄은 세지 않으므로 모은 것이 없을 때도 여기에 옵니다.
             						foutRidx.write(rowIndexBuffer,0,rowIndexBufferIndex);
             						rowIndexBufferIndex = 0;
-            						System.out.print(" [" + prjname + "]" + lineCount + "  ");
+            						logger.debug("[{}]{}", prjname, lineCount);
             				}
         			}//end of while
 
         			foutRidx.write(rowIndexBuffer,0,rowIndexBufferIndex);
-        			System.out.println(lineCount);
+        			logger.debug("lineCount={}", lineCount);
     		}
 
 		// 세기 전용은 여기서 끝냅니다. 아래는 index/와 meta/를 씁니다.
@@ -266,7 +269,7 @@ public class ExtractRunner
 
    private void prnEtcMeta(String outfilepath, String outputnodename, long rowNum, int colNum, byte[] del, byte[] nullValue)
    {
-   			System.out.println(" new file name is " + outfilepath+outputnodename + "row # " + rowNum + " col # " + colNum);
+   			logger.debug("new file name is {}{} row # {} col # {}", outfilepath, outputnodename, rowNum, colNum);
    			CXMMetaDataSaver file = new CXMMetaDataSaver();
    			file.setFileStatus(outfilepath+"meta/"+outputnodename);
    			file.setProfile("PREVIOUS_NODE", "XMXNodeFile");

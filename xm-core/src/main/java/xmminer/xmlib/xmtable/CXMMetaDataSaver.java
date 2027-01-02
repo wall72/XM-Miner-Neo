@@ -2,9 +2,12 @@ package xmminer.xmlib.xmtable;
 
 import java.io.*;
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMMetaDataSaver
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMMetaDataSaver.class);
 
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user");  2002.09.22
   private String meta_path = "/meta/";
@@ -55,7 +58,7 @@ public class CXMMetaDataSaver
         meta_file.createNewFile();
       }
     } catch(Exception re)
-      {System.out.println("CXMMetaDataSaver : initFileOpen_error =" +re.getMessage());}
+      {logger.error("CXMMetaDataSaver : initFileOpen_error ={}", re.getMessage());}
   }
 
   private void initFileClose()
@@ -68,7 +71,7 @@ public class CXMMetaDataSaver
          fr.close();
       }
     } catch(Exception ce)
-      {System.out.println("CXMMetaDataSaver : initFileClose_error ="+ce.getMessage());}
+      {logger.error("CXMMetaDataSaver : initFileClose_error ={}", ce.getMessage());}
   }
 
   private void fileOpen()
@@ -82,7 +85,7 @@ public class CXMMetaDataSaver
       }
       fw = new FileWriter(meta_file);
     } catch(Exception foe)
-      {System.out.println("CXMMetaDataSaver : fileOpen_error ="+foe.getMessage());}
+      {logger.error("CXMMetaDataSaver : fileOpen_error ={}", foe.getMessage());}
   }
 
   public void close()
@@ -93,7 +96,7 @@ public class CXMMetaDataSaver
       h.clear();
       fw.close();
     } catch(Exception foe)
-      {System.out.println("CXMMetaDataSaver : close_error ="+foe.getMessage());}
+      {logger.error("CXMMetaDataSaver : close_error ={}", foe.getMessage());}
   }
 
   private void setInitStatus()
@@ -114,7 +117,7 @@ public class CXMMetaDataSaver
           key_v.addElement(key);
         }
       } catch(Exception bre)
-        {System.out.println("CXMMetaDataSaver : setInitStatus_error ="+bre.getMessage());}
+        {logger.error("CXMMetaDataSaver : setInitStatus_error ={}", bre.getMessage());}
     }
     else
     {

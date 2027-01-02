@@ -11,8 +11,12 @@ package xmminer.xmclient.xmgraph.xmmnode.xmmnodec45;
 import java.awt.*;
 import javax.swing.*;
 import java.awt.event.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class MessageBox extends JDialog {
+    private static final Logger logger = LoggerFactory.getLogger(MessageBox.class);
+
     JPanel panel1 = new JPanel();
     BorderLayout borderLayout1 = new BorderLayout();
     JPanel jPanel1 = new JPanel();
@@ -33,7 +37,7 @@ public class MessageBox extends JDialog {
             pack();
         }
         catch(Exception ex) {
-            ex.printStackTrace();
+            logger.error("MessageBox initialization failed", ex);
         }
     }
 
@@ -49,7 +53,7 @@ public class MessageBox extends JDialog {
         }
         catch(Exception ex)
         {
-            ex.printStackTrace();
+            logger.error("MessageBox initialization failed", ex);
         }
     }
     public MessageBox(JFrame frame, String title, boolean modal, String msg, String detailMsg)
@@ -64,7 +68,7 @@ public class MessageBox extends JDialog {
         }
         catch(Exception ex)
         {
-            ex.printStackTrace();
+            logger.error("MessageBox initialization failed", ex);
         }
     }
     void jbInit() throws Exception {

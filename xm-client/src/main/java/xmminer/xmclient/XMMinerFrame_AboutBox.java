@@ -12,9 +12,12 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.border.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMMinerFrame_AboutBox extends JDialog implements ActionListener
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMMinerFrame_AboutBox.class);
 
   JPanel panel1 = new JPanel();
   JPanel panel2 = new JPanel();
@@ -47,7 +50,7 @@ public class XMMinerFrame_AboutBox extends JDialog implements ActionListener
     }
     catch(Exception e)
     {
-      e.printStackTrace();
+      logger.error("XMMinerFrame_AboutBox initialization failed", e);
     }
     //imageControl1.setIcon(imageIcon);
     pack();

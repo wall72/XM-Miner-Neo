@@ -24,9 +24,13 @@ import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDNodePartitioning extends XMDNode implements Serializable
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDNodePartitioning.class);
+
   // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-open-project-guard REQ-6).
   private static final long serialVersionUID = -6493695464238069784L;
 
@@ -254,13 +258,13 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
     XMVNode inNode;
     if ((inNode = (XMVNode)GetInElement(0, graph)) == null)
     {
-      System.out.println("Input node is not defined.");
+      logger.warn("Input node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     XMVNode outNode;
     if ((outNode = (XMVNode)GetOutElement(0, graph)) == null)
     {
-      System.out.println("Output node is not defined.");
+      logger.warn("Output node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     return(0);
@@ -507,8 +511,8 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		m_pbMax = m_sDNodePartitioning.GetPBMax();
 
 		showProgress(frame);
-		System.out.println("m_bStopped="+m_bStopped);
-		System.out.println("m_bSuccess="+m_bSuccess);
+		logger.debug("m_bStopped={}", m_bStopped);
+		logger.debug("m_bSuccess={}", m_bSuccess);
 		// 실패한 실행은 실행 오류입니다. 중지했거나 실행이 끝나기 전에 진행 창을 닫았으면 "실행 안 함"입니다. 사용자가
 		// 요청해, 실패도 "실행 안 함"으로 두던 결정(SPEC-20261224-rest-dnode-split D-2)을 바꿨습니다.
 		if (m_bFailed && !m_bStopped)

@@ -1,7 +1,12 @@
 package xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class XMDNodeQueryTextParsing
 {
+    private static final Logger logger = LoggerFactory.getLogger(XMDNodeQueryTextParsing.class);
+
     private String symbol1;
     private String symbol2;
     private String symbol3;
@@ -284,7 +289,7 @@ public class XMDNodeQueryTextParsing
       }
       else
       {
-        System.out.println("Compare Error");
+        logger.warn("Compare Error");
       }
     }
     else
@@ -301,7 +306,7 @@ public class XMDNodeQueryTextParsing
       }
       else
       {
-        System.out.println("Compare Error");
+        logger.warn("Compare Error");
       }
     }
   }
@@ -372,7 +377,7 @@ public class XMDNodeQueryTextParsing
       {
         if (area_value[i].equals(" "))
         {
-          System.out.println("space_bar");
+          logger.debug("space_bar");
         }
         else
         {

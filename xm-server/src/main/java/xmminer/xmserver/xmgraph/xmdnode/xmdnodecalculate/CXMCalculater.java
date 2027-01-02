@@ -8,9 +8,13 @@ import java.util.Vector;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
 import xmminer.xmlib.xmfileprocess.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMCalculater
 {
+    private static final Logger logger = LoggerFactory.getLogger(CXMCalculater.class);
+
     //private String init_file = "arc0";
 
     private Hashtable pre_cal_h = new Hashtable();
@@ -151,7 +155,7 @@ public class CXMCalculater
      	    }
      	} catch(Exception me)
      	   {
-     	   	System.out.println("type match error="+me.getMessage());
+     	   	logger.error("type match error={}", me.getMessage());
      	   }
 
        if (cnc.nullCheck(str_value))
@@ -214,7 +218,7 @@ public class CXMCalculater
      	    }
      	} catch(Exception me)
      	   {
-     	   	System.out.println("type match error="+me.getMessage());
+     	   	logger.error("type match error={}", me.getMessage());
      	   }
 
      	if  (cnc.nullCheck(str_value))
@@ -259,25 +263,25 @@ public class CXMCalculater
             CXMUniqueValueTableSaver uts = new CXMUniqueValueTableSaver();
 
             //debug init
-            System.out.println("project="+project);
-            System.out.println("unique_file_name="+unique_file_name);
+            logger.debug("project={}", project);
+            logger.debug("unique_file_name={}", unique_file_name);
             Hashtable temp = new Hashtable();
             temp = cfc.getValueTable();
-            System.out.println("temp_size="+temp.size());
+            logger.debug("temp_size={}", temp.size());
             try
             {
-               System.out.println("111");
+               logger.debug("111");
                Enumeration hkey = temp.keys();
-               System.out.println("222");
+               logger.debug("222");
                while(hkey.hasMoreElements())
                {                  
                    String a = (String) hkey.nextElement();
-                   System.out.println("key ="+ a);
-                   System.out.println("count ="+ ((Integer) temp.get(a)).toString());
+                   logger.debug("key ={}", a);
+                   logger.debug("count ={}", ((Integer) temp.get(a)).toString());
 
                }
             } catch(Exception cte)
-               { System.out.println("htable_error="+cte.getMessage());}
+               { logger.error("htable_error={}", cte.getMessage());}
             //debug end
 
             uts.createUniqueValueFile(project, unique_file_name, cfc.getValueTable());

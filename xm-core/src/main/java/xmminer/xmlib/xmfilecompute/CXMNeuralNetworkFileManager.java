@@ -2,9 +2,12 @@ package xmminer.xmlib.xmfilecompute;
 
 import java.io.*;
 import xmminer.xmlib.xmtable.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMNeuralNetworkFileManager
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMNeuralNetworkFileManager.class);
 
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
   private String data_path = "/data/";
@@ -73,7 +76,7 @@ public class CXMNeuralNetworkFileManager
           iif = new RandomAccessFile(input_index,"r");
       } catch (Exception ioe)
         {
-           System.out.println("input_file_open_error="+ioe.getMessage());
+           logger.error("input_file_open_error={}", ioe.getMessage());
         }
       try
       {
@@ -81,7 +84,7 @@ public class CXMNeuralNetworkFileManager
           oif = new RandomAccessFile(output_index,"r");
       } catch (Exception ooe)
         {
-           System.out.println("output_file_open_error="+ooe.getMessage());
+           logger.error("output_file_open_error={}", ooe.getMessage());
         }
       try
       {
@@ -89,7 +92,7 @@ public class CXMNeuralNetworkFileManager
           rif = new RandomAccessFile(result_index,"r");
       } catch (Exception roe)
         {
-           System.out.println("result_file_open_error="+roe.getMessage());
+           logger.error("result_file_open_error={}", roe.getMessage());
         }
   }
 
@@ -101,7 +104,7 @@ public class CXMNeuralNetworkFileManager
           iif.close();
       } catch (Exception ice)
         {
-           System.out.println("input_file_close_error="+ice.getMessage());
+           logger.error("input_file_close_error={}", ice.getMessage());
         }
       try
       {
@@ -109,7 +112,7 @@ public class CXMNeuralNetworkFileManager
           oif.close();
       } catch (Exception oce)
         {
-           System.out.println("output_file_close_error="+oce.getMessage());
+           logger.error("output_file_close_error={}", oce.getMessage());
         }
       try
       {
@@ -117,7 +120,7 @@ public class CXMNeuralNetworkFileManager
           rif.close();
       } catch (Exception rce)
         {
-           System.out.println("result_file_close_error="+rce.getMessage());
+           logger.error("result_file_close_error={}", rce.getMessage());
         }
   }
 
@@ -138,7 +141,7 @@ public class CXMNeuralNetworkFileManager
           }
       } catch (Exception gie)
         {
-            System.out.println("get_input_byte_error="+gie.getMessage());
+            logger.error("get_input_byte_error={}", gie.getMessage());
         }
       return value_byte;
   }
@@ -160,7 +163,7 @@ public class CXMNeuralNetworkFileManager
           }
       } catch (Exception goe)
         {
-            System.out.println("get_output_byte_error="+goe.getMessage());
+            logger.error("get_output_byte_error={}", goe.getMessage());
         }
       return value_byte;
   }
@@ -182,7 +185,7 @@ public class CXMNeuralNetworkFileManager
           }
       } catch (Exception gre)
         {
-            System.out.println("get_result_byte_error="+gre.getMessage());
+            logger.error("get_result_byte_error={}", gre.getMessage());
         }
       return value_byte;
   }
@@ -198,7 +201,7 @@ public class CXMNeuralNetworkFileManager
           int_value = idf.readInt();
       } catch (Exception gie)
         {
-            System.out.println("get_input_int_error="+gie.getMessage());
+            logger.error("get_input_int_error={}", gie.getMessage());
         }
       return int_value;
   }
@@ -214,7 +217,7 @@ public class CXMNeuralNetworkFileManager
           int_value = odf.readInt();
       } catch (Exception goe)
         {
-            System.out.println("get_output_int_error="+goe.getMessage());
+            logger.error("get_output_int_error={}", goe.getMessage());
         }
       return int_value;
   }
@@ -230,7 +233,7 @@ public class CXMNeuralNetworkFileManager
           int_value = rdf.readInt();
       } catch (Exception gre)
         {
-            System.out.println("get_result_int_error="+gre.getMessage());
+            logger.error("get_result_int_error={}", gre.getMessage());
         }
       return int_value;
   }
@@ -246,7 +249,7 @@ public class CXMNeuralNetworkFileManager
           double_value = idf.readDouble();
       } catch (Exception gie)
         {
-            System.out.println("get_input_double_error="+gie.getMessage());
+            logger.error("get_input_double_error={}", gie.getMessage());
         }
       return double_value;
   }
@@ -262,7 +265,7 @@ public class CXMNeuralNetworkFileManager
           double_value = odf.readDouble();
       } catch (Exception goe)
         {
-            System.out.println("get_output_double_error="+goe.getMessage());
+            logger.error("get_output_double_error={}", goe.getMessage());
         }
       return double_value;
   }
@@ -278,7 +281,7 @@ public class CXMNeuralNetworkFileManager
           double_value = rdf.readDouble();
       } catch (Exception gre)
         {
-            System.out.println("get_result_double_error="+gre.getMessage());
+            logger.error("get_result_double_error={}", gre.getMessage());
         }
       return double_value;
   }
@@ -294,7 +297,7 @@ public class CXMNeuralNetworkFileManager
           rdf.write(value);
       } catch (Exception sre)
         {
-            System.out.println("set_result_byte_error="+sre.getMessage());
+            logger.error("set_result_byte_error={}", sre.getMessage());
         }
   }
 
@@ -309,7 +312,7 @@ public class CXMNeuralNetworkFileManager
           rdf.writeInt(value);
       } catch (Exception sre)
         {
-            System.out.println("set_result_int_error="+sre.getMessage());
+            logger.error("set_result_int_error={}", sre.getMessage());
         }
   }
 
@@ -324,7 +327,7 @@ public class CXMNeuralNetworkFileManager
           rdf.writeDouble(value);
       } catch (Exception sre)
         {
-            System.out.println("set_result_double_error="+sre.getMessage());
+            logger.error("set_result_double_error={}", sre.getMessage());
         }
   }
 }

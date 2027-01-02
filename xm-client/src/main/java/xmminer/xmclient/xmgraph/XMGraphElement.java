@@ -17,9 +17,13 @@ import java.util.*;
 import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMGraphElement implements Serializable
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMGraphElement.class);
+
   // @cc:careful 저장본(.xmf) 호환을 위해 112c609가 계산하던 값으로 고정합니다(SPEC-20261225-rest-cutover REQ-7).
   // 바꾸면 이미 저장한 프로젝트가 InvalidClassException으로 열리지 않습니다.
   private static final long serialVersionUID = -3875230691506787414L;
@@ -107,7 +111,7 @@ public class XMGraphElement implements Serializable
       element = XMNode.Create(stat);
       break;
     default:
-      System.out.println("Error: unknown stat for XMGraphElement.Create");
+      logger.warn("Error: unknown stat for XMGraphElement.Create");
       element = null;
       break;
     }
@@ -179,56 +183,56 @@ public class XMGraphElement implements Serializable
   // Do not touch
   public int GetIndex(XMGraph graph)
   {
-    System.out.println("XMGraphElement.GetIndex");
+    logger.debug("XMGraphElement.GetIndex");
     return(-1);
   }
 
   // Do not touch
   public int GetWidth(int scale)
   {
-    System.out.println("XMGraphElement.GetWidth");
+    logger.debug("XMGraphElement.GetWidth");
     return(0);
   }
 
   // Do not touch
   public int GetHeight(int scale)
   {
-    System.out.println("XMGraphElement.GetHeight");
+    logger.debug("XMGraphElement.GetHeight");
     return(0);
   }
 
   // Do not touch
   public Rectangle GetBoundary(int scale)
   {
-    System.out.println("XMGraphElement.GetBoundary");
+    logger.debug("XMGraphElement.GetBoundary");
     return(null);
   }
 
   // Do not touch
   public int GetInCount(XMGraph graph)
   {
-    System.out.println("XMGraphElement.GetInCount");
+    logger.debug("XMGraphElement.GetInCount");
     return(0);
   }
 
   // Do not touch
   public int GetOutCount(XMGraph graph)
   {
-    System.out.println("XMGraphElement.GetOutCount");
+    logger.debug("XMGraphElement.GetOutCount");
     return(0);
   }
 
   // Do not touch
   public XMGraphElement GetInElement(int index, XMGraph graph)
   {
-    System.out.println("XMGraphElement.GetInElement");
+    logger.debug("XMGraphElement.GetInElement");
     return(null);
   }
 
   // Do not touch
   public XMGraphElement GetOutElement(int index, XMGraph graph)
   {
-    System.out.println("XMGraphElement.GetOutElement");
+    logger.debug("XMGraphElement.GetOutElement");
     return(null);
   }
 
@@ -264,7 +268,7 @@ public class XMGraphElement implements Serializable
   // Need Implement
   public JPopupMenu CreatePopupMenu(JFrame frame, XMGraph graph)
   {
-    System.out.println("XMGraphElement.CreatePopupMenu");
+    logger.debug("XMGraphElement.CreatePopupMenu");
     return(null);
   }
 
@@ -272,13 +276,13 @@ public class XMGraphElement implements Serializable
   // May Need Implement
   public int Paint(Frame frame, Graphics g, int scale, Rectangle clipBounds)
   {
-    System.out.println("XMGraphElement.Paint");
+    logger.debug("XMGraphElement.Paint");
     return(0);
   }
 
   public void DrawRoaming(Graphics g, Dimension offset, int m_scale)
   {
-    System.out.println("XMGraphElement.DrawRoaming");
+    logger.debug("XMGraphElement.DrawRoaming");
   }
 
   // Edit
@@ -290,7 +294,7 @@ public class XMGraphElement implements Serializable
   public int Edit(JFrame frame, XMGraph graph)
   {
     // GraphElement Server
-    System.out.println("XMGraphElement.Edit");
+    logger.debug("XMGraphElement.Edit");
     return(XMGESTAT_EDIT_NOCHANGE);
   }
 
@@ -307,7 +311,7 @@ public class XMGraphElement implements Serializable
   // Need Implement
   public JDialog CreateDialog(JFrame frame)
   {
-    System.out.println("XMGraphElement.CreateDialog");
+    logger.debug("XMGraphElement.CreateDialog");
     return(new XMDialogGraphElement(frame, this, xmminer.xmclient.XMText.get("lib.graphElement"), true));
   }
 

@@ -20,12 +20,16 @@ import xmminer.xmclient.xmgraph.XMGraph;
 import xmminer.xmclient.xmgraph.XMGraphElement;
 import xmminer.xmclient.xmgraph.XMMNode;
 import xmminer.xmclient.xmgraph.XMNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 // Episode Rule 노드입니다(SPEC-20270102-episode-rule). 시간 창에서 자주 나오는 순서 있는 규칙을 찾습니다.
 // 결과는 뒤 데이터 노드의 표이므로 Show Rule 메뉴가 없습니다. 설정은 서버의 메타 파일에 있고, 프로젝트 파일에는 노드만
 // 저장합니다.
 public class XMMNodeEpisodeRule extends XMMNode
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMMNodeEpisodeRule.class);
+
   // @cc:careful 저장본에 드는 값입니다. 바꾸면 저장한 프로젝트가 열리지 않습니다(SPEC-20270102-episode-rule REQ-10).
   private static final long serialVersionUID = 1L;
 
@@ -83,12 +87,12 @@ public class XMMNodeEpisodeRule extends XMMNode
   {
     if (GetInElement(0, graph) == null)
     {
-      System.out.println("Input node is not defined.");
+      logger.warn("Input node is not defined.");
       return(XMGESTAT_RUN_ERROR);
     }
     if (GetOutElement(0, graph) == null)
     {
-      System.out.println("Output node is not defined.");
+      logger.warn("Output node is not defined.");
       return(XMGESTAT_RUN_ERROR);
     }
     return(0);
@@ -314,7 +318,7 @@ public class XMMNodeEpisodeRule extends XMMNode
     }
     catch (XmApiException e)
     {
-      System.out.println("Cannot stop the run.");
+      logger.error("Cannot stop the run.");
     }
   }
 }

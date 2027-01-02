@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  클라이언트와 내장 서버가 함께 쓰는 로그 설정입니다. 두 모듈은 한 JVM에서 돌아갑니다.
+  INFO 이하는 표준 출력, WARN과 ERROR는 표준 오류로 나갑니다.
+  -Dxm.log.level=DEBUG로 실행하면 XM-Miner의 추적 로그도 나옵니다.
+
+  서버가 시작할 때 Spring Boot가 이 파일을 다시 읽은 뒤 application.properties의 logging.level.*을 덧씌웁니다.
+  토큰과 요청 내용이 로그에 남지 않게 막는 설정은 application.properties와 XmServer에 있습니다.
+-->
+<configuration>
+    <!-- 콘솔의 문자 집합을 따릅니다. UTF-8로 고정하면 Windows 콘솔에서 한글이 깨집니다. -->
+    <property name="PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{0} - %msg%n"/>
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.out</target>
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>WARN</level>
+            <onMatch>DENY</onMatch>
+            <onMismatch>NEUTRAL</onMismatch>
+        </filter>
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>ERROR</level>
+            <onMatch>DENY</onMatch>
+            <onMismatch>NEUTRAL</onMismatch>
+        </filter>
+        <encoder>
+            <charset>${stdout.encoding:-UTF-8}</charset>
+            <pattern>${PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="STDERR" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.err</target>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>WARN</level>
+        </filter>
+        <encoder>
+            <charset>${stderr.encoding:-UTF-8}</charset>
+            <pattern>${PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Spring Boot 기본 설정이 내장 Tomcat에 두던 수준입니다. -->
+    <logger name="org.apache.catalina.startup.DigesterFactory" level="ERROR"/>
+    <logger name="org.apache.catalina.util.LifecycleBase" level="ERROR"/>
+
+    <logger name="xmminer" level="${xm.log.level:-INFO}"/>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="STDERR"/>
+    </root>
+</configuration>

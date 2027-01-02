@@ -14,9 +14,15 @@ import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.corbautil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil.*;
 import xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.filexscr.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 {
+  // @cc:careful 옛 저장본에 든 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(ProjectClassSerialVersionTest).
+  private static final long serialVersionUID = -3169462679518822315L;
+  private static final Logger logger = LoggerFactory.getLogger(XMXNodeFile.class);
+
   CorbaAgent agent = null;
   XMXNodeFileInfo info = null;
 
@@ -24,7 +30,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   public XMXNodeFile(int stat)
   {
     super(stat);
-    System.out.println("create XMXNodeFile .....");
+    logger.debug("create XMXNodeFile .....");
     init();
   }
   private void init()
@@ -49,7 +55,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 
   public static XMGraphElement Create(int stat)
   {
-    System.out.println("Create[XMXNodeFile] is called .....");
+    logger.debug("Create[XMXNodeFile] is called .....");
     return(new XMXNodeFile(stat));
   }
 
@@ -164,13 +170,13 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   // Edit
   public int Edit(JFrame frame, XMGraph graph)
   {
-    		System.out.println("Edit is called....");
+    		logger.debug("Edit is called....");
     		SetCORBA();
 
     		String str[] = {System.getProperty("minerdir") + "/xmminer/user/"};//"/XM-Miner/xmminer/user"); 수정 2002.09.22
     		m_sXNodeFile.setProjectInfo(new FilePath(str, graph.GetProjectName()));
     		agent = new CorbaAgent(m_sXNodeFile, graph.GetProjectName());
-    		System.out.println("corbaAgent create is OK");
+    		logger.debug("corbaAgent create is OK");
 
             int result = finishEdit(() -> showEditDialog(frame), () -> updateSchema(graph, message -> CXMDialog.errorDialog(frame, message)));
             m_sXNodeFile.disconnect();
@@ -195,8 +201,6 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 
   // 편집 창을 띄우고 결과를 반영합니다. 창 없이 테스트하려고 뺐습니다. 창의 결과 목록은 [OK, info], [CANCEL]이고
   // X로 닫으면 비어 있습니다(취소와 같음). 창과 그 패널이 쓴 임시 파일은 어떻게 끝나든 여기서 지웁니다.
-  // @cc:careful serialVersionUID 선언이 없으므로, 저장된 프로젝트가 계속 열리려면 메서드는 private이어야 하고
-  // static 초기화가 필요한 필드(배열 상수 등)를 더하지 않아야 합니다.
   private int finishEdit(java.util.function.Supplier<java.util.List<?>> showDialog, Runnable setSchema)
   {
       try {
@@ -231,10 +235,10 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 
     				agent.setAllInfo(info);
 
-    				System.out.println("Perform Running ....");
+    				logger.debug("Perform Running ....");
     				int outputID = GetOutElement(0, graph).GetUniqueId();
     				agent.extract(outputID);
-    				System.out.println("extract ....");
+    				logger.debug("extract ....");
 			//    if (thread == null) thread = new Thread(this);
     				// 시작하지 못했을 때 창이 남지 않도록 시작한 뒤에 만듭니다.
     				dialog = (XMDialogXNodeFile)CreateDialog(frame);
@@ -302,11 +306,11 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 
     XMDialogXNodeFile shown = dialog;
     try {
-      System.out.println("Processed Rate ....");
+      logger.debug("Processed Rate ....");
       watchProgress(result, extraction::getRate, extraction::isExtracted, progressBar::setValue);
-      System.out.println("Running end....");
+      logger.debug("Running end....");
     } catch (InterruptedException e) {
-        System.out.println(e.getMessage());
+        logger.error("watchRun failed: {}", e.getMessage());
     } catch (RuntimeException e) {
         // 중지는 읽던 호출도 끊습니다. 그때는 실패가 아니라 중지입니다.
         result.set(stopRequseted ? XMGESTAT_RUN_NORUN : XMGESTAT_RUN_ERROR);
@@ -319,7 +323,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   private boolean stopRequseted=false;
 
   // 마지막 실행의 결과입니다. 진행 창이 Stop이나 X로 먼저 닫히면 XMGESTAT_RUN_NORUN으로 남습니다. 실행마다 새로 만듭니다.
-  // @cc:careful private transient여야 serialVersionUID가 바뀌지 않습니다(SPEC-20261226-visible-defects REQ-12).
+  // @cc:careful transient여야 저장 형식에 들어가지 않습니다(SPEC-20261226-visible-defects REQ-12).
   private transient volatile AtomicInteger m_result;
 
   private void watchProgress(AtomicInteger result, java.util.function.IntSupplier rate,
@@ -351,7 +355,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 
   public void StopRunning()
   {
-    System.out.println("Stop Running ...");
+    logger.debug("Stop Running ...");
     requestStop();
     thread.interrupt();
     agent.stop();

@@ -19,9 +19,13 @@ import java.io.*;
 import java.lang.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMCData
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMCData.class);
+
   public final static int    IGNORE1=1;       //특정한 칼럼을 사용하지 않을 경우
   public final static int    DISCRETE=2;      //칼럼의 Data Type이 숫자인지 문자인지 구별
   public final static int    CONTINUOUS=3;    //칼럼의 Data Type이 숫자인지 문자인지 구별
@@ -140,16 +144,16 @@ public class XMCData
 
       Rcmdr.close();
 
-      System.out.println( "m_sArcName  :"+m_sArcName);
+      logger.debug("m_sArcName  :{}", m_sArcName);
       for(i=0;i<m_sColumnList.length;i++)
       {
-          System.out.println( i+"'s cloumn  :"+m_sColumnList[i]);
+          logger.debug("{}'s cloumn  :{}", i, m_sColumnList[i]);
       }
       
       return(0);
     }
       catch (Exception e) {
-    	e.printStackTrace();
+    	logger.error("ReadParameter_Data failed", e);
     	return(1);
     }
   }
@@ -176,9 +180,9 @@ public class XMCData
       MaxAttVal= CDataSaver.GetMaxAttVal();
       MaxClass= MaxAttVal[MaxAtt+1];
       for(i=0;i<SpecialStatus.length;i++)
-	        System.out.println("SpecialStatus"+i+"="+SpecialStatus[i]);   
+	        logger.debug("SpecialStatus{}={}", i, SpecialStatus[i]);   
 		 
-	  System.out.println("MaxAtt="+MaxAtt+" MaxItem="+MaxItem+ "MaxAttVal="+MaxAttVal);
+	  logger.debug("MaxAtt={} MaxItem={} MaxAttVal={}", MaxAtt, MaxItem, MaxAttVal);
       ClassColName= new String(m_sColumnList[m_sColumnList.length-1]);
 
       AttName= new String[MaxAtt+2];
@@ -188,9 +192,9 @@ public class XMCData
       {
           AttName[i]=new String(m_sColumnList[i]);
           if( MaxAttVal[i]>=  MaxDiscrVal)   MaxDiscrVal=MaxAttVal[i];
-          System.out.println("MaxAttVal["+i+"]="+MaxAttVal[i]);
+          logger.debug("MaxAttVal[{}]={}", i, MaxAttVal[i]);
       }
-      System.out.println("MaxAtt="+MaxAtt+" MaxItem="+MaxItem+ " m_iClassColumn="+m_iClassColumn+ "MaxClass="+MaxClass);
+      logger.debug("MaxAtt={} MaxItem={} m_iClassColumn={} MaxClass={}", MaxAtt, MaxItem, m_iClassColumn, MaxClass);
       CDataSaver.close();
 
 
@@ -281,15 +285,16 @@ void readData()
 
     CXMTableReader ctr = new CXMTableReader();
     ctr.setFileStatus(m_sProjectName,m_sOutputArcName);
-    System.out.println(  "m_sProjectName="+m_sProjectName+"   m_sOutputArcName="+m_sOutputArcName);
+    logger.debug("m_sProjectName={}   m_sOutputArcName={}", m_sProjectName, m_sOutputArcName);
     for (int i=0; i<14; i++)
     {
-       System.out.println(ctr.getStringInColumn(i+1,1));
-       System.out.println(ctr.getIntInColumn(i+1,2));
-       System.out.println(ctr.getIntInColumn(i+1,3));
-       System.out.println(ctr.getStringInColumn(i+1,4));
-       System.out.println(ctr.getStringInColumn(i+1,5));
-       System.out.println(ctr.getStringInColumn(i+1,6));
+       logger.debug("row {}: {}, {}, {}, {}, {}, {}", i+1,
+               ctr.getStringInColumn(i+1,1),
+               ctr.getIntInColumn(i+1,2),
+               ctr.getIntInColumn(i+1,3),
+               ctr.getStringInColumn(i+1,4),
+               ctr.getStringInColumn(i+1,5),
+               ctr.getStringInColumn(i+1,6));
     }
 
 }

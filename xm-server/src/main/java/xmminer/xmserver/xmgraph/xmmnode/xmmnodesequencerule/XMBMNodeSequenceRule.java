@@ -12,8 +12,12 @@ import javax.swing.*;
 import java.io.*;
 import java.util.*;
 import java.lang.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMBMNodeSequenceRule{
+  private static final Logger logger = LoggerFactory.getLogger(XMBMNodeSequenceRule.class);
+
   String IsRuleComplete = "false";
   String ParameterFileName;
   String projectName;  //projectName
@@ -279,7 +283,7 @@ public class XMBMNodeSequenceRule{
 	  ruleData.close();
       RuleComplete();
     }catch(IOException ex){
-      System.out.println("파일 입출력 에러");
+      logger.error("파일 입출력 에러");
     }finally{}
 
 	return;
@@ -293,7 +297,7 @@ public class XMBMNodeSequenceRule{
 	  outStream.close();
 	  fout.close();
     }catch(Exception e){
-      e.printStackTrace();
+      logger.error("fileUpload failed", e);
     }
   }
 
@@ -417,7 +421,7 @@ public class XMBMNodeSequenceRule{
           }
         }//end if
       }//end while
-    }catch(Exception cte){System.out.println("create_seq_rule_table_error="+cte.getMessage());}
+    }catch(Exception cte){logger.error("create_seq_rule_table_error={}", cte.getMessage());}
   
     m_pbValue = 40;
 

@@ -4,10 +4,13 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.JCheckBox;
 import java.util.Vector;
 import xmminer.xmclient.XMText;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 class C45TableModel extends AbstractTableModel
 {
+  private static final Logger logger = LoggerFactory.getLogger(C45TableModel.class);
 
   Object[][] i_data = new Object[630][6];  //(frolle)
 
@@ -65,16 +68,16 @@ class C45TableModel extends AbstractTableModel
           int i;
           for(i=3;i<=5;i++)
           {
-            System.out.println("row= "+row+"   col="+col+"  i ="+i);
+            logger.debug("row= {}   col={}  i ={}", row, col, i);
 			if(i==col)
 			{
 			    i_data[row][i] = new Boolean(true);
-				System.out.println("row= "+row+"   col="+col+"  i ="+i+"  true");
+				logger.debug("row= {}   col={}  i ={}  true", row, col, i);
 			}
             else 
 			{
 			    i_data[row][i] = new Boolean(false);
-				System.out.println("row= "+row+"   col="+col+"  i ="+i+"  false");
+				logger.debug("row= {}   col={}  i ={}  false", row, col, i);
             }
 			if(col==3 || col==4)
             fireTableCellUpdated(row, i);
@@ -94,7 +97,7 @@ class C45TableModel extends AbstractTableModel
 				i_data[i][4] = new Boolean(false);
 				
 			  }
-				System.out.println("row= "+row+"   col="+col+"  i ="+i+"  false");
+				logger.debug("row= {}   col={}  i ={}  false", row, col, i);
 			fireTableCellUpdated(i, col);
             }	
           }	  
@@ -114,8 +117,8 @@ class C45TableModel extends AbstractTableModel
   public void setData(Vector attriName, Vector attriType)
   {
     num_attributes = attriName.size(); //table의 row 수
-    System.out.println("setData   #1");
-	System.out.println("num_attributes="+num_attributes);
+    logger.debug("setData   #1");
+	logger.debug("num_attributes={}", num_attributes);
 	int i=0;
     for( i = 0; i < num_attributes-1;i ++)
     {

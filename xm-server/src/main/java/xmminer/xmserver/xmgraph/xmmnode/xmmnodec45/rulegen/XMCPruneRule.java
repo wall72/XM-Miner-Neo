@@ -10,9 +10,13 @@ import  xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.rulegen.typedef.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMCPruneRule extends  XMCSiftRules
 {//
+  private static final Logger logger = LoggerFactory.getLogger(XMCPruneRule.class);
+
 //
 //prunerule.c
 //
@@ -70,7 +74,7 @@ void    PruneRule(XMCCondition Cond[], int NCond,int TargetClass)
     XMCCondition Hold;
     int i;
     //System.out.println("pruning rule #1");
-    if(VERBOSITY >=1) System.out.println("\n  pruning rule   " + "Remaining  =  "+Remaining);
+    if(VERBOSITY >=1) logger.debug("pruning rule   Remaining  =  {}", Remaining);
 
     for(d=0;d<=NCond;d++)//ForEach(d, 0, NCond)
     {
@@ -122,7 +126,7 @@ void    PruneRule(XMCCondition Cond[], int NCond,int TargetClass)
       
 	  //System.out.println("pruning rule #5");
       Bestd = id = 0;
-      if(VERBOSITY >=1)  System.out.println("Err   Used   Pess   Absent condition");
+      if(VERBOSITY >=1)  logger.debug("Err   Used   Pess   Absent condition");
       m_iPbCount_num++;
       for(d=0;d<=NCond;d++)//ForEach(d, 0, NCond)
       {
@@ -140,11 +144,11 @@ void    PruneRule(XMCCondition Cond[], int NCond,int TargetClass)
             }
 
             if(VERBOSITY >=1)
-		         System.out.println(" Errors ="+  Errors[d]+"   Total="+Total[d]+  "     Pessimistic="+ Pessimistic[d]);
+		         logger.debug("Errors ={}   Total={}     Pessimistic={}", Errors[d], Total[d], Pessimistic[d]);
 
             if ( d==0 )
             {
-               if(VERBOSITY >=1) System.out.println("\t<base rule>\n");
+               if(VERBOSITY >=1) logger.debug("<base rule>");
             }
             else
             {
@@ -158,7 +162,7 @@ void    PruneRule(XMCCondition Cond[], int NCond,int TargetClass)
                                                Errors[d]-Errors[0],
                                                Total[0]-Errors[0],
                                                Total[d]-Total[0]-Errors[d]+Errors[0]);
-                   if(VERBOSITY >=1) System.out.println("  Sig="+CondSigLevel[d]);
+                   if(VERBOSITY >=1) logger.debug("Sig={}", CondSigLevel[d]);
                 }//if ( SIGTEST )
 
 	              if(VERBOSITY >=1) PrintCondition(Cond[d]);
@@ -187,7 +191,7 @@ void    PruneRule(XMCCondition Cond[], int NCond,int TargetClass)
 //		System.out.println("pruning rule #6");
       if ( Alter )
       {
-          if(VERBOSITY >=1) System.out.println("\teliminate test "+Bestid);
+          if(VERBOSITY >=1) logger.debug("eliminate test {}", Bestid);
           Deleted[Bestd] = true;
           Remaining--;
        }
@@ -196,7 +200,7 @@ void    PruneRule(XMCCondition Cond[], int NCond,int TargetClass)
 //    System.out.println("pruning rule #8   Alter="+Alter+"      Remaining="+Remaining); 
     if (  Remaining==0 ||  Total[0]==0 )
     {
-	       System.out.println("pruning rule #9   Total[0]="+Total[0]+"      Remaining="+Remaining);
+	       logger.debug("pruning rule #9   Total[0]={}      Remaining={}", Total[0], Remaining);
 		   return;
     }
 

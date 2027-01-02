@@ -9,9 +9,13 @@
 package xmminer.xmclient.xmlib;
 
 import xmminer.xmclient.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMCORBATable
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMCORBATable.class);
+
   transient String m_columnNames[];
   transient int m_nColumns, m_nRows;
 
@@ -27,11 +31,11 @@ public class XMCORBATable
     {
       SetCORBA();
 
-	  System.out.println(projectPath + ", " + projectName + ", " + metaFilename + ", " + id);
+	  logger.debug("{}, {}, {}, {}", projectPath, projectName, metaFilename, id);
 
       m_sCORBATable.Initialize(projectPath, projectName, metaFilename, id);
 
-	  System.out.println("constructor");
+	  logger.debug("constructor");
 
       m_columnNames = m_cColumnNames = m_sCORBATable.GetColumnNames();
       m_nColumns = m_cNColumns = (m_columnNames == null) ? 0 : m_columnNames.length;
@@ -63,7 +67,7 @@ public class XMCORBATable
 
   public int Initialize(String[] queryColumnNames, int page)
   {
-	  System.out.println("initialize");
+	  logger.debug("initialize");
     SetQueryColumns(queryColumnNames);
 
     m_page = page;

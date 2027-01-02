@@ -2,10 +2,13 @@ package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio;
 import java.io.*;
 import java.nio.charset.Charset;
 import java.util.Arrays;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 // 미리보기 줄은 원본 판별 결과(UTF-8 또는 CP949)로 풉니다. 예전에는 다음 줄이 KSC5601, 이전 줄이 Latin-1로
 // 고정되어 있었습니다(SPEC-20261223-file-data-encoding REQ-6).
 public class PointAccessFileReader {
+  private static final Logger logger = LoggerFactory.getLogger(PointAccessFileReader.class);
 
   RandomAccessFile datafile;
 	FileIndex findex;
@@ -53,7 +56,7 @@ public class PointAccessFileReader {
               }
               findex.addNewIndex(datafile.getFilePointer());
           } catch (IOException e) {
-          		System.out.println(e.getMessage());
+          		logger.error("readNextLines failed: {}", e.getMessage());
           } catch (NullPointerException e) {
           		String[] tlines = new String[i];
           		for (int j=0; j<i; j++) tlines[j] = lines[j];
@@ -69,7 +72,7 @@ public class PointAccessFileReader {
                   if (lines[i] == null) return Arrays.copyOf(lines, i);
               }
           } catch (IOException e) {
-          		System.out.println(e.getMessage());
+          		logger.error("readNextLines failed: {}", e.getMessage());
           } catch (NullPointerException e) {
           		String[] tlines = new String[i];
           		for (int j=0; j<i; j++) tlines[j] = lines[j];
@@ -86,7 +89,7 @@ public class PointAccessFileReader {
 
           try {
               long pos = findex.getPreviousIndex();
-              System.out.println("prev pos : " + pos);
+              logger.debug("prev pos : {}", pos);
               datafile.seek(pos);
 		          for (int i=0; i<numberOfLines; i++)   lines[i] = SourceCharset.readLine(datafile, charset);
           } catch (IOException e) {}

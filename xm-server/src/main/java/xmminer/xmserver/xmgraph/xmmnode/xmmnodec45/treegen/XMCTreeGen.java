@@ -11,9 +11,12 @@ import java.io.*;
 import java.lang.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMCTreeGen extends XMCData
 {
+    private static final Logger logger = LoggerFactory.getLogger(XMCTreeGen.class);
 
     public final static int    IGNORE1=1;       //특정한 칼럼을 사용하지 않을 경우
     public final static int    DISCRETE=2;      //칼럼의 Data Type이 숫자인지 문자인지 구별
@@ -151,7 +154,7 @@ public class XMCTreeGen extends XMCData
       return(0);
     }
       catch (Exception e) {
-    	e.printStackTrace();
+    	logger.error("ReadParameter_tree failed", e);
     	return(1);
     }
   }
@@ -513,7 +516,7 @@ public XMCTree FormTree (int Fp, int Lp)  throws IOException
     }
     m_iPbCount_num++;
     if(VERBOSITY >= 1)   //#define	 Verbosity(d)		if(VERBOSITY >= d)
-       System.out.println("\n"+(Lp-Fp+1)+" items"+" total weight "+Cases );
+       logger.debug("{} items total weight {}", Lp-Fp+1, Cases);
 
     //  For each available attribute, find the information and gain
     
@@ -555,7 +558,7 @@ public XMCTree FormTree (int Fp, int Lp)  throws IOException
     BestAtt = (int)None;
     AvGain  = (double)( Possible>0 ? AvGain / Possible : 1E6 );
     ////////////////////////
-    if(VERBOSITY >= 2) System.out.println("\taverage gain "+AvGain);
+    if(VERBOSITY >= 2) logger.debug("average gain {}", AvGain);
     for(Att=0 ; Att<=MaxAtt; ++Att) //#define	 ForEach(v,f,l)		for(v=f ; v<=l ; ++v)
     {
 //      System.out.println("FormTree    "+Att);
@@ -667,7 +670,7 @@ public XMCTree FormTree (int Fp, int Lp)  throws IOException
     else
     {
       if(VERBOSITY >= 1)
-        System.out.println("\tno sensible splits  "+Cases+(Cases - NoBestClass) );
+        logger.debug("no sensible splits {} {}", Cases, Cases - NoBestClass);
     }
     m_iPbCount_num++;
     return Node;
@@ -1042,7 +1045,8 @@ public double ComputeGain(double BaseInfo,double UnknFrac,int MaxVal,int TotalIt
     		TotalItems + ValFreq[0], ThisInfo, BaseInfo, UnknFrac, ThisGain);
       */
     if(VERBOSITY >= 5)
-    {System.out.println("ComputeThisGain: items "+(TotalItems + ValFreq[0])+" info "+ThisInfo+" base "+BaseInfo+" unkn "+UnknFrac+"result"+ThisGain+"\n"); }
+    {logger.debug("ComputeThisGain: items {} info {} base {} unkn {} result {}",
+            TotalItems + ValFreq[0], ThisInfo, BaseInfo, UnknFrac, ThisGain); }
 
     return ThisGain;
 }
@@ -1173,8 +1177,8 @@ public void  EvalDiscreteAtt(int Att,int Fp,int Lp,double Items)  throws IOExcep
     {
       if(VERBOSITY >= 2)
       {
-           System.out.println("EvalDiscreteAtt::::\n Items"+Items+"ValFreq[0]"+ValFreq[0]);
-           System.out.println("\tAtt "+AttName[Att]+": no known values\n");
+           logger.debug("EvalDiscreteAtt: Items {} ValFreq[0] {}", Items, ValFreq[0]);
+           logger.debug("Att {}: no known values", AttName[Att]);
       }
       Gain[Att] = (double)-Epsilon;
       Info[Att] = 0.0;
@@ -1186,8 +1190,8 @@ public void  EvalDiscreteAtt(int Att,int Fp,int Lp,double Items)  throws IOExcep
 
     if(VERBOSITY >= 2)
     {
-      System.out.println("\tAtt "+AttName[Att]+": \n");
-      System.out.println("\tinf "+Info[Att]+" gain "+Gain[Att]+"\n");
+      logger.debug("Att {}:", AttName[Att]);
+      logger.debug("inf {} gain {}", Info[Att], Gain[Att]);
     }
   }//public void  EvalDiscreteAtt(int Att,int Fp,int Lp,double Items) 
   
@@ -1206,8 +1210,7 @@ public void EvalContinuousAtt(int Att, int Fp, int Lp) throws IOException
     int c;
     double AvGain=0, Val, BestVal, BaseInfo,m_dValue=0;
      
-    if(VERBOSITY >= 2){System.out.println("EvalContinuousAtt\nAtt "+AttName[Att] ); }
-    if(VERBOSITY >= 3){System.out.println("\n"); }
+    if(VERBOSITY >= 2){logger.debug("EvalContinuousAtt Att {}", AttName[Att]); }
     ResetFreq((int)2);
 
     //  Omit and count unknown values 
@@ -1248,7 +1251,7 @@ public void EvalContinuousAtt(int Att, int Fp, int Lp) throws IOException
     if ( KnownItems < 2 * MINOBJS )
     {
 	     
-       if(VERBOSITY >= 2){System.out.println("\tinsufficient cases with known values\n"); }
+       if(VERBOSITY >= 2){logger.debug("insufficient cases with known values"); }
        	Gain[Att] = -Epsilon;
         Info[Att] = 0.0;
        	return;
@@ -1348,7 +1351,7 @@ public void EvalContinuousAtt(int Att, int Fp, int Lp) throws IOException
 	       Info[Att] = 0.0;
 
 	       //Verbosity(2) fprintf(fprin,"\tno gain\n");
-         if(VERBOSITY >= 2){System.out.println("\tno gain\n"); }
+         if(VERBOSITY >= 2){logger.debug("no gain"); }
     }
     else
     {
@@ -1359,7 +1362,7 @@ public void EvalContinuousAtt(int Att, int Fp, int Lp) throws IOException
 	      //Verbosity(2)
 	    //fprintf(fprin,"\tcut=%.3f, inf %.3f, gain %.3f\n",
 		   //Bar[Att], Info[Att], Gain[Att]);
-       if(VERBOSITY >= 2){System.out.println("\tcut="+Bar[Att]+" inf "+Info[Att]+" gain "+Gain[Att]); }
+       if(VERBOSITY >= 2){logger.debug("cut={} inf {} gain {}", Bar[Att], Info[Att], Gain[Att]); }
     }
 }
 ////////////////////////////////////////////////////////////////////////////////

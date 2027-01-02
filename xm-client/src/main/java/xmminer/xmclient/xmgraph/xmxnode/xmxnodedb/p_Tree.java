@@ -10,8 +10,12 @@ import java.util.Enumeration;
 import java.util.StringTokenizer;
 import java.awt.event.*;
 import xmminer.xmclient.XMText;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class p_Tree extends JPanel {
+  private static final Logger logger = LoggerFactory.getLogger(p_Tree.class);
+
   BorderLayout borderLayout1 = new BorderLayout();
   JScrollPane jScrollPane1 = new JScrollPane();
   JTree jTree1;
@@ -46,7 +50,7 @@ public class p_Tree extends JPanel {
       frame1 = f;
       jbInit();
     }catch(Exception ex){
-      ex.printStackTrace();
+      logger.error("p_Tree initialization failed", ex);
     }
   }
 
@@ -136,6 +140,6 @@ public class p_Tree extends JPanel {
   }
 
   void jTree1_mouseClicked(MouseEvent e){
-    if(e.getClickCount() == 2) System.out.println("거긴 클릭하지 마세요!");
+    if(e.getClickCount() == 2) logger.debug("거긴 클릭하지 마세요!");
   }
 }

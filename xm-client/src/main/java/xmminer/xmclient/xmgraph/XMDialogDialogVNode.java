@@ -16,9 +16,13 @@ import javax.swing.*;
 import javax.swing.border.*;
 
 import xmminer.xmclient.xmgraph.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogDialogVNode extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogDialogVNode.class);
+
   JPanel panelMain = new JPanel();
   JPanel panelCenter = new JPanel();
   JButton buttonStop = new JButton();
@@ -43,7 +47,7 @@ public class XMDialogDialogVNode extends JDialog
     }
     catch (Exception e)
     {
-      e.printStackTrace();
+      logger.error("XMDialogDialogVNode initialization failed", e);
     }
 
     pack();

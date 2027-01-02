@@ -17,8 +17,12 @@ import xmminer.xmlib.*;
 import xmminer.xmclient.xmgraph.*;
 import java.util.ResourceBundle;
 import java.util.function.BiConsumer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMMinerFrame extends JFrame{
+  private static final Logger logger = LoggerFactory.getLogger(XMMinerFrame.class);
+
   // @cc:careful 노드의 대화상자 필드가 기본 직렬화 대상이라 저장본에 화면 객체가 섞일 수 있습니다. 112c609가 계산하던
   // 값으로 고정합니다(SPEC-20261225-rest-cutover REQ-7).
   private static final long serialVersionUID = -3291480481749689583L;
@@ -267,7 +271,7 @@ public class XMMinerFrame extends JFrame{
     }
     catch(Exception e)
     {
-      e.printStackTrace();
+      logger.error("XMMinerFrame initialization failed", e);
     }
   }
 
@@ -1324,8 +1328,7 @@ public class XMMinerFrame extends JFrame{
 
   private void showOpenFailure(File file, Exception cause)
   {
-    cause.printStackTrace(System.err);
-    System.out.println(res.getString("XM_Error_can_t_open") + file);
+    logger.error("{}{}", res.getString("XM_Error_can_t_open"), file, cause);
     if (!GraphicsEnvironment.isHeadless())
     {
       JOptionPane.showMessageDialog(this, res.getString("XM_Error_can_t_open") + file,
@@ -1351,8 +1354,7 @@ public class XMMinerFrame extends JFrame{
       }
       catch (Exception ioe)
       {
-        ioe.printStackTrace(System.err);
-        System.out.println(res.getString("XM_Error_can_t_write") + m_graph.m_file);
+        logger.error("{}{}", res.getString("XM_Error_can_t_write"), m_graph.m_file, ioe);
         // 쓰기 실패를 화면에도 알립니다. 화면이 없으면 위의 출력만 남깁니다(SPEC-20261222-client-resources-run AC-12 (6)).
         String message = res.getString("XM_Error_can_t_write") + m_graph.m_file + "\n" + ioe.getMessage();
         if (m_notice != null)
@@ -2508,14 +2510,14 @@ public class XMMinerFrame extends JFrame{
   {
     flgLan = 0;
     res = ResourceBundle.getBundle("xmminer.xmclient.XMMinerFrame_Res_En");
-    System.out.println("flag language"+flgLan);
+    logger.debug("flag language{}", flgLan);
   }
 
   void menuEditLanKo_actionPerformed(ActionEvent e)
   {
     flgLan = 1;
     res = ResourceBundle.getBundle("xmminer.xmclient.XMMinerFrame_Res_Ko");
-    System.out.println("flag language"+flgLan);
+    logger.debug("flag language{}", flgLan);
   }
 
   public void SetLanguage(int set){ flgLan = set; }

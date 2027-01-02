@@ -1,9 +1,13 @@
 package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile.xmscrutil;
 
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Utility
 {
+  private static final Logger logger = LoggerFactory.getLogger(Utility.class);
+
   public Vector strArray2Vector(String input[])
   {
       Vector v = new Vector(3,2);
@@ -57,7 +61,7 @@ public class Utility
 
 		void pp(String msg)
 		{
-				System.out.println(msg);
+				logger.debug(msg);
 		}
 
 } // end of Utility Class

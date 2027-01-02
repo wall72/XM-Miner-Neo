@@ -14,8 +14,11 @@ import java.text.DecimalFormat;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.rulegen.typedef.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 public class XMCRules extends XMCGenLogs
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMCRules.class);
 
 public XMCTest[]	TestVec;
 private int	NTests = 0;
@@ -97,7 +100,7 @@ public void    SaveRules(String RuleFileName)
      }
      catch(Exception e)
      {
-           System.out.println("Error in read for Rule file ");
+           logger.error("Error in read for Rule file");
      }
 }
 /////////////////////////////////////////////////////////////////////////
@@ -167,7 +170,7 @@ public void    GetRules(String RuleFileName)
      }
      catch(Exception errM)
      {
-            System.out.println("Error in read for Rule file ");
+            logger.error("Error in read for Rule file");
      }
 
 }
@@ -311,7 +314,7 @@ public boolean NewRule(XMCCondition[] Cond, int NConds,int TargetClass,double Er
     {
 	        if ( SameRule(r, Cond, NConds, TargetClass) )
 	        {
-             if(VERBOSITY >= 1)  System.out.println("\t duplicates rule " + r);
+             if(VERBOSITY >= 1)  logger.debug("duplicates rule {}", r);
              //  Keep the most pessimistic error estimate
              if ( Err > Rule[r].Error )
              {
@@ -326,12 +329,12 @@ public boolean NewRule(XMCCondition[] Cond, int NConds,int TargetClass,double Er
 //	System.out.println("NewRule #3      NRules="+NRules);
     if ( NRules >= RuleSpace )
     {
-		System.out.println("#1: NRules "+NRules);
+		logger.debug("#1: NRules {}", NRules);
 	    old_RuleSpace=RuleSpace;
 		RuleSpace += 100;
 	    if ( RuleSpace > 100 )
       {
-		System.out.println("#2: RuleSpace "+RuleSpace);
+		logger.debug("#2: RuleSpace {}", RuleSpace);
          XMCPR[]  Rule_temp = new  XMCPR[old_TestSpace];
          System.arraycopy(Rule, 0, Rule_temp, 0, old_RuleSpace);
 
@@ -341,7 +344,7 @@ public boolean NewRule(XMCCondition[] Cond, int NConds,int TargetClass,double Er
       }
 	    else
       {
-		System.out.println("#3");
+		logger.debug("#3");
 	       Rule = new XMCPR[RuleSpace];//(XMCPR *) malloc(RuleSpace * sizeof(XMCPR));
            old_RuleSpace=RuleSpace;
 		   for(i=0;i<RuleSpace;i++)
@@ -353,7 +356,7 @@ public boolean NewRule(XMCCondition[] Cond, int NConds,int TargetClass,double Er
 
     //  Form the new rule
 
-	System.out.println("#4: Rule.length "+Rule.length);
+	logger.debug("#4: Rule.length {}", Rule.length);
     Rule[NRules].Size = NConds;
     Rule[NRules].Lhs = new XMCCondition[NConds+1];//(XMCCondition *) calloc(NConds+1, sizeof(XMCCondition));
     for(d=1;d<=NConds;d++)//ForEach(d, 1, NConds)
@@ -455,7 +458,7 @@ public void    PrintIndexedRules()
     {
 	      PrintRule(RuleIndex[ri]);
     }
-    System.out.println("\nDefault class: "+GetClassValName(DefaultClass));//+ ClassName[DefaultClass]);
+    logger.debug("Default class: {}", GetClassValName(DefaultClass));//+ ClassName[DefaultClass]);
 }
 
 
@@ -473,14 +476,13 @@ public void    PrintRule(int r)
 {
     int d;
 
-    System.out.println("\nRule "+r);
+    logger.debug("Rule {}", r);
     for(d=1;d<=Rule[r].Size;d++)//ForEach(d, 1, Rule[r].Size)
     {
-        System.out.println("    ");
         PrintCondition(Rule[r].Lhs[d]);
     }
 	double error=100 * (1 - Rule[r].Error);
-   System.out.println(" : " +GetClassValName(Rule[r].Rhs) + " :   "+ error);
+   logger.debug(": {} :   {}", GetClassValName(Rule[r].Rhs), error);
 	  //  ClassName[Rule[r].Rhs], 100 * (1 - Rule[r].Error));	 
 }
 
@@ -503,11 +505,11 @@ public void    PrintCondition(XMCCondition c)
     tp = c.CondTest;
     v = c.TestValue;
 
-    System.out.println("\t"+AttName[tp.Tested] );
+    StringBuilder line = new StringBuilder(String.valueOf(AttName[tp.Tested]));
 
     if ( c.TestValue < 0 )
     {
-	System.out.println(" is unknown\n");
+	logger.debug("{} is unknown", line);
 	return;
     }
 
@@ -515,16 +517,16 @@ public void    PrintCondition(XMCCondition c)
     {
 	   case BrDiscr:
 	       m_sAttValName=GetAttValName(tp.Tested,v);
-	       System.out.println(" = "+m_sAttValName);
+	       line.append(" = ").append(m_sAttValName);
 	    break;
 
 	case ThreshContin:
-	      if(v==1)  System.out.println("  <=" + tp.Cut );// ( v == 1 ? "<=" : ">" ), tp.Cut);
-		  else      System.out.println("  >" + tp.Cut );//
+	      if(v==1)  line.append("  <=").append(tp.Cut);// ( v == 1 ? "<=" : ">" ), tp.Cut);
+		  else      line.append("  >").append(tp.Cut);//
 	    break;
 
 	case BrSubset:
-	    System.out.println(" in ");
+	    line.append(" in ");
 	    for (pv=1;pv<=MaxAttVal[tp.Tested];pv++)//ForEach(pv, 1,MaxAttVal[tp.Tested] )
 	    {
         //#define	 Bit(b)			(1 << (b))
@@ -534,20 +536,21 @@ public void    PrintCondition(XMCCondition c)
         {
         	    if ( First )
                {
-               			System.out.println("{");
+               			line.append("{");
                     First = false;
                }
                else
                {
-                  	System.out.println(", ");
+                  	line.append(", ");
                }
-               System.out.println(AttValName[tp.Tested][pv]);
+               line.append(AttValName[tp.Tested][pv]);
 			   m_sAttValName=GetAttValName(tp.Tested,v);
-	           System.out.println(" = "+ m_sAttValName);
+	           line.append(" = ").append(m_sAttValName);
         }
 	    }
-	    System.out.println("}");
+	    line.append("}");
     }
+    logger.debug(line.toString());
 }
 
 public void MakeRuleFile(String m_sProjectName, String m_sRuleFilename)      
@@ -568,7 +571,7 @@ public void MakeRuleFile(String m_sProjectName, String m_sRuleFilename)
   }
   catch (IOException ce)
   {
-      System.out.println("파일 에러 입니다. 룰을 파일에 쓸수 없습니다.");      
+      logger.error("파일 에러 입니다. 룰을 파일에 쓸수 없습니다.");      
   }
 }
 public void MakeMetaFile(String _ProjectName, String m_sRuleFilename) throws IOException
@@ -624,7 +627,7 @@ public void write_rules(CXMTableSaver ruleData, int m_irule_num) throws IOExcept
     row = addColAtRow(column, row, colIndex, 1);
     column = m_sError.getBytes();     //Error
     row = addColAtRow(column, row, colIndex, 2);
-    System.out.println( "temp = " + temp);
+    logger.debug("temp = {}", temp);
 	ruleData.createRowData(row, colIndex);  //하나의 rule을 저장한다.
     
 }
@@ -654,7 +657,7 @@ public void write_default_rule(CXMTableSaver ruleData) throws IOException
     row = addColAtRow(column, row, colIndex, 1);
     column = m_sError.getBytes();     //Error
     row = addColAtRow(column, row, colIndex, 2);
-    System.out.println( "temp = " + temp);
+    logger.debug("temp = {}", temp);
 	ruleData.createRowData(row, colIndex);  //하나의 rule을 저장한다.
     
 }

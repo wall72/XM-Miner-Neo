@@ -5,8 +5,12 @@ import javax.swing.table.AbstractTableModel;
 
 import java.awt.*;
 import javax.swing.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class p_Table extends JPanel {
+  private static final Logger logger = LoggerFactory.getLogger(p_Table.class);
+
   BorderLayout borderLayout1 = new BorderLayout();
   JScrollPane jScrollPane1 = new JScrollPane();
   JTable jTable1 = new JTable();
@@ -16,7 +20,7 @@ public class p_Table extends JPanel {
     try{
       jbInit();
     }catch(Exception ex){
-      ex.printStackTrace();
+      logger.error("p_Table initialization failed", ex);
     }
   }
 

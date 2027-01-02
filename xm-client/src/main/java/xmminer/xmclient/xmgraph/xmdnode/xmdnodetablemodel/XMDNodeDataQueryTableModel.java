@@ -1,9 +1,13 @@
 package xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel;
 
 import javax.swing.table.AbstractTableModel;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDNodeDataQueryTableModel extends AbstractTableModel
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDNodeDataQueryTableModel.class);
+
   private Object[][] data;
   private String[] table_column;
   private String[] column_list;
@@ -16,7 +20,7 @@ public class XMDNodeDataQueryTableModel extends AbstractTableModel
       if (i_data.length<100)
       {
           row_size = i_data.length;
-          System.out.println("new_size="+row_size);
+          logger.debug("new_size={}", row_size);
       }
       data = new Object[row_size][column_size];
       //data = new String[row_size][column_size];

@@ -2,9 +2,13 @@ package xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmutil;
 
 import java.io.*;
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMMetaDataSaver
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMMetaDataSaver.class);
+
   private String i_name="";
   private String input;
   private String key;
@@ -48,7 +52,7 @@ public class CXMMetaDataSaver
         meta_file.createNewFile();
       }
     } catch(Exception re)
-      {System.out.println(re.getMessage());}
+      {logger.error("initFileOpen failed: {}", re.getMessage());}
   }
 
   private void initFileClose()
@@ -58,7 +62,7 @@ public class CXMMetaDataSaver
       br.close();
       fr.close();
     } catch(Exception ce)
-      {System.out.println(ce.getMessage());}
+      {logger.error("initFileClose failed: {}", ce.getMessage());}
   }
 
   private void fileOpen()
@@ -98,7 +102,7 @@ public class CXMMetaDataSaver
 //          key_v.addElement(key);
         }
       } catch(Exception bre)
-        {System.out.println("buffer_read_error="+bre.getMessage());}
+        {logger.error("buffer_read_error={}", bre.getMessage());}
     }
     else
     {

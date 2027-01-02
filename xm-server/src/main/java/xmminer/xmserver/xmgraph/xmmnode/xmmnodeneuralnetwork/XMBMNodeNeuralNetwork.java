@@ -15,9 +15,12 @@ import javax.swing.*;
 import java.io.*;
 import java.util.*;
 import java.lang.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 public class XMBMNodeNeuralNetwork{
+ private static final Logger logger = LoggerFactory.getLogger(XMBMNodeNeuralNetwork.class);
 
  String projectpath;
  String project;
@@ -134,8 +137,7 @@ public class XMBMNodeNeuralNetwork{
 	 return(0);
 	 }
 	catch (Exception e) {
-    	e.printStackTrace();
-    	System.out.println(" ? ");
+    	logger.error("PerformRunning failed", e);
     	return(-1);
     }
   }

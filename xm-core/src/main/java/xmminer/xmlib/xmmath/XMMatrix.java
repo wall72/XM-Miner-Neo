@@ -9,9 +9,13 @@
 package xmminer.xmlib.xmmath;
 
 import java.io.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMMatrix
 {
+    private static final Logger logger = LoggerFactory.getLogger(XMMatrix.class);
+
     protected int	row;
     protected int	column;
 
@@ -118,14 +122,13 @@ public class XMMatrix
 	int i, j;
 	for (i = 0; i < row; i++)
 	{
+	    StringBuilder line = new StringBuilder();
 	    for (j = 0; j < column; j++)
 	    {
-		System.out.print(get(i, j));
-		System.out.print(' ');
+		line.append(get(i, j)).append(' ');
 	    }
-	    System.out.println();
+	    logger.debug(line.toString());
 	}
-	System.out.println();
     } // print
 
     public static int identity(XMMatrix r)

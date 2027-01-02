@@ -5,9 +5,13 @@ import java.util.*;
 import java.util.Vector;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmfileprocess.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMNeuralNetworkFileSaver
 {
+    private static final Logger logger = LoggerFactory.getLogger(CXMNeuralNetworkFileSaver.class);
+
     private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
     private String data_path = "/data/";
     private String index_path = "/index/";
@@ -204,7 +208,7 @@ public class CXMNeuralNetworkFileSaver
             cif.writeLong(index_pos);
         } catch (Exception spe)
           {
-             System.out.println("set_init_index_position_error="+spe.getMessage());
+             logger.error("set_init_index_position_error={}", spe.getMessage());
           }
         for (int i=0; i<column_number; i++)
         {
@@ -236,7 +240,7 @@ public class CXMNeuralNetworkFileSaver
            cif.writeLong(index_pos);
         } catch (Exception spe)
           {
-              System.out.println("set_init_index_position_error="+spe.getMessage());
+              logger.error("set_init_index_position_error={}", spe.getMessage());
           }
         for (int i=0; i<column_number; i++)
         {
@@ -300,7 +304,7 @@ public class CXMNeuralNetworkFileSaver
                 cif.writeLong(index_pos);
             } catch (Exception we)
               {
-                  System.out.println("numeric_value_write_error="+we.getMessage());
+                  logger.error("numeric_value_write_error={}", we.getMessage());
               }
         }
     }
@@ -407,7 +411,7 @@ public class CXMNeuralNetworkFileSaver
              rif.write(index_byte);
          } catch(Exception fwe)
            {
-                System.out.println("non_numeric_init_status_error");
+                logger.error("non_numeric_init_status_error");
            }        
          nfv.close();      
     }
@@ -442,7 +446,7 @@ public class CXMNeuralNetworkFileSaver
              }
          } catch(Exception fwe)
            {
-                System.out.println("trans_one_of_ncodes_error");
+                logger.error("trans_one_of_ncodes_error");
            }
          uniqueValueFileSaverClose();
          column_size = unique_value_cnt;
@@ -475,7 +479,7 @@ public class CXMNeuralNetworkFileSaver
              }
          } catch(Exception fwe)
            {
-                System.out.println("trans_one_of_ncodes_error");
+                logger.error("trans_one_of_ncodes_error");
            }
          uniqueValueFileSaverClose();
          column_size = temp_cnt;
@@ -499,7 +503,7 @@ public class CXMNeuralNetworkFileSaver
              }
          } catch(Exception fwe)
            {
-                System.out.println("trans_binary_codes_error");
+                logger.error("trans_binary_codes_error");
            }
          uniqueValueFileSaverClose();
          column_size = byte_size;
@@ -548,7 +552,7 @@ public class CXMNeuralNetworkFileSaver
              rif.write(index_byte);
          } catch(Exception fwe)
            {
-                System.out.println("trans_nmapping_error");
+                logger.error("trans_nmapping_error");
            }
          uniqueValueFileSaverClose();
          nfv.close();
@@ -580,7 +584,7 @@ public class CXMNeuralNetworkFileSaver
                      {
                          if ((!nullCheck(bool_arr[0]))&&(!nullCheck(bool_arr[1])))
                          {
-                            System.out.println("set_boolean_value_error");
+                            logger.warn("set_boolean_value_error");
                             break;
                          }
                          else
@@ -603,7 +607,7 @@ public class CXMNeuralNetworkFileSaver
                  }
                  else
                  {
-                     System.out.println("set_boolean_value_error");
+                     logger.warn("set_boolean_value_error");
                      break;
                  }
                  rcf.writeInt(value_number);
@@ -612,7 +616,7 @@ public class CXMNeuralNetworkFileSaver
              }
          } catch(Exception fwe)
            {
-                System.out.println("trans_boolean_error");
+                logger.error("trans_boolean_error");
            }
            column_size = 4;
            cms.setProfiles(c_name+"_BOOL_VALUE",bool_arr);
@@ -665,7 +669,7 @@ public class CXMNeuralNetworkFileSaver
 
         } catch(Exception foe)
           {
-             System.out.println("unique_value_file_saver_open_error");
+             logger.error("unique_value_file_saver_open_error");
           }
     }
 
@@ -678,7 +682,7 @@ public class CXMNeuralNetworkFileSaver
             rtf.close();
         } catch(Exception foe)
           {
-             System.out.println("unique_value_file_saver_close_error");
+             logger.error("unique_value_file_saver_close_error");
           }
     }
 
@@ -694,7 +698,7 @@ public class CXMNeuralNetworkFileSaver
             cif = new RandomAccessFile(input_index,"rw");
         } catch(Exception foe)
           {
-             System.out.println("input_file_open_error");
+             logger.error("input_file_open_error");
           }
     }
 
@@ -710,7 +714,7 @@ public class CXMNeuralNetworkFileSaver
            cif = new RandomAccessFile(output_index,"rw");
         } catch(Exception foe)
           {
-             System.out.println("output_file_open_error");
+             logger.error("output_file_open_error");
           }
     }
 
@@ -722,7 +726,7 @@ public class CXMNeuralNetworkFileSaver
             cif.close();
         } catch(Exception foe)
           {
-             System.out.println("file_close_error");
+             logger.error("file_close_error");
           }
     }
 
@@ -873,11 +877,6 @@ public class CXMNeuralNetworkFileSaver
 
     private void pba(String i_title, byte[] i_byte)
     {
-        System.out.print(i_title + " : ");
-        for (int i=0; i<i_byte.length; i++)
-        {
-    	      System.out.print(i_byte[i]+",");
-        }
-        System.out.print("\n");
+        logger.debug("{} : {}", i_title, Arrays.toString(i_byte));
     }
 }

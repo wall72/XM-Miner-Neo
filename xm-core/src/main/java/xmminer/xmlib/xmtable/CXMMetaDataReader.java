@@ -3,9 +3,13 @@ package xmminer.xmlib.xmtable;
 import java.io.*;
 import java.util.*;
 import xmminer.xmlib.xmfileprocess.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMMetaDataReader
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMMetaDataReader.class);
+
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
   private String meta_path = "/meta/";
   private String lib_path = System.getProperty("minerdir") + "/xmminer/xmlib/xmlibmeta/";//"/XM-Miner/xmminer/xmlib/xmlibmeta/"); 수정 2002.09.22
@@ -58,7 +62,7 @@ public class CXMMetaDataReader
       file_open=true;
       setInitStatus();
     } catch(Exception foe)
-      {System.out.println("CXMMetaDataReader : fileOpen_error="+foe.getMessage());
+      {logger.error("CXMMetaDataReader : fileOpen_error={}", foe.getMessage());
 	  return;}
   }
 
@@ -70,7 +74,7 @@ public class CXMMetaDataReader
       fr.close();
       br.close();
     } catch(Exception fce)
-      {System.out.println("CXMMetaDataReader : close_error="+fce.getMessage());}
+      {logger.error("CXMMetaDataReader : close_error={}", fce.getMessage());}
   }
 
   private void setInitStatus()
@@ -91,7 +95,7 @@ public class CXMMetaDataReader
           //key_v.addElement(key);
         }
       } catch(Exception bre)
-        {System.out.println("CXMMetaDataReader : setInitStatus_error="+bre.getMessage());}
+        {logger.error("CXMMetaDataReader : setInitStatus_error={}", bre.getMessage());}
     }
   }
 
@@ -240,7 +244,7 @@ public class CXMMetaDataReader
       }
       value_v.clear();
     } catch(Exception ene)
-      { System.out.println("CXMMetaDataReader : vectorToStringArray_error="+ene.getMessage());}
+      { logger.error("CXMMetaDataReader : vectorToStringArray_error={}", ene.getMessage());}
   }
 
 }

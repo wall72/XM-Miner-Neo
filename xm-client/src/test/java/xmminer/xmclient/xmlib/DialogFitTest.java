@@ -23,10 +23,12 @@ class DialogFitTest {
     private static final Insets INSETS = new Insets(37, 1, 1, 1);
     private static final Dimension PREF = new Dimension(320, 80);
 
+    private final PrintStream originalOut = System.out;
     private final PrintStream originalErr = System.err;
 
     @AfterEach
     void restore() {
+        System.setOut(originalOut);
         System.setErr(originalErr);
         System.clearProperty(XMDialogFit.DEBUG_PROPERTY);
     }
@@ -147,12 +149,15 @@ class DialogFitTest {
                 XMDialogFit.fittedSize(new Dimension(10, 10), pref, INSETS, current, SCREEN));
     }
 
+    // stdout과 stderr를 함께 잡습니다.
     private static String captureDebug() {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        System.setErr(new PrintStream(buffer, true, StandardCharsets.UTF_8));
+        PrintStream both = new PrintStream(buffer, true, StandardCharsets.UTF_8);
+        System.setOut(both);
+        System.setErr(both);
         XMDialogFit.debug("Run", new Dimension(320, 43), new Dimension(320, 80), INSETS,
                 new Dimension(322, 118));
-        System.err.flush();
+        both.flush();
         return buffer.toString(StandardCharsets.UTF_8);
     }
 
@@ -165,7 +170,9 @@ class DialogFitTest {
     @Test
     void debugPrintsOneLineWhenPropertyIsOn() {
         System.setProperty(XMDialogFit.DEBUG_PROPERTY, "true");
-        assertEquals("XMDialogFit Run content=320x43 pref=320x80 insets=37,1,1,1 -> 322x118"
-                + System.lineSeparator(), captureDebug());
+        // 속성만 켜도 보이도록 INFO로 남깁니다. 앞의 시각만 빼고 한 줄 전체를 비교합니다.
+        assertEquals("INFO  XMDialogFit - XMDialogFit Run content=320x43 pref=320x80 insets=37,1,1,1 -> 322x118"
+                + System.lineSeparator(),
+                captureDebug().replaceFirst("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3} ", ""));
     }
 }

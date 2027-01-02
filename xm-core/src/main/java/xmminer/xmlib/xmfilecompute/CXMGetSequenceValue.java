@@ -5,9 +5,12 @@ import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmfileprocess.*;
 import java.util.Vector;
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMGetSequenceValue
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMGetSequenceValue.class);
 
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
   private String index_path = "/index/";
@@ -255,7 +258,7 @@ public class CXMGetSequenceValue
 
   private void pm(String i_title, String i_msg)
   {
-    System.out.println(i_title+"="+i_msg);
+    logger.error("{}={}", i_title, i_msg);
   }
 
 

@@ -8,8 +8,11 @@ import java.util.TreeSet;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmfileio.CsvLine;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.xmutil.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMColumnInfoManager implements Serializable {
+  private static final Logger logger = LoggerFactory.getLogger(CXMColumnInfoManager.class);
 
   ColumnInfoType[] colsInfoList = null;
   int numberOfColumns = -1;
@@ -22,7 +25,7 @@ public class CXMColumnInfoManager implements Serializable {
   public Hashtable getFilterInfo() { return filterInfo; };
   public void setFilterInfo(Hashtable f) { filterInfo = f; }
   public void removeFilterInfo() { 
-  		System.out.println("remove filter info");
+  		logger.debug("remove filter info");
   		filterInfo = new Hashtable(3); }
   public void setNumberOfColumns(int n) { numberOfColumns = n; }
   public int getNumberOfColumns() { return numberOfColumns; }

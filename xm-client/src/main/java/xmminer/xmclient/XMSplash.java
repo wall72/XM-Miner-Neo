@@ -11,9 +11,13 @@ package xmminer.xmclient;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.JWindow;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMSplash extends JWindow
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMSplash.class);
+
   private Image splashImage;
   private int imgWidth, imgHeight;
   private static final int BORDERSIZE = 0;
@@ -38,7 +42,7 @@ public class XMSplash extends JWindow
     }
     catch (Exception e)
     {
-      e.printStackTrace();
+      logger.error("loadSplashImage failed", e);
     }
     imgWidth = result.getWidth(this);
     imgHeight = result.getHeight(this);

@@ -1,9 +1,13 @@
 package xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel;
 
 import javax.swing.table.AbstractTableModel;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDNodeFilterValueQueryTableModel extends AbstractTableModel
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDNodeFilterValueQueryTableModel.class);
+
   private Object[][] data;
   private String[] table_column;
   private String[] filtering_value;
@@ -17,7 +21,7 @@ public class XMDNodeFilterValueQueryTableModel extends AbstractTableModel
       if (filtering_value.length<100)
       {
           row_size = filtering_value.length;
-          System.out.println("new_size="+row_size);
+          logger.debug("new_size={}", row_size);
       }
       data = new Object[row_size][column_size];
       table_column = new String[column_size];
@@ -27,11 +31,11 @@ public class XMDNodeFilterValueQueryTableModel extends AbstractTableModel
       for (int i=0; i<row_size;i++)
       {
          data[i][0] = filtering_value[i];
-         System.out.println("f_value="+data[i][0]);
+         logger.debug("f_value={}", data[i][0]);
          data[i][1] = frequency_value[i];
-         System.out.println("fr_value="+data[i][1]);
+         logger.debug("fr_value={}", data[i][1]);
          data[i][2] = percent_value[i];
-         System.out.println("p_value="+data[i][2]);
+         logger.debug("p_value={}", data[i][2]);
       }
       table_column[0] = xmminer.xmclient.XMText.get("dnode.col.filtered");
       table_column[1] = xmminer.xmclient.XMText.get("dnode.col.frequency");

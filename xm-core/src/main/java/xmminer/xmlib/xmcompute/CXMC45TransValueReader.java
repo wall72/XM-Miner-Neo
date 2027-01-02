@@ -3,9 +3,14 @@ package xmminer.xmlib.xmcompute;
 import java.io.*;
 import java.util.Vector;
 import xmminer.xmlib.xmtable.*;
+import java.util.Arrays;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMC45TransValueReader
 {
+    private static final Logger logger = LoggerFactory.getLogger(CXMC45TransValueReader.class);
+
     private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
     private String data_path = "/data/";
     private String index_path = "/index/";
@@ -138,7 +143,7 @@ public class CXMC45TransValueReader
             index_last_pos = i_num*index_size;
         } catch (Exception sie)
           {
-             System.out.println("set_index_pos_error="+sie.getMessage());
+             logger.error("set_index_pos_error={}", sie.getMessage());
           }
     }
 
@@ -165,7 +170,7 @@ public class CXMC45TransValueReader
 
         } catch (Exception sve)
           {
-             System.out.println("set_value_pos_error="+sve.getMessage());
+             logger.error("set_value_pos_error={}", sve.getMessage());
           }
     }
 
@@ -183,7 +188,7 @@ public class CXMC45TransValueReader
             trans_value = new String(result_byte);
         } catch (Exception sve)
           {
-             System.out.println("set_trans_value_error="+sve.getMessage());
+             logger.error("set_trans_value_error={}", sve.getMessage());
           }
     }
 
@@ -210,7 +215,7 @@ public class CXMC45TransValueReader
             rtf = new RandomAccessFile(temp, "r");
         } catch(Exception foe)
           {
-             System.out.println("file_open_error");
+             logger.error("file_open_error");
           }
     }
 
@@ -223,7 +228,7 @@ public class CXMC45TransValueReader
             rtf.close();
         } catch(Exception foe)
           {
-             System.out.println("file_close_error");
+             logger.error("file_close_error");
           }
     }
 
@@ -261,11 +266,6 @@ public class CXMC45TransValueReader
     
     private void pba(String i_title, byte[] i_byte)
     {
-        System.out.print(i_title + " : ");
-        for (int i=0; i<i_byte.length; i++)
-        {
-    	      System.out.print(i_byte[i]+",");
-        }
-        System.out.print("\n");
+        logger.debug("{} : {}", i_title, Arrays.toString(i_byte));
     }
 }

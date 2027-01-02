@@ -3,9 +3,12 @@ package xmminer.xmlib.xmtable;
 import java.io.*;
 import java.util.TreeSet;
 import xmminer.xmlib.xmcompute.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMUniqueValueFileSaver
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMUniqueValueFileSaver.class);
 
   private String root_path = System.getProperty("minerdir") + "/xmminer/user/";//"/XM-Miner/xmminer/user"); 수정 2002.09.22
   private String data_path = "/data/";
@@ -59,7 +62,7 @@ public class CXMUniqueValueFileSaver
       fw = new FileWriter(unique_value_file);
     } catch(Exception foe)
       {
-        System.out.println("file_open_error="+foe.getMessage());
+        logger.error("file_open_error={}", foe.getMessage());
       }
   }
 
@@ -104,7 +107,7 @@ public class CXMUniqueValueFileSaver
                  }
              } catch (Exception fwe)
                  {
-                      System.out.println("file_write_error_1="+fwe.getMessage());
+                      logger.error("file_write_error_1={}", fwe.getMessage());
                  }
        }
        for (int j=2; j<=row_numbers; j++)
@@ -126,7 +129,7 @@ public class CXMUniqueValueFileSaver
                          fw.write(","+out_value);
                   } catch (Exception fwe)
                      {
-                          System.out.println("file_write_error_2="+fwe.getMessage());
+                          logger.error("file_write_error_2={}", fwe.getMessage());
                      }
             }
       }
@@ -150,7 +153,7 @@ public class CXMUniqueValueFileSaver
       ctq.close();
     } catch (Exception fce)
       {
-        System.out.println("file_close_error="+fce.getMessage());
+        logger.error("file_close_error={}", fce.getMessage());
       }
   }
 

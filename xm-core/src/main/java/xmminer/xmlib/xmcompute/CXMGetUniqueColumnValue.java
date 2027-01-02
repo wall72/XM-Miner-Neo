@@ -5,9 +5,12 @@ import java.util.*;
 import java.util.Vector;
 import java.util.TreeSet;
 import xmminer.xmlib.xmtable.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMGetUniqueColumnValue
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMGetUniqueColumnValue.class);
 
   private String project;
   private String f_name = "";
@@ -41,7 +44,7 @@ public class CXMGetUniqueColumnValue
       ts = new TreeSet();
     } catch (Exception foe)
       {
-        System.out.println("file_open_error="+foe.getMessage());
+        logger.error("file_open_error={}", foe.getMessage());
       }
   }
 
@@ -55,7 +58,7 @@ public class CXMGetUniqueColumnValue
      
     } catch (Exception fce)
       {
-        System.out.println("file_close_error="+fce.getMessage());
+        logger.error("file_close_error={}", fce.getMessage());
       }
   }
 

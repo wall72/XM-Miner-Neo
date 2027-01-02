@@ -12,9 +12,12 @@ package xmminer.xmlib.xmcompute;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmfileprocess.*;
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMGetUniqueValueCount
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMGetUniqueValueCount.class);
 
   private String project;
   private String arc;
@@ -95,7 +98,7 @@ public class CXMGetUniqueValueCount
           }
           set_hash_table = true;          
       } catch(Exception cte)
-        { System.out.println("CXMGetUniqueValueCount : getUniqueValueCount_error="+cte.getMessage());}        
+        { logger.error("CXMGetUniqueValueCount : getUniqueValueCount_error={}", cte.getMessage());}        
       return uv_array;
   }
 }

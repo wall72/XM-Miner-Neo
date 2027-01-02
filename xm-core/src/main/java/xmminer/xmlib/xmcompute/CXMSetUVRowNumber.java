@@ -11,9 +11,13 @@ package xmminer.xmlib.xmcompute;
 
 import java.io.*;
 import xmminer.xmlib.xmfileprocess.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMSetUVRowNumber
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMSetUVRowNumber.class);
+
   private RandomAccessFile raf;
   private File linked_list_file;
   private String linked_list_file_name;
@@ -48,7 +52,7 @@ public class CXMSetUVRowNumber
          raf.close();
       } catch (Exception foe)
         {
-            System.out.println("linked_list_file_close_error");
+            logger.error("linked_list_file_close_error");
         }
   }
 
@@ -62,7 +66,7 @@ public class CXMSetUVRowNumber
           raf = new RandomAccessFile(linked_list_file,"rw");
       } catch (Exception foe)
         {
-            System.out.println("linked_list_file_open_error");
+            logger.error("linked_list_file_open_error");
         }
   }
 
@@ -73,7 +77,7 @@ public class CXMSetUVRowNumber
           return tbv.getLongToByte(5, raf.getFilePointer());
       } catch (Exception gvpe)
         {
-            System.out.println("get_value_position_error");
+            logger.error("get_value_position_error");
             return null;
         }
   }
@@ -96,7 +100,7 @@ public class CXMSetUVRowNumber
           }
       } catch (Exception gvpe)
         {
-            System.out.println("set_value_position_error");
+            logger.error("set_value_position_error");
         }
   }
 
@@ -117,7 +121,7 @@ public class CXMSetUVRowNumber
           }
       } catch (Exception gvpe)
         {
-            System.out.println("set_value_position_error");
+            logger.error("set_value_position_error");
         }
   }
 
@@ -138,7 +142,7 @@ public class CXMSetUVRowNumber
           set_position = file_size;
       } catch(Exception srne)
         {
-           System.out.println("set_row_number_error");
+           logger.error("set_row_number_error");
         }
   }
 }

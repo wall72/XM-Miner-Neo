@@ -15,9 +15,13 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodetablemodel.*;
 import xmminer.xmclient.rest.RemoteDNodeColumnSelect;
 import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecalculate.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogDNodeColumnSelect extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogDNodeColumnSelect.class);
+
   //*** developer declared class&variable
   RemoteDNodeColumnSelect scs;
   XMDNodeColumnSelect ccs;
@@ -93,7 +97,7 @@ public class XMDialogDNodeColumnSelect extends JDialog
       openServer();
     }
     catch (Exception e) {
-      e.printStackTrace();
+      logger.error("XMDialogDNodeColumnSelect initialization failed", e);
     }
     pack();
   }
@@ -303,7 +307,7 @@ public class XMDialogDNodeColumnSelect extends JDialog
            }
        } catch(Exception e)
           {
-          	System.out.println("table_reset_error");
+          	logger.error("table_reset_error");
           }
 
   }

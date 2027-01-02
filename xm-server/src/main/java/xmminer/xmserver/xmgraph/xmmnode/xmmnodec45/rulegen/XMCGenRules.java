@@ -10,9 +10,13 @@ import  xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.treegen.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.rulegen.typedef.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMCGenRules extends XMCTestRules
 {////////////////////////////////////////////////////////////////////////////////
+  private static final Logger logger = LoggerFactory.getLogger(XMCGenRules.class);
+
 //
 //genrules.c
 //
@@ -149,7 +153,7 @@ public void   GenerateRules(XMCTree DecisionTree)
    catch (Exception e) 
    {
 //        System.out.println("\nERROR:  can't find any decision trees\n");
-		e.printStackTrace();
+		logger.error("GenerateRules failed", e);
    } 
 }
 

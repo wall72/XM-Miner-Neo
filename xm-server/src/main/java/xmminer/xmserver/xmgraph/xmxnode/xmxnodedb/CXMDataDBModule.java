@@ -9,8 +9,11 @@ import java.text.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodedb.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmserver.ServerText;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMDataDBModule {
+  private static final Logger logger = LoggerFactory.getLogger(CXMDataDBModule.class);
 
   CXMDBConn _CDC ;
   Connection _Con;
@@ -150,7 +153,7 @@ public class CXMDataDBModule {
     try {
       statement.cancel();
     } catch (SQLException e) {
-      System.out.println("cancel : " + logMessage(e));
+      logger.error("cancel : {}", logMessage(e));
     }
   }
 
@@ -200,12 +203,10 @@ public class CXMDataDBModule {
       _rs.close();
       _stmt.close();
     }catch(SQLException e){
-      System.out.print("sqlGen : ");
-	  System.err.println(logMessage(e));
+	  logger.error("sqlGen : {}", logMessage(e));
       throw new JavaException(safeMessage(e));
 	}catch(Exception e){
-      System.out.print("sqlGen 2345: ");
-	  System.err.println(logMessage(e));
+	  logger.error("sqlGen 2345: {}", logMessage(e));
       throw new JavaException(safeMessage(e));
     }
     return rowCnt;
@@ -230,8 +231,7 @@ public class CXMDataDBModule {
 	  _Tables = _CCT.vec2Str(_VEC);
       _VEC.removeAllElements();
 	}catch(SQLException  e5){
-	  System.out.print("getTableNames : ");
-	  System.out.println(logMessage(e5));
+	  logger.error("getTableNames : {}", logMessage(e5));
       throw new JavaException(safeMessage(e5));
 	}
 	return _Tables;
@@ -273,8 +273,7 @@ public class CXMDataDBModule {
 	  _Tables = _CCT.vec2Str(_VEC);
 
 	}catch(SQLException ee5){
-	  System.out.print("getColumnNames : ");
-	  System.out.println(logMessage(ee5));
+	  logger.error("getColumnNames : {}", logMessage(ee5));
       throw new JavaException(safeMessage(ee5));
 	}
 	return _Tables;
@@ -324,10 +323,10 @@ public class CXMDataDBModule {
       _Tables = _CCT.vec2Str(_VEC);
 
     }catch(SQLException ee5){
-	  System.out.println(logMessage(ee5));
+	  logger.error("ora_getPKColumn failed: {}", logMessage(ee5));
       throw new JavaException(safeMessage(ee5));
     }catch(Exception e5){
-	  System.out.println(logMessage(e5));
+	  logger.error("ora_getPKColumn failed: {}", logMessage(e5));
       throw new JavaException(safeMessage(e5));
     }
 	return _Tables;
@@ -411,12 +410,10 @@ public class CXMDataDBModule {
       _stmt.close();
 
     }catch(SQLException ex){
-      System.out.print("sqlGen : ");
-	  System.err.println(logMessage(ex));
+	  logger.error("sqlGen : {}", logMessage(ex));
       throw new JavaException(safeMessage(ex));
 	}catch(Exception e){
-      System.out.print("sqlGen 2ora: ");
-	  System.err.println(logMessage(e));
+	  logger.error("sqlGen 2ora: {}", logMessage(e));
       throw new JavaException(safeMessage(e));
     }
     return obj;
@@ -457,12 +454,10 @@ public class CXMDataDBModule {
       _stmt.close();
 
     }catch(SQLException ex){
-	   System.out.print("sqlGen : ");
-	   System.err.println(logMessage(ex));
+	   logger.error("sqlGen : {}", logMessage(ex));
        throw new JavaException(safeMessage(ex));
 	}catch(Exception e){
-      System.out.print("sqlGen 2ora: ");
-	  System.err.println(logMessage(e));
+	  logger.error("sqlGen 2ora: {}", logMessage(e));
       throw new JavaException(safeMessage(e));
     }
     return obj;
@@ -566,7 +561,7 @@ public class CXMDataDBModule {
     try {
       FOS.close();
     } catch (IOException e) {
-      System.out.println("closeExtractFile : " + logMessage(e));
+      logger.error("closeExtractFile : {}", logMessage(e));
     }
   }
 
@@ -597,8 +592,7 @@ public class CXMDataDBModule {
         _Tables = er;
       }
     }catch(SQLException e){
-      System.out.print("ora_getFKTable : ");
-      System.out.println(logMessage(e));
+      logger.error("ora_getFKTable : {}", logMessage(e));
       throw new JavaException(safeMessage(e));
     }
     return _Tables;

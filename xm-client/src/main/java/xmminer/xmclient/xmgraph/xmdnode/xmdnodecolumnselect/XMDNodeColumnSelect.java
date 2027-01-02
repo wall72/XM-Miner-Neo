@@ -18,9 +18,13 @@ import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumnselect.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDNodeColumnSelect extends XMDNode implements Serializable
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDNodeColumnSelect.class);
+
   // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-file-node-row-count REQ-11).
   private static final long serialVersionUID = 3760287864428566622L;
 
@@ -157,13 +161,13 @@ public class XMDNodeColumnSelect extends XMDNode implements Serializable
     XMVNode inNode;
     if ((inNode = (XMVNode)GetInElement(0, graph)) == null)
     {
-      System.out.println("Input node is not defined.");
+      logger.warn("Input node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     XMVNode outNode;
     if ((outNode = (XMVNode)GetOutElement(0, graph)) == null)
     {
-      System.out.println("Output node is not defined.");
+      logger.warn("Output node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     next_index = GetOutElement(0, graph).GetUniqueId();

@@ -10,8 +10,11 @@ package xmminer.xmclient;
 import javax.swing.UIManager;
 import java.awt.*;
 import java.awt.event.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMMiner{
+	private static final Logger logger = LoggerFactory.getLogger(XMMiner.class);
 	
 	boolean packFrame = false;
 
@@ -47,7 +50,7 @@ public class XMMiner{
 		try{
 			XMAppHome.prepare();
 		}catch(IllegalStateException e){
-			System.err.println("XM-Miner: " + e.getMessage());
+			logger.error("XM-Miner: {}", e.getMessage());
 			if(!GraphicsEnvironment.isHeadless()){
 				javax.swing.JOptionPane.showMessageDialog(null, e.getLocalizedMessage(),"XM-Miner", javax.swing.JOptionPane.ERROR_MESSAGE);
 			}
@@ -69,7 +72,7 @@ public class XMMiner{
 
 		Runtime rt = Runtime.getRuntime();
 		long total = rt.totalMemory();
-		System.out.println("Total Memory: " + String.valueOf(total));
+		logger.info("Total Memory: {}", total);
 
 		new XMMiner(language);
 	}
@@ -83,7 +86,7 @@ public class XMMiner{
 		if(args[0].equals("ko")){
 			return 1;
 		}
-		System.err.println("Usage: xm-client [en|ko]. Unknown language argument; running in English.");
+		logger.warn("Usage: xm-client [en|ko]. Unknown language argument; running in English.");
 		return 0;
 	}
 }

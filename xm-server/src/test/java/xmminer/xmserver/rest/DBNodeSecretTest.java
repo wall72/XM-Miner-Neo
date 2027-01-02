@@ -3,6 +3,7 @@ package xmminer.xmserver.rest;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -41,6 +42,7 @@ import xmminer.xmapi.TableOpenRequest;
 class DBNodeSecretTest extends DbNodeTestBase {
 
     private static final String DRIVER_TEXT = "SENTINEL-DRIVER-TEXT";
+    private static final String CANARY = "capture-canary";
 
     private final ByteArrayOutputStream std = new ByteArrayOutputStream();
     private final List<String> jul = new ArrayList<>();
@@ -73,12 +75,15 @@ class DBNodeSecretTest extends DbNodeTestBase {
         System.setOut(capture);
         System.setErr(capture);
         try {
+            org.slf4j.LoggerFactory.getLogger(DBNodeSecretTest.class).debug(CANARY);
             body.run();
         } finally {
             System.setOut(out);
             System.setErr(err);
             root.removeHandler(handler);
         }
+        // 로그를 잡지 못하면 비밀이 없다는 확인이 저절로 통과합니다.
+        assertTrue(std.toString(StandardCharsets.UTF_8).contains(CANARY), "DEBUG log lines are captured");
         return std.toString(StandardCharsets.UTF_8) + jul;
     }
 

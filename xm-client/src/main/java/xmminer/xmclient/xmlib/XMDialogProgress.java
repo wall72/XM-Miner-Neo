@@ -14,9 +14,13 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.border.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogProgress extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogProgress.class);
+
   JPanel panelMain = new JPanel();
   JPanel panelCenter = new JPanel();
   JButton buttonStop = new JButton();
@@ -41,7 +45,7 @@ public class XMDialogProgress extends JDialog
     }
     catch (Exception e)
     {
-      e.printStackTrace();
+      logger.error("XMDialogProgress initialization failed", e);
     }
 
     pack();

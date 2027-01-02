@@ -2,9 +2,12 @@ package xmminer.xmserver.xmgraph.xmdnode.xmdatamanage;
 
 import java.util.*;
 import xmminer.xmlib.xmtable.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMPartitioningRunMetaDataReader
 { 
+  private static final Logger logger = LoggerFactory.getLogger(CXMPartitioningRunMetaDataReader.class);
 
   private CXMMetaDataReader cdr1;
   private CXMMetaDataReader cdr2;   
@@ -69,7 +72,7 @@ public class CXMPartitioningRunMetaDataReader
          
       } catch (Exception ie)
         {
-            System.out.println(node+"의 실행을 위한 메타 정보가 존재하지 않습니다");
+            logger.warn("{}의 실행을 위한 메타 정보가 존재하지 않습니다", node);
             return(1);
         }
         return(0);      

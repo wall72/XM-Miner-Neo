@@ -17,9 +17,15 @@ import java.util.*;
 import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMNode extends XMGraphElement implements Serializable
 {
+  // @cc:careful 옛 저장본에 든 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(ProjectClassSerialVersionTest).
+  private static final long serialVersionUID = -2248692077178376610L;
+  private static final Logger logger = LoggerFactory.getLogger(XMNode.class);
+
   public Point m_pos;
   public Dimension m_dim;
 
@@ -49,7 +55,7 @@ public class XMNode extends XMGraphElement implements Serializable
     case XMGESTAT_VNODE:
       return(XMVNode.Create(stat));
     default:
-      System.out.println("Error: unknown stat for XMNode.Create");
+      logger.warn("Error: unknown stat for XMNode.Create");
       return(null);
     }
   }
@@ -549,7 +555,7 @@ public class XMNode extends XMGraphElement implements Serializable
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         default:
-          System.out.println("Error: unknown stat for Paint");
+          logger.warn("Error: unknown stat for Paint");
           g.setColor(GetColor());
           g.fillOval(boundary.x, boundary.y, boundary.width, boundary.height);
           g.setColor(new Color(0, 0, 0));
@@ -643,7 +649,7 @@ public class XMNode extends XMGraphElement implements Serializable
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         default:
-          System.out.println("Error: unknown stat for Paint");
+          logger.warn("Error: unknown stat for Paint");
           g.setColor(GetColor());
           g.fillOval(boundary.x, boundary.y, boundary.width, boundary.height);
           g.setColor(new Color(0, 0, 0));
@@ -782,7 +788,7 @@ public class XMNode extends XMGraphElement implements Serializable
 	  g.drawImage(image, boundary.x, boundary.y, frame);
 	  break;
         default:
-          System.out.println("Error: unknown stat for Paint");
+          logger.warn("Error: unknown stat for Paint");
           g.setColor(GetColor());
           g.fillOval(boundary.x, boundary.y, boundary.width, boundary.height);
           g.setColor(new Color(0, 0, 0));
@@ -820,7 +826,7 @@ public class XMNode extends XMGraphElement implements Serializable
 	g.drawString(text, m_pos.x + (m_dim.width - fontMetrics.stringWidth(text)) / 2, m_pos.y + m_dim.height + fontMetrics.getAscent() + fontMetrics.getDescent());
 	break;
       default:
-        System.out.println("Error: unknown stat for XMNode");
+        logger.warn("Error: unknown stat for XMNode");
         return(0);
       }
       return(0);
@@ -873,7 +879,7 @@ public class XMNode extends XMGraphElement implements Serializable
 
   // 이번 실행에서 성공하지 못한(실행 오류, 중지·미설정) 노드입니다. InitRun이 지웁니다. 다른 말단 가지가 이 노드를
   // 다시 실행하거나 그 아래를 실행하지 않게 합니다.
-  // @cc:careful private transient여야 serialVersionUID가 바뀌지 않아 옛 저장본이 열립니다(SPEC-20261226-visible-defects REQ-12).
+  // @cc:careful transient여야 저장 형식에 들어가지 않습니다(SPEC-20261226-visible-defects REQ-12).
   private transient boolean m_bRunStopped;
 
   private int InitRun1(XMGraph graph, boolean bRunAll, int statRun)
@@ -925,7 +931,6 @@ public class XMNode extends XMGraphElement implements Serializable
   // 빠졌을 때도 XMGESTAT_RUN_ERROR를 돌려주므로, 입력(X노드는 없음)과 출력이 모두 이어진 노드만 실패로 봅니다.
   transient XMNode m_errNode;
 
-  // private: 공개 메서드를 더하면 serialVersionUID를 적지 않은 노드의 옛 저장본을 열 수 없습니다.
   private boolean HasConnections(XMGraph graph)
   {
     return((this instanceof XMXNode || GetInElement(0, graph) != null) && GetOutElement(0, graph) != null);
@@ -997,7 +1002,7 @@ public class XMNode extends XMGraphElement implements Serializable
   // Override
   public int SetSchema(XMGraph graph)
   {
-    System.out.println("XMNode.SetSchema");
+    logger.debug("XMNode.SetSchema");
     return(0);
   }
 

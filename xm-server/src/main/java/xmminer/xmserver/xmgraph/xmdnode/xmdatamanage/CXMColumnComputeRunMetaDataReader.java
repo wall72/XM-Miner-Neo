@@ -2,9 +2,12 @@ package xmminer.xmserver.xmgraph.xmdnode.xmdatamanage;
 
 import java.util.*;
 import xmminer.xmlib.xmtable.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMColumnComputeRunMetaDataReader
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMColumnComputeRunMetaDataReader.class);
 
   private CXMMetaDataReader cmr;
   
@@ -45,7 +48,7 @@ public class CXMColumnComputeRunMetaDataReader
             column_list = cmr.getProfiles("OLD_COLUMN_LIST");
             for (int a=0; a<column_list.length; a++)
             {
-                 System.out.println("old_column_list="+column_list[a]);
+                 logger.debug("old_column_list={}", column_list[a]);
             }
             new_column_list = cmr.getProfiles("NEW_COLUMN_LIST");   
             compute_text_list = new String[new_column_list.length];
@@ -58,7 +61,7 @@ public class CXMColumnComputeRunMetaDataReader
             return(0);
       } catch (Exception ie)
         {
-            System.out.println(node+"의 실행을 위한 메타 정보가 존재하지 않습니다");
+            logger.warn("{}의 실행을 위한 메타 정보가 존재하지 않습니다", node);
             return(1);
         }        
   }

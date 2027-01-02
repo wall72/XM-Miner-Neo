@@ -162,14 +162,16 @@ class MNodeLanguageTest {
     private static final String M_PACKAGE = "xmminer/xmclient/xmgraph/xmmnode/";
     private static final Pattern LITERAL = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"|//");
 
-    // 창 소스에서 주석·System.out 줄을 뺀 문자열 리터럴 가운데 한글이거나 banned에 있는 것입니다.
+    private static final Pattern LOG_CALL = Pattern.compile("\\blogger\\.(debug|info|warn|error)\\(");
+
+    // 창 소스에서 주석·로그 줄을 뺀 문자열 리터럴 가운데 한글이거나 banned에 있는 것입니다.
     private static List<String> leftovers(String relative, String... banned) throws IOException {
         List<String> found = new ArrayList<>();
         String source = Files.readString(Path.of(System.getProperty("xm.client.src.dir"), M_PACKAGE + relative));
         for (String line : source.split("\n")) {
             String code = line.strip();
             if (code.startsWith("//") || code.startsWith("*") || code.startsWith("/*")
-                    || code.contains("System.out.print")) {
+                    || LOG_CALL.matcher(code).find()) {
                 continue;
             }
             Matcher m = LITERAL.matcher(code);

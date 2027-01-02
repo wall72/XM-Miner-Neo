@@ -11,8 +11,11 @@ import xmminer.xmclient.xmgraph.XMDialogGraphElement;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.*;
 import xmminer.xmclient.rest.RemoteDNodePartitioning;
 import xmminer.xmclient.XMText;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogDNodePartitioning extends JDialog {
+	private static final Logger logger = LoggerFactory.getLogger(XMDialogDNodePartitioning.class);
 
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////
 	private boolean modified;
@@ -125,7 +128,7 @@ public class XMDialogDNodePartitioning extends JDialog {
       openServer();
     }
     catch (Exception e) {
-      e.printStackTrace();
+      logger.error("XMDialogDNodePartitioning initialization failed", e);
     }
 
     pack();
@@ -466,7 +469,7 @@ public class XMDialogDNodePartitioning extends JDialog {
 		catch (Exception ae)
 		{
 			showWarningDialog(XMText.format("dnode.partitioning.invalid", 2), XMText.get("dnode.inputError"));
-			System.out.println(ae);
+			logger.error("button_ok_actionPerformed failed: {}", String.valueOf(ae));
 		}
     }
     else if (selected_index==1)

@@ -10,9 +10,13 @@
 package xmminer.xmlib.xmtable;
 
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CXMUniqueValueTableSaver
 {
+  private static final Logger logger = LoggerFactory.getLogger(CXMUniqueValueTableSaver.class);
+
   private CXMTableSaver cts;
   private CXMMetaDataSaver cms;
   private Hashtable uvh;
@@ -77,7 +81,7 @@ public class CXMUniqueValueTableSaver
               //System.out.println("save");
           }
       } catch(Exception cte)
-        { System.out.println("create_uvtable_error="+cte.getMessage());}
+        { logger.error("create_uvtable_error={}", cte.getMessage());}
   }
 
   private void createUVTableMeta()

@@ -38,6 +38,8 @@ dependencies {
     implementation(project(":xm-api"))
     implementation(platform(libs.spring.boot.bom))
     implementation(libs.jackson.databind)
+    // 로그 구현(Logback)과 logback.xml은 실행할 때 xm-server가 가져옵니다.
+    implementation(libs.slf4j.api)
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
@@ -46,6 +48,8 @@ dependencies {
 
 tasks.test {
     systemProperty("java.awt.headless", "true")
+    // 비밀 값이 로그에 없는지 보는 테스트가 DEBUG 줄까지 검사하게 합니다.
+    systemProperty("xm.log.level", "DEBUG")
     // BundledResourceTest가 소스의 이미지 이름을 훑습니다(SPEC-20261222-client-resources-run AC-2).
     systemProperty("xm.client.src.dir", file("src/main/java").absolutePath)
     // REST 프록시 동등성 테스트가 C3 특성화 테스트와 같은 샘플과 lib 메타를 씁니다(SPEC-20261223-rest-table-vnode AC-5).

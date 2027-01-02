@@ -19,9 +19,13 @@ import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDNodeDataQuery extends XMDNode implements Serializable
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDNodeDataQuery.class);
+
   // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-open-project-guard REQ-6).
   private static final long serialVersionUID = 1023272925534370753L;
 
@@ -170,13 +174,13 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
     XMVNode inNode;
     if ((inNode = (XMVNode)GetInElement(0, graph)) == null)
     {
-      System.out.println("Input node is not defined.");
+      logger.warn("Input node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     XMVNode outNode;
     if ((outNode = (XMVNode)GetOutElement(0, graph)) == null)
     {
-      System.out.println("Output node is not defined.");
+      logger.warn("Output node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     return(0);      
@@ -362,8 +366,8 @@ public class XMDNodeDataQuery extends XMDNode implements Serializable
     }
 
     showProgress(frame);
-    System.out.println("m_bStopped="+m_bStopped);
-    System.out.println("m_bSuccess="+m_bSuccess);
+    logger.debug("m_bStopped={}", m_bStopped);
+    logger.debug("m_bSuccess={}", m_bSuccess);
 
     // 설정 창의 실행은 중지했거나 성공으로 끝나지 않았으면 "실행 안 함"입니다(SPEC-20261224-rest-dnode-query REQ-8).
     // 창은 이 값 대신 hasRunFailed()로 실패를 가립니다.

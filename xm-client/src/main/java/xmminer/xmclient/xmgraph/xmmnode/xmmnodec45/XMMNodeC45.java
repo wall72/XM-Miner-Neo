@@ -22,9 +22,13 @@ import xmminer.xmclient.*;
 import xmminer.xmclient.xmlib.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMMNodeC45 extends XMMNode implements Serializable
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMMNodeC45.class);
+
   // @cc:careful 저장본의 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(SPEC-20261225-open-project-guard REQ-6).
   private static final long serialVersionUID = -6932503070334165876L;
 
@@ -240,7 +244,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   }
   public   String GetProjectNameC45()
   {      
-      System.out.println("GetProjectNameC45 m_sProjectName ="+m_sProjectName);
+      logger.debug("GetProjectNameC45 m_sProjectName ={}", m_sProjectName);
       return m_sProjectName;
   }
 
@@ -302,7 +306,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
     m_sProjectName =new String(graph.GetProjectName());
 	m_sProjectPass =new String(graph.GetDirectory());
     SetCORBA();
-    System.out.println("XMGraphElement.Edit_ParameterSetting   " + m_bParameterSetting);
+    logger.debug("XMGraphElement.Edit_ParameterSetting   {}", m_bParameterSetting);
     m_cGraph=graph;
 
     if (!showSettings(frame))
@@ -362,7 +366,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   // Need Implement
   public JDialog CreateDialog(JFrame frame)
   {
-    System.out.println("Prograss Dialog생성");
+    logger.debug("Prograss Dialog생성");
     return(new XMDialogGraphElement(frame, this, XMText.get("mnode.c45.learning"), true));//new XMDialogGraphElement(frame, this, "Graph Element", true)//);
   }
 
@@ -385,12 +389,12 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 	  }
        catch (InterruptedException e)
 	   {
-	     System.out.println("프로그래스 바 중 에러 발생");
+	     logger.error("프로그래스 바 중 에러 발생");
 	   }
       progressBar.setMinimum(m_pbMin);
       progressBar.setMaximum(m_pbMax);
       progressBar.setValue(x);
-	  System.out.println("Prograss Dialog생성");
+	  logger.debug("Prograss Dialog생성");
       // 서버 상태가 아니라 실행 스레드가 끝날 때까지 창을 둡니다. 진행 값을 못 읽어도 아래에서 쉽니다(REQ-9).
       while (worker.isAlive())
       {
@@ -400,7 +404,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 	    }
 	    catch (xmminer.xmclient.rest.XmApiException e)
 	    {
-	      System.out.println("GetPBValue failed: " + e.code());
+	      logger.error("GetPBValue failed: {}", e.code());
 	    }
 		if(x>50) x=50;
 		progressBar.setValue(x);
@@ -415,15 +419,15 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 		     gap -= 100;
 		  }
 	      Thread.sleep(gap);
-		  System.out.println("System is Running");
+		  logger.debug("System is Running");
 	   }//try
 	   catch (InterruptedException e)
 	   {
-	     System.out.println("프로그래스 바 중 에러 발생");
+	     logger.error("프로그래스 바 중 에러 발생");
 	   }
 	   prevx = x;
     }
-	  System.out.println("System is Stop");
+	  logger.debug("System is Stop");
       dialog.dispose();
     }
   }
@@ -441,7 +445,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
       }
       catch (xmminer.xmclient.rest.XmApiException e)
       {
-        System.out.println("Run failed: " + e.code());
+        logger.error("Run failed: {}", e.code());
       }
     }
   }
@@ -468,7 +472,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
     }
     catch (xmminer.xmclient.rest.XmApiException e)
     {
-      System.out.println("StopRunning failed: " + e.code());
+      logger.error("StopRunning failed: {}", e.code());
     }
   }
 
@@ -477,7 +481,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
   {
     
     //File Upload
-    System.out.println("FileUp");
+    logger.debug("FileUp");
     //FileUp(ms_modelname);
     
     
@@ -502,9 +506,9 @@ public class XMMNodeC45 extends XMMNode implements Serializable
     }
     catch (xmminer.xmclient.rest.XmApiException e)
     {
-      System.out.println("Progress range failed: " + e.code());
+      logger.error("Progress range failed: {}", e.code());
     }
-    System.out.println("m_pbMin="+m_pbMin+" m_pbMax="+m_pbMax);
+    logger.debug("m_pbMin={} m_pbMax={}", m_pbMin, m_pbMax);
     // Thread
     Thread worker = new Thread(new ThreadRun());
     m_threadRun = worker;
@@ -586,7 +590,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 
       for(i=0; i<m_iTreeSize;i++){
 	    nodes[i] = new ViewTreeNode(m_sXMMNodeC45.GetIndentNum(i), m_sXMMNodeC45.GetTreeString(i));
-		System.out.println(nodes[i].i+nodes[i].desc);
+		logger.debug("node {}{}", nodes[i].i, nodes[i].desc);
       }
     }
 
@@ -636,7 +640,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
 	        m_sProjectName + " : " + ms_modelname);
 	  } catch (RuntimeException ex) {
 	    // 트리를 읽지 못하면 EDT 예외 대신 안내를 띄우고 끝냅니다(SPEC-20261224-legacy-progress-tree-ui REQ-6).
-	    ex.printStackTrace();
+	    logger.error("popupNodeShowTree_actionPerformed failed", ex);
 	    treeReadNotice.accept(m_frame, XMText.get("mnode.c45.treeReadFailed"));
 	    return;
 	  }
@@ -683,10 +687,10 @@ public class XMMNodeC45 extends XMMNode implements Serializable
         }
 
 	 for (i=0; i<Attributes.length;i++ )
-         System.out.println("list  = "+Attributes[i]);
+         logger.debug("list  = {}", Attributes[i]);
 
-	System.out.println(" Project = "+m_sProjectName);
-    System.out.println("  model_rule= "+ms_modelname+"_rule");
+	logger.debug("Project = {}", m_sProjectName);
+    logger.debug("model_rule= {}_rule", ms_modelname);
 
          XMCORBATable corbaTable;
          try
@@ -695,7 +699,7 @@ public class XMMNodeC45 extends XMMNode implements Serializable
          }
          catch (Exception exception)
          {
-           exception.printStackTrace();
+           logger.error("popupNodeShowRule_actionPerformed failed", exception);
            serverNotice.accept(m_frame, XMText.get("mnode.c45.resultReadFailed"));
            return;
          }
@@ -761,11 +765,11 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
 	  }
 	  catch (xmminer.xmclient.rest.XmApiException exception)
 	  {
-	    exception.printStackTrace();
+	    logger.error("popupNodeShowConfusion_actionPerformed failed", exception);
 	    serverNotice.accept(m_frame, XMText.get("mnode.c45.resultReadFailed"));
 	    return;
 	  }
-	  System.out.println("list="+list);
+	  logger.debug("list={}", list);
 	  //String list= "Premise^Consequent^Error";
 
 	  //선택된 attributes를 "^"로 파싱한다.
@@ -779,10 +783,10 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
         }
 
 	 for (i=0; i<Attributes.length;i++ )
-         System.out.println("Attributes["+i+"]  = "+Attributes[i]);
+         logger.debug("Attributes[{}]  = {}", i, Attributes[i]);
 
-	    System.out.println(" Project = "+m_sProjectName);
-        System.out.println("  model_rule= "+ms_modelname+"_rule");
+	    logger.debug("Project = {}", m_sProjectName);
+        logger.debug("model_rule= {}_rule", ms_modelname);
 
          XMCORBATable corbaTable;
          try
@@ -810,7 +814,7 @@ public class popupNodeShowConfusion_actionPerformed implements java.awt.event.Ac
          }
          catch (Exception exception)
          {
-           exception.printStackTrace();
+           logger.error("popupNodeShowConfusion_actionPerformed failed", exception);
            serverNotice.accept(m_frame, XMText.get("mnode.c45.resultReadFailed"));
            return;
          }

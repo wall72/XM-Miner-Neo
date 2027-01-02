@@ -5,9 +5,13 @@ import javax.swing.tree.MutableTreeNode;
 import javax.swing.tree.DefaultMutableTreeNode;
 import java.io.*;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ServerDirectoryTreeModel extends DefaultTreeModel
 {
+        private static final Logger logger = LoggerFactory.getLogger(ServerDirectoryTreeModel.class);
+
         DirectoryType[] dirList = null;
 
         public ServerDirectoryTreeModel (MutableTreeNode root, DirectoryType[] dList)
@@ -50,7 +54,7 @@ public class ServerDirectoryTreeModel extends DefaultTreeModel
                 }
 
             } catch (NumberFormatException e) {
-               System.out.println(e.getMessage());
+               logger.error("addNewNode failed: {}", e.getMessage());
             }
             return currentIndex;
         } // end of addNewNode

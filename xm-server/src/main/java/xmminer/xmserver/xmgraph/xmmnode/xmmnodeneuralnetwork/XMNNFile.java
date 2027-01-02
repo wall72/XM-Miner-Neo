@@ -10,9 +10,12 @@ import java.awt.*;
 import javax.swing.*;
 import java.util.*;
 import java.lang.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 public class XMNNFile {
+    private static final Logger logger = LoggerFactory.getLogger(XMNNFile.class);
  
 private String[] input_column_size;
 private String[] input_column_type;
@@ -281,7 +284,7 @@ public void save_net(double[][][] Weight,double[][] Bias,int NumLayer,int[] NumL
     }
   catch(IOException e)
   {
-   System.out.println("Write Error");
+   logger.error("Write Error");
   }
   return;
 }

@@ -18,9 +18,14 @@ import xmminer.xmlib.*;
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMMNodeRegression extends XMMNode implements Serializable
 {
+  // @cc:careful 옛 저장본에 든 값입니다. 바꾸면 옛 프로젝트가 열리지 않습니다(ProjectClassSerialVersionTest).
+  private static final long serialVersionUID = 4616383195945006026L;
+  private static final Logger logger = LoggerFactory.getLogger(XMMNodeRegression.class);
 
   // Constructors
   public XMMNodeRegression(int stat)
@@ -231,14 +236,14 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     XMVNode inNode;
     if ((inNode = (XMVNode)GetInElement(0, graph)) == null)
     {
-      System.out.println("Input node is not defined.");
+      logger.warn("Input node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     String metaFilename = inNode.GetMetaFilename();
     XMVNode outNode;
     if ((outNode = (XMVNode)GetOutElement(0, graph)) == null)
     {
-      System.out.println("Output node is not defined.");
+      logger.warn("Output node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     String nextMetaFilename = outNode.GetMetaFilename();
@@ -253,7 +258,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     catch (xmminer.xmclient.rest.XmApiException e)
     {
       // 거절되거나 닿지 않은 스키마는 성공이 아닙니다(SPEC-20261224-rest-mnode-regression REQ-9).
-      System.out.println("SetSchema failed: " + e.code());
+      logger.error("SetSchema failed: {}", e.code());
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
   }
@@ -308,7 +313,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     }
     catch (Exception e)
     {
-      e.printStackTrace();
+      logger.error("Edit failed", e);
       showNotice(frame, XMText.get("notice.dataNotPrepared"));
     }
     if (!m_bEditOK)
@@ -388,7 +393,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
       }
       catch (xmminer.xmclient.rest.XmApiException e)
       {
-        System.out.println("Progress range failed: " + e.code());
+        logger.error("Progress range failed: {}", e.code());
       }
       dialog.initProgress(pbMin, pbMax);
       dialog.setProgress(pbMin, XMText.get("lib.starting"));
@@ -402,7 +407,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
         }
         catch (xmminer.xmclient.rest.XmApiException e)
         {
-          System.out.println("Progress failed: " + e.code());
+          logger.error("Progress failed: {}", e.code());
         }
         if (x == prevx && gap < 5000)
         {
@@ -440,7 +445,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
       }
       catch (xmminer.xmclient.rest.XmApiException e)
       {
-        System.out.println("Run failed: " + e.code());
+        logger.error("Run failed: {}", e.code());
       }
     }
   }
@@ -466,7 +471,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     }
     catch (xmminer.xmclient.rest.XmApiException e)
     {
-      System.out.println("StopRunning failed: " + e.code());
+      logger.error("StopRunning failed: {}", e.code());
     }
   }
 
@@ -504,7 +509,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
     XMVNode inNode;
     if ((inNode = (XMVNode)GetInElement(0, graph)) == null)
     {
-      System.out.println("Input node is not defined.");
+      logger.warn("Input node is not defined.");
       return(XMGraphElement.XMGESTAT_RUN_ERROR);
     }
     String metaFilename = inNode.GetMetaFilename();
@@ -558,7 +563,7 @@ public class XMMNodeRegression extends XMMNode implements Serializable
       }
       catch (xmminer.xmclient.rest.XmApiException e)
       {
-        System.out.println("Result failed: " + e.code());
+        logger.error("Result failed: {}", e.code());
         result = XMGraphElement.XMGESTAT_RUN_ERROR;
       }
     }

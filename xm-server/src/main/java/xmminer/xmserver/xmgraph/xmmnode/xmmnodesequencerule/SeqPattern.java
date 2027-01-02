@@ -4,8 +4,12 @@ import java.util.*;
 import java.io.*;
 import xmminer.xmlib.xmtable.*;
 import xmminer.xmlib.xmcompute.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class SeqPattern {
+  private static final Logger logger = LoggerFactory.getLogger(SeqPattern.class);
+
   private int numLitemsets;
 
   static int min_sup;
@@ -345,7 +349,7 @@ public class SeqPattern {
       if(m <= 5){  //68-73
 	    XMBMNodeSequenceRule.m_pbValue += 1;
 	  }else{   // KeepRunning 이 false
-	    System.out.println("사용자에 의한 Association Rule 생성 작업 종료");
+	    logger.info("사용자에 의한 Association Rule 생성 작업 종료");
 	    //return;
 	  }
       m++;

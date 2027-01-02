@@ -16,9 +16,13 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodedataquery.*;
 import xmminer.xmclient.rest.RemoteDNodeCalculate;
 import xmminer.xmclient.XMText;
 import java.beans.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class XMDialogDNodeCalculate extends JDialog
 {
+  private static final Logger logger = LoggerFactory.getLogger(XMDialogDNodeCalculate.class);
+
   //*** developer declared class&variable
   RemoteDNodeCalculate sc;
   XMDNodeCalculate cc;
@@ -101,44 +105,44 @@ public class XMDialogDNodeCalculate extends JDialog
   {
     super(frame, title, modal);
     try {
-      System.out.println("d1");
+      logger.debug("d1");
       jbInit();
-      System.out.println("d2");
+      logger.debug("d2");
       m_frame = frame;
-      System.out.println("d3");
+      logger.debug("d3");
       cc = client_module;
-      System.out.println("d4");
+      logger.debug("d4");
       setPreviousArc();
-      System.out.println("d5");
+      logger.debug("d5");
 
-      System.out.println("d6");
+      logger.debug("d6");
       dcs = i_dialog;
-      System.out.println("d7");
+      logger.debug("d7");
       c_list = dcs.column_list;
       for (int i=0; i<c_list.length; i++)
       {
-          System.out.println("c_list="+c_list[i]);
+          logger.debug("c_list={}", c_list[i]);
       }
       c_type = dcs.column_type;
       for (int i=0; i<c_type.length; i++)
       {
-          System.out.println("c_type="+c_type[i]);
+          logger.debug("c_type={}", c_type[i]);
       }
       String temp = dcs.project_name;
-       System.out.println("temp="+temp);
+       logger.debug("temp={}", temp);
       sc = server_module;
-      System.out.println("previous_arc="+previous_arc);
+      logger.debug("previous_arc={}", previous_arc);
       openServer(dcs.project_name);
-        System.out.println("d10");
+        logger.debug("d10");
       dialog_status = 0;
-        System.out.println("d11");
+        logger.debug("d11");
     }
     catch (Exception e) {
-      e.printStackTrace();
+      logger.error("XMDialogDNodeCalculate initialization failed", e);
     }
-System.out.println("d12");
+logger.debug("d12");
     pack();
-    System.out.println("d13");
+    logger.debug("d13");
   }
 
   public XMDialogDNodeCalculate(JFrame frame, String title, boolean modal, RemoteDNodeCalculate server_module, XMDNodeCalculate client_module, XMDialogDNodeDataQuery i_dialog)
@@ -157,7 +161,7 @@ System.out.println("d12");
       dialog_status = 1;
     }
     catch (Exception e) {
-      e.printStackTrace();
+      logger.error("XMDialogDNodeCalculate initialization failed", e);
     }
 
     pack();
