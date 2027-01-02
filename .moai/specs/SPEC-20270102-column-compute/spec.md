@@ -111,18 +111,18 @@ Draw > Add 메뉴, 노드 도구 모음, 빈 곳의 오른쪽 클릭 메뉴에�
 
 ## Result
 
-검증 대상은 `c93b09c`입니다. `./gradlew --no-daemon build --rerun-tasks`는 exit 0이고, 테스트 결과 XML 합계는 1301개(`xm-client` 704, `xm-core` 11, `xm-server` 586), 실패·오류·건너뜀 0입니다. AC-1~AC-9의 테스트는 모두 이 빌드에 들어 있습니다.
+검증 대상은 `ef46bc6`입니다. `./gradlew --no-daemon build --rerun-tasks`는 exit 0이고, 테스트 결과 XML 합계는 1310개(`xm-client` 704, `xm-core` 11, `xm-server` 595), 실패·오류·건너뜀 0입니다. AC-1~AC-9의 테스트는 모두 이 빌드에 들어 있습니다.
 
 - AC-1: met — `ComputeFormulaTest` 16개 통과.
-- AC-2: met — 서버 `ColumnComputeNodeTest` 39개 통과.
+- AC-2: met — 서버 `ColumnComputeNodeTest` 47개 통과.
 - AC-3: met — AC-2와 같은 테스트 클래스.
 - AC-4: met — AC-2와 같은 테스트 클래스.
-- AC-5: met — `ColumnComputeEndpointTest` 8개 통과.
-- AC-6: met — 구현 에이전트가 `c93b09c`에서 `*ColumnCompute*` 실행, 38개 통과.
-- AC-7: met — 구현 에이전트가 `c93b09c`에서 실행, 35개 통과.
-- AC-8: met — 구현 에이전트가 `c93b09c`에서 실행, 73개 통과.
-- AC-9: met — 구현 에이전트가 `c93b09c`에서 `ColumnComputeMenuTest` 실행, 6개 통과.
-- AC-10: met — `0f1917c`에서 검색 0줄. 이후 `xm-server`는 바뀌지 않았습니다.
+- AC-5: met — `ColumnComputeEndpointTest` 9개 통과.
+- AC-6: met — `*ColumnCompute*` 38개 통과.
+- AC-7: met — 저장·열기 테스트 클래스 3개 통과.
+- AC-8: met — 문구·연결 안내·진행 창 테스트 클래스 4개 통과.
+- AC-9: met — `ColumnComputeMenuTest` 6개 통과.
+- AC-10: met — 검색 0줄.
 - AC-11: met — 위 빌드 exit 0, `git diff --exit-code 32f44bf -- xm-core xm-server/src/test/resources` exit 0.
 - AC-12: 미완료 — 사용자 화면 확인을 기다립니다.
 
@@ -131,9 +131,11 @@ Draw > Add 메뉴, 노드 도구 모음, 빈 곳의 오른쪽 클릭 메뉴에�
 - 이름이나 수식을 바꿔 저장하면 이 노드의 이전 결과 파일을 지웁니다. 바뀐 것이 없으면 그대로 둡니다.
 - 정렬·필터 표시는 결과 표에 물려주지 않습니다.
 - 커밋 보안 검토에서 나온 두 가지를 고쳤습니다. 입력 메타의 `DATA_FILE`로 프로젝트 폴더 밖을 읽을 수 있던 문제(`d14b1f0`)와 컬럼 이름이 HTML로 그려지던 문제(`fc89219`)입니다.
+- 첫 독립 감사(`4eedda9`)에서 데이터 손실 1건이 나와 고쳤습니다(`eef8a3f`). 출력이 입력의 원본 데이터를 가진 노드이면 열기·저장·실행을 거절합니다.
+- 같은 커밋에서 메타 키와 이름이 같은 입력 컬럼을 거절하고, 새 컬럼 이름을 255자로 제한하고, 저장에 실패하면 이전 결과와 설정을 되돌리게 했습니다.
 
 남는 한계입니다.
 
 - 실행에 실패하면 이유 안내 뒤에 기존 프레임의 실행 오류 안내가 한 번 더 뜹니다.
-- 서버가 설정 저장 도중 실패하면 드물게 이전 결과는 지워졌는데 노드 색은 성공으로 남을 수 있습니다.
+- 출력이 입력의 원본 데이터이거나 입력 컬럼 이름이 메타 키와 같아 거절할 때, 화면은 구체적인 이유 없이 열지 못했다고만 안내합니다.
 - 기존 노드의 창은 지금도 컬럼 이름이나 노드 이름을 HTML로 그릴 수 있습니다(이 SPEC의 범위 밖).
