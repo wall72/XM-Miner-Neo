@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.AWTKeyStroke;
@@ -35,11 +36,13 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JProgressBar;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import javax.swing.plaf.basic.BasicHTML;
 import javax.swing.table.TableCellRenderer;
 
 import org.junit.jupiter.api.AfterEach;
@@ -457,6 +460,56 @@ class ColumnComputeNodeTest {
         assertEquals(List.of("age", "STRING", "C1"),
                 List.of(table.getValueAt(1, 0), table.getValueAt(1, 1), table.getValueAt(1, 2)));
         assertFalse(table.isCellEditable(0, 0));
+    }
+
+    // 컬럼과 노드 이름은 CSV와 프로젝트 파일에서 옵니다. HTML로 그리면 창을 열기만 해도 img 주소로 요청이 나갑니다.
+    private static final String HTML_NAME = "<html><img src='http://127.0.0.1:1/x'>";
+
+    private static void assertLiteral(String text, JComponent shown) {
+        assertEquals(text, assertInstanceOf(JLabel.class, shown).getText());
+        assertNull(shown.getClientProperty(BasicHTML.propertyKey), text);
+    }
+
+    @Test
+    void theTableShowsHtmlInColumnNamesAndTypesAsText() {
+        ColumnComputePanel p = new ColumnComputePanel(new RemoteDNodeColumnCompute(), new String[] {HTML_NAME},
+                new String[] {HTML_NAME}, HTML_NAME, HTML_NAME);
+        JTable table = only(p, JTable.class);
+        for (int column = 0; column < table.getColumnCount(); column++) {
+            assertLiteral((String) table.getValueAt(0, column),
+                    (JComponent) table.prepareRenderer(table.getCellRenderer(0, column), 0, column));
+        }
+        assertEquals(HTML_NAME, table.getValueAt(0, 0));
+        assertEquals(HTML_NAME, table.getValueAt(0, 1));
+        // 저장된 이름과 수식은 입력란에만 나옵니다. 입력란은 HTML을 그리지 않습니다.
+        assertEquals(HTML_NAME, name(p).getText());
+        assertEquals(HTML_NAME, formula(p).getText());
+        for (JComponent c : all(p, JComponent.class)) {
+            assertNull(c.getClientProperty(BasicHTML.propertyKey), c.getClass().getName());
+        }
+    }
+
+    // JOptionPane은 메시지를 줄마다 레이블 하나로 만들므로, 줄바꿈 뒤의 <html>도 HTML로 그립니다.
+    @Test
+    void theSchemaWarningShowsHtmlInTheNodeNameAsText() {
+        XMVNode broken = new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL);
+        Node node = new Node() {
+            @Override
+            public XMNode GetSchema(XMGraph graph) {
+                return broken;
+            }
+        };
+        XMGraph g = graph(node);
+        for (String lineBreak : new String[] {"", "\n", "\r\n"}) {
+            broken.SetName("a" + lineBreak + HTML_NAME);
+            warnings.clear();
+            assertEquals(NOCHANGE, node.Edit(null, g));
+            assertEquals(1, warnings.size());
+            assertTrue(warnings.get(0).contains(HTML_NAME), warnings.get(0));
+            for (JComponent c : all(new JOptionPane(warnings.get(0)), JComponent.class)) {
+                assertNull(c.getClientProperty(BasicHTML.propertyKey), warnings.get(0));
+            }
+        }
     }
 
     private static String inserted(ColumnComputePanel p, String before, String after, int row) {

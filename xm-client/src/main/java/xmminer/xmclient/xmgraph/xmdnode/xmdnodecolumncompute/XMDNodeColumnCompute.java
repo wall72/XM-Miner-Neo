@@ -140,7 +140,7 @@ public class XMDNodeColumnCompute extends XMDNode
     XMNode errNode;
     if ((errNode = GetSchema(graph)) != null)
     {
-      JOptionPane.showMessageDialog(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()));
+      showWarning(frame, XMText.format("notice.cannotGetSchema", errNode.GetName()), XMText.get("notice.initError"));
       return(XMGESTAT_EDIT_NOCHANGE);
     }
     SetCORBA();
