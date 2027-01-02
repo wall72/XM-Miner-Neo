@@ -24,6 +24,7 @@ import xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.XMDNodePartitioning;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodesampling.XMDNodeSampling;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.XMMNodeAssociationRule;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.XMMNodeC45;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodeepisoderule.XMMNodeEpisodeRule;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.XMMNodeNeuralNetwork;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.XMMNodeRegression;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.XMMNodeSequenceRule;
@@ -49,6 +50,7 @@ class XMNodeConnectionGuardTest {
 
     private BiConsumer<JFrame, String> associationNotice;
     private BiConsumer<JFrame, String> sequenceNotice;
+    private BiConsumer<JFrame, String> episodeNotice;
     private BiConsumer<JFrame, String> neuralNotice;
     private BiConsumer<JFrame, String> samplingNotice;
     private BiConsumer<JFrame, String> columnComputeNotice;
@@ -68,6 +70,7 @@ class XMNodeConnectionGuardTest {
         System.setProperty("minerdir", tmp.toString());
         associationNotice = XMMNodeAssociationRule.connectionNotice;
         sequenceNotice = XMMNodeSequenceRule.connectionNotice;
+        episodeNotice = XMMNodeEpisodeRule.connectionNotice;
         neuralNotice = XMMNodeNeuralNetwork.connectionNotice;
         samplingNotice = XMDNodeSampling.connectionNotice;
         columnComputeNotice = XMDNodeColumnCompute.connectionNotice;
@@ -83,6 +86,7 @@ class XMNodeConnectionGuardTest {
     void restoreMinerdir() {
         XMMNodeAssociationRule.connectionNotice = associationNotice;
         XMMNodeSequenceRule.connectionNotice = sequenceNotice;
+        XMMNodeEpisodeRule.connectionNotice = episodeNotice;
         XMMNodeNeuralNetwork.connectionNotice = neuralNotice;
         XMDNodeSampling.connectionNotice = samplingNotice;
         XMDNodeColumnCompute.connectionNotice = columnComputeNotice;
@@ -272,6 +276,41 @@ class XMNodeConnectionGuardTest {
     void samplingWithoutOutputRecorded() {
         XMDNodeSampling.connectionNotice = recorder;
         assertRecordedWithoutOutput(new XMDNodeSampling(XMGraphElement.XMGESTAT_DNODE_SAMPLING));
+    }
+
+    // SPEC-20270102-episode-rule AC-9
+    @Test
+    void episodeRuleWithoutInputRecorded() {
+        XMMNodeEpisodeRule.connectionNotice = recorder;
+        assertRecordedWithoutInput(new XMMNodeEpisodeRule(XMGraphElement.XMGESTAT_MNODE_EPISODERULE));
+    }
+
+    @Test
+    void episodeRuleWithoutOutputRecorded() {
+        XMMNodeEpisodeRule.connectionNotice = recorder;
+        assertRecordedWithoutOutput(new XMMNodeEpisodeRule(XMGraphElement.XMGESTAT_MNODE_EPISODERULE));
+    }
+
+    @Test
+    void episodeRuleRunWithoutInputRecorded() {
+        XMMNodeEpisodeRule.connectionNotice = recorder;
+        assertRunRecordedWithoutInput(new XMMNodeEpisodeRule(XMGraphElement.XMGESTAT_MNODE_EPISODERULE));
+    }
+
+    @Test
+    void episodeRuleRunWithoutOutputRecorded() {
+        XMMNodeEpisodeRule.connectionNotice = recorder;
+        assertRunRecordedWithoutOutput(new XMMNodeEpisodeRule(XMGraphElement.XMGESTAT_MNODE_EPISODERULE));
+    }
+
+    @Test
+    void episodeRuleWithoutInput() {
+        assertNoticeWithoutInput(new XMMNodeEpisodeRule(XMGraphElement.XMGESTAT_MNODE_EPISODERULE));
+    }
+
+    @Test
+    void episodeRuleWithoutOutput() {
+        assertNoticeWithoutOutput(new XMMNodeEpisodeRule(XMGraphElement.XMGESTAT_MNODE_EPISODERULE));
     }
 
     // SPEC-20270102-column-compute AC-8

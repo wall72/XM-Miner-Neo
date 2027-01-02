@@ -40,9 +40,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import xmminer.xmapi.EpisodeSettingRequest;
 import xmminer.xmclient.XMText;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.XMMNodeAssociationRule;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.XMMNodeC45;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodeepisoderule.EpisodeRulePanel;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodeepisoderule.XMMNodeEpisodeRule;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.XMMNodeNeuralNetwork;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.XMMNodeRegression;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.XMMNodeSequenceRule;
@@ -67,6 +70,7 @@ class MNodeLanguageTest {
         previous.add(XMMNodeAssociationRule.connectionNotice);
         previous.add(XMMNodeSequenceRule.connectionNotice);
         previous.add(XMMNodeC45.connectionNotice);
+        previous.add(XMMNodeEpisodeRule.connectionNotice);
     }
 
     @AfterEach
@@ -77,6 +81,7 @@ class MNodeLanguageTest {
         XMMNodeAssociationRule.connectionNotice = previous.get(2);
         XMMNodeSequenceRule.connectionNotice = previous.get(3);
         XMMNodeC45.connectionNotice = previous.get(4);
+        XMMNodeEpisodeRule.connectionNotice = previous.get(5);
         if (previousMinerdir == null) {
             System.clearProperty("minerdir");
         } else {
@@ -108,7 +113,8 @@ class MNodeLanguageTest {
                 new XMMNodeNeuralNetwork(XMGraphElement.XMGESTAT_MNODE_NEURALNETWORK),
                 new XMMNodeAssociationRule(XMGraphElement.XMGESTAT_MNODE_ASSOCIATIONRULE),
                 new XMMNodeSequenceRule(XMGraphElement.XMGESTAT_MNODE_SEQUENCERULE),
-                new XMMNodeC45(XMGraphElement.XMGESTAT_MNODE_C45));
+                new XMMNodeC45(XMGraphElement.XMGESTAT_MNODE_C45),
+                new XMMNodeEpisodeRule(XMGraphElement.XMGESTAT_MNODE_EPISODERULE));
     }
 
     private List<String> noInputNotices() {
@@ -119,6 +125,7 @@ class MNodeLanguageTest {
         XMMNodeAssociationRule.connectionNotice = recorder;
         XMMNodeSequenceRule.connectionNotice = recorder;
         XMMNodeC45.connectionNotice = recorder;
+        XMMNodeEpisodeRule.connectionNotice = recorder;
         for (XMNode node : mNodes()) {
             XMGraph alone = graph();
             alone.AddNode(node);
@@ -130,11 +137,11 @@ class MNodeLanguageTest {
     @Test
     void connectionNoticesFollowTheLanguage() {
         XMText.setLanguage(0);
-        assertEquals(java.util.Collections.nCopies(5, "No input node is connected."), noInputNotices());
+        assertEquals(java.util.Collections.nCopies(6,"No input node is connected."), noInputNotices());
 
         XMText.setLanguage(1);
         List<String> korean = noInputNotices();
-        assertEquals(5, korean.size());
+        assertEquals(6, korean.size());
         assertEquals(List.of(), korean.stream().filter(t -> !isKorean(t)).toList());
     }
 
@@ -317,6 +324,57 @@ class MNodeLanguageTest {
                 "Data was not prepared."));
         found.addAll(leftovers("xmmnodeassociationrule/MessageBox.java"));
         found.addAll(leftovers("xmmnodesequencerule/MessageBox.java"));
+        assertEquals(List.of(), found);
+    }
+
+    // SPEC-20270102-episode-rule AC-9 (REQ-11). 창의 모든 글자가 선택한 언어입니다. 값의 이름과 %는 그대로입니다.
+    @Test
+    void episodeWindowFollowsTheLanguage() {
+        for (int language = 0; language <= 1; language++) {
+            XMText.setLanguage(language);
+            EpisodeRulePanel panel = new EpisodeRulePanel(null, new String[] {"1"}, new String[] {"2"},
+                    new EpisodeSettingRequest("", "", "10", "MINUTE", "1", "60", 5));
+            List<String> texts = new ArrayList<>();
+            collect(panel, texts);
+            assertTrue(texts.size() > 15, texts.toString());
+            boolean korean = language == 1;
+            assertEquals(List.of(), texts.stream()
+                    .filter(t -> !t.matches("[0-9%→.]*") && (korean ? !isKorean(t) : hasHangul(t))).toList());
+        }
+    }
+
+    private static void collect(java.awt.Container root, List<String> texts) {
+        for (java.awt.Component c : root.getComponents()) {
+            if (c instanceof JComponent j && j.getBorder() instanceof javax.swing.border.TitledBorder border) {
+                texts.add(border.getTitle());
+            }
+            if (c instanceof JComponent j && j.getToolTipText() != null) {
+                texts.add(j.getToolTipText());
+            }
+            if (c instanceof JLabel label && label.getText() != null) {
+                texts.add(label.getText());
+            } else if (c instanceof AbstractButton button && button.getText() != null) {
+                texts.add(button.getText());
+            } else if (c instanceof JComboBox<?> box) {
+                for (int i = 0; i < box.getItemCount(); i++) {
+                    texts.add(String.valueOf(box.getItemAt(i)));
+                }
+            } else if (c instanceof JTable table) {
+                texts.addAll(headers(table.getModel()));
+            }
+            if (c instanceof java.awt.Container container) {
+                collect(container, texts);
+            }
+        }
+    }
+
+    @Test
+    void episodeWindowKeepsNoHardcodedText() throws IOException {
+        List<String> found = new ArrayList<>();
+        for (String file : List.of("EpisodeRulePanel", "XMMNodeEpisodeRule", "XMDialogMNodeEpisodeRule")) {
+            found.addAll(leftovers("xmmnodeepisoderule/" + file + ".java", "Time Field", "Event Field", "OK",
+                    "Cancel", "Episode Rule", "Window Width"));
+        }
         assertEquals(List.of(), found);
     }
 
