@@ -10,6 +10,10 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.function.IntSupplier;
 
 import javax.swing.JDialog;
@@ -193,6 +197,50 @@ class XNodeFileRunFailureTest {
 
         assertEquals(XMGraphElement.XMGESTAT_RUN_NORUN, result());
         assertEquals(1, dialog.closed);
+    }
+
+    // 진행률은 실패한 추출도 100으로 끝납니다. 끝 상태를 확인하는 사이에 X로 창을 닫으면 아직 결과가 없습니다.
+    @Test
+    void closingBeforeTheEndStateIsKnownIsNotSuccess() throws Exception {
+        List<Integer> seen = new ArrayList<>();
+        watch(new CorbaAgent(new RemoteXNodeFile(), "prj") {
+            @Override
+            public int getRate() {
+                return 100;
+            }
+
+            @Override
+            public boolean isExtracted() {
+                seen.add(assertDoesNotThrow(XNodeFileRunFailureTest.this::result));
+                return false;
+            }
+        });
+
+        assertEquals(List.of(XMGraphElement.XMGESTAT_RUN_NORUN), seen);
+        assertEquals(XMGraphElement.XMGESTAT_RUN_ERROR, result());
+    }
+
+    // X는 창만 닫으므로 앞 실행의 진행 스레드는 계속 돕니다. 그 끝은 새 실행의 결과가 아닙니다.
+    @Test
+    void theProgressOfAFormerRunDoesNotChangeTheNewResult() throws Exception {
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        set(node, XMXNodeFile.class, "agent", agent(() -> {
+            entered.countDown();
+            assertDoesNotThrow(() -> release.await(30, TimeUnit.SECONDS));
+            throw unavailable();
+        }));
+        Thread former = new Thread(node);
+        former.start();
+        assertTrue(entered.await(30, TimeUnit.SECONDS));
+        source();
+        extract();
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, result());
+
+        release.countDown();
+        former.join(30_000);
+
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, result());
     }
 
     // 파일 노드 -> 출력 V노드
