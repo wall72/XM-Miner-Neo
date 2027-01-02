@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.io.*;
 import java.awt.*;
 import java.awt.Point;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import xmminer.xmclient.*;
 import xmminer.xmclient.xmgraph.*;
@@ -220,8 +221,8 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
   {
     			SetCORBA();
     		String str[] = {System.getProperty("minerdir") + "/xmminer/user/"};//"/XM-Miner/xmminer/user"); 수정 2002.09.22
-    			m_bFinished = false;
-    			m_bFailed = false;
+    			AtomicInteger result = new AtomicInteger(XMGESTAT_RUN_NORUN);
+    			m_result = result;
     			try {
     				m_sXNodeFile.setProjectInfo(new FilePath(str, graph.GetProjectName()));
 
@@ -237,7 +238,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 			//    if (thread == null) thread = new Thread(this);
     				// 시작하지 못했을 때 창이 남지 않도록 시작한 뒤에 만듭니다.
     				dialog = (XMDialogXNodeFile)CreateDialog(frame);
-    				thread = new Thread(this);
+    				thread = new Thread(() -> watchRun(result));
     				thread.start();
 
                     dialog.setSize(400, 120);
@@ -281,6 +282,16 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 
   public void run()
   {
+    AtomicInteger result = new AtomicInteger(XMGESTAT_RUN_NORUN);
+    m_result = result;
+    watchRun(result);
+  }
+
+  // 실행 하나의 진행 창을 끝까지 돌리고 결과를 그 실행의 result에만 적습니다. X로 창만 닫은 앞 실행의 스레드가 나중에
+  // 끝나도 새 실행의 결과는 바뀌지 않습니다.
+  private void watchRun(AtomicInteger result)
+  {
+    CorbaAgent extraction = agent;
     JProgressBar progressBar = dialog.jProgressBar1;
 
     int min = 0;
@@ -292,16 +303,13 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     XMDialogXNodeFile shown = dialog;
     try {
       System.out.println("Processed Rate ....");
-      watchProgress(agent::getRate, progressBar::setValue);
-      // 진행률은 실패한 추출도 100으로 끝나므로 끝 상태를 따로 봅니다.
-      m_bFailed = m_bFinished && !agent.isExtracted();
+      watchProgress(result, extraction::getRate, extraction::isExtracted, progressBar::setValue);
       System.out.println("Running end....");
     } catch (InterruptedException e) {
         System.out.println(e.getMessage());
     } catch (RuntimeException e) {
         // 중지는 읽던 호출도 끊습니다. 그때는 실패가 아니라 중지입니다.
-        m_bFinished = false;
-        m_bFailed = !stopRequseted;
+        result.set(stopRequseted ? XMGESTAT_RUN_NORUN : XMGESTAT_RUN_ERROR);
     } finally {
       // @cc:careful 창은 이벤트 스레드에서 닫습니다. 바로 닫으면 창이 뜨기 전에 끝난 추출에서 모달 창이 닫히지 않습니다.
       SwingUtilities.invokeLater(shown::quit);
@@ -310,14 +318,12 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 
   private boolean stopRequseted=false;
 
-  // 진행 루프가 Stop 없이 끝까지 갔는지입니다. 진행 창이 Stop이나 X로 먼저 닫히면 false로 남습니다.
+  // 마지막 실행의 결과입니다. 진행 창이 Stop이나 X로 먼저 닫히면 XMGESTAT_RUN_NORUN으로 남습니다. 실행마다 새로 만듭니다.
   // @cc:careful private transient여야 serialVersionUID가 바뀌지 않습니다(SPEC-20261226-visible-defects REQ-12).
-  private transient volatile boolean m_bFinished;
+  private transient volatile AtomicInteger m_result;
 
-  // 추출이 실패했거나 진행률·끝 상태를 읽지 못했습니다. 위와 같은 이유로 private transient입니다.
-  private transient volatile boolean m_bFailed;
-
-  private void watchProgress(java.util.function.IntSupplier rate, java.util.function.IntConsumer progress)
+  private void watchProgress(AtomicInteger result, java.util.function.IntSupplier rate,
+      java.util.function.BooleanSupplier extracted, java.util.function.IntConsumer progress)
       throws InterruptedException
   {
       int value;
@@ -326,13 +332,16 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
           progress.accept(value);
           Thread.sleep(2000);
       }
-      m_bFinished = !stopRequseted;
+      // 진행률은 실패한 추출도 100으로 끝납니다. 끝 상태를 확인하기 전에는 성공으로 적지 않습니다.
+      if (!stopRequseted) {
+          result.set(extracted.getAsBoolean() ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_ERROR);
+      }
   }
 
   private int runResult()
   {
-      if (m_bFailed) return XMGESTAT_RUN_ERROR;
-      return m_bFinished ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_NORUN;
+      AtomicInteger result = m_result;
+      return result == null ? XMGESTAT_RUN_NORUN : result.get();
   }
 
   public void requestStop()

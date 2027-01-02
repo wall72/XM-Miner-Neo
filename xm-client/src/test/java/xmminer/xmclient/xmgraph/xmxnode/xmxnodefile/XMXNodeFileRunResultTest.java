@@ -2,9 +2,12 @@ package xmminer.xmclient.xmgraph.xmxnode.xmxnodefile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
@@ -19,11 +22,18 @@ class XMXNodeFileRunResultTest {
     private final XMXNodeFile node = new XMXNodeFile(XMGraphElement.XMGESTAT_XNODE_FILE);
 
     private List<Integer> watch(IntSupplier rate) throws Exception {
-        Method watch = XMXNodeFile.class.getDeclaredMethod("watchProgress", IntSupplier.class, IntConsumer.class);
+        // 실행 하나의 결과입니다. 추출 자체는 성공했다고 답합니다.
+        AtomicInteger run = new AtomicInteger(XMGraphElement.XMGESTAT_RUN_NORUN);
+        Field last = XMXNodeFile.class.getDeclaredField("m_result");
+        last.setAccessible(true);
+        last.set(node, run);
+        Method watch = XMXNodeFile.class.getDeclaredMethod("watchProgress", AtomicInteger.class, IntSupplier.class,
+                BooleanSupplier.class, IntConsumer.class);
         watch.setAccessible(true);
         List<Integer> shown = new ArrayList<>();
+        BooleanSupplier extracted = () -> true;
         IntConsumer progress = shown::add;
-        watch.invoke(node, rate, progress);
+        watch.invoke(node, run, rate, extracted, progress);
         return shown;
     }
 
