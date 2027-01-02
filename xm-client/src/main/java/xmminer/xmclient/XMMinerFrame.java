@@ -659,6 +659,7 @@ public class XMMinerFrame extends JFrame{
     menuDrawAdd.add(menuDrawAddRegression);
     menuDrawAdd.add(menuDrawAddAssociationRule);
     menuDrawAdd.add(menuDrawAddSequenceRule);
+    menuDrawAdd.add(menuDrawAddEpisodeRule);
     menuDrawAdd.add(menuDrawAddC45);
     menuDrawAdd.add(menuDrawAddNeuralNetwork);
     menuDrawAdd.addSeparator();
@@ -976,6 +977,7 @@ public class XMMinerFrame extends JFrame{
 	nodeBar.add(nodeBarAddRegression);
 	nodeBar.add(nodeBarAddAssociationRule);
 	nodeBar.add(nodeBarAddSequenceRule);
+	nodeBar.add(nodeBarAddEpisodeRule);
 	nodeBar.add(nodeBarAddC45);
 	nodeBar.add(nodeBarAddNeuralNetwork);
 	nodeBar.addSeparator();
@@ -1209,6 +1211,7 @@ public class XMMinerFrame extends JFrame{
     popupOWAdd.add(popupOWAddRegression);
     popupOWAdd.add(popupOWAddAssociationRule);
     popupOWAdd.add(popupOWAddSequenceRule);
+    popupOWAdd.add(popupOWAddEpisodeRule);
     popupOWAdd.add(popupOWAddC45);
     popupOWAdd.add(popupOWAddNeuralNetwork);
     popupOWAdd.addSeparator();

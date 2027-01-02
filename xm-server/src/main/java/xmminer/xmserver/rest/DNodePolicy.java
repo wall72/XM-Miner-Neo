@@ -6,6 +6,8 @@ import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import xmminer.xmapi.EpisodeSettingRequest;
+
 // 분할·샘플링 노드의 이름·값 검사(SPEC-20261224-rest-dnode-split REQ-3~REQ-6). 레거시를 부르기 전에 검사하고,
 // 거절할 때 요청 값을 싣지 않습니다. 이름 규칙은 ProjectNamePolicy를 그대로 씁니다.
 final class DNodePolicy {
@@ -99,6 +101,12 @@ final class DNodePolicy {
     // Column Compute의 새 컬럼 이름과 수식입니다. 내용은 노드가 검사합니다(SPEC-20270102-column-compute REQ-3).
     static void checkSetting(String name, String formula) {
         require(name != null && formula != null);
+    }
+
+    // Episode Rule의 설정입니다. 내용은 노드가 검사합니다(SPEC-20270102-episode-rule REQ-3).
+    static void checkSetting(EpisodeSettingRequest s) {
+        require(s.timeField() != null && s.eventField() != null && s.window() != null && s.unit() != null
+                && s.minFrequency() != null && s.minConfidence() != null);
     }
 
     private static boolean fits(String s) {

@@ -11,6 +11,7 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeassociationrule.XMBMNodeAssociationRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodeepisoderule.XMBMNodeEpisodeRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodesequencerule.XMBMNodeSequenceRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression;
@@ -90,6 +91,11 @@ public class LegacyFactory {
 
     public XMBMNodeSequenceRule newSequenceRule() {
         return new XMBMNodeSequenceRule();
+    }
+
+    // Episode Rule 모델 노드(SPEC-20270102-episode-rule REQ-2).
+    public XMBMNodeEpisodeRule newEpisodeRule() {
+        return new XMBMNodeEpisodeRule();
     }
 
     // DB X노드(SPEC-20261225-rest-db-node REQ-2).

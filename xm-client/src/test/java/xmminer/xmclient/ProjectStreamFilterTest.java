@@ -24,9 +24,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import xmminer.xmclient.rest.RemoteDNodeColumnCompute;
+import xmminer.xmclient.rest.RemoteMNodeEpisodeRule;
 import xmminer.xmclient.xmgraph.XMGraph;
 import xmminer.xmclient.xmgraph.XMGraphElement;
 import xmminer.xmclient.xmgraph.xmdnode.xmdnodecolumncompute.XMDNodeColumnCompute;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodeepisoderule.XMMNodeEpisodeRule;
 
 // SPEC-20261225-open-project-guard AC-1, AC-3 (REQ-1, REQ-3)
 class ProjectStreamFilterTest {
@@ -87,6 +89,35 @@ class ProjectStreamFilterTest {
         assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, read.GetStatRun());
         assertEquals(node.GetUniqueId(), read.GetUniqueId());
         assertNull(proxy.get(read));
+    }
+
+    // SPEC-20270102-episode-rule AC-8 (REQ-10). 설정은 프로젝트 폴더의 메타 파일에 있습니다.
+    // 한 번 쓴 노드는 프록시와 끝난 실행 스레드를 쥐고 있습니다. 둘 다 저장하지 않습니다.
+    @Test
+    void episodeRuleNodeIsSavedAndOpened() throws Exception {
+        XMMNodeEpisodeRule node = new XMMNodeEpisodeRule(XMGraphElement.XMGESTAT_MNODE_EPISODERULE);
+        node.FillInitialContent(new XMGraph());
+        node.SetName("site rules");
+        node.SetStatRun(XMGraphElement.XMGESTAT_RUN_SUCCESS);
+        Field proxy = XMMNodeEpisodeRule.class.getDeclaredField("m_sMNodeEpisode");
+        Field thread = XMMNodeEpisodeRule.class.getDeclaredField("m_threadRun");
+        proxy.setAccessible(true);
+        thread.setAccessible(true);
+        proxy.set(node, new RemoteMNodeEpisodeRule());
+        thread.set(node, new Thread());
+        File file = projectWith(node);
+
+        XMGraph opened = XMMinerFrame.openProject(new XMGraph(), file, (f, cause) -> failures.add(cause));
+
+        assertEquals(List.of(), failures);
+        assertEquals(1, opened.GetNodeSize());
+        XMMNodeEpisodeRule read = assertInstanceOf(XMMNodeEpisodeRule.class, opened.GetNodeAt(0));
+        assertEquals("site rules", read.GetName());
+        assertEquals(XMGraphElement.XMGESTAT_MNODE_EPISODERULE, read.GetStat());
+        assertEquals(XMGraphElement.XMGESTAT_RUN_SUCCESS, read.GetStatRun());
+        assertEquals(node.GetUniqueId(), read.GetUniqueId());
+        assertNull(proxy.get(read));
+        assertNull(thread.get(read));
     }
 
     @Test
@@ -189,8 +220,9 @@ class ProjectStreamFilterTest {
         for (String list : ProjectStreams.PROJECT_LISTS) {
             names.addAll(ProjectStreams.classNames(list));
         }
-        // 조사한 132개와 java.awt.LightweightDispatcher, java.awt.SystemColor, XMDNodeColumnCompute입니다.
-        assertEquals(135, names.size(), "duplicated or lost names");
+        // 조사한 132개와 java.awt.LightweightDispatcher, java.awt.SystemColor, XMDNodeColumnCompute,
+        // XMMNodeEpisodeRule입니다.
+        assertEquals(136, names.size(), "duplicated or lost names");
         for (String name : names) {
             Class<?> type = Class.forName(name, false, getClass().getClassLoader());
             assertEquals(ObjectInputFilter.Status.ALLOWED, check(type, -1, 1, 1, 1), name);

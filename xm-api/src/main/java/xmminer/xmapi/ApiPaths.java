@@ -162,6 +162,10 @@ public final class ApiPaths {
     public static final String COLUMNCOMPUTES = "columncomputes";
     public static final String CHECK_SETTINGS = "check-settings";
 
+    // Episode Rule 모델 노드 핸들 종류(SPEC-20270102-episode-rule REQ-2~REQ-4, REQ-7). 메서드 조각은 Column Compute와
+    // 같습니다.
+    public static final String EPISODERULES = "episoderules";
+
     private ApiPaths() {
     }
 

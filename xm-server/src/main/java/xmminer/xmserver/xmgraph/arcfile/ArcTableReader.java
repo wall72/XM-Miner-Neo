@@ -1,4 +1,4 @@
-package xmminer.xmserver.xmgraph.xmdnode.xmdnodecolumncompute;
+package xmminer.xmserver.xmgraph.arcfile;
 
 import java.io.Closeable;
 import java.io.IOException;
@@ -8,10 +8,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-// Column Compute의 입력 표를 행마다 컬럼별 바이트로 읽습니다(SPEC-20270102-column-compute REQ-4, REQ-6).
+// 입력 표를 행마다 컬럼별 바이트로 읽습니다(SPEC-20270102-column-compute REQ-4, REQ-6).
 // CXMDataQuerier와 CXMTableReader는 읽기 오류를 출력만 하고 빈 값이나 앞 행의 값을 돌려주어 틀린 결과를 쓰게 되므로,
 // 같은 파일 형식을 여기서 엄격히 읽습니다. 파일이 없거나 짧거나 행 수와 맞지 않으면 IOException입니다.
-final class ComputeTableReader implements Closeable {
+public final class ArcTableReader implements Closeable {
 
     private static final int OFFSET_BYTES = 5;
     private static final int LENGTH_BYTES = 2;
@@ -27,7 +27,7 @@ final class ComputeTableReader implements Closeable {
     private final byte[] ends;
 
     // dataColumns는 데이터 파일의 컬럼 수, columns는 그 가운데 읽을 컬럼(1부터), rows는 행 색인의 행 수입니다.
-    ComputeTableReader(Path project, String dataFile, String rowIndex, int rows, int dataColumns, int[] columns)
+    ArcTableReader(Path project, String dataFile, String rowIndex, int rows, int dataColumns, int[] columns)
             throws IOException {
         Path index = project.resolve("index");
         check(dataColumns >= 1);
@@ -112,7 +112,7 @@ final class ComputeTableReader implements Closeable {
     }
 
     // row는 1부터입니다.
-    byte[][] row(int row) throws IOException {
+    public byte[][] row(int row) throws IOException {
         long number = number(read(numbers, (long) (row - 1) * numberBytes, new byte[numberBytes]), 0, numberBytes);
         check(number >= 1 && number <= dataRows);
         long offset = number(read(offsets, (number - 1) * OFFSET_BYTES, new byte[OFFSET_BYTES]), 0, OFFSET_BYTES);

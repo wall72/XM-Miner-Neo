@@ -9,6 +9,7 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeassociationrule.XMBMNodeAssociationRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodeepisoderule.XMBMNodeEpisodeRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodesequencerule.XMBMNodeSequenceRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression;
@@ -117,6 +118,17 @@ final class LegacyHandles {
         volatile boolean runReady;
 
         ColumnCompute(XMBDNodeColumnCompute legacy) {
+            this.legacy = legacy;
+        }
+    }
+
+    // Episode Rule 모델 노드(SPEC-20270102-episode-rule REQ-2, REQ-4). runReady의 뜻은 ColumnCompute와 같습니다.
+    static final class EpisodeRule {
+        final XMBMNodeEpisodeRule legacy;
+        final RunSlot run = new RunSlot();
+        volatile boolean runReady;
+
+        EpisodeRule(XMBMNodeEpisodeRule legacy) {
             this.legacy = legacy;
         }
     }

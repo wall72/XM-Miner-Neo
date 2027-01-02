@@ -17,6 +17,7 @@ import xmminer.xmclient.xmgraph.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.*;
+import xmminer.xmclient.xmgraph.xmmnode.xmmnodeepisoderule.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.*;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.*;
 
@@ -39,6 +40,8 @@ public class XMMNode extends XMNode implements Serializable
       return(XMMNodeAssociationRule.Create(stat));
     case XMGESTAT_MNODE_SEQUENCERULE:
       return(XMMNodeSequenceRule.Create(stat));
+    case XMGESTAT_MNODE_EPISODERULE:
+      return(XMMNodeEpisodeRule.Create(stat));
     case XMGESTAT_MNODE_C45:
       return(XMMNodeC45.Create(stat));
     case XMGESTAT_MNODE_NEURALNETWORK:

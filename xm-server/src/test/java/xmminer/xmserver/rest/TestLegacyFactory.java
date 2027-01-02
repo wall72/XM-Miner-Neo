@@ -14,6 +14,7 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeassociationrule.XMBMNodeAssociationRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodec45.XMBMNodeC45;
+import xmminer.xmserver.xmgraph.xmmnode.xmmnodeepisoderule.XMBMNodeEpisodeRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodesequencerule.XMBMNodeSequenceRule;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnodeneuralnetwork.XMBMNodeNeuralNetwork;
 import xmminer.xmserver.xmgraph.xmmnode.xmmnoderegression.XMBMNodeRegression;
@@ -137,8 +138,19 @@ public class TestLegacyFactory extends LegacyFactory {
         return s == null ? super.newSequenceRule() : s.get();
     }
 
+    // Episode Rule 모델 노드(SPEC-20270102-episode-rule AC-6).
+    static volatile Supplier<XMBMNodeEpisodeRule> episodeRules;
+
+    @Override
+    public XMBMNodeEpisodeRule newEpisodeRule() {
+        CREATED.incrementAndGet();
+        Supplier<XMBMNodeEpisodeRule> s = episodeRules;
+        return s == null ? super.newEpisodeRule() : s.get();
+    }
+
     static void reset() {
         CREATED.set(0);
+        episodeRules = null;
         associationRules = null;
         sequenceRules = null;
         regressions = null;
