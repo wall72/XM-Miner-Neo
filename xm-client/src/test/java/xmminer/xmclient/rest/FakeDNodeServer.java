@@ -35,6 +35,8 @@ final class FakeDNodeServer implements AutoCloseable {
             .encodeToString("XM_SENTINEL_DNODE_TOKEN_0123456789abcde".getBytes(StandardCharsets.US_ASCII));
 
     final List<String> paths = new CopyOnWriteArrayList<>();
+    // 중지 요청에 응답하기 전에 할 일입니다. 서버 스레드에서 돕니다.
+    volatile Runnable onStop = () -> { };
     private final HttpServer server;
 
     FakeDNodeServer(int columns, int rows, Outcome outcome) throws IOException {
@@ -50,6 +52,9 @@ final class FakeDNodeServer implements AutoCloseable {
                 selectedIndexBodies.add(body);
             }
             String method = p.substring(p.lastIndexOf('/') + 1);
+            if (method.equals(ApiPaths.STOP_RUNNING)) {
+                onStop.run();
+            }
             if (p.equals(ApiPaths.SESSIONS)) {
                 reply(ex, 201, "{\"id\":\"SSSSSSSSSSSSSSSSSSSSSS\"}");
             } else if (method.equals(ApiPaths.PARTITIONINGS) || method.equals(ApiPaths.SAMPLINGS)) {
@@ -80,7 +85,8 @@ final class FakeDNodeServer implements AutoCloseable {
                 reply(ex, 202, "{\"state\":\"" + state + "\",\"result\":" + result + ",\"running\":false}");
             } else if (method.equals(ApiPaths.CLOSE) && outcome == Outcome.CLOSE_FAILS) {
                 reply(ex, 500, "{\"code\":\"INTERNAL\",\"message\":\"Internal server error\"}");
-            } else if (method.equals(ApiPaths.CLOSE) || method.equals(ApiPaths.SELECTED_INDEX)
+            } else if (method.equals(ApiPaths.CLOSE) || method.equals(ApiPaths.STOP_RUNNING)
+                    || method.equals(ApiPaths.SELECTED_INDEX)
                     || method.equals(ApiPaths.TRAINING_NUMBER) || method.equals(ApiPaths.VALIDATION_NUMBER)
                     || method.equals(ApiPaths.SAMPLING_NUMBER) || method.equals(ApiPaths.CHECK_BOX_VALUE)
                     || method.equals(ApiPaths.CLUSTERING_NUMBER)) {
@@ -93,6 +99,8 @@ final class FakeDNodeServer implements AutoCloseable {
 
     // XmRemote를 이 서버에 붙입니다.
     void start() {
+        // 요청마다 스레드를 씁니다. 중지 요청에 응답하기 전에도 실행 요청을 받습니다.
+        server.setExecutor(task -> Thread.ofPlatform().daemon().start(task));
         server.start();
         String url = "http://" + server.getAddress().getHostString() + ":" + server.getAddress().getPort();
         XmRemote.startThen(new XmRemote.Backend(() -> TOKEN, token -> url, () -> { }), code -> {

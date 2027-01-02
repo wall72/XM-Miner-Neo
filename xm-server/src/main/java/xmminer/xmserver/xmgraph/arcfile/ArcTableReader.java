@@ -47,8 +47,7 @@ public final class ArcTableReader implements Closeable {
             offsets = open(index, dataFile, ".ridx");
             lengths = open(index, dataFile, ".cidx");
             data = open(project.resolve("data"), dataFile, ".data");
-            check(lengths.length() % ends.length == 0);
-            dataRows = Math.toIntExact(lengths.length() / ends.length);
+            dataRows = dataRows(lengths.length(), dataColumns);
             // 파일 노드의 .ridx는 뒤에 쓰지 않는 칸이 더 있을 수 있습니다.
             check(offsets.length() >= (long) dataRows * OFFSET_BYTES);
             if (anyWidth) {
@@ -58,8 +57,6 @@ public final class ArcTableReader implements Closeable {
                 check(numbers.length() == (long) rows * numberBytes);
             }
             ready = true;
-        } catch (ArithmeticException e) {
-            throw new IOException("input");
         } finally {
             if (!ready) {
                 close();
@@ -67,12 +64,21 @@ public final class ArcTableReader implements Closeable {
         }
     }
 
+    // 데이터 파일의 행 수입니다. size는 .cidx의 크기입니다.
+    static int dataRows(long size, int dataColumns) throws IOException {
+        check(dataColumns >= 1 && size % (LENGTH_BYTES * dataColumns) == 0);
+        long rows = size / (LENGTH_BYTES * dataColumns);
+        check(rows <= Integer.MAX_VALUE);
+        return (int) rows;
+    }
+
     // 행 번호 하나의 바이트 수입니다. 색인에는 폭이 적혀 있지 않아 파일 크기와 내용으로 정합니다.
     // 1. CXMDataQuerier처럼 파일 크기를 행 수로 나눈 폭으로, 쓸 번호가 모두 지금 데이터의 행이면 그 폭입니다.
     // 2. 남은 번호가 행마다 번호 하나를 넘으면 1의 폭이 너무 큽니다. 지금 데이터의 자릿수를 먼저 보고, 맞지 않으면
     //    다시 추출하기 전의 폭을 찾습니다. 이때는 남은 번호까지 모두 맞고 겹치지 않아야 하며, 둘 이상이면 실패입니다.
     // @cc:careful 1을 2보다 먼저 봐야 예전에 맞게 읽던 색인의 결과가 바뀌지 않습니다.
-    private static int findWidth(RandomAccessFile numbers, int rows, int dataRows) throws IOException {
+    static int findWidth(RandomAccessFile numbers, int rows, int dataRows) throws IOException {
+        check(rows >= 1);
         long bySize = numbers.length() / rows;
         if (bySize <= OFFSET_BYTES && fits(numbers, (int) bySize, rows, dataRows, false)) {
             return (int) bySize;
@@ -150,7 +156,7 @@ public final class ArcTableReader implements Closeable {
                 && name.chars().noneMatch(c -> c == '/' || c == '\\' || c == ':' || Character.isISOControl(c)));
     }
 
-    private static void check(boolean ok) throws IOException {
+    static void check(boolean ok) throws IOException {
         if (!ok) {
             throw new IOException("input");
         }
@@ -180,11 +186,18 @@ public final class ArcTableReader implements Closeable {
         return buffer;
     }
 
+    // 행 색인의 row번째(1부터) 번호를 적힌 그대로 읽습니다. 데이터의 행이 아니면 실패입니다.
+    static byte[] readNumber(RandomAccessFile numbers, int row, int width, int dataRows) throws IOException {
+        byte[] bytes = read(numbers, (long) (row - 1) * width, new byte[width]);
+        long number = number(bytes, 0, width);
+        check(number >= 1 && number <= dataRows);
+        return bytes;
+    }
+
     // row는 1부터입니다.
     public byte[][] row(int row) throws IOException {
-        rowNumber = read(numbers, (long) (row - 1) * numberBytes, new byte[numberBytes]);
+        rowNumber = readNumber(numbers, row, numberBytes, dataRows);
         long number = number(rowNumber, 0, numberBytes);
-        check(number >= 1 && number <= dataRows);
         long offset = number(read(offsets, (number - 1) * OFFSET_BYTES, new byte[OFFSET_BYTES]), 0, OFFSET_BYTES);
         read(lengths, (number - 1) * ends.length, ends);
         int size = 0;

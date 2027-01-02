@@ -27,8 +27,9 @@ import xmminer.xmserver.xmgraph.xmdnode.xmdnodepartitioning.XMBDNodePartitioning
 import xmminer.xmserver.xmgraph.xmdnode.xmdnodesampling.XMBDNodeSampling;
 import xmminer.xmserver.xmgraph.xmxnode.xmxnodefile.XmTestProject;
 
-// 체계적 표본추출과 분할은 메타의 NUMBER_OF_ROWS보다 많은 행 번호를 .nidx에 남길 수 있습니다. Data Query는 앞의
-// NUMBER_OF_ROWS개만 읽습니다. 모자란 색인은 읽기 실패입니다.
+// 예전 판의 체계적 표본추출과 분할은 메타의 NUMBER_OF_ROWS보다 많은 행 번호를 .nidx에 남겼습니다. 그때 만든 프로젝트의
+// 색인을 Data Query는 앞의 NUMBER_OF_ROWS개만 읽습니다. 모자란 색인은 읽기 실패입니다. 지금 판은 남는 번호를 쓰지
+// 않으므로, 실행한 뒤 예전 판이 쓰던 번호를 뒤에 붙입니다.
 class DataQuerySurplusIndexTest {
 
     private static final String PRJ = "prj";
@@ -75,10 +76,38 @@ class DataQuerySurplusIndexTest {
         run.GetPBMin();
         run.GetPBMax();
         assertEquals(0, run.Run());
+        // 예전 판은 입력의 끝까지 K행마다 하나씩 모두 적었습니다.
+        int total = run.getTotalRows();
+        addSurplus("arc2", total, IntStream.iterate(start + 1, i -> i <= total, i -> i + total / want).boxed()
+                .toList());
+    }
+
+    // arc에 아직 없는 번호를 순서대로 뒤에 붙입니다.
+    private void addSurplus(String arc, int total, List<Integer> numbers, String... others) throws IOException {
+        int width = total < 128 ? 1 : 2;
+        List<Integer> written = new ArrayList<>(numbers(arc, width));
+        List<Integer> skipped = new ArrayList<>(written);
+        for (String other : others) {
+            skipped.addAll(numbers(other, width));
+        }
+        numbers.stream().filter(i -> !skipped.contains(i)).forEach(written::add);
+        byte[] index = new byte[written.size() * width];
+        for (int i = 0; i < written.size(); i++) {
+            for (int j = 0, rest = written.get(i); j < width; j++, rest >>= 7) {
+                index[i * width + j] = (byte) (rest & 127);
+            }
+        }
+        Files.write(p.index(arc + ".nidx"), index);
+    }
+
+    private List<Integer> numbers(String arc, int width) throws IOException {
+        byte[] index = Files.readAllBytes(p.index(arc + ".nidx"));
+        return IntStream.range(0, index.length / width)
+                .mapToObj(i -> index[i * width] + (width == 1 ? 0 : 128 * index[i * width + 1])).toList();
     }
 
     // arc2가 훈련, arc3이 검증입니다.
-    private void partitioning(int training, int validation) {
+    private void partitioning(int training, int validation) throws IOException {
         XMBDNodePartitioning edit = new XMBDNodePartitioning();
         assertEquals(0, edit.setFileStatus(PRJ, "arc1", "arc2", "arc3", "edit"));
         edit.setSelectedIndex(0);
@@ -90,6 +119,9 @@ class DataQuerySurplusIndexTest {
         run.GetPBMin();
         run.GetPBMax();
         assertEquals(0, run.Run());
+        // 예전 판은 훈련에 들지 않은 행을 모두 검증에 적었습니다.
+        int total = run.getTotalRows();
+        addSurplus("arc3", total, IntStream.rangeClosed(1, total).boxed().toList(), "arc2");
     }
 
     // 조건 없는 삭제는 입력의 모든 행을 남깁니다.

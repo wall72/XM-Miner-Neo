@@ -100,10 +100,13 @@ public final class ArcFiles {
 
     private ArcTableReader open(String dataFile, String rowIndex, int rows, int[] columns, boolean anyWidth)
             throws IOException {
-        // 데이터 파일의 컬럼 수는 그 파일과 이름이 같은 메타에 있습니다(CXMTableReader와 같음).
+        return new ArcTableReader(folder, dataFile, rowIndex, rows, dataColumns(dataFile), columns, anyWidth);
+    }
+
+    // 데이터 파일의 컬럼 수는 그 파일과 이름이 같은 메타에 있습니다(CXMTableReader와 같음).
+    private int dataColumns(String dataFile) throws IOException {
         Path dataMeta = ArcTableReader.source(folder.resolve("meta"), dataFile, ".meta");
-        int dataColumns = Integer.parseInt(readMeta(dataMeta).get("NUMBER_OF_COLUMNS"));
-        return new ArcTableReader(folder, dataFile, rowIndex, rows, dataColumns, columns, anyWidth);
+        return Integer.parseInt(readMeta(dataMeta).get("NUMBER_OF_COLUMNS"));
     }
 
     // CXMTableQuerier가 읽는 컬럼을 그 순서대로 읽습니다. COLUMN_LIST의 컬럼 다음에, 예전 판의 Column Compute가 다른
@@ -139,6 +142,28 @@ public final class ArcFiles {
                 }
             }
         }
+    }
+
+    // input에서 고른 행으로 outputs의 행 색인을 만듭니다. rows는 input의 행 수입니다. 닫는 일은 호출자가 합니다.
+    // 입력의 색인은 다른 노드가 읽는 것처럼 메타의 ROW_INDEX가 가리키는 파일입니다. 번호가 지금 데이터의 행인지 보려고
+    // 데이터의 행 수도 읽습니다. 메타에 DATA_FILE이 없는 표는 그 수를 알 수 없어 행 수로 대신합니다.
+    public ArcRowSelection selectRows(String input, int rows, String... outputs) throws IOException {
+        Map<String, String> meta = readMeta(input);
+        String rowIndex = meta.getOrDefault("ROW_INDEX", input);
+        String dataFile = meta.get("DATA_FILE");
+        Path index = folder.resolve("index");
+        int dataRows = rows;
+        if (dataFile != null) {
+            dataRows = ArcTableReader.dataRows(Files.size(ArcTableReader.source(index, dataFile, ".cidx")),
+                    dataColumns(dataFile));
+        }
+        // 출력을 입력으로 읽으면 실행할 때마다 원본 색인을 잃습니다.
+        if (Arrays.asList(outputs).contains(rowIndex)) {
+            throw new IOException("output");
+        }
+        return new ArcRowSelection(ArcTableReader.source(index, rowIndex, ".nidx"), rows, dataRows,
+                Arrays.stream(outputs).map(arc -> files(tempName(arc)).get(3)).toList(),
+                Arrays.stream(outputs).map(arc -> files(arc).get(3)).toList());
     }
 
     // 메타 하나를 새 내용으로 바꿉니다. 임시 파일에 다 쓴 뒤 옮기므로 실패하면 이전 메타가 그대로입니다.
@@ -225,7 +250,7 @@ public final class ArcFiles {
     // @cc:careful 여러 파일을 한 번에 바꿀 수는 없습니다. 바꾸는 도중 앱이 죽으면 섞일 수 있고, 다시 실행하면 복구됩니다.
     // temp의 null은 놓을 파일이 없다는 뜻입니다. last가 있으면 마지막에 lastTarget으로 옮깁니다. 이 파일은 한 번에
     // 바뀌므로 .bak으로 옮기지 않습니다(입력의 메타가 잠시라도 없어지지 않게 합니다).
-    private static void replace(List<Path> temp, List<Path> target, Path last, Path lastTarget) throws IOException {
+    static void replace(List<Path> temp, List<Path> target, Path last, Path lastTarget) throws IOException {
         List<Path> kept = new ArrayList<>();
         List<Path> placed = new ArrayList<>();
         try {

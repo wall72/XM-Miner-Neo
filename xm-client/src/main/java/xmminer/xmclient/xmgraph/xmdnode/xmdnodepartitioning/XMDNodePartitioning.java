@@ -343,6 +343,7 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
   transient JDialog m_dialog;
   boolean m_bStopped;
   boolean m_bSuccess;
+  private transient boolean m_bFailed;
   int m_pbMin;
   int m_pbMax;
 
@@ -353,28 +354,35 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 
   public class ThreadProgress implements Runnable {
     public void run(){
-        JProgressBar progressBar = ((DNodeDialogPrgBar)m_dialog).jProgressBar1;
-
-        int x = m_pbMin;
-        int prevx = x;
-        progressBar.setMinimum(m_pbMin);
-        progressBar.setMaximum(m_pbMax);
-        progressBar.setValue(x);
-        // 실행 스레드가 끝날 때까지 창을 둡니다. IsRunning()을 보면 원격 실행이 시작되기 전에 창이 닫혀, 끝나지 않은
-        // 실행을 Run()이 실패로 읽을 수 있습니다. 진행 값을 못 읽어도 창은 실행이 끝나면 닫힙니다.
-        while(m_threadRun.isAlive())
+        JDialog shown = m_dialog;
+        try
         {
-            try
+            JProgressBar progressBar = ((DNodeDialogPrgBar)shown).jProgressBar1;
+
+            int x = m_pbMin;
+            progressBar.setMinimum(m_pbMin);
+            progressBar.setMaximum(m_pbMax);
+            progressBar.setValue(x);
+            // 실행 스레드가 끝날 때까지 창을 둡니다. IsRunning()을 보면 원격 실행이 시작되기 전에 창이 닫혀, 끝나지 않은
+            // 실행을 Run()이 "실행 안 함"으로 읽을 수 있습니다. 진행 값을 못 읽어도 창은 실행이 끝나면 닫힙니다.
+            while(m_threadRun.isAlive())
             {
-                x = m_sDNodePartitioning.GetPBValue();
-                progressBar.setValue(x);
-            }
-            catch (xmminer.xmclient.rest.XmApiException e)
-            {
-                Thread.yield();
+                try
+                {
+                    x = m_sDNodePartitioning.GetPBValue();
+                    progressBar.setValue(x);
+                }
+                catch (RuntimeException e)
+                {
+                    Thread.yield();
+                }
             }
         }
-        m_dialog.dispose();
+        finally
+        {
+            // @cc:careful 창은 이벤트 스레드에서 닫습니다. 바로 닫으면 창이 뜨기 전에 끝난 실행에서 모달 창이 닫히지 않습니다.
+            SwingUtilities.invokeLater(shown::dispose);
+        }
     }
   }
 
@@ -382,12 +390,15 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
     public void run() {
         try
         {
-            m_bSuccess = (m_sDNodePartitioning.Run() == 0) && !m_bStopped;
+            int r = m_sDNodePartitioning.Run();
+            m_bFailed = r != 0;
+            m_bSuccess = (r == 0) && !m_bStopped;
         }
-        // 거절(RUN_ACTIVE 등)과 연결 실패는 실패입니다. 원문은 출력하지 않습니다(SPEC-20261224-rest-dnode-split REQ-10).
-        catch (xmminer.xmclient.rest.XmApiException e)
+        // 거절(RUN_ACTIVE 등)과 연결 실패, 예상하지 못한 예외는 실패입니다. 원문은 출력하지 않습니다
+        // (SPEC-20261224-rest-dnode-split REQ-10).
+        catch (RuntimeException e)
         {
-            m_bSuccess = false;
+            m_bFailed = true;
         }
     }
   }
@@ -397,8 +408,9 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
   }
 
   public void StopRunning(){
-    m_sDNodePartitioning.StopRunning();
+    // 먼저 표시합니다. 서버의 실행은 중지 요청의 응답보다 먼저 끝날 수 있고, 그것을 성공으로 읽으면 안 됩니다.
     m_bStopped = true;
+    m_sDNodePartitioning.StopRunning();
   }
 
 // Modified by Sun Jee Hun ///////////////////////////////////////////////////////
@@ -438,6 +450,11 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		setTrainingArc();
 		setValidationArc();
 
+		// 진행 창만 닫은 앞 실행이 아직 돌고 있습니다. showProgress는 이때 새 실행을 시작하지 않습니다.
+		if (m_threadRun != null && m_threadRun.isAlive())
+		{
+			return XMGESTAT_RUN_ERROR;
+		}
 		// 서버가 거절하거나 닿지 않으면 실행 오류입니다(SPEC-20261224-rest-dnode-split REQ-10).
 		try
 		{
@@ -445,24 +462,27 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		}
 		catch (xmminer.xmclient.rest.XmApiException e)
 		{
-			showWarningDialog(frame, XMText.get("dnode.notInitialized"), XMText.get("notice.initError"));
 			return XMGESTAT_RUN_ERROR;
 		}
 	}
 
+	// 실패는 실행 오류(XMGESTAT_RUN_ERROR)이고 안내는 부르는 쪽(ShowRunError)이 띄웁니다. 여기서 이유를 안내한 경우는
+	// 1을 돌려줍니다.
+	// @cc:careful 안내를 띄우고 실행 오류를 돌려주면 실패 하나에 창이 두 번 뜹니다.
 	private int runOnServer(JFrame frame)
 	{
 	// GraphElement Server
 		SetCORBA();
 		m_bStopped = false;
 		m_bSuccess = false;
+		m_bFailed = false;
 		int r = m_sDNodePartitioning.setFileStatus(project_name,previous_arc,training_arc,validation_arc,"run");
 		if (r!=0) 
 		{
 			showWarningDialog(frame, XMText.get("dnode.notInitialized"), XMText.get("notice.initError"));
-			return XMGESTAT_RUN_ERROR;
+			return(1);
 		}
-		
+
 		String [] column_list = m_sDNodePartitioning.getColumnList();
 
 		try
@@ -471,6 +491,11 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 			{
 				throw new Exception();
 			}
+		}
+		// 연결 실패는 입력이 바뀐 것이 아닙니다. Run이 실행 오류로 돌려줍니다.
+		catch (xmminer.xmclient.rest.XmApiException e)
+		{
+			throw e;
 		}
 		catch (Exception e)
 		{
@@ -484,7 +509,12 @@ public class XMDNodePartitioning extends XMDNode implements Serializable
 		showProgress(frame);
 		System.out.println("m_bStopped="+m_bStopped);
 		System.out.println("m_bSuccess="+m_bSuccess);
-		// 중지했거나 실행이 성공으로 끝나지 않았으면 "실행 안 함"입니다(SPEC-20261224-rest-dnode-split REQ-10, D-2).
+		// 실패한 실행은 실행 오류입니다. 중지했거나 실행이 끝나기 전에 진행 창을 닫았으면 "실행 안 함"입니다. 사용자가
+		// 요청해, 실패도 "실행 안 함"으로 두던 결정(SPEC-20261224-rest-dnode-split D-2)을 바꿨습니다.
+		if (m_bFailed && !m_bStopped)
+		{
+			return XMGESTAT_RUN_ERROR;
+		}
 		return(m_bSuccess ? XMGESTAT_RUN_SUCCESS : XMGESTAT_RUN_NORUN);
 	}
 

@@ -78,6 +78,33 @@ class SplitNodeRunRangeTest extends SplitNodeTestBase {
         assertEquals(8, records("arc2"), "sample");
     }
 
+    // 입력 색인을 읽지 못한 실행은 행이 없는 성공이 아니라 실패입니다. 같은 핸들로 다시 실행할 수 있습니다.
+    private void assertFailsWithoutTheInputIndex(String kind, Object status) throws Exception {
+        writeData(20, 5, 5);
+        byte[] input = Files.readAllBytes(indexFile("arc1"));
+        Files.delete(indexFile("arc1"));
+        String h = open(kind);
+        prepare(kind, h, status);
+        assertEquals(RunStates.FAILED, runToEnd(kind, h));
+        assertEquals(RunStates.FAILED_RESULT, runStatus(kind, h).result());
+        assertEquals(0, records("arc2"), "rows");
+
+        Files.write(indexFile("arc1"), input);
+        prepare(kind, h, status);
+        assertEquals(RunStates.DONE, runToEnd(kind, h));
+        assertEquals(5, records("arc2"), "rows");
+    }
+
+    @Test
+    void partitioningRunFailsWithoutTheInputIndex() throws Exception {
+        assertFailsWithoutTheInputIndex(ApiPaths.PARTITIONINGS, partitioningStatus("run"));
+    }
+
+    @Test
+    void samplingRunFailsWithoutTheInputIndex() throws Exception {
+        assertFailsWithoutTheInputIndex(ApiPaths.SAMPLINGS, samplingStatus("run"));
+    }
+
     private void assertRangeFollowsTheLastStatus(String kind, Object status) throws Exception {
         writeData(20, 5, 5);
         String h = open(kind);
