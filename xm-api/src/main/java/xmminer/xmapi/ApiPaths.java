@@ -96,6 +96,8 @@ public final class ApiPaths {
     public static final String CAL_OPTION_LIST = "cal-option-list";
     public static final String RESULT_VALUE = "result-value";
     public static final String SAVE_META_DATA = "save-meta-data";
+    // 질의 노드를 그래프에서 실행한 뒤의 출력 메타 갱신. save-meta-data와 달리 출력의 통계를 남깁니다.
+    public static final String SAVE_RUN_META_DATA = "save-run-meta-data";
     public static final String READ_STATUS = "read-status";
     public static final String DATA = "data";
     public static final String FILTER_VALUE_QUERY_INIT = "filter-value-query-init";

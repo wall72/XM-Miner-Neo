@@ -95,6 +95,11 @@ public class DataQueryController {
         return apply(sid, h, XMBDNodeDataQuery::saveMetaData);
     }
 
+    @PostMapping(HANDLE + "/" + ApiPaths.SAVE_RUN_META_DATA)
+    public ResponseEntity<Void> saveRunMetaData(@PathVariable("sid") String sid, @PathVariable("h") String h) {
+        return apply(sid, h, XMBDNodeDataQuery::saveRunMetaData);
+    }
+
     @PostMapping(HANDLE + "/" + ApiPaths.READ_STATUS)
     public ResponseEntity<Void> readStatus(@PathVariable("sid") String sid, @PathVariable("h") String h,
             @RequestBody ReadStatusRequest req) {

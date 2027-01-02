@@ -26,6 +26,10 @@ public final class RemoteDNodeDataQuery extends RemoteDNode {
         call(ApiPaths.SAVE_META_DATA, null, null, XmRemote.LONG_CALL);
     }
 
+    public void saveRunMetaData() {
+        call(ApiPaths.SAVE_RUN_META_DATA, null, null, XmRemote.LONG_CALL);
+    }
+
     public void setReadStatus(int status, int queryOption) {
         call(ApiPaths.READ_STATUS, new ReadStatusRequest(status, queryOption), null, XmRemote.LONG_CALL);
     }

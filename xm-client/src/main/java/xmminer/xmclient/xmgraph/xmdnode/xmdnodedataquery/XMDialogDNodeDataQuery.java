@@ -21,6 +21,13 @@ public class XMDialogDNodeDataQuery extends JDialog
   XMDNodeDataQuery cdq;
   // 마지막으로 시작한 삭제·저장 실행이 실패했습니다. 확인을 눌러도 메타를 저장하지 않습니다.
   private boolean run_failed;
+  // 마지막 삭제·저장 실행이 중지 없이 성공했습니다.
+  private boolean run_done;
+  // 서버에 마지막으로 보낸 조건입니다.
+  private String[] sent_parse;
+  private int[] sent_index;
+  private String[] sent_opt;
+  private String[] sent_ser;
   XMDNodeDataQueryTableModel dtm;
   XMDNodeQueryTextParsing qtp;
   //XMDNodeUserSetDataQuery sdq;
@@ -892,6 +899,31 @@ public class XMDialogDNodeDataQuery extends JDialog
       query_flag = false;
   }
 
+  // 지금 입력한 조건을 서버에 보냅니다. 보낸 조건은 저장·삭제를 마칠 때 노드에 기록합니다.
+  // @cc:careful 버튼은 앞서 보낸 조건을 다시 쓰기도 합니다(query_flag). 기록할 값은 qtp가 아니라 여기서 복사해 둔 sent_*입니다.
+  private void sendQuery()
+  {
+      qtp.setValidArray();
+      valid_parse = qtp.getValidParse();
+      valid_index = qtp.getValidIndex();
+      valid_opt = qtp.getValidOpt();
+      valid_ser = qtp.getValidSer();
+      sdq.setQueryArray(valid_parse,valid_index,valid_opt,valid_ser);
+      sent_parse = valid_parse.clone();
+      sent_index = valid_index.clone();
+      sent_opt = valid_opt.clone();
+      sent_ser = valid_ser.clone();
+  }
+
+  // 끝까지 성공한 저장(1)·삭제(0)의 조건을 노드에 기록합니다. "아니오"로 답했거나 중지한 실행은 기록하지 않습니다.
+  private void recordQuery(int mode)
+  {
+      if (run_done && sent_parse != null)
+      {
+          cdq.recordQuery(mode, sent_parse, sent_index, sent_opt, sent_ser, column_list, column_type);
+      }
+  }
+
   void jButton2_actionPerformed(ActionEvent e)
   {
       if (meta_status!=0)
@@ -900,12 +932,7 @@ public class XMDialogDNodeDataQuery extends JDialog
       }
       if ((!delete_flag)&&(!save_flag)&&(!query_flag))
       {
-         qtp.setValidArray();
-         valid_parse = qtp.getValidParse();
-         valid_index = qtp.getValidIndex();
-         valid_opt = qtp.getValidOpt();
-         valid_ser = qtp.getValidSer();
-         sdq.setQueryArray(valid_parse,valid_index,valid_opt,valid_ser);
+         sendQuery();
       }
       sdq.setReadStatus(0,2);
       data = sdq.getData();
@@ -953,12 +980,7 @@ public class XMDialogDNodeDataQuery extends JDialog
       {
           if (!query_flag)
           {
-             qtp.setValidArray();
-             valid_parse = qtp.getValidParse();
-             valid_index = qtp.getValidIndex();
-             valid_opt = qtp.getValidOpt();
-             valid_ser = qtp.getValidSer();
-             sdq.setQueryArray(valid_parse,valid_index,valid_opt,valid_ser);
+             sendQuery();
              query_flag = true;
           }
           sdq.setReadStatus(0,2);
@@ -982,6 +1004,7 @@ public class XMDialogDNodeDataQuery extends JDialog
               sdq.newRowSet(true);
           }
           sdq.saveMetaData();
+          recordQuery(0);
           execCalQuestionDialog();
       }
   }
@@ -1007,6 +1030,7 @@ public class XMDialogDNodeDataQuery extends JDialog
   private boolean openDeleteWarningDialog()
   {
         run_failed = false;
+        run_done = false;
         if (confirm(XMText.get("dnode.query.deleteQuestion"),XMText.get("dnode.query.deleteTitle")))
         {
             cdq.setTransStatus(0);
@@ -1019,6 +1043,7 @@ public class XMDialogDNodeDataQuery extends JDialog
   private boolean checkRun()
   {
         run_failed = cdq.hasRunFailed();
+        run_done = cdq.hasRunSucceeded();
         if (run_failed)
         {
             showRunFailure();
@@ -1040,12 +1065,7 @@ public class XMDialogDNodeDataQuery extends JDialog
       {
           if (!query_flag)
           {
-              qtp.setValidArray();
-              valid_parse = qtp.getValidParse();
-              valid_index = qtp.getValidIndex();
-              valid_opt = qtp.getValidOpt();
-              valid_ser = qtp.getValidSer();
-              sdq.setQueryArray(valid_parse,valid_index,valid_opt,valid_ser);
+              sendQuery();
               query_flag = true;
           }
           sdq.setReadStatus(0,2);
@@ -1065,6 +1085,7 @@ public class XMDialogDNodeDataQuery extends JDialog
               sdq.newRowSet(true);
           }
           sdq.saveMetaData();
+          recordQuery(1);
           execCalQuestionDialog();
       }
   }
@@ -1082,6 +1103,7 @@ public class XMDialogDNodeDataQuery extends JDialog
   private boolean openSaveWarningDialog()
   {
         run_failed = false;
+        run_done = false;
         if (confirm(XMText.get("dnode.query.saveQuestion"),XMText.get("dnode.query.saveTitle")))
         {
             cdq.setTransStatus(1);

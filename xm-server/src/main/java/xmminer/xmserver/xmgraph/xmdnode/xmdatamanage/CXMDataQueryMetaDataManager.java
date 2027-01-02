@@ -1,5 +1,10 @@
 package xmminer.xmserver.xmgraph.xmdnode.xmdatamanage;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.Vector;
 import xmminer.xmlib.xmfileprocess.*;
@@ -7,6 +12,9 @@ import xmminer.xmlib.xmtable.*;
 
 public class CXMDataQueryMetaDataManager
 {
+  // 컬럼 속성에서 통계를 계산했다는 표시의 위치입니다(CXMCalculateMetaDataManager의 column_filter_index).
+  private static final int FILTER_INDEX = 5;
+
   private CXMMetaDataReader cdr;
   private CXMMetaDataReader cdr2;
   private CXMMetaDataSaver cds;
@@ -151,6 +159,70 @@ public class CXMDataQueryMetaDataManager
      CXMFileCopy cfc = new CXMFileCopy();
      cfc.fileCopy(path+p_arc+".meta",path+n_arc+".meta");
      setNextArcMetaData();
+  }
+
+  // 그래프에서 실행한 뒤의 저장입니다. 입력 메타를 새로 복사해 지금 입력의 데이터 파일과 컬럼 배치를 따르되, 사용자가
+  // 출력에서 계산한 통계는 남깁니다.
+  // @cc:careful saveTransMetaData로 바꾸면 실행할 때마다 출력의 통계가 사라지고, saveMetaData로 바꾸면 출력 메타가 없거나
+  // 입력의 배치가 바뀐 때 출력을 읽지 못합니다.
+  public void saveRunMetaData()
+  {
+     Path output = Path.of(path+n_arc+".meta");
+     Map<String, String[]> statistics = outputStatistics(output);
+     setPreviousArcMetaData();
+     try
+     {
+        Files.copy(Path.of(path+p_arc+".meta"), output, StandardCopyOption.REPLACE_EXISTING);
+     } catch (IOException e)
+        {throw new UncheckedIOException(e);}
+     setNextArcMetaData();
+     if (statistics != null)
+     {
+        cds = new CXMMetaDataSaver();
+        cds.setFileStatus(project,n_arc);
+        cds.setProfile("FILTERING_FILE",n_arc+"_filtering");
+        statistics.forEach(cds::setProfiles);
+        cds.close();
+     }
+  }
+
+  // 출력에서 통계를 계산한 적이 있으면 그 표시("filtered")가 붙은 컬럼 속성을, 없으면 null을 돌려줍니다
+  // (표시는 CXMCalculateMetaDataManager가 붙입니다).
+  private Map<String, String[]> outputStatistics(Path output)
+  {
+     if (!Files.exists(output))
+     {
+        return null;
+     }
+     CXMMetaDataReader old = new CXMMetaDataReader();
+     old.setFileStatus(project,n_arc);
+     CXMMetaDataReader input = new CXMMetaDataReader();
+     input.setFileStatus(project,p_arc);
+     try
+     {
+        if (!(n_arc+"_filtering").equals(old.getProfile("FILTERING_FILE")))
+        {
+           return null;
+        }
+        Map<String, String[]> marked = new HashMap<>();
+        for (String column : getColumnList())
+        {
+           String[] before = old.getProfiles(column);
+           String[] now = input.getProfiles(column);
+           if (before != null && before.length > FILTER_INDEX && before[FILTER_INDEX].equals("filtered")
+               && now != null && now.length > FILTER_INDEX)
+           {
+              now[FILTER_INDEX] = "filtered";
+              marked.put(column,now);
+           }
+        }
+        return marked;
+     }
+     finally
+     {
+        old.close();
+        input.close();
+     }
   }
 
  private void setArrayInit(String[] i_arr)

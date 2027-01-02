@@ -109,7 +109,13 @@ public class XMBDNodeDataQuery{
     {
        cdm.setNewRowNumber(new_row_number);
     }
-    cdm.saveTransMetaData();     
+    cdm.saveTransMetaData();
+  }
+
+  // 그래프에서 실행한 결과를 출력 메타에 적습니다. newRowSet을 부르지 않아도 방금 만든 행 수를 씁니다.
+  public void saveRunMetaData () {
+    cdm.setNewRowNumber(new_row_number);
+    cdm.saveRunMetaData();
   }
 
  public void setReadStatus (int status, 

@@ -189,6 +189,8 @@ class QueryNodeRunFailureTest {
         }
     }
 
+    // 질의 노드는 설정 창이 부르는 실행(graph가 null)만 "실행 안 함"입니다. 그래프에서 부른 실행의 실패는 실행 오류이고
+    // DataQueryGraphRunTest가 봅니다.
     private void assertNorun(Path dir, FakeQueryNodeServer.Outcome outcome) throws IOException {
         try (TestHome home = new TestHome(dir)) {
             prepare(home);
