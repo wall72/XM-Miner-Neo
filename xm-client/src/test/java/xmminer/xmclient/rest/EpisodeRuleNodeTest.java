@@ -11,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -37,11 +39,13 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.border.TitledBorder;
 import javax.swing.plaf.basic.BasicHTML;
+import javax.swing.table.TableModel;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -59,6 +63,8 @@ import xmminer.xmclient.xmgraph.XMSArc;
 import xmminer.xmclient.xmgraph.XMVNode;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeepisoderule.EpisodeRulePanel;
 import xmminer.xmclient.xmgraph.xmmnode.xmmnodeepisoderule.XMMNodeEpisodeRule;
+import xmminer.xmclient.xmlib.XMCORBATable;
+import xmminer.xmclient.xmlib.XMTableModel;
 
 // SPEC-20270102-episode-rule AC-7 (REQ-2, REQ-3, REQ-5, REQ-6, REQ-7)
 // headless에서는 JDialog를 만들 수 없으므로 창의 내용(EpisodeRulePanel)을 그대로 만들어 단추와 입력란을 움직입니다.
@@ -731,11 +737,12 @@ class EpisodeRuleNodeTest {
 
             assertEquals(ERROR, node.Run(null, g));
             assertEquals(1, warnings.size());
-            assertEquals(1, fake.count(ApiPaths.RUN));
         } finally {
             release.countDown();
         }
         join(started[0]);
+        // 실행 요청은 다른 스레드가 보내므로 끝난 뒤에 셉니다. 거절한 실행은 요청을 보내지 않았습니다.
+        assertEquals(1, fake.count(ApiPaths.RUN));
         // 접수 전에 닫았으므로 접수 뒤에 한 번 더 보냅니다.
         assertEquals(2, fake.count(ApiPaths.STOP_RUNNING));
     }
@@ -802,6 +809,67 @@ class EpisodeRuleNodeTest {
             assertTrue(warnings.get(1).contains("Properties"), warnings.get(1));
             assertEquals(new String(before, StandardCharsets.ISO_8859_1),
                     Files.readString(result, StandardCharsets.ISO_8859_1));
+        }
+    }
+
+    // 규칙이 없으면 결과 표는 0행입니다(REQ-9). 데이터 노드의 속성 창과 표 창이 읽는 것을 그대로 읽습니다.
+    private XMCORBATable emptyResult(TestHome home) throws Exception {
+        rows(home, Map.of("t", "INTEGER"), "t,e", "1,A", "100,B");
+        Node node = new Node();
+        node.user = p -> {
+            pick(p, 0, TIME);
+            pick(p, 1, EVENT);
+            fill(p, "4", 0, "1", "1", 2);
+            press(p, "OK");
+        };
+        XMGraph g = graph(node);
+        assertEquals(CHANGED, node.Edit(null, g), notices + " " + warnings);
+        assertEquals(SUCCESS, node.Run(null, g), warnings.toString());
+        return new XMCORBATable(home.userPath(), "prj", "arc2", 2);
+    }
+
+    @Test
+    void theNextDataNodeOpensATableWithoutRules() throws Exception {
+        startEmbedded();
+        try (TestHome home = new TestHome(dir)) {
+            XMCORBATable corbaTable = emptyResult(home);
+            java.lang.reflect.Constructor<?> series = Class.forName("xmminer.xmclient.xmgraph.XMChartTableModel")
+                    .getDeclaredConstructor(XMCORBATable.class, String[].class);
+            series.setAccessible(true);
+            TableModel properties = (TableModel) series.newInstance(corbaTable, new String[] {"None", "1", "2"});
+            assertEquals(List.of("premise", "consequent", "support_num", "support_per", "confidence"),
+                    IntStream.range(0, properties.getRowCount()).mapToObj(r -> properties.getValueAt(r, 0)).toList());
+
+            corbaTable.Initialize(null, 100);
+            onEdt(() -> {
+                JTable table = new JTable(new XMTableModel(corbaTable));
+                assertEquals(0, table.getRowCount());
+                assertEquals("confidence", table.getColumnName(4));
+                // 표 창처럼 스크롤 영역에 넣어 배치하고 그립니다.
+                JScrollPane window = new JScrollPane(table);
+                window.setColumnHeaderView(table.getTableHeader());
+                window.setSize(400, 200);
+                layout(window);
+                layout(window);
+                window.print(new BufferedImage(400, 200, BufferedImage.TYPE_INT_RGB).getGraphics());
+                table.dispatchEvent(new MouseEvent(table, MouseEvent.MOUSE_PRESSED, 0L, 0, 3, 3, 1, false,
+                        MouseEvent.BUTTON1));
+                assertEquals(-1, table.getSelectedRow());
+            });
+            corbaTable.Finalize();
+        }
+    }
+
+    // 표 창의 "CSV로 저장" 메뉴는 모든 행을 읽어 머리글 아래에 씁니다.
+    @Test
+    void aTableWithoutRulesHasNoRowsToExport() throws Exception {
+        startEmbedded();
+        try (TestHome home = new TestHome(dir)) {
+            XMCORBATable corbaTable = emptyResult(home);
+            corbaTable.Initialize(null, 100);
+            assertEquals(0, new XMTableModel(corbaTable).GetAllRows().length);
+            corbaTable.SaveAllRows();
+            corbaTable.Finalize();
         }
     }
 
