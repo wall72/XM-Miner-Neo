@@ -156,6 +156,12 @@ public final class ApiPaths {
     public static final String SAVE_SETTINGS = "save-settings";
     public static final String RUN_ERROR = "run-error";
 
+    // Column Compute 데이터 노드 핸들 종류와 메서드 경로 조각(SPEC-20270102-column-compute REQ-2~REQ-4, REQ-7).
+    // file-status·column-list·column-type·settings·save-settings·run·run-status·stop-running·pb-*는 위의 조각을 함께
+    // 씁니다.
+    public static final String COLUMNCOMPUTES = "columncomputes";
+    public static final String CHECK_SETTINGS = "check-settings";
+
     private ApiPaths() {
     }
 
