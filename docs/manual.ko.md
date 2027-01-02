@@ -8,7 +8,7 @@ XM-Miner Neo로 데이터를 읽고, 다듬고, 분석하는 방법을 설명합
 
 ## 1. 시작하기
 
-1. [README의 빌드와 실행](../README.md#4-빌드와-실행)을 보고 앱을 한 번 실행합니다. 이때 앱 홈 `~/.xmminer`가 만들어집니다.
+1. JDK 21을 설치하고, [Releases](https://github.com/wall72/XM-Miner-Neo/releases)에서 받은 zip의 압축을 풀어 `bin/xm-client`(Windows는 `bin\xm-client.bat`)로 앱을 한 번 실행합니다. 한글 화면은 뒤에 `ko`를 붙입니다. 소스로 실행하려면 [README의 빌드와 실행](../README.md#4-빌드와-실행)을 봅니다. 이때 앱 홈 `~/.xmminer`가 만들어집니다.
 2. 저장소의 `xmfiles/`에 있는 예제 CSV를 `~/.xmminer/xmfiles`에 복사합니다. 처음에는 이 폴더가 비어 있습니다.
 3. `File > New`(파일 > 새 프로젝트)로 프로젝트를 만듭니다. 파일을 여는 창이 뜨면 새 이름을 적고 확인합니다. 확장자 `.xmf`는 없으면 자동으로 붙습니다.
 
