@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "profile_digest": "sha256:b31323267aa14e6d993e97195c03f6e590a33fe6e67d74d3dc66bfe00fbb166c",
+  "profile_digest": "sha256:7948d379f584139083f1a34f0c42ce946b4eec26ac91dff2e0bacc420a7a783c",
   "profile": {
     "schema_version": 2,
     "project_id": "xm-miner-neo",
@@ -110,16 +110,15 @@
       "project_kind": "existing",
       "manifests": [
         "build.gradle.kts",
+        "xm-api/build.gradle.kts",
         "xm-client/build.gradle.kts",
         "xm-core/build.gradle.kts",
         "xm-server/build.gradle.kts"
       ],
       "languages": [
-        "java",
         "kotlin"
       ],
       "lsp": [
-        "jdtls",
         "kotlin-lsp"
       ],
       "mcp_servers": [],

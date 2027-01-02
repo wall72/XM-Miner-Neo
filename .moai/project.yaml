@@ -101,16 +101,15 @@
     "project_kind": "existing",
     "manifests": [
       "build.gradle.kts",
+      "xm-api/build.gradle.kts",
       "xm-client/build.gradle.kts",
       "xm-core/build.gradle.kts",
       "xm-server/build.gradle.kts"
     ],
     "languages": [
-      "java",
       "kotlin"
     ],
     "lsp": [
-      "jdtls",
       "kotlin-lsp"
     ],
     "mcp_servers": [],

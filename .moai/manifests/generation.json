@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generator_version": "4.2651.3",
+  "generator_version": "4.2652.2",
   "template_version": "rc1",
   "project_id": "xm-miner-neo",
-  "profile_sha256": "sha256:49770c318076813a963b638420c093065effa6c5be7e3fc488446965e5059b99",
+  "profile_sha256": "sha256:7948d379f584139083f1a34f0c42ce946b4eec26ac91dff2e0bacc420a7a783c",
   "interview_revision": null,
   "workflow_id": "moai",
   "workflow_reference": ".moai/workflows/moai/",
