@@ -137,7 +137,7 @@ class MNodeLanguageTest {
     @Test
     void connectionNoticesFollowTheLanguage() {
         XMText.setLanguage(0);
-        assertEquals(java.util.Collections.nCopies(6,"No input node is connected."), noInputNotices());
+        assertEquals(java.util.Collections.nCopies(6, "No input node is connected."), noInputNotices());
 
         XMText.setLanguage(1);
         List<String> korean = noInputNotices();
