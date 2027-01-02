@@ -144,8 +144,22 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
 		} catch (NullPointerException ne) {
 				CXMDialog.errorDialog(new JPanel(), XMText.get("file.noOutputNode"));
 				return(1);
+		} catch (xmminer.xmclient.rest.XmApiException e) {
+				// 서버에 닿지 않거나 서버가 임시 메타를 쓰지 못했습니다. 안내는 부르는 쪽이 띄웁니다(GetSchema, updateSchema).
+				return XMGESTAT_RUN_ERROR;
 		}
     	return(0);
+  }
+
+  // 설정 창에서 확인을 누른 뒤 임시 메타를 만듭니다. 만들지 못하면 notice로 알립니다. 출력을 잇기 전의 설정은 정상이라
+  // 알리지 않습니다.
+  private void updateSchema(XMGraph graph, java.util.function.Consumer<String> notice)
+  {
+      if (GetOutElement(0, graph) != null && SetSchema(graph) == XMGESTAT_RUN_ERROR) {
+          // @cc:careful JOptionPane은 <html>로 시작하는 줄을 HTML로 그립니다. 노드 이름은 프로젝트 파일에서 오므로
+          // 줄을 나누지 못하게 합니다.
+          notice.accept(XMText.format("notice.cannotGetSchema", GetName()).replaceAll("\\p{IsControl}+", " "));
+      }
   }
 
   // Edit
@@ -159,7 +173,7 @@ public class XMXNodeFile extends XMXNode implements Serializable, Runnable
     		agent = new CorbaAgent(m_sXNodeFile, graph.GetProjectName());
     		System.out.println("corbaAgent create is OK");
 
-            int result = finishEdit(() -> showEditDialog(frame), () -> SetSchema(graph));
+            int result = finishEdit(() -> showEditDialog(frame), () -> updateSchema(graph, message -> CXMDialog.errorDialog(frame, message)));
             m_sXNodeFile.disconnect();
             return result;
   }
