@@ -53,6 +53,8 @@ final class FakeColumnComputeServer implements AutoCloseable {
         run(RunStates.DONE, 0);
         replies.put(ApiPaths.STOP_RUNNING, new Reply(204, null));
         replies.put(ApiPaths.COLUMNCOMPUTES, new Reply(201, "{\"handle\":\"HHHHHHHHHHHHHHHHHHHHHH\",\"result\":0}"));
+        // Episode Rule도 같은 경로 이름을 씁니다. 설정과 검사의 본문은 그 테스트가 바꿔 끼웁니다.
+        replies.put(ApiPaths.EPISODERULES, replies.get(ApiPaths.COLUMNCOMPUTES));
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.setExecutor(Executors.newCachedThreadPool(r -> {
             Thread t = new Thread(r);
