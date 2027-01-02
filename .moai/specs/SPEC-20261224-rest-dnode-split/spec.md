@@ -96,7 +96,7 @@ Rule 2: every When requirement needs an IF/THEN requirement that names it in par
 | Id | Decision | Basis | Undo |
 | --- | --- | --- | --- |
 | D-1 | C9를 C9a(분할·샘플링)와 C9b(열 선택·계산·질의)로 나눈다 | 사용자 답(Interview Q1) | 한 SPEC으로 합침 |
-| D-2 | 실행 실패 때 노드 `Run`은 성공을 돌려주지 않는다("실행 안 함") | 사용자 답(Interview Q2) | 레거시처럼 중지만 봄 |
+| D-2 | 실행 실패 때 노드 `Run`은 성공을 돌려주지 않는다("실행 안 함"). 2027-01-02에 사용자 요청으로 변경: 실패는 실행 오류로 알리고, 중지만 "실행 안 함"으로 둔다 | 사용자 답(Interview Q2) | 레거시처럼 중지만 봄 |
 | D-3 | 끝나지 않거나 메모리를 크게 잡는 실행 값은 거절하고 기존 초기화 오류 창을 쓴다. 설정 저장은 음수만 거절한다(Cancel이 기존 값을 그대로 저장하므로) | 사용자 답(Interview Q3), 리더 결정 | 사전 조건 뺌 |
 | D-4 | 저장 파일 호환은 지키지 않는다 | 사용자 답(Interview Q4) | 필드 타입을 바꾸기 전 `serialver` 값을 `serialVersionUID`로 고정 |
 | D-5 | 핸들은 첫 호출 때 열고 닫지 않는다. 종류마다 컨트롤러 하나, DTO는 xm-api record, 새 오류 코드 없음 | 리더 결정: 생성 때 HTTP를 부르면 연결 확인 전에 실패, C8b D-2 | 생성 때 열기 |
