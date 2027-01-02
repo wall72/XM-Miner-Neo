@@ -76,7 +76,8 @@ public class CXMDBExtractRunner {
         columnCount = 0;
 
         if((lineCount%lineUnit) == 0){
-		  foutRidx.write(rowIndexBuffer);
+		  // @cc:careful 모은 만큼만 씁니다. 컬럼 수가 틀린 줄은 세지 않으므로 모은 것이 없을 때도 여기에 옵니다.
+		  foutRidx.write(rowIndexBuffer,0,rowIndexBufferIndex);
           rowIndexBufferIndex = 0;
         }// end of if
       }//end of while
