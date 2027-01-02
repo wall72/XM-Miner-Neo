@@ -25,6 +25,7 @@ xmminer.xmclient.xmgraph.xmdnode.xmdnodepartitioning.XMDNodePartitioning
 xmminer.xmclient.xmgraph.xmdnode.xmdnodesampling.XMDNodeSampling
 xmminer.xmclient.xmgraph.xmmnode.xmmnodeassociationrule.XMMNodeAssociationRule
 xmminer.xmclient.xmgraph.xmmnode.xmmnodec45.XMMNodeC45
+xmminer.xmclient.xmgraph.xmmnode.xmmnodeepisoderule.XMMNodeEpisodeRule
 xmminer.xmclient.xmgraph.xmmnode.xmmnodeneuralnetwork.XMMNodeNeuralNetwork
 xmminer.xmclient.xmgraph.xmmnode.xmmnoderegression.XMMNodeRegression
 xmminer.xmclient.xmgraph.xmmnode.xmmnodesequencerule.XMMNodeSequenceRule
