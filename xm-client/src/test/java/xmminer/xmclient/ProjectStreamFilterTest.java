@@ -190,7 +190,7 @@ class ProjectStreamFilterTest {
             names.addAll(ProjectStreams.classNames(list));
         }
         // 조사한 132개와 java.awt.LightweightDispatcher, java.awt.SystemColor, XMDNodeColumnCompute입니다.
-        assertEquals(135,names.size(), "duplicated or lost names");
+        assertEquals(135, names.size(), "duplicated or lost names");
         for (String name : names) {
             Class<?> type = Class.forName(name, false, getClass().getClassLoader());
             assertEquals(ObjectInputFilter.Status.ALLOWED, check(type, -1, 1, 1, 1), name);

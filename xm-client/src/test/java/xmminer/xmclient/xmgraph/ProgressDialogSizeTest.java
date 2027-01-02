@@ -79,7 +79,7 @@ class ProgressDialogSizeTest {
 
     @Test
     void listsTwelveProgressDialogs() {
-        assertEquals(12,PROGRESS_DIALOGS.length);
+        assertEquals(12, PROGRESS_DIALOGS.length);
     }
 
     @ParameterizedTest

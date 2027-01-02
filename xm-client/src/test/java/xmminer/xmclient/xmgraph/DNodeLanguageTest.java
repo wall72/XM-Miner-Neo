@@ -100,7 +100,7 @@ class DNodeLanguageTest {
                 new XMDNodeColumnCompute(XMGraphElement.XMGESTAT_DNODE_COLUMNCOMPUTE),
                 new XMDNodeColumnSelect(XMGraphElement.XMGESTAT_DNODE_COLUMNSELECT),
                 new XMDNodeDataQuery(XMGraphElement.XMGESTAT_DNODE_DATAQUERY))) {
-            XMGraph g= graph();
+            XMGraph g = graph();
             XMVNode input = new XMVNode(XMGraphElement.XMGESTAT_VNODE_NORMAL);
             g.AddNode(input);
             g.AddNode(node);
