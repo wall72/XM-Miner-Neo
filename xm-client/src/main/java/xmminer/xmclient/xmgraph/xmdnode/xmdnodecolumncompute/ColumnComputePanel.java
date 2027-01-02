@@ -24,6 +24,7 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.text.AbstractDocument;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
@@ -124,6 +125,11 @@ public class ColumnComputePanel extends JPanel
     model.setColumnList(columns);
     model.setColumnType(types);
     model.setModelValue();
+    // @cc:careful 컬럼 이름은 CSV와 프로젝트 파일에서 옵니다. HTML로 그리면 창을 열기만 해도 img 주소로 요청이 나갑니다.
+    // 모델의 컬럼은 모두 String이고, String은 Object의 렌더러를 씁니다.
+    DefaultTableCellRenderer renderer = new DefaultTableCellRenderer();
+    renderer.putClientProperty("html.disable", Boolean.TRUE);
+    table.setDefaultRenderer(Object.class, renderer);
     table.setModel(model);
     table.setFont(FONT);
     table.getTableHeader().setFont(FONT);
